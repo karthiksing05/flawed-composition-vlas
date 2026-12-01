@@ -82,3 +82,4 @@ RoboCasa cell shortfall (policy-free placeability check, 3 resets per object): c
 have every partner episode (and the policy-free reset pass exists), only then submits that benchmark's held-out jobs (which also refuse to start without `pred_<bench>.json`), and finally runs `xb_classes.py` and `xb_read.py`
 (no read while any expected cell is incomplete: k2).  Log: `results/bench/xb/driver.log`.  Active/candidate models: `results/bench/xb/active_models.json`, `candidate_models.json`.
 GPU-h guard: sacct elapsed x GPUs of all `xb_*` jobs, no submissions at >= 285, job wrappers skip at >= 296.
+- 2026-12-01 deviation: Slurm accounting DB down after the 11-26 outage; GPU-h guard falls back to 90 (pre-outage, last read 85.85) + gpu_ledger.tsv starts with log-mtime ends, each capped at 4 h. Driver restarted 4878974 (iteration 9).
