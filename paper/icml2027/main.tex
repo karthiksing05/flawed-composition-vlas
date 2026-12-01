@@ -48,9 +48,8 @@
 ]
 
 \printAffiliationsAndNotice{}
-
 \begin{abstract}
-Vision-language-action models (VLAs) succeed on their trained tasks and fail when an instruction pairs a known object with a known target in a new way. We ask how many distinct failures this covers, what routes each one, and why a VLA produces them. On five frozen VLAs we find five recurrent failures: the place follows a cue, the held object's outline starts the carry, the habitual object is grasped, a covered target is lost, and relational language is ignored. In each case, changing one visual cue changes the outcome, and a scripted planner that reads the same simulator state succeeds, so the input holds the answer. Four results show that the failures come from unseparated function in one distributed policy. A network reads its target token (share .542 [.478, .609]) and still fails more held-out pairings than the same network with an explicit controller. No single activation write carries the effect. A new target pathway stays unread unless the data force it. A separate where-head beats the in-network route by +.191 [+.107, +.267] over four seeds, and removing a module returns the failure it repairs. All results come from LIBERO with privileged perception, mostly one training seed per policy, and one training recipe.
+Vision-language-action models (VLAs) succeed on their trained tasks and fail on new pairings of known objects and targets. On five frozen VLAs we separate five recurrent failures. A cue routes the place, the carry, the grasp and the loss of a covered target, and an ambiguous phrase leaves relational language unresolved. A table lists which entry criteria each model meets: an excess failure over known partners, a cue test and a same-state planner. Behavior cloning gives a VLA no built-in separation of the functions a new pairing needs. Every trained pairing has a cue that fixes the answer, so the frozen VLAs fall back on the cue. Under one recipe (frozen VLM, 6k-step action-expert fine-tune), training on the same data did not separate the function, and an explicit component did. A retrained \pizero{} reads an exact target token (share .542 [.478, .609]; development states, one seed). It still places worse than the same network with a fixed-gain controller (\mi.256 [\mi.386, \mi.128]), and its failures are mostly lost or far objects. A separate where-head distilled from that controller beats the in-network route by +.191 [+.107, +.267] over four seeds. CRAFT, which also updates the VLM, shows a recipe that can separate. The failures point at a missing inductive bias: separation is left to the data and the recipe. All results come from LIBERO with privileged perception.
 \end{abstract}
 
 %=====================================================================
@@ -59,203 +58,234 @@ Vision-language-action models (VLAs) succeed on their trained tasks and fail whe
 
 A household robot that stacks a cup on a plate and a bowl on a shelf should also put the cup on the shelf. Vision-language-action models (VLAs) reach .98 to 1.00 success on the trained tasks of our first scene (\pifive{} and GR00T) and fail on new pairings of the same objects and targets \citep{craft2610,liberopro2510,liberocf2602}.
 
-Prior work already locates the problem. A VLA keeps its local manipulation skill and loses the global grounding of the instruction, and a training-free wrapper that rebinds the referent lifts several backbones \citep{reguide2609}. The instruction's target is linearly decodable inside the network and goes unused \citep{jiang2610}. We ask how many distinct failures this diagnosis covers, what routes each one, and why a VLA produces them.
+Prior work already locates the problem. ReGuide separates where the arm goes from how it moves and lifts several backbones with a training-free wrapper \citep{reguide2609}. \citet{jiang2610} show that the instructed target is encoded in the network and does not control the action. We ask how many distinct failures this diagnosis covers, which cue routes each, and why a VLA produces them.
 
-We argue that a VLA keeps every function a manipulation task needs in one shared set of weights, from the VLM prefix to the action expert. These functions include which object to take, where it goes, when to let go, which of two look-alike entities a phrase names and where a hidden target sits. Training on pairs gives the network no reason to separate them. On every trained pairing some cue already fixes the answer, such as the held object, the nearer or more salient receptacle, the object's trained partner or the ambiguous referent, so the policy learns the cue. This is the causal-confusion pattern of \citet{dehaan1905}. On a new pairing the cue and the instruction disagree, and the cue wins. The failures therefore belong to distributed, unseparated function under behavior cloning, and they appear across five VLAs that differ in backbone, action head and training data.
+Our answer has two parts. A VLA trained by behavior cloning has no built-in separation of the functions that a new pairing needs. These include which object to take, where it goes, when to release, which entity a phrase names and where a hidden target sits. Every trained pairing has a cue that fixes the answer, such as the held object, the nearer or more salient receptacle or the object's trained partner. On a new pairing the cue and the instruction disagree, and the frozen VLAs fall back on the cue, the causal-confusion pattern of \citet{dehaan1905}. Under our recipe, training on the same data did not separate the function and an explicit component did. CRAFT, which also updates the VLM, shows a recipe that can. The failures therefore point at a missing inductive bias in distributed policies. Separation is left to the data and the recipe, and our experiments do not show that the architecture cannot separate.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig_teaser.pdf}
-\caption{One failure, in frames. Frozen \pifive{} on ``put the cream cheese on the plate'' (a held-out pairing of scene 1): start, grasp and release with the end-effector path. The failing episode releases the cheese in the bowl, its training target. The same state with the cue removed (ReGuide with perceived poses) releases on the plate. Right: the cue schematic and the architecture of Figure~\ref{fig:arch} with the failure's site marked. The excess failure is +.450 [.28, .61]. On 40 new states, success is .454 for frozen \pifive, .929 for ReGuide and .938 for an input-only front end that paints role views, role phrases and the held object as its box. The episode is a development-state episode chosen by outcome (Appendix~\ref{app:A}).}
+\caption{One failure, in frames. Frozen \pifive{} on ``put the cream cheese on the plate'' (a held-out pairing of scene 1): start, grasp and release with the end-effector path. The failing episode releases the cheese in the bowl, its training target. The same state with the cue removed (ReGuide with perceived poses) releases on the plate. Right: the cue schematic and the architecture of Figure~\ref{fig:arch} with the repairing module marked. Success is .454 for frozen \pifive, .929 for ReGuide and .938 for an input-only front end that paints role views, role phrases and the held object as its box. The episode is a development-state episode chosen by outcome (Appendix~\ref{app:A}).}
 \label{fig:teaser}
 \end{figure*}
 
-\textbf{Contributions.} We contribute an atlas of five failures on five frozen VLAs. Each entry has an excess failure over known partners, a causal cue test and a same-state reference planner (Figure~\ref{fig:gallery}). We then give the why. On \pizero{} the network reads the target and still fails (read without control), the effect spreads over many writes, and training alone does not separate the function under our recipe. A separate owner of the where restores composition, and removing a module returns its failure. A pre-registered majority rule predicts which cue wins in a second scene. A final section reserves a slot for the same audit on four further benchmarks.
+\textbf{Contributions.} We contribute an atlas of five failures on five frozen VLAs, with the criteria each entry meets per model (Table~\ref{tab:criteria}, Figures~\ref{fig:gallery} and~\ref{fig:atlas}). The atlas failures of frozen VLAs are cue-routed. We then give evidence on why. A retrained \pizero{} that reads an exact target still fails by lost or far objects, which marks a precision and control gap. Patching on \pifive{} locates a narrow read site. Training alone did not separate the function under our recipe, a separate where-head helped, and removing the servo shows dependence. A pre-registered majority rule predicts which cue wins in a second scene.
 
 %=====================================================================
 \section{Related work}
 \label{sec:related}
 
-In this section, we place the atlas among benchmarks, diagnoses and fixes. Object-centric architectures \citep{taxpose2211,spot2411,foci2609,oawam2605,potvla2607}, the LIBERO shortcut audit \citep{jiangaudit2606} and a steerability predictor that failed its registered test (Appendix~\ref{app:G}) appear in Appendix~\ref{app:L0}.
+\textbf{Generalization benchmarks.} LIBERO-PRO and LIBERO-Plus show collapse under perturbed objects, layouts and initial states, and LIBERO-PRO, LIBERO-CF and LIBERO-Plus show that models ignore or override the instruction \citep{liberopro2510,liberocf2602,liberoplus2510}. MESA reports composite-task drops for six single-arm and seven bimanual baselines (\pifive: 62.8 to 46.7 on single-arm) and gives no breakdown of failure kinds \citep{mesa2611}. \citet{craft2610} report 8.4\%, 2.8\% and 1.1\% success on undemonstrated combinations for \pifive, \pizero{} and GR00T N1.7 after plain full fine-tuning (their Table~1). \citet{emukpere2602} separate intact skills from brittle target selection. The benchmark audit of \citet{jiangaudit2606} finds a language-free probe at state of the art on LIBERO. Our atlas adds a causal cue test and a same-state reference planner to these observations.
 
-\textbf{Generalization benchmarks.} LIBERO-PRO, LIBERO-CF and LIBERO-Plus show collapse under perturbed objects and instructions \citep{liberopro2510,liberocf2602,liberoplus2510}. MESA reports composite-task drops for four models and gives no breakdown of failure kinds \citep{mesa2611}. CRAFT reports 8.4\%, 2.8\% and 1.1\% success on undemonstrated combinations for \pifive, \pizero{} and GR00T N1.7 after plain full fine-tuning (its Table~1). \citet{emukpere2602} separate intact skills from brittle target selection. Our atlas adds a causal cue test and a same-state reference planner to these observations.
+\textbf{Diagnoses.} ReGuide separates where from how, and \citet{jiang2610} show that the instructed target is encoded and does not control the action. \citet{schmalz2026} find wrong destinations on SmolVLA biased toward places the object was paired with before. \citet{grant2603} and \citet{wulff2610} patch activations in VLAs, and \citet{gerigk2610} and \citet{cofact2608} study visual shortcuts. \citet{better2604} give a failure taxonomy, and \citet{robocombine2610} measure recombination limits at hand-off states. A coverage rule of \citet{wang2607} says that a structured subset of instruction combinations suffices. We separate five failures and test each against its own cue.
 
-\textbf{Diagnoses.} ReGuide \citep{reguide2609} and \citet{jiang2610} state the division between local skill and global grounding. \citet{schmalz2026} trace wrong destinations on SmolVLA to places the object was paired with before. \citet{grant2603} and \citet{wulff2610} patch activations in VLAs, and \citet{gerigk2610} and \citet{cofact2608} study visual shortcuts. \citet{better2604} give a failure taxonomy, and \citet{robocombine2610} measure recombination limits at hand-off states. We separate five failures and test each against its own cue.
+\textbf{In-network and modular fixes.} CRAFT, ACT-VLA and AC-VLA retrain in-network and report large gains on their own splits (CRAFT: 8.4\% to 84.2\% for \pifive, 2.8\% to 64.3\% for \pizero; \citealp{craft2610,actvla2607,acvla2607}). Other fixes add a planner, a where-module or a modular interface around the policy (PEEK, \citealp{peek2509}; LiLo-VLA, \citealp{lilovla2602}; Harness VLA, \citealp{harnessvla2607}; VP-VLA, \citealp{vpvla2603}) or restructure the action model (w$^{2}$VLA, \citealp{w2vla2606}). CRAFT shows that an in-network recipe can reach the new pairings. Our recipe freezes the VLM and trains the action expert for 6k steps, and it does not reach them. We use an explicit module as evidence on why, and compare it with the in-network route on matched data.
 
-\textbf{In-network and modular fixes.} CRAFT, ACT-VLA and AC-VLA retrain in-network and report large gains on their own splits (CRAFT: 8.4\% to 84.2\% for \pifive, 2.8\% to 64.3\% for \pizero; \citealp{actvla2607,acvla2607}). Other fixes edit a frozen policy or add a where-module: PEEK \citep{peek2509}, LiLo-VLA \citep{lilovla2602}, Harness VLA \citep{harnessvla2607}, VP-VLA \citep{vpvla2603} and w$^{2}$VLA \citep{w2vla2606}. We use a module as evidence for the why and compare it with the in-network route on matched data.
-
-\textbf{Shortcuts.} Shortcut learning \citep{geirhos2020} and copycat behavior cloning \citep{wen2020} give the general form of the confusion that we test.
+\textbf{Shortcuts.} Shortcut learning \citep{geirhos2020} and copycat behavior cloning \citep{wen2020} give the general form of the confusion that we test. Object-centric architectures \citep{taxpose2211,spot2411,foci2609,oawam2605,potvla2607} appear in Appendix~\ref{app:L0}.
 
 %=====================================================================
 \section{Setting and protocol}
 \label{sec:setting}
 
-In this section, we define the models, scenes, measures and tests.
+We test five frozen VLAs trained on LIBERO's 40 tasks \citep{libero2306}: \pifive, \pizero, GR00T N1, X-VLA and SmolVLA \citep{pi05_2504,pi0_2410,gr00tn1_2503,xvla2510,smolvla2506}. The atlas never retrains them. Scene 1 descends from LIBERO-Goal's kitchen and has trained tasks K1 to K6 and six held-out pairings N1 to N6 (Appendix~\ref{app:A}). Scene 2 is LIBERO-10's living-room scene with two mugs and two plates and one trained task. A held-out pairing combines an object role from one trained task with a target role from another. Its known partners are the trained tasks that share its object or its target. A cue is any visual feature that covaried with a sub-goal in training.
 
-\textbf{Models and scenes.} We test five frozen VLAs trained on LIBERO's 40 tasks \citep{libero2306}: \pifive, \pizero, GR00T N1, X-VLA and SmolVLA \citep{pi05_2504,pi0_2410,gr00tn1_2503,xvla2510,smolvla2506}. The atlas never retrains them. Scene 1 descends from LIBERO-Goal's kitchen and has six trained tasks (K1 to K6) and six held-out pairings (N1 to N6). Scene 2 is LIBERO-10's living-room scene with two mugs and two plates and one trained task. A held-out pairing combines an object role from one trained task with a target role from another. Its known partners are the trained tasks that share its object or its target. A cue is any visual feature that covaried with a sub-goal in training.
+\textbf{Terms.} A role names the object or target that an instruction assigns. Role views paint the active role's entity into the camera images, and role phrases restate the instruction per role. The where is the target position of the carry and release. The servo is a fixed-gain controller that moves the gripper toward the target position that a token states. The where-share is the fraction of a counterfactual change in the output chunk that patching the where-input recovers. Development states are the start states used while we built each test, and held-out sets are start states that no earlier experiment used.
 
-\textbf{Atlas protocol.} A failure enters the atlas when three conditions hold. First, the excess failure E is positive. E is the failure rate of a held-out pairing minus the failure rate of its known partners, so E isolates the pairing. Second, a scripted reference planner that reads simulator state reaches .80 on the same states (.894 on the held-out pairings of scene 1), which shows that the input holds the information. Third, a causal cue test names the routing cue: we edit or move the candidate cue and the outcome follows the edit. A failure that misses the planner condition belongs to the task, and we report it as a limit. Scene-2 F1 misses it on one pairing (the planner pools .65 [.25, 1.00]), so we keep it as a pooled observation.
+\textbf{Entry criteria.} A failure enters the atlas when three conditions hold. First, the excess failure E is positive with an interval that excludes zero. E is the failure rate of a held-out pairing minus the failure rate of its known partners. F1m, F6 and F7 use a task-specific break measure in place of E (the high-carry share, the covering cost and the agreement share). Second, a scripted reference planner reaches .80 on the same states. It reaches .883 from camera poses, .881 from a learned segmenter and .894 from simulator poses on the held-out pairings of scene 1, so the input holds the information. Third, a causal cue test edits or moves the candidate cue and the outcome follows the edit. A failure that misses the planner condition belongs to the task, and we report it as a limit. Scene-2 F1 misses it on one pairing (the planner pools .65 [.25, 1.00]), so we keep it as a pooled observation.
 
-\textbf{Statistics.} Each confirmatory test has a pre-registered record that fixes arms, states, predictions and decision rules before any main rollout. We compute every contrast by a paired bootstrap that resamples tasks and states jointly (2,000 draws) and report 95\% intervals. Held-out state sets are start states that no earlier experiment used. Reads on other states are development reads and carry that label. Holm correction applies once per registration.
+\textbf{Statistics.} Each confirmatory test has a pre-registered record that fixes arms, states, predictions and decision rules before any main rollout. We compute single-seed contrasts by a paired bootstrap that resamples tasks and states jointly (2,000 draws) and report 95\% intervals. Multi-seed studies resample seeds, then states within each task, so their intervals keep tasks fixed. Holm correction applies within the family that each registration names. We label every development read and every single-seed result.
 
 %=====================================================================
 \section{The atlas: five failures and their cues}
 \label{sec:atlas}
 
-In this section, we list each failure, the cue that routes it and the result of the cue test. Table~\ref{tab:atlas} summarizes the entries. Figure~\ref{fig:gallery} shows each failure in frames, and Figure~\ref{fig:atlas} and Table~\ref{tab:B1} give its measured break on all five models.
+Table~\ref{tab:atlas} lists each failure and its routing cue, and Table~\ref{tab:criteria} lists which entry criteria each model meets. Figure~\ref{fig:gallery} shows each failure in frames, and Figure~\ref{fig:atlas} gives its measured break on all five models. F1, F1m, F2, F6 and F7 are cue-routed failures of frozen VLAs.
 
 \begin{table*}[t]
-\caption{The atlas. For each failure: the cue that routes it, the models that fail (excess failure E over known partners, or the stated cost), and the result of the causal cue test. Success is on held-out pairings. Appendix~\ref{app:L3} holds the full detail. The reference planner reaches .894 on the held-out pairings of scene 1.}
+\caption{The atlas. For each failure, the cue that routes it and the result of the causal cue test. Success is on held-out pairings of scene 1 unless stated. F1m, F6 and F7 are development reads. Appendix~\ref{app:L3} holds the full detail.}
 \label{tab:atlas}
 \centering
 \footnotesize
 \setlength{\tabcolsep}{2pt}
-\begin{tabular}{@{}P{1.05in}P{1.15in}P{1.65in}P{2.55in}@{}}
+\begin{tabular}{@{}P{1.2in}P{1.55in}P{3.7in}@{}}
 \toprule
-failure & routing cue & models and excess failure & cue test result \\
+failure & routing cue & cue test result \\
 \midrule
-F1, the place follows a cue & held object (scene 1); majority of three cues (scene 2) & \pifive{} +.450 [.28, .61]; \pizero{} +.225 [.05, .43]; GR00T +.500 [.26, .74]; X-VLA +.379 [.04, .73] & Role views plus role phrases lift \pifive{} from .450 to .817. An input-only front end reaches .938 against .454 on 40 new states. \\
-F1m, the held outline starts the carry & outline of the held object & \pifive, \pizero, GR00T, X-VLA & Painting the held bottle as its box lifts \pifive{} from .625 to .812 (+.188 [+.075, +.325]). \\
-F2, the habitual object is grasped & habitual object in the scene & \pizero{} +.650 [.39, .88]; SmolVLA +.833 [.67, .96] & Role views lift \pizero{} by +.183 [+.021, +.412] and SmolVLA by nothing. \\
-F6, a covered target is lost & cover over the plate & \pifive{} cost .38 [.28, .48]; GR00T cost .60 [.51, .68] & A cylinder beside the plate keeps \pifive{} at .967. \\
-F7, relational language is ignored & ambiguous choice & \pifive, GR00T (others fail the named-bowl control, 0 of 20) & A resolver lifts \pifive{} from .40 to 1.00 (spatial) and from .20 to .775 (negated). \\
+F1, the place follows a cue & held object (scene 1); majority of three cues (scene 2) & Role views plus role phrases lift \pifive{} from .450 to .817 (development states). An input-only front end reaches .938 against .454. \\
+F1m, the held outline starts the carry & outline of the held object & Painting the held bottle as its box lifts \pifive{} from .625 to .812 (+.188 [+.075, +.325]). \\
+F2, the habitual object is grasped & habitual object in the scene & Role views lift \pizero{} by +.183 [+.021, +.412] and leave SmolVLA unchanged. \\
+F6, a covered target is lost & cover over the plate & A cylinder beside the plate keeps \pifive{} at .967. \\
+F7, relational language stays unresolved & the phrase leaves two identical bowls, so only the relation picks the referent & A resolver, with a role view that paints the other bowl, lifts \pifive{} from .40 to 1.00 (spatial phrases) and from .20 to .775 (negated phrases). \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
+\begin{table*}[t]
+\caption{Entry criteria met per failure and model. E is the excess failure over known partners on new pairings with its 95\% interval (cost of covering for F6; high-carry share or agreement share where stated). The cue test column gives the change that editing the cue produces. The planner column gives the reference planner's success on the same states. ``Dev'' means development states only, ``held-out'' means the result also holds on held-out start states. ``none run'' marks a cue test we did not run.}
+\label{tab:criteria}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}P{0.95in}P{1.55in}P{1.85in}P{1.0in}P{0.8in}@{}}
+\toprule
+failure, model & E on new pairings & cue test & planner & states \\
+\midrule
+F1, \pifive & +.450 [.28, .61] & +.367 [+.092, +.634] & .894 & held-out \\
+F1, \pizero & +.225 [.05, .43] & none run & .894 & held-out \\
+F1, GR00T & +.500 [.26, .74] & +.186 [+.033, +.361] & .894 & held-out \\
+F1, X-VLA & +.379 [.04, .73] & none run & .894 & held-out \\
+F1, SmolVLA & +.054 [\mi.00, .14] (no break) & none run & .894 & held-out \\
+F1m, \pifive & no E; succeeds .04 after a high carry, .66 after a low one & +.188 [+.075, +.325] & .80 (N4, N6) & dev \\
+F1m, GR00T & high carry on at least .78 (no E) & +.025 [\mi.025, +.100], unresolved & .80 (N4, N6) & dev \\
+F2, \pizero & +.650 [.39, .88] & +.183 [+.021, +.412] & .894 & held-out \\
+F2, SmolVLA & +.833 [.67, .96] & no change & .894 & held-out \\
+F6, \pifive & cost .38 [.28, .48] & control beside plate .967 & .839 & dev \\
+F6, GR00T & cost .60 [.51, .68] & control beside plate .742 & .839 & dev \\
+F7, \pifive and GR00T & agreement .925 to 1.00 (no E) & resolver .40 to 1.00 (\pifive, spatial) & .93 to 1.00 & dev \\
+F7, \pizero, X-VLA, SmolVLA & agreement 75 to 100\% on 4 of 6 cells & untestable: 0 of 20 on the named-bowl control & .93 to 1.00 & dev \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_gallery.pdf}
+\caption{The failures in frames, scene 1. For each failure: start, grasp and release of the failing frozen VLA (FAIL), release of the comparator on the same trial (OK), and the cue schematic. Registered rates: F1 E +.450 [.28, .61]; F1m N4 and N6 .625 against .812 with the bottle painted as its box; F2 grasp excess +.650 [.39, .88] on \pizero{} and +.833 [.67, .96] on SmolVLA; F7 .40 (spatial) and .20 (negated) for \pifive{} against 1.00 and .775 with the resolver; F6 cost of covering .38 [.28, .48]. Each episode is a development-state episode chosen by outcome (Appendix~\ref{app:A}). Scene 2 appears in Figure~\ref{fig:A3}.}
+\label{fig:gallery}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{fig_atlas.pdf}
+\caption{The measured break of each failure on the five frozen VLAs (a blank row means no read). Panels: excess failure E over known partners with 95\% intervals (F1 scene 1 filled, scene 2 open; F2), the share of grasped N4 and N6 episodes that start the high carry (F1m), the share of states where the relational choice equals the ambiguous choice (F7), and the cost of covering the plate (F6; \pizero{} untestable). Frozen \pifive{} is grey. Numbers appear in Table~\ref{tab:B1}.}
+\label{fig:atlas}
+\end{figure*}
+
 \subsection{The place follows a cue}
 
-After a correct grasp, the carry and release follow a cue and ignore the instruction's target role. The excess failure on held-out states of scene 1 appears in Table~\ref{tab:atlas}. The cue test removes the cue by input edit. Role views paint the active role's entity into the camera images, and role phrases restate the instruction per role. Together they lift \pifive{} from .450 to .817 on the development states of the cue test. The front end of Figure~\ref{fig:teaser} adds the held object painted as its box and equals ReGuide (.929) with no cost on trained tasks (Appendix~\ref{app:B}). The .450 success rate and the +.450 excess failure are two unrelated quantities that happen to match.
+After a correct grasp, the carry and release follow a cue and ignore the instruction's target role. Role views and role phrases lift \pifive{} from .450 to .817 on the development states of the cue test, a gain of +.367 [+.092, +.634]. The front end of Figure~\ref{fig:teaser} adds the held object painted as its box and matches ReGuide (.929) with no cost on trained tasks (Appendix~\ref{app:B}). The views add information about the active role, so the edit may supply the answer in place of removing the cue.
 
 \subsection{The held outline starts the carry}
 
-On \pifive, the high carry follows the outline of the held object. Painting the held bottle as its box raises success on pairings N4 and N6 from .625 to .812, with no cost on trained tasks.
+On \pifive, the high carry follows the outline of the held object. Painting the held bottle as its box raises success on pairings N4 and N6 from .625 to .812 on development states, with no cost on trained tasks. The edit does not transfer to GR00T (+.025, unresolved).
 
 \subsection{The habitual object is grasped}
 
-The policy grasps the object that its trained task uses. The grasp excess is +.650 [.39, .88] on \pizero{} and +.833 [.67, .96] on SmolVLA. Role views alone lift \pizero{} by +.183 [+.021, +.412].
+The policy grasps the object that its trained task uses. The grasp excess is +.650 [.39, .88] on \pizero{} and +.833 [.67, .96] on SmolVLA. Role views alone lift \pizero{} by +.183 [+.021, +.412] and leave SmolVLA unchanged.
 
-\subsection{Relational language is ignored}
+\subsection{Relational language stays unresolved}
 
-On \pifive{} and GR00T, the relational choice (``the left bowl'') equals the ambiguous choice on 92.5 to 100\% of states. A resolver that turns the relation into one entity lifts \pifive{} from .40 to 1.00 on the spatial family and from .20 to .775 on the negated family (``the bowl that is not on the plate''). The other three models fail even the named-bowl control, so F7 stays untested on them.
+With two identical bowls, only the relation (``the left bowl'') picks the referent. The relational choice equals the ambiguous choice on 92.5 to 100\% of states for \pifive{} and GR00T. The relation is ignored on 4 of 6 cells for \pizero, X-VLA and SmolVLA, so F7 holds on all five VLAs on at least one phrase family. A resolver turns the relation into one entity. With a role view that paints the other bowl, it lifts \pifive{} from .40 to 1.00 on spatial phrases and from .20 to .775 on negated phrases (development states). The repair fails on \pizero, X-VLA and SmolVLA because they miss even the named-bowl control (0 of 20). The routing cue here is the phrase, and the test resolves the referent in language.
 
 \subsection{A covered target is lost}
 
-A cylinder covers a displaced plate. The cover costs \pifive{} placement precision (44 of its 50 failures release within 3 cm of the plate centre) and costs GR00T the target's location. A control with the cylinder beside the plate keeps \pifive{} at .967.
+A cylinder covers a displaced plate. The cover costs \pifive{} placement precision (44 of its 50 failures release within 3 cm of the plate center) and costs GR00T the target's location. A control with the cylinder beside the plate keeps \pifive{} at .967. All F6 reads use development states.
 
 %=====================================================================
-\section{Why the failures happen}
+\section{Why: separation is left to the data and the recipe}
 \label{sec:why}
 
-In this section, we test the thesis step by step. Each subsection adds one piece of evidence, and Table~\ref{tab:evidence} collects them.
+We test a thesis in steps. Behavior cloning gives a VLA no built-in separation of the functions a new pairing needs, and a cue that fixes the answer on every trained pairing fills the gap. The retrained policies below explain a different system from the frozen VLAs above. Each retrain freezes the VLM, fine-tunes the action expert for 6k steps and receives a privileged target token. Table~\ref{tab:evidence} collects the evidence.
 
 \subsection{The input holds the answer}
 \label{sec:input}
 
-A reference planner that reads the same simulator state reaches .894 on the held-out pairings of scene 1, and it reaches .883 from camera poses and .881 from a learned segmenter (Appendix~\ref{app:A}). The information sits in the input. The target is also linearly decodable inside the network \citep{jiang2610}. The failure lies in the use of the information.
+The reference planner succeeds from camera poses, from a segmenter and from simulator poses, and the target is decodable inside the network \citep{jiang2610}. The information sits in the input, and the policy fails to use it.
 
-\subsection{The network reads the target and fails anyway}
+\subsection{Reading the target leaves a control gap}
 \label{sec:pi0}
 
-We measure how much a network's behavior depends on a given input. We replay recorded model inputs open loop and patch the where-input from a counterfactual run, in which the target is shifted, into the original run. The where-share is the fraction of the counterfactual effect on the output chunk that the patch recovers.
+\pizero{} reads state natively. We put the target-relative-to-gripper token into its trained state dimensions 0 to 3 and train two policies. The servo-off network learns the where from the token with no servo. The servo-kept policy adds the servo. On development states with one seed, the servo-off network reads the token at a share of .542 [.478, .609], and the servo-kept policy shows \mi.150 because the servo takes over.
 
-\pizero{} reads state natively. We put the target-relative-to-gripper token into its trained state dimensions 0 to 3 and train two policies. The servo-off network learns from the token alone. The servo-kept policy adds a fixed-gain controller (the servo) that moves the gripper toward the target that the token states. With the servo off, the network reads the token at a share of .542 [.478, .609]. The servo-kept policy has a share of \mi.150, because the servo takes over.
+Reading the token does not buy the servo's success. The servo-off network scores .506 on held-out pairings against .761 for the servo-kept policy (\mi.256 [\mi.386, \mi.128], development states, one seed), with trained tasks intact (+.094 [+.003, +.208]). The gap replicates on three new held-out sets: \mi.222 [\mi.383, \mi.069] on the fifth, \mi.208 on the sixth (registered interval [\mi.347, \mi.069]; seed-widened [\mi.317, \mi.100]) and \mi.227 [\mi.287, \mi.164] on the seventh. The fifth set has an adjusted one-sided $p = .003$ over its three registered primaries. The fifth and sixth sets use one training seed, and the seventh uses four with tasks fixed (Appendix~\ref{app:M}).
 
-Reading the token gives no control. The servo-off network scores .506 on held-out pairings against .761 for the servo-kept policy, a difference of \mi.256 [\mi.386, \mi.128], with trained tasks intact (+.094 [+.003, +.208]). We call this pattern read without control. It differs from the encoded-but-unused target of \citet{jiang2610} because here the network uses the token and still places worse. The result replicates on three new held-out sets (\mi.222 [\mi.383, \mi.069], \mi.208 [\mi.317, \mi.100] and \mi.227 [\mi.287, \mi.164]). The first survives Holm correction over its three registered primaries (adjusted one-sided $p = .003$). The first two sets rest on one training seed and the third on four (Appendix~\ref{app:M}).
+These failures are mostly precision and control failures. For the servo-off network, only .03 of failures end at a trained partner's target, and the gain of the servo sits in the class of lost or far objects (Appendix~\ref{app:M1}). The pattern differs from the cue-routed failures of the atlas, and we do not claim that the policy follows the cue here.
 
-\subsection{No single write carries the effect}
+\subsection{Patching finds a narrow read site}
 \label{sec:patch}
 
-Activation patching on frozen \pifive{} finds no single write that carries the effect (largest .189 [.167, .209]) and no selective band of layers. The residual stream drops from 1.21 at layer 13 to .10 at layer 14, which marks a narrow read site at the keys and values of expert layer 14 (Appendix~\ref{app:D}). The function is spread over many components.
+Activation patching on frozen \pifive{} did not meet the registered criterion for a distributed binding: the largest write is .189 [.167, .209], and the participation ratio is .155 against a bar of .2. The target enters the expert at a narrow site. The residual stream drops from 1.21 at layer 13 to .10 at layer 14, which marks the keys and values of expert layer 14 as the read site (Appendix~\ref{app:D}).
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig_probe.pdf}
-\caption{Activation patching and the where-share by data dose and servo, on \pifive. Left: a write (one of 72 attention or MLP writes) from a counterfactual run that names target Y is pasted into the clean run that names X. Below, the residual-stream profile (1.66 to 1.53 at layers 0 to 12, .10 at layer 14) and the share of the write effect by band (late expert .502). Right: the 2 by 3 grid of data dose by servo, each cell labelled by route and learned where-share on development states (96 observations per route). The servo-kept policy has \mi.007, the planner-shift route with servo \mi.007 [\mi.013, \mi.000], the plain route \mi.001, the relabel route .274 [.239, .314] and the planner-shift route without servo .124 [.089, .164] (post hoc). The pass bar is .70. The crop route (.022 [\mi.046, .089]) is not drawn.}
+\caption{Activation patching and the where-share by data dose and servo, on \pifive. Left: a write (one of 72 attention or MLP writes) from a counterfactual run that names target Y, pasted into the clean run that names X. Below, the residual-stream profile (1.66 to 1.53 at layers 0 to 12, .10 at layer 14) and the share of the write effect by band (late expert .502). Right: the 2 by 3 grid of data dose by servo, each cell labeled by route and learned where-share on development states (96 observations per route). The servo-kept policy has \mi.007, the planner-shift route with servo \mi.007, the plain route \mi.001, the relabel route .274 [.239, .314] and the planner-shift route without servo .124 [.089, .164] (post hoc). The pass bar is .70. The crop route (.022) is omitted.}
 \label{fig:probe}
 \end{figure*}
 
-\subsection{Training alone does not separate the function}
+\subsection{A new pathway is used only under data dose}
 \label{sec:inside}
 \label{sec:ladder}
 \label{sec:grid}
 
-We train the binding into a policy on the same demonstrations and ask whether the place gap closes. A ladder of retrains on LIBERO-Goal's eight known tasks uses the same 52,181 frames, the frozen VLM, 6,001 steps and one seed (Appendix~\ref{app:H}). A retrain on the active role's entity alone fixes the grasp (right-grasp rate .972) and places only .400 of those right grasps. Adding a role channel, the target position relative to the gripper, gains +.267 [+.092, +.467] on held-out pairings. In 47 of 51 remaining failures the policy carries the right object to the right target and releases outside LIBERO's tolerance, with misses of 3.7 to 7.9 cm against ReGuide's median of 0.9 to 1.7 cm. A fixed servo term lifts it to .717, and a broader initialisation gives .878 (two seeds, .878 and .822). This servo-kept policy is our comparator below.
+We retrain \pifive{}'s action expert on LIBERO-Goal's eight known tasks with a role channel, the target position relative to the gripper (Appendix~\ref{app:H}). A retrain on the active role's entity alone fixes the grasp (right-grasp rate .972) and places only .400 of those right grasps. In an exploratory diagnostic of failure episodes, 47 of 51 releases miss the tolerance by 3.7 to 7.9 cm, against ReGuide's median of 0.9 to 1.7 cm. A fixed servo term and the LIBERO-fine-tuned initialization lift success to .878 (two seeds, .878 and .822). The step from .717 to .878 is +.161 [\mi.017, +.311], so the initialization may carry part of the gain (Appendix~\ref{app:L1}). This servo-kept policy is the comparator below.
 
-The servo gain raises the question of whether the network reads the number at all. Patching the servo input and the state token together recovers .871 [.834, .914] of the total effect, and the servo input alone recovers .878 while the token alone gives \mi.007. The trained \pifive{} expert does not read the value of the newly added token, and a second seed reproduces this (\mi.002). We test whether data can change that with servo-free routes (Figure~\ref{fig:probe}, Table~\ref{tab:share}). The relabel route changes held-phase demonstration frames to a counterfactual goal offset of 1 to 9 cm, so only the token can supply the shift. The plain route is the same model with no relabel. The crop route adds an image crop of the target. The planner-shift route adds planner demonstrations with shifts of 19 to 38 cm and exists with and without the servo.
+Patching the servo input and the state token together recovers .871 [.834, .914] of the total effect. The servo input alone recovers .878, and the token alone gives \mi.007. The trained expert does not read the value of the newly added token, and a second seed reproduces this (\mi.002). We test servo-free routes (Figure~\ref{fig:probe}, Table~\ref{tab:share}). The relabel route changes held-phase demonstration frames to a counterfactual goal offset of 1 to 9 cm, so only the token can supply the shift. The plain route has no relabel. The crop route adds an image crop of the target. The planner-shift route adds planner demonstrations with shifts of 19 to 38 cm.
 
-With no data dose the share is zero. The relabel raises it by +.272 [+.238, +.312] over the plain route, and the crop adds nothing detectable (+.030 [\mi.034, +.089]). With the servo kept, even planner shifts of 19 to 38 cm leave the share at the reference value. No route reaches the .70 bar. On held-out pairings the best servo-free route (relabel, .778) trails the servo-kept policy by \mi.100 [\mi.261, +.050], and a new held-out set agrees (\mi.086 [\mi.244, +.056]). On 131 observations where only the token names the target, the servo-free routes follow it (.771 [.605, .887] and .662 [.542, .783]) and the servo-kept networks follow it on no frame (Appendix~\ref{app:L4}). The layer can be learned when the data force it, and otherwise the servo carries the where. CRAFT updates the VLM too and reaches new pairings in-network. We conclude only that a distributed policy separates the function when its training demands it.
+With no data dose the share is zero. The relabel raises it by +.272 [+.238, +.312] over the plain route. No route reaches the .70 bar, and the best servo-free route (relabel, .778) sits \mi.100 [\mi.261, +.050] from the servo-kept policy on development states with one seed. A new held-out set gives \mi.086 [\mi.244, +.056]. Both intervals cross zero. On oracle frames where only the token names the target, two routes follow it (relabel and planner-shift: .662 [.542, .783] and .771 [.605, .887]) and the servo-kept networks follow it at a share near zero (Appendix~\ref{app:L4}). The state projection can learn the token when the data force it, and otherwise the servo carries the where. CRAFT updates the VLM too and reaches new pairings in-network, so separation depends on the recipe.
 
-\subsection{Separating the function restores composition}
+\subsection{A separate owner helps and depends on the servo}
 \label{sec:functions}
 \label{sec:modules}
 
-If a failure is a missing function, a module that owns the function should repair the failure, and removing the module should return it. We give an explicit where-module (W5) sole ownership of the target-directed motion of the servo-kept policy at serving time and train nothing. It aims at the release point that the demonstrations show for the target's class and hands the last 3 cm back to the expert (Appendix~\ref{app:L5}). It reaches .892, .931 and .894 on three held-out sets, within a few points of ReGuide (.914, .883, .917; non-inferiority not shown; Appendix~\ref{app:M4}). Removing the servo lowers held-out success by .678 [.492, .864]. The same checkpoint falls \mi.503 [\mi.806, \mi.217] below a network trained without a servo and collapses on trained tasks (.272 against .956), so the retrained expert depends on the module.
+We give an explicit where-module sole ownership of the target-directed motion of the servo-kept policy at serving time and train nothing. It aims at the release point that the demonstrations show for the target's class and hands the last 3 cm back to the expert (Appendix~\ref{app:L5}). It reaches .892, .931 and .894 on three held-out sets (one seed), within a few points of ReGuide (.914, .883, .917; Appendix~\ref{app:M4}). Over the servo-kept policy it adds only +.017 and +.037 on the two sets that compare them, with intervals that include zero, so most of the gain comes from the servo. A learned policy on top of a fixed controller follows residual policy learning \citep{silver2018residual,johannink2019residual}. Removing the servo is a dependence test. The same checkpoint falls .503 [.217, .806] below a network trained without a servo and collapses on trained tasks (.272 against .956).
 
-Two further modules own the other functions (Figure~\ref{fig:arch}). The resolver turns a relational instruction into one entity. The pose memory keeps the last estimate of an entity that a cover hides. Removing the resolver restores F7 (\mi.483, \mi.504 and \mi.408 on three sets). Removing the memory restores F6 (\mi.217, \mi.400 and \mi.367), and neither removal moves the other cell (Appendix~\ref{app:C}). The resolver's cross terms hold by construction because it never engages on the other cells. The memory result is a location-memory result in the retrained models and says nothing about memory in frozen \pifive{} (Appendix~\ref{app:L2}).
+Two further modules own the other functions (Figure~\ref{fig:arch}). The resolver turns a relational instruction into one entity, and the pose memory keeps the last estimate of an entity that a cover hides. Removing the resolver lowers success on F7 cells by .483, .504 and .408 on three sets, and removing the memory lowers F6 success by .217, .400 and .367 (Appendix~\ref{app:C}). These removals verify that the modules work as built. Both cross terms stay within the equivalence bound, and the memory's cross term on held-out set 1 is \mi.054 [\mi.100, \mi.012]. The resolver's cross terms hold by construction, and the memory result concerns a location memory in the retrained models (Appendix~\ref{app:L2}).
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{fig_arch.pdf}
-\caption{A separable decomposition built on frozen \pifive. Left: standard \pifive{} (VLM prefix of 18 layers feeding an 18-layer flow-matching action expert that outputs a 50-step chunk, 5 steps executed per query; the state input is dashed because the served model does not read it). Red tags mark the function each failure lacks. Right: the same frozen network with the resolver R, the pose memory M, the role channel (dotted: on \pifive{} this new pathway stays unread, share \mi.007) and the where-module (servo and closed-gripper command). Removing R returns F7 and removing M returns F6. The tags mark what each module repairs in the system we built and say nothing about where failures sit inside a VLA.}
+\caption{A modular decomposition served on the servo-kept \pifive{} checkpoint (frozen VLM, retrained expert). Left: standard \pifive{} (VLM prefix of 18 layers feeding an 18-layer flow-matching action expert that outputs a 50-step chunk, 5 steps executed per query; the state input is dashed because the served model ignores it). Red tags mark the module that repairs each failure in our system. Right: the checkpoint served with the resolver R, the pose memory M, the role channel (dotted: this new pathway stays unread, share \mi.007) and the where-module (servo and closed-gripper command). Removing R returns F7 and removing M returns F6.}
 \label{fig:arch}
 \end{figure*}
 
-On \pizero{}, a servo-distilled where-head lies outside the network. The head is an MLP trained on the clipped servo law and aimed at a release point learned from the demonstrations. On a seventh held-out set with four seeds it scores .674, against .483 for the servo-off network and .710 for the servo-kept policy. The gain over the servo-off network is +.191 [+.107, +.267] (Holm-adjusted $p$ .001), positive on every seed. The head sits \mi.036 [\mi.103, +.028] below the servo-kept policy. Single-seed reads on a sixth set (+.094) and on \pifive{} (+.089) did not reach significance. Because the head inherits the servo's form, separation and form stay confounded (Appendices~\ref{app:M3} and~\ref{app:M6}).
+On \pizero{}, a where-head lies outside the network. The head is an MLP distilled from the clipped servo law and aimed at a release point learned from the demonstrations. On a seventh held-out set with four seeds it scores .674, against .483 for the servo-off network and .710 for the servo-kept policy. The gain over the servo-off network is +.191 [+.107, +.267] (adjusted $p$ .001 over its two registered primaries), positive on every seed, with tasks fixed. The head sits \mi.036 [\mi.103, +.028] below the servo-kept policy. Single-seed reads on a sixth set (+.094) and on \pifive{} (+.089) did not reach significance. Because the head inherits the servo's form, separation and form stay confounded (Appendices~\ref{app:M3} and~\ref{app:M6}).
 
 \subsection{The winning cue follows a majority rule}
 \label{sec:cuelaw}
 
-In scene 2, none of the 720 episodes on the two held-out pairings succeeds for \pifive, \pizero{} and GR00T (the last below its testability floor). A pre-registered test on new layouts confirms a majority rule on \pifive. The place goes to the plate that two of three cues back (nearer, more salient, trained) on .912 [.883, .942] of 445 placements in which the cues disagree. The views that repair scene 1 give .000 here. In scene 2 the cue is position, and the grasp needs it, so painting it out removes required information. An input edit helps only when the cue is not needed. A partner-count law of \citet{wang2607} did not reproduce on two frozen VLAs (Appendix~\ref{app:L0}).
+In scene 2, none of the 720 episodes on the two held-out pairings succeeds for \pifive, \pizero{} and GR00T (the last below its testability floor, the trained-task success of .70). A pre-registered test on new layouts confirms a majority rule on \pifive. The place goes to the plate that two of three cues back (nearer, more salient, trained) on .912 [.883, .942] of 445 placements in which the cues disagree. The views that repair scene 1 give .000 here. We conjecture that painting out the position cue removes information that the grasp needs. A partner-count pattern of \citet{wang2607} did not reproduce on two frozen VLAs (Appendix~\ref{app:I}).
 
 \subsection{Evidence at a glance}
 \label{sec:matrix}
 
-Table~\ref{tab:evidence} lists the evidence chain. The repair matrix, with every cell and the removal results, sits in Appendix~\ref{app:matrix}. Every repair that reached .80 on held-out pairings with an interval that excludes zero places an explicit component outside the trained weights (an input edit, ReGuide, a resolver, a pose memory or a servo). Under our recipe no training-only repair reached that level.
+Table~\ref{tab:evidence} lists the evidence chain, and Appendix~\ref{app:matrix} holds the full repair matrix. No training-only route was significantly worse than the servo-kept policy on held-out sets, and none matched it at the point estimate. The repairs that matched ReGuide place an explicit component outside the trained weights.
 
 \begin{table*}[t]
-\caption{The evidence chain. Each row gives a step of the argument, the test and the result with 95\% intervals. Scene 1 unless stated. Success is on held-out pairings.}
+\caption{The evidence chain under one recipe (frozen VLM, 6k-step action-expert fine-tune). Each row gives a step, the test and one headline result with its 95\% interval. Scene 1 unless stated. Success is on held-out pairings. ``Dev'' marks development states.}
 \label{tab:evidence}
 \centering
 \footnotesize
 \setlength{\tabcolsep}{2pt}
-\begin{tabular}{@{}P{1.35in}P{2.25in}P{3.0in}@{}}
+\begin{tabular}{@{}P{1.4in}P{2.25in}P{2.95in}@{}}
 \toprule
 step & test & result \\
 \midrule
-failures are distinct and recurrent & excess failure E over known partners, five VLAs & five failures; E from +.225 to +.833 (Table~\ref{tab:atlas}) \\
-a cue routes each & edit only the cue & F1 .450 to .817; F1m .625 to .812; F2 +.183 [+.021, +.412]; F6 control .967 \\
+failures are distinct and recurrent & excess failure E over known partners, five frozen VLAs & five failures; E from +.225 to +.833 (Table~\ref{tab:criteria}) \\
+a cue routes each & edit only the cue & F1 .450 to .817 (dev); F1m .625 to .812 (dev); F2 +.183 [+.021, +.412] \\
 the input holds the answer & reference planner on the same states & .894 on held-out pairings \\
-the network reads the target and fails & where-share and success on \pizero & share .542 [.478, .609]; \mi.256 [\mi.386, \mi.128] on development states; \mi.222, \mi.208, \mi.227 on three new sets \\
-the effect is distributed & activation patching on \pifive & largest write .189 [.167, .209]; read cliff at expert layer 14 \\
-training alone does not separate it & matched-data ladder; dose-by-servo grid; four-seed \pizero & new pathway unread (share \mi.001 to \mi.007) unless data force it; best servo-free route \mi.100 [\mi.261, +.050]; separate head +.191 [+.107, +.267] \\
-separation restores composition & where-module, resolver and memory removal & remove servo +.678 [.492, .864]; resolver removal \mi.483, \mi.504, \mi.408; memory removal \mi.217, \mi.400, \mi.367 \\
+a network reads the target and misses the servo's success & where-share and success on retrained \pizero & share .542 [.478, .609] (dev, one seed); \mi.256 [\mi.386, \mi.128] (dev); \mi.227 [\mi.287, \mi.164] on four seeds \\
+the read site is narrow & activation patching on \pifive & participation ratio .155 against .2; read cliff at expert layer 14 \\
+training alone did not separate it & matched-data ladder; dose-by-servo grid & new pathway unread (share \mi.001 to \mi.007) without a data dose; best servo-free route \mi.100 [\mi.261, +.050] \\
+a separate head helps & servo-distilled head on \pizero & +.191 [+.107, +.267] over four seeds; form confounded \\
+the owner depends on the servo & servo removal on the where-module & .503 below a network trained without a servo; trained tasks .272 \\
 the winning cue is predictable & pre-registered majority rule, scene 2 & .912 [.883, .942] of 445 placements \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
 %=====================================================================
-\section{Across benchmarks}
-\label{sec:xb}
-
-In this section, we describe the audit that extends the atlas beyond LIBERO. We evaluate released checkpoints frozen on MESA, BiMESA, RoboCasa365 and RoboTwin 2.0. We define held-out cells from co-occurrence in each checkpoint's own released training data, so a held-out pairing never appears in training. For every cell we compute E over known partners, classify the failure by its signature and test whether the receptacle that wins is the nearer one or the object's trained partner. Registered predictions fix the expected outcomes before any rollout.
-
-\pending{cross-benchmark results: excess failure E per benchmark, failure-class shares, and the cue test of the winning receptacle.}
-
-%=====================================================================
 \section{Limitations}
 \label{sec:limits}
 
-The fixes need privileged inputs. The entity estimator and ReGuide's runs use rendered depth, scene-2 role views use simulator masks, and the scene-2 where channel has an error of zero by construction. Our \pizero{} arms overwrite state dimensions 0 to 3 with the token (Appendix~\ref{app:K6}). Our ReGuide is a reimplementation, and we ran no arms on the CRAFT, ACT-VLA or AC-VLA splits. Every trained policy has one seed except the servo-kept \pifive{} policy (two) and the three \pizero{} arms of the seventh set (four). The \pifive{} seed gaps (.056 on held-out pairings, .081 on trained tasks) show that differences of that size between single-seed policies fall within seed noise. The atlas runs mostly on development states, and only F1 and F2 replicate on held-out states. The recipe freezes the VLM and trains the action expert for 6k steps on LIBERO, and a longer or unfrozen schedule lies outside it. An explicit owner also adds information that an RGB-only VLA lacks.
+The fixes use privileged inputs. The entity estimator and ReGuide's runs use rendered depth, scene-2 role views use simulator masks, and the scene-2 where channel has an error of zero by construction. Our \pizero{} arms overwrite state dimensions 0 to 3 with the token (Appendix~\ref{app:K6}). Our ReGuide is a reimplementation, and the CRAFT, ACT-VLA and AC-VLA splits remain unrun. Every trained policy has one seed except the servo-kept \pifive{} policy (two) and the three \pizero{} arms of the seventh set (four). The \pifive{} seed gaps (.056 on held-out pairings, .081 on trained tasks) show that differences of that size between single-seed policies fall within seed noise. The atlas runs mostly on development states, and only F1 and F2 replicate on held-out states. The recipe freezes the VLM and trains the action expert for 6k steps on LIBERO, and a longer or unfrozen schedule lies outside it. An explicit owner also adds information that an RGB-only VLA lacks. The cross-benchmark audit of Appendix~\ref{app:xb} has no results yet.
 
 %=====================================================================
 \section{Conclusion}
 \label{sec:conclusion}
 
-VLAs fail new pairings of known parts in five identifiable ways, and in each a cue that fixed the answer during training decides the outcome. The input holds the correct answer, a network such as \pizero{} reads it, and the policy still follows the cue. A network that keeps the where, the which and the when in shared weights has no reason to separate them while the trained tasks never demand it. Under our recipe, separating the function restores composition and removing the separate part returns the failure. We read this as a property of distributed policies under behavior cloning, and the cross-benchmark audit tests how far it extends.
+Frozen VLAs fail new pairings of known parts in five identifiable ways, and a cue that fixed the answer on every trained pairing routes the outcome. The input holds the answer. Under one recipe, training on the same data did not separate the functions a new pairing needs, and an explicit component did. A retrained \pizero{} that reads an exact target still fails by lost or far objects, which marks a precision and control gap. CRAFT shows that a recipe that also updates the VLM can separate the functions. The failures therefore point at a missing inductive bias in distributed policies, and separation is left to the data and the recipe. The architecture itself is not shown to be unable to separate.
 
-%=====================================================================
 \section*{Impact Statement}
 
 This paper presents work whose goal is to advance the field of Machine Learning. Robot policies that fail on new combinations of instructions, objects and targets can act in ways that a user did not intend, such as carrying an object to the wrong place, and such failures matter for the safety of robots that work near people. Our atlas helps practitioners locate and test for these failures before deployment, and our repairs depend on privileged perception that a deployed system may lack. A policy that passes our tests in simulation is not certified safe on a real robot. We see no further societal consequences that we must highlight here.

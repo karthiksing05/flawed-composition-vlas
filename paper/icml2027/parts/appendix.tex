@@ -71,12 +71,6 @@ The main text summarizes this matrix in Table~\ref{tab:evidence}. Table~\ref{tab
 \section{The failure atlas in detail}
 \label{app:B}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\textwidth]{fig_gallery.pdf}
-\caption{The failures in frames, scene 1: start, grasp and release of the failing arm (FAIL), release of the comparator on the same trial (OK), and the cue schematic. Registered rates: F1 E +.450 [.28, .61]; F1m N4+N6 .625 against .812 with the bottle painted as its box; F2 grasp excess +.650 [.39, .88] on \pizero{} and +.833 [.67, .96] on SmolVLA; F7 .40 (SP) and .20 (NG) for \pifive{} against 1.00 and .775 with the resolver; F6 cost of covering .38 [.28, .48]. Development-state episodes chosen by outcome (Appendix~\ref{app:A}); scene 2 is in Figure~\ref{fig:A3}.}
-\label{fig:gallery}
-\end{figure}
 
 \begin{table}[h]
 \caption{Measured break by failure and model. E is the excess failure over known partners.}
@@ -99,12 +93,6 @@ New layout & NEITHER & NEITHER & NEITHER & NEITHER & NEITHER \\
 \end{tabularx}
 \end{table}
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\textwidth]{fig_atlas.pdf}
-\caption{The measured break of each failure on the five frozen VLAs (a blank row means no read): excess failure E over known partners with 95\% intervals (F1, F2; F1 scene 1 filled, scene 2 open), share of grasped N4 and N6 episodes that start the high carry (F1m), share of states where the relational choice equals the ambiguous choice (F7), and cost of covering the plate, d \mi{} b (F6; \pizero{} not testable). Frozen \pifive{} is grey. Numbers are those of Table~\ref{tab:B1}.}
-\label{fig:atlas}
-\end{figure}
 
 \textbf{F1.} Trained tasks run at .98--1.00 on \pifive{} and GR00T in scene 1. SmolVLA fails inside the chunk (within-chunk E +.862 [.73, .96]). The four cross-chunk verdicts replicate from development to held-out states. In scene 2 every model scores 0 of 720 on the two held-out pairings while \pifive{} scores .99 and \pizero{} .81 on the trained halves; the swapped two-step task scores 0 of 180 and ends in the trained arrangement on .83--.98. Chunk lengths of 2 and 10 change \pifive{} by \mi.050 [\mi.250, +.150] and \mi.042 [\mi.200, +.100] and GR00T by \mi.008 [\mi.117, +.100] and +.083 [\mi.025, +.233]. The scene-2 cue series on \pifive: with the mugs' start positions swapped, 287 of 287 placements go to the start-side plate; \pizero{} gives .993 of 145; with the plates moved, 0 of 116 and 0 of 125 disagreeing placements go to the start-side plate; with the nearer plate the less salient one, 158 of 158 placements go to the small nearer plate when it is the trained one, and .859 of 149 to the large far plate when that is the trained one. Majority rule: trained plate outvoted 153 of 153, salient plate .974 of 151, nearer plate .752 [.660, .843] of 141; earlier layouts replicate at .970 of 427. The planner meets C1 on three layouts (.825--.838) and misses it on three (.725--.788). Fixes: the front end tvpb lifts \pifive{} from .454 to .938 with no trained-task cost. The hand-over to a parts policy lifts GR00T from .17 to .84 and \pifive{} from .50 to .85 [+.017, +.675] (NOT SHOWN for \pifive). In scene 2 a reimplemented ReGuide lifts \pifive{} to .708 [.650, .775] on N1+N2 and \pizero{} to .700. The majority rule holds on \pifive{} only; \pizero's labels are unresolved on two layouts, and GR00T matches nearer-plate routing below its floor. \citet{grant2603} hold the attention-path probe.
 
@@ -1012,3 +1000,10 @@ Mean success on N is .674 for H*, .483 for A0 and .710 for sL; on K .889, .908 a
 \textbf{Reading.} Across four seeds a learned separate owner beats the same network learning the same token from the same data, on every seed, and lands within about .04 of the fitted-form servo (non-inferiority not shown). The earlier single-seed read (+.094) was underpowered, and its seed-42 pair is the smallest of the four. This confirms the separate-owner contrast across seeds and states; it does not settle separation versus form, because H* is trained on the clipped servo law and shares its form. On \pifive{} the head H stays not shown and single-seed.
 
 \textbf{Text moved from Section~\ref{sec:pi0}.} \textbf{The servo-off arm fails to bring the object to the read target.} A classifier fixed before it ran sorts each failure from the logged queries (gate: 60 of 60 classes agree). Most of the servo's gain is in failures where the held object ends 10 cm or more from the target and not at a known partner's target (+.194 [+.039, +.386] on development states, +.167 [+.028, +.353] on the new held-out set); near misses under 10 cm give +.025 [\mi.111, +.142] and the known-partner target +.014. The servo-off arm therefore fails to bring the object to the target it reads (Appendix~\ref{app:M}).
+
+\section{Cross-benchmark audit protocol}
+\label{app:xb}
+
+This section describes the audit that extends the atlas beyond LIBERO. Results are pending and the body makes no claim from them. The audit evaluates released checkpoints frozen on MESA, BiMESA, RoboCasa365 and RoboTwin 2.0. It defines held-out cells from co-occurrence in each checkpoint's own released training data, so a held-out pairing never appears in training. For every cell it computes E over known partners, classifies the failure by its signature and tests whether the receptacle that wins is the nearer one or the object's trained partner. Registered predictions fix the expected outcomes before any rollout.
+
+\pending{cross-benchmark results: excess failure E per benchmark, failure-class shares, and the cue test of the winning receptacle.}
