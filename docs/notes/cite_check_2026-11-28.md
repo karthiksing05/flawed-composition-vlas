@@ -86,3 +86,20 @@ Also: schmalz2026 matches the NeurIPS page (hedged "favour"); the sentence says 
 - LIBERO https://papers.nips.cc/paper_files/paper/2023/hash/8c3c666820ea055a77726d66fc7d447f-Abstract-Datasets_and_Benchmarks.html ; pi0 https://roboticsproceedings.org/rss21/p010.html ; pi0.5 https://proceedings.mlr.press/v305/black25a.html
 - GR00T N1 https://arxiv.org/abs/2503.14734 ; X-VLA https://proceedings.iclr.cc/paper_files/paper/2026/hash/630d293833e09e1ecd892a898a20b074-Abstract-Conference.html ; SmolVLA https://arxiv.org/abs/2506.01844
 - de Haan https://papers.nips.cc/paper/9343-causal-confusion-in-imitation-learning ; Geirhos https://doi.org/10.1038/s42256-020-00257-z ; Wen https://proceedings.neurips.cc/paper/2020/hash/1b113258af3968aaf3969ca67e744ff8-Abstract.html
+
+## Six UNVERIFIED-CITE entries (checked 2026-12-01)
+
+Checked against PMLR pages, arXiv abstract pages and a NeurIPS search result. Fixes are in `paper/icml2027/refs_extra.bib`, keys unchanged, markers removed.
+
+- cliport2109: year 2021 -> 2022 and PMLR v164, pp. 894-906 (CoRL 2021 proceedings, 5th CoRL). Title and authors were correct.
+- transporter2010: PMLR v155, pp. 726-747, year 2021 (2020 CoRL proceedings). Authors and title were correct.
+- vima2210: title is "VIMA: Robot Manipulation with Multimodal Prompts" (the arXiv v1 title had "General"). ICML 2023, PMLR v202, pp. 14975-15022. Authors were correct.
+- bahdanau2019: title, authors and ICLR 2019 were correct. No change apart from removing the marker.
+- nmn2016: title, authors and CVPR 2016 were correct. Added pp. 39-48 from memory (the CVF page returned 403). Treat the pages as unconfirmed.
+- oreo2021: title, authors and NeurIPS 2021 were correct. Added volume 34 and arXiv 2110.14118. Proceedings pages were not confirmed, so none are given.
+
+main.tex sentence checks (main.tex not edited):
+1. Line 84, CLIPort and Transporter Networks "give the architecture separate pathways for what and where". This is accurate for CLIPort (semantic and spatial streams). Transporter has attention and transport modules, not a what/where split. Suggested rewrite: "CLIPort \citep{cliport2109} gives the architecture separate semantic and spatial pathways, and Transporter Networks \citep{transporter2010} predict where to pick and place from spatial feature displacements; these are the closest precedent ..."
+2. Line 84, "Neural module networks \citep{nmn2016} and the study of \citet{bahdanau2019} ask when modular networks generalize systematically and whether training alone finds the modular solution". This holds for bahdanau2019 only. NMN introduces modules assembled per question and does not study systematic generalization. Suggested rewrite: "Neural module networks \citep{nmn2016} compose reusable modules per question, and \citet{bahdanau2019} ask when such modular networks generalize systematically and whether training alone finds the modular solution."
+3. Line 80, "VIMA \citep{vima2210} defines systematic-generalization levels for novel object-target combinations". VIMA's four-level protocol covers placement, combinatorial, novel-object and novel-task generalization, so "novel object-target combinations" is only part of it. Suggested rewrite: "VIMA \citep{vima2210} defines a four-level protocol for systematic generalization, from placement changes to novel tasks."
+4. Line 88, "Object-aware regularization \citep{oreo2021} targets it directly". This matches the source: OREO masks semantic objects to reduce causal confusion. No change.
