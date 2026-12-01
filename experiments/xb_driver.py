@@ -29,7 +29,20 @@ def log(msg):
 
 def gpu_hours():
     t = 0.0
-    for l in sh("sacct -u $USER -S 2026-11-26 -X -n -P -o JobName,ElapsedRaw,AllocTRES").splitlines():
+    r = subprocess.run("sacct -u $USER -S 2026-11-26 -X -n -P -o JobName,ElapsedRaw,AllocTRES", shell=True, capture_output=True, text=True)
+    if r.returncode != 0 or not r.stdout.strip():
+        # Fallback (2026-12-01, accounting DB down), same rule as xb_lib.sh: 90 GPU-h before the 2026-11-26
+        # outage plus each ledgered job from its start to its log's last write, capped at 4 h.  Errs high.
+        t = 90.0
+        now = time.time()
+        for l in (open(XB + "/gpu_ledger.tsv").read().splitlines() if os.path.exists(XB + "/gpu_ledger.tsv") else []):
+            p = l.split()
+            if len(p) >= 3 and p[0] == "start":
+                f = glob.glob(f"/coc/flash10/ksingara3/.claude_tmp/pp/xb_*_{p[2]}.out")
+                e = os.path.getmtime(f[0]) if f else now
+                t += min(max(e - float(p[1]), 0.0), 14400.0) / 3600
+        return t
+    for l in r.stdout.strip().splitlines():
         p = l.split("|")
         if len(p) == 3 and p[0].startswith("xb_") and "gres/gpu" in p[2]:
             n = 1
