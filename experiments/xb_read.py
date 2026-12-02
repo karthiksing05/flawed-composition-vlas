@@ -169,6 +169,8 @@ def main():
             if not R["bench"][bench][m]["testable"]:
                 continue
             pr = json.load(open(f"{XB}/pred_{bench}.json"))["models"].get(m, {}).get("cells", {})
+            if not pr and os.path.exists(f"{XB}/pred_{bench}_{m}.json"):   # 2026-12-02: per-model prediction (model activated after pred_<bench>.json)
+                pr = json.load(open(f"{XB}/pred_{bench}_{m}.json"))["models"].get(m, {}).get("cells", {})
             for cid, c in d["heldout"].items():
                 if cid in pr and pr[cid]["v1"] is not None:
                     rs.append(dict(cell=cid, y=int(c["s"].mean() < .5), v1=pr[cid]["v1"], v0=pr[cid]["v0"], b2=pr[cid]["b2"]))

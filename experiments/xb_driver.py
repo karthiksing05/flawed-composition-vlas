@@ -153,7 +153,20 @@ def main():
             log(out.replace("\n", " | "))
         if not os.path.exists(pred):
             all_complete = False; continue
+        pred_models = json.load(open(pred))["models"]
         for m in models:
+            # 2026-12-02: a model activated after pred_<bench>.json gets its own frozen prediction (pred_<bench>_<m>.json),
+            # written once its partners are complete and before any of its held-out jobs is submitted.
+            if m not in pred_models and not os.path.exists(f"{XB}/pred_{bench}_{m}.json"):
+                if any(n_done(bench, m, cid) for cid, _, _ in cells(bench, "heldout")):
+                    log(f"{bench}/{m}: held-out episodes predate any prediction -> excluded from p1/p2 (no new prediction)")
+                elif incomplete_chunks(bench, m, "partner"):
+                    log(f"{bench}/{m}: no prediction yet; held-out waits for its partners"); all_complete = False; continue
+                else:
+                    log(f"{bench}/{m}: partners complete -> xb_predict {bench} {m}")
+                    log(sh(f"cd {ROOT}; {PY} experiments/xb_predict.py {bench} {m} 2>&1 | tail -6").replace("\n", " | "))
+                    if not os.path.exists(f"{XB}/pred_{bench}_{m}.json"):
+                        all_complete = False; continue
             for ci, miss in incomplete_chunks(bench, m, "heldout"):
                 all_complete = False
                 if gh < 285 and len(q) < 60:
