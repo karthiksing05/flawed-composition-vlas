@@ -1,5 +1,5 @@
-"""XB tables for the paper: read_main.json (+ classes.json if present) -> paper/icml2027/parts/xb_tables.tex.  CPU, stdlib only.
-Usage: python experiments/xb_tex.py [--xb results/bench/xb] [--out paper/icml2027/parts/xb_tables.tex]
+"""XB tables for the paper: read_main_fix1.json (+ classes.json if present) -> paper/icml2027/parts/xb_tables.tex.  CPU, stdlib only.
+Usage: python experiments/xb_tex.py [--xb results/bench/xb] [--read read_main_fix1.json] [--out paper/icml2027/parts/xb_tables.tex]
 Schema read (written by experiments/xb_read.py / xb_classes.py); a missing field prints "--", nothing is invented.
 Needs \\usepackage{booktabs} in the paper preamble.
 """
@@ -20,7 +20,7 @@ def num(x, signed=False, nd=3):
         s = s[1:]
     if x < 0 and float(s) != 0:
         return "$-$" + s
-    return ("+" + s) if signed else s
+    return ("+" + s) if signed and float(s) != 0 else s
 
 
 def ci(c, signed=False):
@@ -42,10 +42,10 @@ def get(d, *ks):
 
 
 def table_models(R):
-    L = [r"\begin{table}[t]", r"\centering", r"\small",
-         r"\caption{Cross-benchmark excess failure $E$ (held-out minus partner failure) with 95\% bootstrap intervals (cells, then episodes; $B=2000$). A model whose partner-cell success is below .30 is UNTESTABLE on that benchmark and $E$ is descriptive only.}",
-         r"\label{tab:xb-models}", r"\begin{tabular}{llcccl}", r"\toprule",
-         r"Benchmark & Model & Partner succ. & Held-out succ. & $E$ [95\% CI] & Status \\", r"\midrule"]
+    L = [r"\begin{table*}[t]", r"\centering", r"\small",
+         r"\caption{Cross-benchmark excess failure $E$ (held-out minus partner failure) with 95\% bootstrap intervals (cells, then episodes; $B=2000$). $p$ is the one-sided bootstrap $p$ for $E>0$ and TOST is the equivalence $p$ for $|E|<.10$. A model whose partner-cell success is below .30 is UNTESTABLE on that benchmark (floor): its $E$ is descriptive only and it is excluded from the registered counts. H/P: numbers of held-out and partner cells. $k_1$ marks a failed reproduction of a published in-distribution number.}",
+         r"\label{tab:xb-models}", r"\setlength{\tabcolsep}{3pt}", r"\begin{tabular}{llccrcccl}", r"\toprule",
+         r"Benchmark & Model & Partner succ. & Held-out succ. & \multicolumn{1}{c}{$E$ [95\% CI]} & $p$ & TOST & H/P & Status \\", r"\midrule"]
     first = True
     for bk, bn in BENCH:
         bd = get(R, "bench", bk)
@@ -56,12 +56,15 @@ def table_models(R):
         first = False
         for i, (mk, r) in enumerate(bd.items()):
             t = r.get("testable")
-            st = NA if t is None else ("testable" if t else "UNTESTABLE")
+            st = NA if t is None else ("testable" if t else r"UNTESTABLE")
             if r.get("k1_flag"):
-                st += r" (k1)"
+                st += r" ($k_1$)"
+            nh, npc = r.get("n_heldout_cells"), r.get("n_partner_cells")
             L.append(" & ".join([bn if i == 0 else "", MODEL.get(mk, esc(mk)), num(r.get("partner_success")), num(r.get("heldout_success")),
-                                 (num(r.get("E"), True) + " " + ci(r.get("E_ci"), True)) if r.get("E") is not None else NA, st]) + r" \\")
-    L += [r"\bottomrule", r"\end{tabular}", r"\end{table}"]
+                                 (num(r.get("E"), True) + " " + ci(r.get("E_ci"), True)) if r.get("E") is not None else NA,
+                                 num(r.get("p_E_gt0")), num(r.get("tost_p")),
+                                 f"{nh}/{npc}" if nh is not None and npc is not None else NA, st]) + r" \\")
+    L += [r"\bottomrule", r"\end{tabular}", r"\end{table*}"]
     return L
 
 
@@ -80,54 +83,56 @@ def outcome(k, c):
 def detail(k, c):
     if k in ("x1", "x2", "x3", "x4"):
         s, n, kn = c.get("satisfied"), c.get("n_testable"), c.get("k_needed")
-        return NA if s is None or n is None or kn is None else f"{len(s)} of {n} testable (need {kn})"
+        return NA if s is None or n is None or kn is None else f"{len(s)} of {n} testable models satisfy (need {kn})"
     if k == "x5":
-        return NA if c.get("rho") is None else f"$\\rho$ = {num(c['rho'], True)} {ci(c.get('ci'), True)}"
+        return NA if c.get("rho") is None else f"$\\rho$ = {num(c['rho'], True)} {ci(c.get('ci'), True)}, $n$ = {c.get('n_rows', NA)}"
     if k == "p1":
-        pb = c.get("per_bench")
-        if not isinstance(pb, dict) or not pb:
-            return NA
-        return "; ".join(f"{dict(BENCH).get(b, esc(b))} $\\Delta$AUC {num(v.get('diff'), True)} {ci(v.get('ci'), True)}" for b, v in pb.items())
+        return "per benchmark below" if c.get("per_bench") else NA
     if k == "p2":
-        return NA if c.get("auc") is None else f"AUC {num(c['auc'])} {ci(c.get('ci'))}"
+        return NA if c.get("auc") is None else f"AUC {num(c['auc'])} {ci(c.get('ci'))}, $n$ = {c.get('n', NA)}"
     return NA
 
 
-TESTS = [("x1", r"MESA: $E>0$ for $\ge$3 of 4 testable models", ".55 SUPPORTED"),
-         ("x2", r"RoboTwin: $|E|<.10$ (TOST) for $\ge$2 of 3 testable models", ".45 EQUIVALENT"),
+# (key, registered claim, prior).  Prior = registered probability of the stated outcome (xb_pred.txt).
+TESTS = [("x1", r"MESA: $E>0$ (CI lower bound $>0$) for $\ge$3 of 4 testable models", ".55 SUPPORTED"),
+         ("x2", r"RoboTwin: $|E|<.10$ for $\ge$2 of 3 testable models (TOST)", ".45 EQUIVALENT"),
          ("x3", r"RoboCasa: $E>0$ for $\ge$2 testable models", ".35 SUPPORTED"),
          ("x4", r"BiMESA: $E>0$ for $\ge$3 of 4 testable models", ".50 SUPPORTED"),
          ("x5", r"Partner-count law: Spearman $\rho<0$, CI below 0", ".50 SUPPORTED"),
-         ("p1", r"Predictor v1 AUC $>$ base rate on $\ge$2 of 3 benchmarks", ".30 SUPPORTED"),
-         ("p2", r"Cue vote v0 AUC lower bound $>.5$, pooled", ".55 SUPPORTED")]
+         ("p1", r"Predictor v1 AUC $>$ base-rate AUC (b2), CI lower bound $>0$, on $\ge$2 of 3 benchmarks", ".30 SUPPORTED"),
+         ("p2", r"Cue vote v0 AUC $>.5$ (CI lower bound $>.5$), pooled", ".55 SUPPORTED")]
 
 
 def table_tests(R):
     C = R.get("contrasts", {}) if isinstance(R.get("contrasts"), dict) else {}
-    L = [r"\begin{table}[t]", r"\centering", r"\small",
-         r"\caption{Registered tests (experiments/prereg/xb\_pred.txt). Holm correction over $\{x1,x2,x3,x5,p1\}$; a test survives when its adjusted one-sided $p<.025$. $x2$ uses the TOST $p$.}",
-         r"\label{tab:xb-tests}", r"\begin{tabular}{llllccl}", r"\toprule",
-         r"Test & Claim & Prior & Outcome & $p$ & Holm $p$ & Detail \\", r"\midrule"]
+    L = [r"\begin{table*}[t]", r"\centering", r"\scriptsize",
+         r"\caption{Registered tests (experiments/prereg/xb\_pred.txt): registered claim and prior against outcome. Holm correction over $\{x1,x2,x3,x5,p1\}$ (one-sided bootstrap $p$; $x2$ uses the TOST $p$; a test survives when its adjusted $p<.025$). p1 rows give per-benchmark AUC of v1 and of the base-rate predictor b2 on held-out cells, and their difference with a bootstrap interval. x1 is UNTESTABLE because only 2 MESA models pass the .30 gate (3 needed).}",
+         r"\label{tab:xb-tests}", r"\setlength{\tabcolsep}{3pt}", r"\begin{tabular}{lP{3.5cm}P{1.6cm}P{2.0cm}cccP{4.0cm}}", r"\toprule",
+         r"Test & Registered claim & Prior & Outcome & $p$ & Holm $p$ & Survives & Detail \\", r"\midrule"]
     for k, claim, prior in TESTS:
         c = C.get(k)
         if not isinstance(c, dict):
-            L.append(f"{k} & {claim} & {prior} & {NA} & {NA} & {NA} & {NA} \\\\")
+            L.append(f"{k} & {claim} & {prior} & {NA} & {NA} & {NA} & {NA} & {NA} \\\\")
             continue
         h = c.get("holm")
-        hp = num(h.get("adj")) + (r"$^{*}$" if h.get("survives") else "") if isinstance(h, dict) and h.get("adj") is not None else NA
+        hp = num(h.get("adj")) if isinstance(h, dict) and h.get("adj") is not None else NA
+        sv = ("yes" if h.get("survives") else "no") if isinstance(h, dict) and h.get("survives") is not None else NA
         p = num(c.get("p")) if k != "p2" else NA
-        L.append(f"{k} & {claim} & {prior} & {outcome(k, c)} & {p} & {hp} & {detail(k, c)} \\\\")
-    L += [r"\bottomrule", r"\multicolumn{7}{l}{\footnotesize $^{*}$ survives Holm at adjusted $p<.025$. $p$ = one-sided bootstrap $p$ (intersection-union: $k$-th smallest model $p$).} \\",
-          r"\end{tabular}", r"\end{table}"]
+        L.append(f"{k} & {claim} & {prior} & {outcome(k, c)} & {p} & {hp} & {sv} & {detail(k, c)} \\\\")
+        if k == "p1" and isinstance(c.get("per_bench"), dict):
+            for b, v in c["per_bench"].items():
+                L.append(r" & \quad " + dict(BENCH).get(b, esc(b)) + r" & & & " + num(v.get("p")) + r" & & & "
+                         + f"AUC v1 {num(v.get('auc_v1'))}, b2 {num(v.get('auc_b2'))}, diff {num(v.get('diff'), True)} {ci(v.get('ci'), True)}, $n$ = {v.get('n', NA)} \\\\")
+    L += [r"\bottomrule", r"\end{tabular}", r"\end{table*}"]
     return L
 
 
 def table_classes(K):
     L = [r"\begin{table*}[t]", r"\centering", r"\scriptsize", r"\setlength{\tabcolsep}{3pt}",
-         r"\caption{Failure-class shares, held-out vs partner cells (episodes pooled within cell type). S success; G object never lifted; W released on a non-instructed receptacle; O released on no receptacle; H still held at the end; X other.}",
-         r"\label{tab:xb-classes}", r"\begin{tabular}{ll" + "c" * 6 + "c" * 6 + "}", r"\toprule",
-         r" & & \multicolumn{6}{c}{Held-out} & \multicolumn{6}{c}{Partner} \\", r"\cmidrule(lr){3-8}\cmidrule(lr){9-14}",
-         "Benchmark & Model & " + " & ".join(CLASSES) + " & " + " & ".join(CLASSES) + r" \\", r"\midrule"]
+         r"\caption{Failure-class shares, held-out vs partner cells (episodes pooled within cell type). S success; G object never lifted; W released on a non-instructed receptacle; O released on no receptacle; H still held at the end; X other. The last two columns give the held-out minus partner difference in G and W share (descriptive; no test).}",
+         r"\label{tab:xb-classes}", r"\begin{tabular}{ll" + "c" * 6 + "c" * 6 + "rr}", r"\toprule",
+         r" & & \multicolumn{6}{c}{Held-out} & \multicolumn{6}{c}{Partner} & \multicolumn{2}{c}{Held-out $-$ partner} \\", r"\cmidrule(lr){3-8}\cmidrule(lr){9-14}\cmidrule(lr){15-16}",
+         "Benchmark & Model & " + " & ".join(CLASSES) + " & " + " & ".join(CLASSES) + r" & G & W \\", r"\midrule"]
     seen = set(); first = True
     for bk, bn in BENCH:
         keys = [k for k in K if k.split("/", 1)[0] == bk]
@@ -138,12 +143,15 @@ def table_classes(K):
         first = False
         for i, k in enumerate(keys):
             mk = k.split("/", 1)[1] if "/" in k else k
-            row = []
+            row = []; sh2 = {}
             for ct in ("heldout", "partner"):
                 sh = get(K[k], ct, "shares")
                 n = sum(get(K[k], ct, "counts").values()) if isinstance(get(K[k], ct, "counts"), dict) else 0
+                sh2[ct] = sh if isinstance(sh, dict) and n > 0 else None
                 for c in CLASSES:
-                    row.append(num(sh.get(c, 0.0)) if isinstance(sh, dict) and n > 0 else NA)
+                    row.append(num(sh.get(c, 0.0)) if sh2[ct] is not None else NA)
+            for c in ("G", "W"):
+                row.append(num(sh2["heldout"].get(c, 0.0) - sh2["partner"].get(c, 0.0), True) if sh2["heldout"] is not None and sh2["partner"] is not None else NA)
             L.append(" & ".join([bn if i == 0 else "", MODEL.get(mk, esc(mk))] + row) + r" \\")
             seen.add(k)
     for k in K:
@@ -156,13 +164,14 @@ def table_classes(K):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--xb", default=ROOT + "/results/bench/xb")
+    ap.add_argument("--read", default="read_main_fix1.json", help="read file inside --xb (read_main.json had a p1 base-rate sign bug)")
     ap.add_argument("--out", default=ROOT + "/paper/icml2027/parts/xb_tables.tex")
     a = ap.parse_args()
-    R = json.load(open(os.path.join(a.xb, "read_main.json"), encoding="utf-8"))
+    R = json.load(open(os.path.join(a.xb, a.read), encoding="utf-8"))
     cp = os.path.join(a.xb, "classes.json")
     K = json.load(open(cp, encoding="utf-8")) if os.path.exists(cp) else None
-    out = ["% Generated by experiments/xb_tex.py from read_main.json" + (" + classes.json" if K else " (no classes.json)") + "; do not edit.",
-           "% Requires \\usepackage{booktabs}."]
+    out = ["% Generated by experiments/xb_tex.py from " + a.read + (" + classes.json" if K else " (no classes.json)") + "; do not edit.",
+           "% Requires \\usepackage{booktabs,array} and \\newcolumntype{P}[1]{>{\\raggedright\\arraybackslash}p{#1}} (both in main.tex preamble)."]
     if R.get("prereg_sha256"):
         out.append("% prereg sha256 " + R["prereg_sha256"])
     out += [""] + table_models(R) + [""] + table_tests(R)

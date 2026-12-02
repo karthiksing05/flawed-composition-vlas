@@ -27,7 +27,8 @@ for i, (k, p) in enumerate(sorted(names.items(), key=lambda t: t[1])):
     C[k]["holm"] = dict(p=p, adj=min(1, p * (5 - i)), survives=p * (5 - i) < .025)
 del C["x4"]["supported"]    # exercise missing-field branch
 R["contrasts"] = C; R["prereg_sha256"] = "0" * 64
-json.dump(R, open(out + "/read_main.json", "w"), indent=1)
+for nm in ("read_main.json", "read_main_fix1.json"):
+    json.dump(R, open(out + "/" + nm, "w"), indent=1)
 K = {}
 for b, ms in BM.items():
     for m in ms:
