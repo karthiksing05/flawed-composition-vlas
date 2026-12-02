@@ -14,6 +14,9 @@ ROOT = "/coc/flash10/ksingara3/flawed-composition-vlas"
 XB = ROOT + "/results/bench/xb"
 B = 2000
 BENCH_MODELS = {"mesa": ["pi0", "pi05", "pi0fast", "groot"], "bimesa": ["pi0", "pi05", "pi0fast", "groot"], "robocasa": ["pi0", "pi05", "groot15", "xvla"], "robotwin": ["xvla", "pi05", "smolvla"]}
+# 2026-12-02: models excluded for budget/infrastructure (results/bench/xb/excluded_models.json; reason logged there and in docs/notes/xb_status.md)
+_EXC = json.load(open("/coc/flash10/ksingara3/flawed-composition-vlas/results/bench/xb/excluded_models.json")) if os.path.exists("/coc/flash10/ksingara3/flawed-composition-vlas/results/bench/xb/excluded_models.json") else {}
+BENCH_MODELS = {b: [m for m in ms if m not in _EXC.get(b, [])] for b, ms in BENCH_MODELS.items()}
 PUBLISHED_ID = {("mesa", "pi05"): .628, ("mesa", "groot"): .250}      # MESA paper Table 2 (MESA-ID), model cards; others not fetched -> k1 not evaluated
 
 

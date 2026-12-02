@@ -74,9 +74,12 @@ def main():
     assert not os.path.exists(out), "never overwrite"
     cells = {b: json.load(open(f"{XB}/cells_{b}.json")) for b in ("mesa", "bimesa")}
     res = {}
+    _EXC = json.load(open(f"{XB}/excluded_models.json")) if os.path.exists(f"{XB}/excluded_models.json") else {}
     for bench in ("mesa", "bimesa", "robocasa", "robotwin"):
         for mdir in sorted(glob.glob(f"{XB}/roll/{bench}/*")):
             m = os.path.basename(mdir); cnt = {"heldout": {}, "partner": {}}
+            if m in _EXC.get(bench, []):                                     # 2026-12-02: excluded for budget (excluded_models.json)
+                continue
             for jf in glob.glob(f"{mdir}/**/ep*.json", recursive=True):
                 ep = json.load(open(jf)); nz = jf[:-5] + ".npz"
                 if not os.path.exists(nz):

@@ -19,6 +19,9 @@ FD = ROOT + "/results/flawed/fp_dev"
 AUD = ROOT + "/results/bench"
 DOCS = "/coc/flash10/ksingara3/robot/bench/mesa/mesa-env/docs/mesa_bench/"
 MODELS = {"mesa": ["pi0", "pi05", "pi0fast", "groot"], "bimesa": ["pi0", "pi05", "pi0fast", "groot"], "robocasa": ["pi0", "pi05", "groot15", "xvla"], "robotwin": ["xvla", "pi05", "smolvla"]}
+# 2026-12-02: models excluded for budget/infrastructure (results/bench/xb/excluded_models.json; reason logged there and in docs/notes/xb_status.md)
+_EXC = json.load(open("/coc/flash10/ksingara3/flawed-composition-vlas/results/bench/xb/excluded_models.json")) if os.path.exists("/coc/flash10/ksingara3/flawed-composition-vlas/results/bench/xb/excluded_models.json") else {}
+MODELS = {b: [m for m in ms if m not in _EXC.get(b, [])] for b, ms in MODELS.items()}
 RKEYS = ["tray", "plate", "bowl", "basket", "pan", "cutting_board", "pot", "baking", "drainer", "box", "cabinet", "microwave", "sink", "stove", "oven", "drawer", "fridge", "blender", "toaster", "dishwasher"]
 FEATS = None
 
