@@ -1,4 +1,4 @@
-# PLAN_GRASP — a grasp-targeted architectural repair (DRAFT, not approved, nothing run)
+# PLAN_GRASP — DISCONTINUED 2026-12-02 (project stopped; see docs/STATUS_UNFINISHED.md). Original draft below, never run.
 
 Written 2026-12-02 after the XB audit and the exploratory deep analyses (docs/notes/xb_deep_mesa.md, xb_deep_rcrt.md).
 
