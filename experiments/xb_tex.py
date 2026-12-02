@@ -106,7 +106,7 @@ TESTS = [("x1", r"MESA: $E>0$ (CI lower bound $>0$) for $\ge$3 of 4 testable mod
 def table_tests(R):
     C = R.get("contrasts", {}) if isinstance(R.get("contrasts"), dict) else {}
     L = [r"\begin{table*}[t]", r"\centering", r"\scriptsize",
-         r"\caption{Registered tests: registered claim and prior against outcome. Holm correction over $\{x1,x2,x3,x5,p1\}$ (one-sided bootstrap $p$; $x2$ uses the TOST $p$; a test survives when its adjusted $p<.025$). p1 rows give per-benchmark AUC of v1 and of the base-rate predictor b2 on held-out cells, and their difference with a bootstrap interval. x1 is UNTESTABLE because only 2 MESA models pass the .30 gate (3 needed).}",
+         r"\caption{Registered tests: registered claim and prior against outcome. Holm correction over $\{x1,x2,x3,x5,p1\}$ (one-sided bootstrap $p$; $x2$ uses the TOST $p$; a test survives when its adjusted $p<.025$). p1 rows give per-benchmark AUC of v1 and of the base-rate predictor b2 on held-out cells, and the bootstrap mean of their difference with its 95\% interval. x1 is UNTESTABLE because only 2 MESA models pass the .30 gate (3 needed).}",
          r"\label{tab:xb-tests}", r"\setlength{\tabcolsep}{3pt}", r"\begin{tabular}{lP{3.5cm}P{1.6cm}P{2.0cm}cccP{4.0cm}}", r"\toprule",
          r"Test & Registered claim & Prior & Outcome & $p$ & Holm $p$ & Survives & Detail \\", r"\midrule"]
     for k, claim, prior in TESTS:
@@ -164,7 +164,7 @@ def table_classes(K):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--xb", default=ROOT + "/results/bench/xb")
-    ap.add_argument("--read", default="read_main_fix1.json", help="read file inside --xb (read_main.json had a p1 base-rate sign bug)")
+    ap.add_argument("--read", default="read_main_fix2.json", help="read file inside --xb (read_main.json: p1 base-rate sign bug; fix1: p2 omitted BiMESA)")
     ap.add_argument("--out", default=ROOT + "/paper/icml2027/parts/xb_tables.tex")
     a = ap.parse_args()
     R = json.load(open(os.path.join(a.xb, a.read), encoding="utf-8"))

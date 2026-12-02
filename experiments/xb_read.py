@@ -176,11 +176,11 @@ def main():
                     rs.append(dict(cell=cid, y=int(c["s"].mean() < .5), v1=pr[cid]["v1"], v0=pr[cid]["v0"], b2=pr[cid]["b2"]))
         return rs
     p1_b, p2_rows = {}, []
-    for bench in ("mesa", "robocasa", "robotwin"):
+    for bench in ("mesa", "bimesa", "robocasa", "robotwin"):   # fix2 (2026-12-02): p2 is registered "pooled over all benchmarks", so bimesa joins p2; p1 stays on xbM, xbC, xbT
         if not os.path.exists(f"{XB}/pred_{bench}.json"):
             continue
         rs = auc_rows(bench); p2_rows += [dict(r, bench=bench) for r in rs]
-        if len(rs) < 6:
+        if bench == "bimesa" or len(rs) < 6:
             continue
         y = np.array([r["y"] for r in rs]); cells = sorted({r["cell"] for r in rs}); r3 = np.random.default_rng(0); diff = []
         for b in range(B):
