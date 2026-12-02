@@ -21,6 +21,7 @@ DOCS = "/coc/flash10/ksingara3/robot/bench/mesa/mesa-env/docs/mesa_bench/"
 MODELS = {"mesa": ["pi0", "pi05", "pi0fast", "groot"], "bimesa": ["pi0", "pi05", "pi0fast", "groot"], "robocasa": ["pi0", "pi05", "groot15", "xvla"], "robotwin": ["xvla", "pi05", "smolvla"]}
 # 2026-12-02: models excluded for budget/infrastructure (results/bench/xb/excluded_models.json; reason logged there and in docs/notes/xb_status.md)
 _EXC = json.load(open("/coc/flash10/ksingara3/flawed-composition-vlas/results/bench/xb/excluded_models.json")) if os.path.exists("/coc/flash10/ksingara3/flawed-composition-vlas/results/bench/xb/excluded_models.json") else {}
+_ALL_MODELS = {b: list(ms) for b, ms in MODELS.items()}   # 2026-12-02: a per-model call may name an excluded model (pi0fast supplement)
 MODELS = {b: [m for m in ms if m not in _EXC.get(b, [])] for b, ms in MODELS.items()}
 RKEYS = ["tray", "plate", "bowl", "basket", "pan", "cutting_board", "pot", "baking", "drainer", "box", "cabinet", "microwave", "sink", "stove", "oven", "drawer", "fridge", "blender", "toaster", "dishwasher"]
 FEATS = None
@@ -101,7 +102,7 @@ def main():
     out = f"{XB}/dry/pred_{bench}_dry.json" if dry else f"{XB}/pred_{bench}.json"
     if len(sys.argv) > 2:   # 2026-12-02: per-model prediction for a model activated after pred_<bench>.json (same frozen rule, written before its held-out rollouts)
         only = sys.argv[2]
-        assert only in MODELS[bench], only
+        assert only in _ALL_MODELS[bench], only
         assert not any(json.load(open(f)).get("cell_type") == "heldout" for f in glob.glob(f"{XB}/roll/{bench}/{only}/**/ep*.json", recursive=True)), \
             "held-out episodes exist: the prediction would not precede them"
         MODELS[bench] = [only]
