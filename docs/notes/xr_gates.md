@@ -51,3 +51,7 @@ Not run: g3/g4 for pi0 p0 and all five pi05 arms (about .4 GPU-h each). Results 
 - Plan risk 1 gate (variance ratio < .9): sL fails (.924 train / .926 val). No gate exception: the sL arm is not trained in joint space (S1); per the plan, sL goes to the S2 fallback or is dropped from the MESA first pass.
 - H* passes at .896 (margin .004); recorded as marginal. H* stays eligible.
 - No XR training starts before (a) the XB MESA read shows held-out excess failure for mesa-pi0 or mesa-pi05 and (b) a pre-registration file for the MESA repair is committed.
+
+## g3/g4 results (2026-12-02, read by the orchestrator from the job logs)
+- g3 (30-step train smoke): checkpoint written for pi0 a0, sl, hs, j (logs .claude_tmp/pp/xr_g3_pi0_*.log).
+- g4 (served rollout smoke, `mesa-composite/mushroom_tray_on`, 3 episodes, 30-step checkpoints): pipeline works end to end for all four arms (server up, episodes complete).  Successes: a0 2/3 (146 and 231 steps); sl 0/3, hs 0/3, j 0/3 (all time out at 500 steps).  This is a plumbing gate, not a result: 30 steps is far from the 6k recipe and the cell is held-out.  Note for the first pass: every arm with an active servo/where channel timed out on all three episodes while the token-only arm succeeded twice; check the servo sign and units on a trained-task cell before any held-out rollout.
