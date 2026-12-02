@@ -46,3 +46,8 @@ Not run: g3/g4 for pi0 p0 and all five pi05 arms (about .4 GPU-h each). Results 
 - Training data: `xr_data.py` feeds all LeRobot episodes; frames without a label get channel zeros (role 0), so about 60% of episodes carry no token. The plan's risk 6 / step 1 option "train only on the 2,801 labelled episodes" is not implemented (no `episodes=` filter). P0 sees the same episodes, so P0 vs A0 stays matched in data; the token is simply absent for most frames.
 - Cost: measured 2.7 s/step at batch 32 on pi0 a0 (g3 smoke, includes data loading), about 4.5 GPU-h per 6000-step arm, below the plan's 8 GPU-h estimate. The 200-step timing job fixes it properly.
 - `xr_train.py` has no built-in step-0 identity check; g1 is the standalone check, and the new `train.sh` / `timing_200.sh` refuse to start unless `results/bench/xr/gates/g1_<model>.json` says pass. Missing: an identity check on the trained-data path (a batch through `XRChannel` with p0 vs a0 at step 0), and a pi05 prompt-length check on real instructions (plan risk 3).
+
+## Decision (2026-12-01, orchestrator)
+- Plan risk 1 gate (variance ratio < .9): sL fails (.924 train / .926 val). No gate exception: the sL arm is not trained in joint space (S1); per the plan, sL goes to the S2 fallback or is dropped from the MESA first pass.
+- H* passes at .896 (margin .004); recorded as marginal. H* stays eligible.
+- No XR training starts before (a) the XB MESA read shows held-out excess failure for mesa-pi0 or mesa-pi05 and (b) a pre-registration file for the MESA repair is committed.
