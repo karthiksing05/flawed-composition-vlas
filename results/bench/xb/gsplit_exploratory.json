@@ -1,0 +1,636 @@
+{
+ "_label": "EXPLORATORY, post hoc, not registered",
+ "_rule": " (policy-free, fixed before looking at any output).  For every episode that cls_mesa (xb_classes.py) labels G:\n  candidates = every object in the npz except the instructed one that is not receptacle-class (category contains an RKEYS word),\n               plus the instructed object itself (instructed object = first name whose category contains info[\"objects\"][0], as in cls_mesa).\n  d(t, j) = min over arms of ||eef_arm(t) - pos_j(t)||  (eef reshaped (-1,3) per step, so BiMESA's two arms are both used).\n  dmin_j = min over t of d(t, j).  The closest approach (t*, j*) = argmin over (t, j) of d over all candidates.\n  G-near  : dmin_instructed < 5 cm (the end effector reached the instructed object but never lifted it: fumbled grasp).\n  G-other : not G-near, dmin_{j*} < 5 cm and j* is not the instructed object (the end effector went to a different object).\n  G-none  : otherwise (never within 5 cm of any non-receptacle object).\nFor G-other on held-out cells only, we also record whether the object reached (category) is one of the instructed receptacle's trained\npartner objects (cells_<bench>.json heldout_info[task][\"partners_receptacle\"], a list of [object name, count]; matched by substring on the\nnormalised category).  Partner cells carry no such list, so this is not computed for them.\nShares are among G episodes, pooled over cells within (bench, model, cell_type).  Held-out minus partner difference: cell bootstrap\n(resample cells within cell type, B=2000, default_rng(0)) of the ratio-of-sums share; also reported as a per-episode rate (G-other / all episodes).\n",
+ "gsplit": {
+  "mesa/groot": {
+   "heldout": {
+    "n": 850,
+    "G": 497,
+    "near": 185,
+    "other": 171,
+    "none": 141,
+    "other_trained": 76,
+    "other_untrained": 95,
+    "share_among_G": {
+     "near": 0.3722334004024145,
+     "other": 0.3440643863179074,
+     "none": 0.2837022132796781
+    },
+    "n_cells": 17
+   },
+   "partner": {
+    "n": 2950,
+    "G": 1402,
+    "near": 656,
+    "other": 390,
+    "none": 356,
+    "other_trained": 0,
+    "other_untrained": 0,
+    "share_among_G": {
+     "near": 0.46790299572039945,
+     "other": 0.2781740370898716,
+     "none": 0.25392296718972895
+    },
+    "n_cells": 59
+   },
+   "diff": {
+    "near/share_among_G": {
+     "heldout_minus_partner": -0.09566959531798497,
+     "ci95": [
+      -0.21312808396326952,
+      0.04035549806024751
+     ]
+    },
+    "near/rate_per_episode": {
+     "heldout_minus_partner": -0.004725822532402779,
+     "ci95": [
+      -0.07805333998005981,
+      0.07182552342971085
+     ]
+    },
+    "other/share_among_G": {
+     "heldout_minus_partner": 0.06589034922803583,
+     "ci95": [
+      -0.04541609069546101,
+      0.19063262831955088
+     ]
+    },
+    "other/rate_per_episode": {
+     "heldout_minus_partner": 0.06897308075772682,
+     "ci95": [
+      0.00406380857427716,
+      0.14148753738783643
+     ]
+    },
+    "none/share_among_G": {
+     "heldout_minus_partner": 0.02977924608994914,
+     "ci95": [
+      -0.07751486951925142,
+      0.13575154035467
+     ]
+    },
+    "none/rate_per_episode": {
+     "heldout_minus_partner": 0.04520438683948157,
+     "ci95": [
+      -0.02931455633100697,
+      0.12252642073778656
+     ]
+    }
+   }
+  },
+  "mesa/pi0": {
+   "heldout": {
+    "n": 850,
+    "G": 371,
+    "near": 153,
+    "other": 144,
+    "none": 74,
+    "other_trained": 49,
+    "other_untrained": 95,
+    "share_among_G": {
+     "near": 0.4123989218328841,
+     "other": 0.3881401617250674,
+     "none": 0.19946091644204852
+    },
+    "n_cells": 17
+   },
+   "partner": {
+    "n": 2950,
+    "G": 1078,
+    "near": 543,
+    "other": 291,
+    "none": 244,
+    "other_trained": 0,
+    "other_untrained": 0,
+    "share_among_G": {
+     "near": 0.5037105751391465,
+     "other": 0.2699443413729128,
+     "none": 0.22634508348794063
+    },
+    "n_cells": 59
+   },
+   "diff": {
+    "near/share_among_G": {
+     "heldout_minus_partner": -0.0913116533062624,
+     "ci95": [
+      -0.2251664885938561,
+      0.041181823191253464
+     ]
+    },
+    "near/rate_per_episode": {
+     "heldout_minus_partner": -0.004067796610169511,
+     "ci95": [
+      -0.052045862412761726,
+      0.0455234297108674
+     ]
+    },
+    "other/share_among_G": {
+     "heldout_minus_partner": 0.11819582035215459,
+     "ci95": [
+      -0.022401731635531344,
+      0.25917590532134976
+     ]
+    },
+    "other/rate_per_episode": {
+     "heldout_minus_partner": 0.07076769690927218,
+     "ci95": [
+      -0.002335992023928219,
+      0.16333150548354936
+     ]
+    },
+    "none/share_among_G": {
+     "heldout_minus_partner": -0.02688416704589211,
+     "ci95": [
+      -0.11978004463134001,
+      0.06882481811930498
+     ]
+    },
+    "none/rate_per_episode": {
+     "heldout_minus_partner": 0.004346959122632096,
+     "ci95": [
+      -0.03884396809571286,
+      0.05242372881355932
+     ]
+    }
+   }
+  },
+  "mesa/pi05": {
+   "heldout": {
+    "n": 850,
+    "G": 161,
+    "near": 73,
+    "other": 69,
+    "none": 19,
+    "other_trained": 24,
+    "other_untrained": 45,
+    "share_among_G": {
+     "near": 0.453416149068323,
+     "other": 0.42857142857142855,
+     "none": 0.11801242236024845
+    },
+    "n_cells": 17
+   },
+   "partner": {
+    "n": 2950,
+    "G": 389,
+    "near": 215,
+    "other": 120,
+    "none": 54,
+    "other_trained": 0,
+    "other_untrained": 0,
+    "share_among_G": {
+     "near": 0.5526992287917738,
+     "other": 0.30848329048843187,
+     "none": 0.13881748071979436
+    },
+    "n_cells": 59
+   },
+   "diff": {
+    "near/share_among_G": {
+     "heldout_minus_partner": -0.0992830797234508,
+     "ci95": [
+      -0.2761100607778344,
+      0.1086495673995673
+     ]
+    },
+    "near/rate_per_episode": {
+     "heldout_minus_partner": 0.013000997008973073,
+     "ci95": [
+      -0.01942273180458625,
+      0.0475608175473579
+     ]
+    },
+    "other/share_among_G": {
+     "heldout_minus_partner": 0.12008813808299668,
+     "ci95": [
+      -0.06481705843569753,
+      0.3010665266462295
+     ]
+    },
+    "other/rate_per_episode": {
+     "heldout_minus_partner": 0.04049850448654038,
+     "ci95": [
+      1.4456630109671366e-05,
+      0.0833943170488534
+     ]
+    },
+    "none/share_among_G": {
+     "heldout_minus_partner": -0.020805058359545908,
+     "ci95": [
+      -0.1256601689271261,
+      0.08491358930186398
+     ]
+    },
+    "none/rate_per_episode": {
+     "heldout_minus_partner": 0.004047856430707878,
+     "ci95": [
+      -0.016494516450648058,
+      0.028934197407776665
+     ]
+    }
+   }
+  },
+  "bimesa/groot": {
+   "heldout": {
+    "n": 400,
+    "G": 139,
+    "near": 1,
+    "other": 22,
+    "none": 116,
+    "other_trained": 1,
+    "other_untrained": 21,
+    "share_among_G": {
+     "near": 0.007194244604316547,
+     "other": 0.15827338129496402,
+     "none": 0.8345323741007195
+    },
+    "n_cells": 8
+   },
+   "partner": {
+    "n": 2700,
+    "G": 678,
+    "near": 17,
+    "other": 111,
+    "none": 550,
+    "other_trained": 0,
+    "other_untrained": 0,
+    "share_among_G": {
+     "near": 0.025073746312684365,
+     "other": 0.16371681415929204,
+     "none": 0.8112094395280236
+    },
+    "n_cells": 54
+   },
+   "diff": {
+    "near/share_among_G": {
+     "heldout_minus_partner": -0.01787950170836782,
+     "ci95": [
+      -0.04610711173830804,
+      0.006357825272118093
+     ]
+    },
+    "near/rate_per_episode": {
+     "heldout_minus_partner": -0.0037962962962962963,
+     "ci95": [
+      -0.011481481481481481,
+      0.003518518518518519
+     ]
+    },
+    "other/share_among_G": {
+     "heldout_minus_partner": -0.005443432864328024,
+     "ci95": [
+      -0.0911176223335774,
+      0.08479843797891867
+     ]
+    },
+    "other/rate_per_episode": {
+     "heldout_minus_partner": 0.013888888888888888,
+     "ci95": [
+      -0.021488425925925925,
+      0.05352314814814813
+     ]
+    },
+    "none/share_among_G": {
+     "heldout_minus_partner": 0.023322934572695853,
+     "ci95": [
+      -0.06780477789560499,
+      0.10683542018763052
+     ]
+    },
+    "none/rate_per_episode": {
+     "heldout_minus_partner": 0.08629629629629629,
+     "ci95": [
+      -0.03622685185185183,
+      0.24074305555555556
+     ]
+    }
+   }
+  },
+  "bimesa/pi0": {
+   "heldout": {
+    "n": 400,
+    "G": 168,
+    "near": 1,
+    "other": 54,
+    "none": 113,
+    "other_trained": 11,
+    "other_untrained": 43,
+    "share_among_G": {
+     "near": 0.005952380952380952,
+     "other": 0.32142857142857145,
+     "none": 0.6726190476190477
+    },
+    "n_cells": 8
+   },
+   "partner": {
+    "n": 2700,
+    "G": 695,
+    "near": 9,
+    "other": 212,
+    "none": 474,
+    "other_trained": 0,
+    "other_untrained": 0,
+    "share_among_G": {
+     "near": 0.012949640287769784,
+     "other": 0.30503597122302156,
+     "none": 0.6820143884892086
+    },
+    "n_cells": 54
+   },
+   "diff": {
+    "near/share_among_G": {
+     "heldout_minus_partner": -0.006997259335388832,
+     "ci95": [
+      -0.02127834259162212,
+      0.007960486272729534
+     ]
+    },
+    "near/rate_per_episode": {
+     "heldout_minus_partner": -0.0008333333333333335,
+     "ci95": [
+      -0.005555555555555556,
+      0.004634259259259234
+     ]
+    },
+    "other/share_among_G": {
+     "heldout_minus_partner": 0.01639260020554989,
+     "ci95": [
+      -0.10506396588486142,
+      0.14264481775523868
+     ]
+    },
+    "other/rate_per_episode": {
+     "heldout_minus_partner": 0.056481481481481494,
+     "ci95": [
+      0.01184722222222222,
+      0.10602083333333331
+     ]
+    },
+    "none/share_among_G": {
+     "heldout_minus_partner": -0.009395340870160918,
+     "ci95": [
+      -0.1281058404511671,
+      0.10907429918885034
+     ]
+    },
+    "none/rate_per_episode": {
+     "heldout_minus_partner": 0.10694444444444443,
+     "ci95": [
+      0.007833333333333326,
+      0.21556712962962957
+     ]
+    }
+   }
+  },
+  "bimesa/pi05": {
+   "heldout": {
+    "n": 400,
+    "G": 63,
+    "near": 0,
+    "other": 16,
+    "none": 47,
+    "other_trained": 2,
+    "other_untrained": 14,
+    "share_among_G": {
+     "near": 0.0,
+     "other": 0.25396825396825395,
+     "none": 0.746031746031746
+    },
+    "n_cells": 8
+   },
+   "partner": {
+    "n": 2700,
+    "G": 276,
+    "near": 9,
+    "other": 47,
+    "none": 220,
+    "other_trained": 0,
+    "other_untrained": 0,
+    "share_among_G": {
+     "near": 0.03260869565217391,
+     "other": 0.17028985507246377,
+     "none": 0.7971014492753623
+    },
+    "n_cells": 54
+   },
+   "diff": {
+    "near/share_among_G": {
+     "heldout_minus_partner": -0.03260869565217391,
+     "ci95": [
+      -0.06867100275799005,
+      -0.007936507936507936
+     ]
+    },
+    "near/rate_per_episode": {
+     "heldout_minus_partner": -0.0033333333333333335,
+     "ci95": [
+      -0.007037037037037037,
+      -0.0007407407407407407
+     ]
+    },
+    "other/share_among_G": {
+     "heldout_minus_partner": 0.08367839889579018,
+     "ci95": [
+      -0.06759971821282962,
+      0.21943621068240907
+     ]
+    },
+    "other/rate_per_episode": {
+     "heldout_minus_partner": 0.022592592592592595,
+     "ci95": [
+      -0.007037037037037036,
+      0.056020833333333325
+     ]
+    },
+    "none/share_among_G": {
+     "heldout_minus_partner": -0.05106970324361626,
+     "ci95": [
+      -0.18961526024750078,
+      0.11464320690480431
+     ]
+    },
+    "none/rate_per_episode": {
+     "heldout_minus_partner": 0.036018518518518505,
+     "ci95": [
+      -0.0188912037037037,
+      0.10093055555555552
+     ]
+    }
+   }
+  }
+ },
+ "partner_counts": {
+  "mesa": {
+   "heldout": {
+    "object_partner_count": {
+     "n": 17,
+     "median": 1.0,
+     "min": 1,
+     "max": 2
+    },
+    "receptacle_partner_count": {
+     "n": 17,
+     "median": 5.0,
+     "min": 2,
+     "max": 10
+    },
+    "min_obj_rec": {
+     "n": 17,
+     "median": 1.0,
+     "min": 1,
+     "max": 2
+    }
+   },
+   "partner": {
+    "object_partner_count": {
+     "n": 59,
+     "median": 2.0,
+     "min": 1,
+     "max": 4
+    },
+    "receptacle_partner_count": {
+     "n": 59,
+     "median": 6.0,
+     "min": 2,
+     "max": 10
+    }
+   },
+   "E_per_model": {
+    "pi0": 0.1295513459621137,
+    "pi05": 0.1260219341974077,
+    "groot": 0.0842871385842473
+   },
+   "E_mean": 0.11328680624792291,
+   "median_heldout_min_partner_count": 1.0
+  },
+  "bimesa": {
+   "heldout": {
+    "object_partner_count": {
+     "n": 8,
+     "median": 2.0,
+     "min": 1,
+     "max": 3
+    },
+    "receptacle_partner_count": {
+     "n": 8,
+     "median": 6.0,
+     "min": 4,
+     "max": 10
+    },
+    "min_obj_rec": {
+     "n": 8,
+     "median": 2.0,
+     "min": 1,
+     "max": 3
+    }
+   },
+   "partner": {
+    "object_partner_count": {
+     "n": 54,
+     "median": 2.0,
+     "min": 1,
+     "max": 4
+    },
+    "receptacle_partner_count": {
+     "n": 54,
+     "median": 7.0,
+     "min": 1,
+     "max": 10
+    }
+   },
+   "E_per_model": {
+    "pi0": 0.11898148148148147,
+    "pi05": 0.0671296296296296,
+    "groot": 0.07370370370370366
+   },
+   "E_mean": 0.08660493827160491,
+   "median_heldout_min_partner_count": 2.0
+  },
+  "robocasa": {
+   "heldout": {
+    "object_partner_count": {
+     "n": 16,
+     "median": 4.0,
+     "min": 1,
+     "max": 12
+    },
+    "receptacle_partner_count": {
+     "n": 16,
+     "median": 77.0,
+     "min": 23,
+     "max": 77
+    },
+    "min_obj_rec": {
+     "n": 16,
+     "median": 4.0,
+     "min": 1,
+     "max": 12
+    }
+   },
+   "partner": {
+    "object_partner_count": {
+     "n": 30,
+     "median": 11.5,
+     "min": 2,
+     "max": 13
+    },
+    "receptacle_partner_count": {
+     "n": 30,
+     "median": 59.0,
+     "min": 23,
+     "max": 77
+    }
+   },
+   "E_per_model": {
+    "pi0": -0.028958333333333253,
+    "pi05": -0.08729166666666671,
+    "groot15": -0.07020833333333332
+   },
+   "E_mean": -0.06215277777777776,
+   "median_heldout_min_partner_count": 4.0
+  },
+  "robotwin": {
+   "heldout": {
+    "object_partner_count": {
+     "n": 40,
+     "median": 9.0,
+     "min": 4,
+     "max": 16
+    },
+    "receptacle_partner_count": {
+     "n": 40,
+     "median": 9.0,
+     "min": 4,
+     "max": 18
+    },
+    "min_obj_rec": {
+     "n": 40,
+     "median": 7.0,
+     "min": 4,
+     "max": 12
+    }
+   },
+   "partner": {
+    "object_partner_count": {
+     "n": 40,
+     "median": 13.5,
+     "min": 5,
+     "max": 20
+    },
+    "receptacle_partner_count": {
+     "n": 40,
+     "median": 11.0,
+     "min": 4,
+     "max": 19
+    }
+   },
+   "E_per_model": {
+    "xvla": 0.07250000000000001,
+    "pi05": -0.014999999999999958,
+    "smolvla": 0.015000000000000013
+   },
+   "E_mean": 0.024166666666666687,
+   "median_heldout_min_partner_count": 7.0
+  }
+ }
+}
