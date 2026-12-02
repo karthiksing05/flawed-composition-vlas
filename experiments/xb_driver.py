@@ -12,7 +12,7 @@ ROOT = "/coc/flash10/ksingara3/flawed-composition-vlas"
 XB = ROOT + "/results/bench/xb"
 D = ROOT + "/docs/notes/xb_jobs"
 PY = "/coc/flash10/ksingara3/robot/openpi/.venv/bin/python"
-MAX_ITER = 60
+MAX_ITER = 150  # raised from 60 on 2026-12-02 (overcap preemptions slowed pi0-FAST; same 25-min cadence)
 CHUNKS = {"mesa": dict(partner=4, heldout=2), "bimesa": dict(partner=4, heldout=1), "robocasa": dict(partner=3, heldout=2), "robotwin": dict(partner=2, heldout=2)}
 SCRIPT = {"mesa": "xb_roll_mesa.sh", "bimesa": "xb_roll_mesa.sh", "robocasa": "xb_roll_robocasa.sh", "robotwin": "xb_roll_rt.sh"}
 
