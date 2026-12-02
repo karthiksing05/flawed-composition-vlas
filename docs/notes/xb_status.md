@@ -100,3 +100,9 @@ GPU-h guard: sacct elapsed x GPUs of all `xb_*` jobs, no submissions at >= 285, 
 - The main read (x1-x5, p1/p2 over the models already registered: MESA/BiMESA pi0, pi05, groot; RoboCasa; RoboTwin incl. SmolVLA) runs unchanged with pi0-FAST still in excluded_models.json, so it is not delayed by days.
 - pi0-FAST has 0 held-out episodes (MESA partners 452, BiMESA 495 so far).  Order rule kept: partners finish -> frozen pred_<bench>_pi0fast.json (xb_predict.py <bench> pi0fast, asserts no held-out episode exists) -> only then its held-out rollouts -> a separate supplementary read reported beside the main one.
 - Partner jobs submitted by hand with CAP_H=450 in the environment (no .sh edited); the driver's own 285 guard is untouched and stops at the main read.
+
+## 2026-12-02 12:40 — XB read landed; deviation fix1 (b2 sign bug in xb_read.py)
+- read_main.json (12:28, registered read, kept unchanged) scored the b2 baseline as auc(y, -b2), but pred_<bench>.json stores b2 = 1 - base (already a failure score), so b2 was ranked backwards and p1 read SUPPORTED spuriously.
+- Fix: auc(y, b2) at both call sites; output path via XB_READ_OUT.  Corrected read = read_main_fix1.json (job 4891798).  Every E, interval, x1-x5 and p2 is identical; only the p1 b2 column changes.
+- Corrected p1: v1 vs b2 AUC  MESA .612 vs .706 (diff -.09 [-.31,+.14]), RoboCasa .265 vs .667 (-.37 [-.56,+.07]), RoboTwin .764 vs .859 (-.09 [-.16,-.03]).  p1 NOT SUPPORTED; v1 loses to the base rate everywhere.
+- Registered outcomes (fix1): x1 no (pi0 E +.130 [-.006,+.257], pi05 +.126 [-.002,+.262]; groot untestable, partner .290 < .30; pi0fast excluded for budget, supplement running); x2 no (only smolvla equivalent, tost .031; pi05 .0545; xvla .306); x3 no, sign reversed (E -.03 to -.09); x4 no (+.07 to +.12, wide); x5 rho -.219 [-.403,-.024] nominal yes, Holm adj .065 does not survive; p1 no; p2 no (v0 AUC .530 [.446,.608]).

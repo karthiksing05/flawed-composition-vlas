@@ -103,7 +103,7 @@ def holm(named):
 
 
 def main():
-    out = f"{XB}/read_main.json"
+    out = f"{XB}/" + os.environ.get("XB_READ_OUT", "read_main.json")   # 2026-12-02: fix1 read goes to read_main_fix1.json (registered read never overwritten)
     assert not os.path.exists(out), "never overwrite"
     R = {"bench": {}, "missing": []}; D = {}
     for bench in BENCH_MODELS:
@@ -189,10 +189,10 @@ def main():
                 cnt[cells[i]] = cnt.get(cells[i], 0) + 1
             ii = [i for i, r in enumerate(rs) for _ in range(cnt.get(r["cell"], 0))]
             yy = y[ii]
-            a1, a2 = auc(yy, [rs[i]["v1"] for i in ii]), auc(yy, [-rs[i]["b2"] for i in ii])
+            a1, a2 = auc(yy, [rs[i]["v1"] for i in ii]), auc(yy, [rs[i]["b2"] for i in ii])
             if not (np.isnan(a1) or np.isnan(a2)):
                 diff.append(a1 - a2)
-        p1_b[bench] = dict(auc_v1=auc(y, [r["v1"] for r in rs]), auc_b2=auc(y, [-r["b2"] for r in rs]), diff=float(np.mean(diff)) if diff else None,
+        p1_b[bench] = dict(auc_v1=auc(y, [r["v1"] for r in rs]), auc_b2=auc(y, [r["b2"] for r in rs]), diff=float(np.mean(diff)) if diff else None,
                            ci=[float(np.percentile(diff, 2.5)), float(np.percentile(diff, 97.5))] if diff else None, p=float(np.mean(np.array(diff) <= 0)) if diff else 1.0, n=len(rs))
     C["p1"] = dict(per_bench=p1_b, supported=sum(1 for v in p1_b.values() if v["ci"] and v["ci"][0] > 0) >= 2, p=kth([v["p"] for v in p1_b.values()], 2) if len(p1_b) >= 2 else 1.0)
     if p2_rows:
