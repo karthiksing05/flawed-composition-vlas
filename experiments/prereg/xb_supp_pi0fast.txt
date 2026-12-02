@@ -1,0 +1,14 @@
+XB supplement (tag xbs): pi0-FAST on MESA and BiMESA, and a cross-model failure predictor.  Written 2026-12-02 ~14:40, before any pi0-FAST episode outcome is read and before any pi0-FAST held-out rollout.
+Motivation (exploratory, docs/notes/xb_deep_mesa.md): the three read models agree on which cells fail (per-cell success Spearman .73-.87 on MESA, .82-.85 on BiMESA), so failure looks like a property of the cell.  This tests that on a fourth model that no predictor has seen.
+
+Data: pi0-FAST rollouts of every MESA and BiMESA cell (partner and held-out; 50 episodes per cell; cells as in xb_pred.txt), run by the supplement jobs (CAP_H 450).  Order: partners complete -> xb_predict.py <bench> pi0fast writes pred_<bench>_pi0fast.json (v1, v0, b2; asserts no held-out episode exists) -> held-out rollouts -> read.
+Predictor c3 (cross-model cell prior, frozen now): for each MESA/BiMESA cell, c3 = 1 - mean over {pi0, pi05, groot} of that model's success on the cell (existing XB rollouts only).  Written by experiments/xb_cellprior.py to results/bench/xb/pred_cellprior.json (sha256 logged in docs/notes/xb_status.md).  The script never opens pi0fast files.
+Outcome: pi0-FAST cell failure = 1 - success over the cell's 50 episodes; binary cell failure = success < .5.
+Gate: pi0-FAST partner success on a benchmark < .30 -> that benchmark is descriptive only.
+
+Registered tests:
+ p3: Spearman rho between c3 and pi0-FAST cell failure, pooled over all MESA and BiMESA cells (partner + held-out, testable benchmarks), > 0 with the cell-bootstrap 95% lower bound > .30.  Prior: SUPPORTED 75%.
+ p4: on pi0-FAST held-out cells (MESA 17 + BiMESA 8), AUC of c3 for binary cell failure exceeds the AUC of v1 from pred_<bench>_pi0fast.json, bootstrap lower bound of the difference > 0.  Prior: SUPPORTED 40% (25 cells, low power).
+ x1s / x4s (descriptive, not tested): pi0-FAST E on MESA and BiMESA with the xb_read definitions.
+Holm over {p3, p4} (one-sided bootstrap p; survives iff adjusted < .025).  Bootstrap: cells resampled with replacement within cell type, B = 2000, np.random.default_rng(0).
+Kill: (k2) no read until every pi0-FAST cell has 50 episodes; budget cap 450 GPU-h for all xb_* jobs.
