@@ -1023,4 +1023,39 @@ The audit extends the atlas beyond LIBERO. It evaluates released checkpoints fro
 \textbf{Where the arm goes (exploratory).} A split fixed before we read it, but not registered, asks where the end effector went in each missed grasp: within 5\,cm of the instructed object (a fumbled grasp), within 5\,cm of another object and never of the instructed one (a reach to another object), or near no object. On MESA the held-out pairings raise the per-episode rate of reaching another object by +.040 to +.071 for the three models, with lower bounds between \mi.002 and +.004. On BiMESA they raise it for \pizero{} (+.056 [+.012, +.106]) and also raise the rate of reaching no object (+.107 [+.008, +.216]); the other two BiMESA models show smaller shifts whose intervals include zero. The instruction may steer the reach on a new pairing, but the evidence is weak and post hoc.
 
 \textbf{Corrections to the read.} The first read had two errors. It scored the base-rate baseline of p1 with the wrong sign (the prediction file stores it as a failure score and the read negated it again), so p1 first read as supported. It also pooled p2 over three benchmarks, while the registration pools it over all four; adding BiMESA moves p2 from .530 [.446, .608] to .530 [.441, .614]. Every E and x1--x5 are identical across reads. We report the corrected read and keep all three files.
+
+\subsection{What fails on the four benchmarks (exploratory)}
+\label{app:xb-deep}
+
+The registered tests compare held-out pairings with their partners. A second, exploratory analysis of the same 25{,}860 episodes asks what fails on each benchmark regardless of pairing. Its plan was written before its first run but not registered; Table~\ref{tab:xb-deep} gives the headline numbers.
+
+\textbf{Failures belong to the task.} For every benchmark we split the variance of per-cell success across the three models into a cell part, a model part and a residual. The cell part is .54 on MESA, .75 on BiMESA and .75 on RoboCasa365, and the three models rank cells alike (Spearman .61 to .87, close to each model's split-half reliability). RoboTwin 2.0 is the exception: the model part (.44) exceeds the cell part (.28), and the models barely agree on which cells are hard (.20 to .28). The hard cells are multi-step and articulated tasks: on MESA success falls from .49 for a plain place to .21 for open, place and close; drawer and box receptacles sit at .13 to .32; on RoboCasa365 every one of the ten worst cells moves an object into a microwave (family success .20 to .47 against .61 to .89).
+
+\textbf{The dominant failure is the grasp.} Class G is the largest failure class for every model except \pifive{} on MESA and BiMESA, where releases away from any receptacle are as frequent (.162 and .155 against .145 and .109). On RoboCasa365 the gripper of \pizero{} and \pifive{} closes on nothing in most missed grasps, while that of GR00T N1.5 more often never closes (58 of 100), mostly on microwave tasks. On RoboTwin 2.0 the gripper closes in nearly every missed grasp and the object is pushed more than 2\,cm in 35 to 53\% of them. On the open-and-place tasks of MESA, opening succeeds in .73 to .88 of episodes and the losses come after it, at the grasp and the place. On RoboTwin 2.0 the training count of the object's category predicts success ($\rho=$ +.38 [+.16, +.56]); on RoboCasa365 the object's training count does not ($\rho=$ +.02 [\mi.30, +.31]).
+
+\textbf{The second failure is an imprecise release.} On MESA and BiMESA, class O (released away from any receptacle) holds .13 to .18 of episodes, with the object a median 24\,cm from the instructed receptacle. On RoboCasa365 every wrong-fixture release lands on a neighbouring fixture of a different class (median 12 to 15\,cm away), and on RoboTwin 2.0 a lifted object mostly ends on the instructed side of the anchor object but at the wrong distance.
+
+\textbf{No pull toward the trained partner.} When a missed grasp on MESA reaches another object, that object is no more often one trained with the instructed receptacle than chance predicts (.39 against .48 on held-out pairings, .48 against .51 on partners), and no more often the object nearer to the gripper. The association that routes the LIBERO failures leaves no trace here.
+
+\textbf{Failures never end early.} Every failing episode on all four benchmarks runs to its step limit; no policy stops or signals that it has failed. On RoboCasa365 the held-out advantage of Section~\ref{sec:xb} comes from family composition and closer placement: within a task family the held-out coefficient is \mi.03 [\mi.09, +.03].
+
+\textbf{Logging caveats.} The RoboCasa365 rollout logger stored the initial end-effector pose at every step, so the class H of Table~\ref{tab:xb-classes} (object within 8\,cm of the end effector at the end) is unreliable on RoboCasa365 and may absorb W and O episodes; success, every E and every registered test use the benchmark's own checker and are unaffected. On MESA the W rule treats the dish drainer's own category as a foreign receptacle on drainer tasks, which can inflate W there (W is .01 to .04 overall). Multi-object instructions are classified by their first object.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\caption{What fails on each benchmark (exploratory, all cells, three models per benchmark). Cell/model: share of per-cell success variance explained by cell and by model means. $\rho$: range of pairwise Spearman correlations of per-cell success between models. G: range of class-G shares over models. Hardest: the lowest-success group of cells.}
+\label{tab:xb-deep}
+\begin{tabular}{lcccP{2.6cm}}
+\toprule
+Benchmark & Cell/model & $\rho$ & G & Hardest \\
+\midrule
+MESA & .54/.38 & .73--.87 & .15--.50 & open, place, close (.21); drawer (.13) \\
+BiMESA & .75/.15 & .82--.85 & .11--.28 & open, place, close (.21); box (.25) \\
+RoboCasa365 & .75/.12 & .61--.81 & .11--.32 & counter to microwave (.20--.47) \\
+RoboTwin 2.0 & .28/.44 & .20--.28 & .16--.61 & no shared hard cells \\
+\bottomrule
+\end{tabular}
+\end{table}
 \input{parts/xb_tables}
