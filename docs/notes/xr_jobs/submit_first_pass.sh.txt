@@ -1,0 +1,2 @@
+# Reference only (not executed).  One seed, pi0, 6000 x 32.  Wait for the 200-step timing result and the pre-registration row first.
+for ARM in p0 a0 sl hs j; do sbatch -J xr_pi0_${ARM}_s1 --export=ALL,MODEL=pi0,ARM=$ARM,SEED=1 docs/notes/xr_jobs/train.sh; done
