@@ -1,165 +1,118 @@
-"""Fig 4: architecture figure (docs/notes/fig_plan.md section 4, "Architecture figure spec").
-
-Left: the standard distributed pi0.5 (openpi pi05_libero: SigLIP -> 18-layer VLM prefix with the language tokens ->
-prefix KV cache -> 18-layer flow-matching action expert -> chunk of 10 steps x 7-D, 5 executed per query).
-Right: the de-distributed proposal (DRAFT sections 5.3 and 6.1-6.3): parse + resolver R, pose memory M, role channel,
-where-module (servo; RAA-sL-W5, closed-gripper command W2), the same frozen network.
-
-No data are plotted.  Numbers drawn and their sources:
-  layer-14 keys/values read site                  DRAFT 4.8 (SR 83), hard-coded
-  state "not read in the served model"            DRAFT 4.2 (SR 53); openpi pi05_libero discrete_state_input=False
-  state-token share -.007 (dotted arrow)          DRAFT 6.3 (SR 83); asserted against results/flawed/raaf/a2/raaf_probe_A.json ref_shares ALL.in.tok
-  servo-input share .878 (solid arrow)            DRAFT 6.3; asserted against results/flawed/a2/a2_read_raasl.json stats ALL.share_servo
-  chunk 10 steps, 5 executed                      openpi config pi05_libero action_horizon=10; examples/libero main.py replan_steps=5
-Run:  sbatch experiments/fig_b.sh fig_arch.py
-"""
-import json
-import os
+"""Figure 5 (fig:arch): architecture schematic. Usage: python fig_arch.py OUT.pdf [OUT.png]
+Coordinates are page pixels of the reference render (y down)."""
 import sys
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.patches import FancyBboxPatch, Rectangle, FancyArrowPatch
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import matplotlib.pyplot as plt  # noqa: E402
-import fig_style as S  # noqa: E402
+plt.rcParams["font.family"] = "DejaVu Sans"
+plt.rcParams["pdf.fonttype"] = 42
+W, H = 674, 353
+X0, Y0 = 78, 92
+fig = plt.figure(figsize=(6.75, 6.75 * H / W))
+ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(X0, X0 + W); ax.set_ylim(Y0 + H, Y0); ax.axis("off")
+RED, NAVY, BLUE = "#d03030", "#1a3a7a", "#1f4e9c"
+TAN, LB, GR = "#efe6cf", "#c5d9ee", "#e4e4e4"
+FS = 5.0
 
-W, H = S.W2, 3.45
-FS = 6.5
-NX, NW = 0.85, 1.30            # network column
-LW = 0.62                      # language / images box width
-RX, RW = 2.35, 0.95            # right column
-DOT = (0, (1.2, 1.8))
+def box(x0, y0, x1, y1, fc="white", ec="#777", lw=0.8, ls="-", rnd=2, title=None, body=None, tc="black", fs=FS):
+    ax.add_patch(FancyBboxPatch((x0, y0), x1 - x0, y1 - y0, boxstyle=f"round,pad=0,rounding_size={rnd}",
+                                fc=fc, ec=ec, lw=lw, ls=ls, zorder=2))
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    if title and body:
+        n = body.count("\n") + 1
+        ax.text(cx, cy - 4 * n, title, ha="center", va="center", fontsize=fs, fontweight="bold", zorder=3)
+        ax.text(cx, cy + 5, body, ha="center", va="center", fontsize=fs, zorder=3, linespacing=1.25)
+    elif title:
+        ax.text(cx, cy, title, ha="center", va="center", fontsize=fs, color=tc, zorder=3, linespacing=1.25)
 
+def arrow(p, q, c="black", lw=0.9, ms=6, ls="-", rad=0.0):
+    ax.add_patch(FancyArrowPatch(p, q, arrowstyle="-|>", mutation_scale=ms, color=c, lw=lw, ls=ls,
+                                 connectionstyle=f"arc3,rad={rad}", shrinkA=0, shrinkB=0, zorder=4))
 
-def tag(ax, x, y, text):
-    ax.text(x, y, text, fontsize=FS, color="white", ha="center", va="center", fontweight="bold", zorder=12,
-            bbox=dict(boxstyle="round,pad=0.18", fc=S.FAIL, ec="white", lw=0.6))
+def tag(x, y, s):
+    w = 7 * len(s) + 6
+    ax.add_patch(Rectangle((x - w / 2, y - 6), w, 12, fc=RED, ec="none", zorder=4))
+    ax.text(x, y, s, color="white", ha="center", va="center", fontsize=5, fontweight="bold", zorder=5)
 
+def txt(x, y, s, c="black", ha="center", fs=FS):
+    ax.text(x, y, s, color=c, ha=ha, va="center", fontsize=fs, linespacing=1.25, zorder=3)
 
-def txt(ax, x, y, s, color=S.INK, ha="center", va="center", weight="normal", fs=FS):
-    return ax.text(x, y, s, fontsize=fs, color=color, ha=ha, va=va, fontweight=weight, linespacing=1.05, zorder=11)
-
-
-def panel(ax, X0, right):
-    P = lambda x, y: (X0 + x, y)
-
-    def bx(x, y, w, h, label, kind):
-        return S.box(ax, P(x, y), w, h, label, kind, fontsize=FS)
-
-    def ar(p0, p1, **kw):
-        return S.arrow(ax, P(*p0), P(*p1), **kw)
-
-    cx = NX + NW / 2
-    # inputs
-    bx(NX, 0.30, LW, 0.26, "language", "input")
-    bx(NX + NW - LW, 0.30, LW, 0.26, "images\n(2 views)", "input")
-    bx(RX, 0.30, RW, 0.26, "state:\nnot read", "ghost")
-    ar((RX, 0.43), (NX + NW + 0.05, 0.43), color=S.GREYINK, lw=0.8, ls=(0, (2, 2)), head=5)
-    S.cross(ax, (X0 + NX + NW + 0.12, 0.43), size=0.035, lw=1.2, color=S.GREYINK)
-    # SigLIP
-    bx(NX + NW - LW, 1.02, LW, 0.18, "SigLIP", "frozen" if right else "released")
-    # VLM prefix
-    bx(NX, 1.30, NW, 0.62, "", "frozen" if right else "released")
-    txt(ax, X0 + cx, 1.76, "VLM prefix", weight="bold")
-    txt(ax, X0 + cx, 1.52, "18 layers, frozen\n+ language tokens" if right else "18 layers\n+ language tokens")
-    # action expert
-    bx(NX, 2.24, NW, 0.52, "", "expert" if right else "released")
-    txt(ax, X0 + cx, 2.62, "action expert", weight="bold")
-    txt(ax, X0 + cx, 2.42, "18 layers, flow\nmatching" if not right else "18 layers; keeps\nthe motor skill")
-    # output chunk
-    bx(NX, 2.90, NW, 0.24, "10 x 7-D chunk", "plain")
-    ar((cx, 2.76), (cx, 2.90), lw=1.0)
-    # KV cache arrow (the narrow read site)
-    ar((cx, 1.92), (cx, 2.24), color=S.NAVY, lw=2.6, head=7)
-    txt(ax, X0 + cx - 0.10, 2.08, "layer-14 K, V:\nnarrow read site", color=S.NAVY, ha="right")
-    # image path
-    if not right:
-        ar((NX + NW - LW / 2, 0.56), (NX + NW - LW / 2, 1.02), lw=0.9)
-        ar((NX + LW / 2, 0.56), (NX + LW / 2, 1.30), lw=0.9)
-    ar((NX + NW - LW / 2, 1.20), (NX + NW - LW / 2, 1.30), lw=0.9)
-
-    if not right:
-        # failure tags: phase column on the left, tags on the right at the same heights
-        ys = (3.02, 2.70, 2.38)
-        for lab, y, name in zip(("(a) grasp", "(b) carry", "(c) release"), ys, ("F2", "F1m", "F1")):
-            txt(ax, X0 + 0.02, y, lab, ha="left")
-            tag(ax, X0 + RX + 0.25, y, name)
-            ar((RX + 0.10, y), (NX + NW + 0.02, 3.02 if name == "F2" else 2.55), color=S.FAIL, lw=0.8, head=5)
-        ar((0.80, 3.06), (0.80, 2.30), color=S.GREYINK, lw=1.0, head=6)
-        txt(ax, X0 + RX + 0.50, 2.04, "nothing in the\nnet owns where\nthe arm goes", color=S.FAIL, ha="left")
-        # F7, F6
-        tag(ax, X0 + 0.30, 0.82, "F7")
-        txt(ax, X0 + 0.30, 0.60, "no relation\nstep", color=S.FAIL)
-        ar((0.52, 0.82), (NX + LW / 2 - 0.02, 0.82), color=S.FAIL, lw=0.8, head=5)
-        tag(ax, X0 + RX + 0.25, 0.82, "F6")
-        txt(ax, X0 + RX + 0.50, 0.82, "no memory\nacross queries", color=S.FAIL, ha="left")
-        ar((RX + 0.08, 0.82), (NX + NW - LW / 2 + 0.02, 0.82), color=S.FAIL, lw=0.8, head=5)
+def panel(dx, left):
+    fr_fc = TAN if left else GR
+    # chunk, expert, prefix
+    box(164 + dx, 124, 294 + dx, 148, title="10 x 7-D chunk")
+    if left:
+        box(164, 162, 294, 208, fc=TAN, title="action expert", body="18 layers, flow\nmatching")
+        box(164, 246, 294, 308, fc=TAN, title="VLM prefix", body="18 layers\n+ language tokens")
     else:
-        # parse + resolver R on the language path, pose memory M on the image path
-        bx(NX, 0.66, LW, 0.34, "parse +\nresolver R", "new")
-        bx(NX + NW - LW, 0.66, LW, 0.34, "pose\nmemory M", "new")
-        ar((NX + LW / 2, 0.56), (NX + LW / 2, 0.66), lw=0.9)
-        ar((NX + LW / 2, 1.00), (NX + LW / 2, 1.30), lw=0.9)
-        ar((NX + NW - LW / 2, 0.56), (NX + NW - LW / 2, 0.66), lw=0.9)
-        ar((NX + NW - LW / 2, 1.00), (NX + NW - LW / 2, 1.02), lw=0.9)
-        tag(ax, X0 + 0.30, 0.90, "F7")
-        txt(ax, X0 + 0.30, 0.68, "returns if\nR removed", color=S.FAIL)
-        ar((0.52, 0.90), (NX - 0.02, 0.86), color=S.FAIL, lw=0.8, head=5)
-        tag(ax, X0 + RX + 0.25, 0.90, "F6")
-        txt(ax, X0 + RX + 0.42, 0.94, "returns if", color=S.FAIL, ha="left")
-        txt(ax, X0 + RX + 0.42, 0.82, "M removed", color=S.FAIL, ha="left")
-        ar((RX + 0.08, 0.90), (NX + NW + 0.02, 0.86), color=S.FAIL, lw=0.8, head=5)
-        # role channel, where-module
-        bx(RX, 1.42, RW, 0.62, "role channel:\ntarget - (eef\n+ in-hand)", "new")
-        bx(RX, 2.42, RW, 0.70, "where-module\n(servo): owns\ncarry xy, release\ngate; W2: grip\nclosed", "new")
-        ar((RX + 0.30, 2.04), (RX + 0.30, 2.42), color=S.NAVY, lw=1.5, head=7)
-        txt(ax, X0 + RX + 0.38, 2.23, ".878", color=S.NAVY, ha="left")
-        # state token: dotted arrow into the network, not read
-        ar((RX, 1.76), (NX + NW + 0.01, 2.46), color=S.NAVY, lw=1.2, ls=DOT, head=6, rad=-0.30)
-        txt(ax, X0 + RX + RW / 2, 1.22, "dotted: state token,\nshare -.007", color=S.NAVY)
-        # where-module writes the chunk's xy
-        ar((RX, 2.99), (NX + NW + 0.01, 3.02), color=S.NAVY, lw=1.6, head=7)
-        tag(ax, X0 + RX + RW / 2, 3.24, "F1  F1m")
+        box(164 + dx, 162, 294 + dx, 208, fc=LB, ec=BLUE, lw=1.0, title="action expert", body="18 layers; keeps\nthe motor skill")
+        box(164 + dx, 246, 294 + dx, 308, fc=GR, title="VLM prefix", body="18 layers, frozen\n+ language tokens")
+    arrow((229 + dx, 162), (229 + dx, 148))
+    arrow((229 + dx, 246), (229 + dx, 208), c=BLUE, lw=2.6, ms=7)
+    txt(221 + dx, 226, "expert reads prefix\nat layer 14\n(descriptive)", c=BLUE, ha="right")
+    box(233 + dx, 318, 294 + dx, 336, fc=GR, title="SigLIP")
+    box(164 + dx, 383, 224 + dx, 408, title="language")
+    box(232 + dx, 383, 294 + dx, 408, title="images\n(2 views)")
+    box(314 + dx, 383, 381 + dx, 408, ec="#999", ls=(0, (2, 2)), title="state:\nnot read", tc="#888")
+    ax.text(303 + dx, 396, "x", color="#888", ha="center", va="center", fontsize=7, fontweight="bold", zorder=3)
+    arrow((294 + dx - 31, 318), (294 + dx - 31, 308))
+    if left:
+        arrow((194, 383), (194, 308)); arrow((263, 383), (263, 336))
+    else:
+        box(164 + dx, 339, 224 + dx, 372, fc="white", ec=NAVY, lw=1.4, title="parse +\nresolver R")
+        box(232 + dx, 339, 294 + dx, 372, fc="white", ec=NAVY, lw=1.4, title="pose\nmemory M")
+        arrow((194 + dx, 383), (194 + dx, 372)); arrow((263 + dx, 383), (263 + dx, 372))
+        arrow((194 + dx, 339), (194 + dx, 308)); arrow((263 + dx, 339), (263 + dx, 336))
 
+# left panel
+txt(80, 101, "Standard π0.5", ha="left", fs=6.4); ax.texts[-1].set_fontweight("bold")
+txt(423, 101, "With explicit modules (servo-kept policy)", ha="left", fs=6.4); ax.texts[-1].set_fontweight("bold")
+ax.plot([415, 415], [95, 418], color="#ccc", lw=0.6)
+for y, s in [(134, "(a) grasp"), (167, "(b) carry"), (199, "(c) release")]:
+    txt(82, y, s, ha="left")
+arrow((158, 140), (158, 206), c="#888", lw=0.7, ms=5)
+panel(0, True)
+tag(338, 135, "F2"); arrow((329, 135), (298, 135), c=RED, lw=0.7, ms=5)
+tag(338, 168, "F1m")
+tag(338, 200, "F1"); arrow((329, 200), (298, 200), c=RED, lw=0.7, ms=5)
+txt(361, 238, "no separate\ncomponent for\nwhere the arm\ngoes", c=RED, ha="left")
+tag(110, 355, "F7"); arrow((124, 355), (190, 355), c=RED, lw=0.7, ms=5)
+txt(110, 378, "no relation\nstep", c=RED)
+tag(338, 355, "F6"); arrow((329, 355), (296, 355), c=RED, lw=0.7, ms=5)
+txt(396, 351, "no memory\nacross queries", c=RED)
 
-def main():
-    a2 = json.load(open(os.path.join(S.RES, "a2", "a2_read_raasl.json")))["stats"]
-    servo = a2["ALL.share_servo"]["point"]
-    ref = json.load(open(os.path.join(S.RES, "raaf", "a2", "raaf_probe_A.json")))["ref_shares"]["ALL.in.tok"]["point"]
-    assert abs(servo - 0.878) < 0.0006 and abs(ref - (-0.007)) < 0.0006, (servo, ref)
-    print("servo share %.4f, state-token share %.4f" % (servo, ref))
+# right panel
+panel(343, False)
+tag(451, 349, "F7"); arrow((463, 349), (505, 349), c=RED, lw=0.7, ms=5)
+txt(449, 369, "returns if\nR removed", c=RED)
+tag(680, 349, "F6"); arrow((671, 349), (640, 349), c=RED, lw=0.7, ms=5)
+txt(718, 349, "returns if\nM removed", c=RED)
+box(658, 124, 750, 172, ec=NAVY, lw=1.4, rnd=6,
+    title="where-module\n(servo): owns\ncarry xy, release\ngate; W2: grip\nclosed")
+tag(690, 113, "F1"); tag(716, 113, "F1m")
+arrow((658, 135), (638, 135), c=NAVY, lw=1.0, ms=5)
+txt(708, 205, ".878", c=BLUE, ha="left")
+arrow((700, 233), (700, 173), c=NAVY, lw=1.6, ms=6)
+box(658, 233, 750, 288, ec=NAVY, lw=1.4, rnd=6, title="role channel:\ntarget - (eef\n+ in-hand)")
+arrow((658, 262), (637, 197), c=NAVY, lw=0.9, ms=5, ls=(0, (2, 2)), rad=-0.3)
+txt(703, 311, "dotted: state token,\nshare −.007", c=NAVY)
 
-    fig = plt.figure(figsize=(W, H))
-    ax = fig.add_axes([0, 0, 1, 1])
-    ax.set_xlim(0, W)
-    ax.set_ylim(0, H)
-    ax.set_aspect("equal")
-    ax.axis("off")
-    PX = [0.02, 3.44]
-    panel(ax, PX[0], right=False)
-    panel(ax, PX[1], right=True)
-    txt(ax, PX[0] + 0.02, 3.36, "Standard pi0.5: distributed", fs=8, weight="bold", ha="left")
-    txt(ax, PX[1] + 0.02, 3.36, "De-distributed proposal", fs=8, weight="bold", ha="left")
-    ax.plot([3.38, 3.38], [0.2, 3.4], color="#dddddd", lw=0.8)
-    # legend along the bottom, laid out by measured text widths
-    fig.canvas.draw()
-    rend = fig.canvas.get_renderer()
-    ly, x = 0.08, 0.10
+# legend
+ly = 430
+def leg(x, label, **kw):
+    kw2 = dict(fc="white", ec="#777", lw=0.8); kw2.update(kw)
+    ax.add_patch(Rectangle((x, ly - 5), 16, 10, zorder=2, **kw2)); txt(x + 21, ly, label, ha="left")
+leg(88, "frozen weights", fc=GR)
+leg(172, "released weights", fc=TAN)
+leg(268, "trained expert", fc=LB, ec=BLUE)
+leg(358, "new module", ec=NAVY, lw=1.4)
+ax.add_patch(Rectangle((452, ly - 5), 10, 10, fc=RED, ec="none")); txt(457, ly, "F", c="white", fs=5)
+txt(467, ly, "failure site", ha="left")
+leg(530, "input not read", ls=(0, (2, 2)), ec="#999")
+arrow((622, ly), (642, ly), c=BLUE, lw=2.0, ms=6); txt(646, ly, "probe share", ha="left")
 
-    def adv(t, pad=0.07):
-        bb = t.get_window_extent(rend).transformed(ax.transData.inverted())
-        return bb.x1 + pad
-
-    for lab, kind in (("frozen weights", "frozen"), ("released weights", "released"), ("trained expert", "expert"),
-                      ("new module", "new")):
-        S.box(ax, (x, ly - 0.06), 0.20, 0.13, "", kind)
-        x = adv(txt(ax, x + 0.25, ly, lab, ha="left"))
-    tag(ax, x + 0.08, ly, "F")
-    x = adv(txt(ax, x + 0.20, ly, "failure site", ha="left"))
-    S.box(ax, (x, ly - 0.06), 0.20, 0.13, "", "ghost")
-    x = adv(txt(ax, x + 0.25, ly, "input not read", ha="left"))
-    S.arrow(ax, (x, ly), (x + 0.28, ly), color=S.NAVY, lw=1.4, head=6)
-    x = adv(txt(ax, x + 0.33, ly, "probe share", ha="left"))
-    S.save(fig, "fig_arch", tight=False)
-
-
-if __name__ == "__main__":
-    main()
+fig.savefig(sys.argv[1])
+if len(sys.argv) > 2:
+    fig.savefig(sys.argv[2], dpi=250)
