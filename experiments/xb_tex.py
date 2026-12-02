@@ -106,7 +106,7 @@ TESTS = [("x1", r"MESA: $E>0$ (CI lower bound $>0$) for $\ge$3 of 4 testable mod
 def table_tests(R):
     C = R.get("contrasts", {}) if isinstance(R.get("contrasts"), dict) else {}
     L = [r"\begin{table*}[t]", r"\centering", r"\scriptsize",
-         r"\caption{Registered tests (experiments/prereg/xb\_pred.txt): registered claim and prior against outcome. Holm correction over $\{x1,x2,x3,x5,p1\}$ (one-sided bootstrap $p$; $x2$ uses the TOST $p$; a test survives when its adjusted $p<.025$). p1 rows give per-benchmark AUC of v1 and of the base-rate predictor b2 on held-out cells, and their difference with a bootstrap interval. x1 is UNTESTABLE because only 2 MESA models pass the .30 gate (3 needed).}",
+         r"\caption{Registered tests: registered claim and prior against outcome. Holm correction over $\{x1,x2,x3,x5,p1\}$ (one-sided bootstrap $p$; $x2$ uses the TOST $p$; a test survives when its adjusted $p<.025$). p1 rows give per-benchmark AUC of v1 and of the base-rate predictor b2 on held-out cells, and their difference with a bootstrap interval. x1 is UNTESTABLE because only 2 MESA models pass the .30 gate (3 needed).}",
          r"\label{tab:xb-tests}", r"\setlength{\tabcolsep}{3pt}", r"\begin{tabular}{lP{3.5cm}P{1.6cm}P{2.0cm}cccP{4.0cm}}", r"\toprule",
          r"Test & Registered claim & Prior & Outcome & $p$ & Holm $p$ & Survives & Detail \\", r"\midrule"]
     for k, claim, prior in TESTS:
