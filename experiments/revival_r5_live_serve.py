@@ -81,13 +81,13 @@ for _row in PRECOND46:
 class LiveQwenR5Router:
     """Unified Qwen2.5-VL-7B live router supporting hier_nohalt, qwen_text, joint_img, and factored (2-stage)."""
 
-    def __init__(self, router_kind: str, device: str = "cuda"):
+    def __init__(self, router_kind: str, device: str = "cuda", force_offload: bool = True):
         from transformers import AutoProcessor, Qwen2_5_VLForConditionalGeneration
 
         self.kind = router_kind
         self.device = device
         total_gb = torch.cuda.get_device_properties(0).total_memory / (1024**3) if device == "cuda" else 0.0
-        self.offload = (device == "cuda") and (total_gb < 28.0)
+        self.offload = (device == "cuda") and (total_gb < 28.0) and force_offload
         logging.info(f"[qwen_r5:{router_kind}] Loading {QWEN7B_PATH} (GPU={total_gb:.1f}GB, offload={self.offload}) ...")
         self.proc = AutoProcessor.from_pretrained(QWEN7B_PATH, local_files_only=True, use_fast=False)
         dt = torch.bfloat16 if (device == "cuda" and torch.cuda.is_bf16_supported()) else torch.float16
@@ -308,7 +308,7 @@ def main():
     router = None
     for rk in ("hier_nohalt", "qwen_text", "joint_img", "factored"):
         if args.mode.endswith(f"_{rk}"):
-            router = LiveQwenR5Router(rk, device="cuda")
+            router = LiveQwenR5Router(rk, device="cuda", force_offload=(args.model == "pi05"))
             break
 
     hooks = LiveR5Hooks(args.mode, router, args.route_log)

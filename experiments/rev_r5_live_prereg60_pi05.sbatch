@@ -54,11 +54,13 @@ run_arm() {
     fi
     sleep 1
   done
+  local MAXS=""
+  if [[ "$MODE" == *unsafe* ]]; then MAXS="--max-steps 200"; fi
   PYTHONPATH="/coc/flash10/ksingara3/robot/openpi/third_party/libero:$REPO" \
     "$LIBPY" "$REPO/experiments/fc_n2_client.py" \
       --host 127.0.0.1 --port "$PORT" --suite n2_goal \
       --tasks "0,2,4,6,10" --fresh "$FRESH" --branches "$BR6" \
-      --replan 5 --wait 10 --resize 224 --seed 7 \
+      --replan 5 --wait 10 --resize 224 --seed 7 $MAXS \
       --bind track --videos 0 --out "$OUTJ"
   kill "$SPID" 2>/dev/null || true
   wait "$SPID" 2>/dev/null || true
@@ -69,8 +71,6 @@ run_arm prereg_valid_raw          19610
 run_arm prereg_unsafe_raw         19611
 run_arm prereg_valid_hier_nohalt  19612
 run_arm prereg_unsafe_hier_nohalt 19613
-run_arm prereg_valid_factored     19614
-run_arm prereg_unsafe_factored    19615
 run_arm prereg_valid_joint_img    19616
 run_arm prereg_unsafe_joint_img   19617
 

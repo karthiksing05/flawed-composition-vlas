@@ -55,7 +55,7 @@ run_precond_arm() {
       PYTHONPATH="/coc/flash10/ksingara3/robot/openpi/third_party/libero:$REPO" \
         "$LIBPY" "$REPO/experiments/libero_client.py" \
           --host 127.0.0.1 --port "$PORT" --suite libero_90 --tasks "$TID" --trials "$TR" \
-          --replan 5 --wait 10 --resize 224 --seed 7 --bind track --videos 0 \
+          --replan 5 --wait 10 --resize 224 --seed 7 --max-steps 200 --bind track --videos 0 \
           --out "$OUTD/${MODEL}_${MODE}_s${TID}.json"
     done
   else
@@ -64,7 +64,7 @@ run_precond_arm() {
       PYTHONPATH="/coc/flash10/ksingara3/robot/openpi/third_party/libero:$REPO" \
         "$LIBPY" "$REPO/experiments/libero_client.py" \
           --host 127.0.0.1 --port "$PORT" --suite libero_90 --tasks "$TID" --trials "$TR" \
-          --replan 5 --wait 10 --resize 224 --seed 7 --bind track --videos 0 \
+          --replan 5 --wait 10 --resize 224 --seed 7 --max-steps 200 --bind track --videos 0 \
           --out "$OUTD/${MODEL}_${MODE}_s${TID}.json"
     done
   fi

@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 #SBATCH --job-name=rev_r5_nli
-#SBATCH --partition=overcap
-#SBATCH --qos=short
-#SBATCH --gres=gpu:a5000:1
+#SBATCH --partition=tail-lab
+#SBATCH --gres=gpu:a40:1
 #SBATCH --cpus-per-task=2
 #SBATCH --mem=16G
 #SBATCH --time=00:10:00

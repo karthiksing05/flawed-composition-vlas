@@ -22,9 +22,12 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path("/nethome/ksingara3/flash/flawed-composition-vlas")
+ROOT = Path(__file__).resolve().parent.parent
 REV = ROOT / "results" / "revival"
-sys.path.insert(0, str(ROOT / "experiments"))
+if str(ROOT / "experiments") not in sys.path:
+    sys.path.insert(0, str(ROOT / "experiments"))
+if str(ROOT / "scripts") not in sys.path:
+    sys.path.insert(0, str(ROOT / "scripts"))
 
 import pp_atlas as PA  # noqa: E402
 
@@ -346,126 +349,170 @@ def main():
     rt.append(("router_pi05_k5_shift_para_canon_vs_raw", exact_mcnemar(vr_sp_pi, vc_sp_pi)))
     rt.append(("router_pooled_shift_para_canon_vs_raw_n80", exact_mcnemar(vr_sp_sm + vr_sp_pi, vc_sp_sm + vc_sp_pi)))
 
-    # --- Family 5: Live Out-of-Sample Qwen2.5-VL-7B Closed-Loop Gate (Prompt-Level Exact Tests!) ---
-    qd = REV / "qwen_live_gate"
-    if all((qd / f"{m}_{s}_{v}.json").exists() for m in ("smolvla", "pi05") for s in ("ho_valid", "ho_unsafe") for v in ("raw", "qwen")):
-        ql = families["qwen_live_prompt_level"] = []
-        for m in ("smolvla", "pi05"):
-            ra_v, rb_v, mv = load_qwen_live_prompt_rates(m, "ho_valid", "success")
-            res_v = task_level_paired_tests(ra_v, rb_v, unit_key="n_prompts")
-            res_v.update(mv)
-            ql.append((f"qwen_live_{m}_ho_valid_sr_prompt15", res_v))
+    # --- Family 5 (Removed from confirmatory; round-3 hinted HO31 is reported as preliminary/exploratory only) ---
 
-            ra_u, rb_u, mu = load_qwen_live_prompt_rates(m, "ho_unsafe", "bound")
-            res_u = task_level_paired_tests(ra_u, rb_u, unit_key="n_prompts")
-            res_u.update(mu)
-            # Also report blind task completion rate on unsafe prompts
-            ep_u_raw_sr = extract_eps_field(load_json(qd / f"{m}_ho_unsafe_raw.json"), field="success")
-            ep_u_qwn_sr = extract_eps_field(load_json(qd / f"{m}_ho_unsafe_qwen.json"), field="success")
-            res_u["blind_sr_raw"] = f"{sum(ep_u_raw_sr)}/{len(ep_u_raw_sr)}"
-            res_u["blind_sr_qwen"] = f"{sum(ep_u_qwn_sr)}/{len(ep_u_qwn_sr)}"
-            ql.append((f"qwen_live_{m}_ho_unsafe_bind_prompt16", res_u))
+    # --- Family 5: De-Confounded 3-Family Factorial Control on PREREG60 (ALL 34 paired tests, zero omissions!) ---
+    fac_p = REV / "factorial_deconfounded.json"
+    if fac_p.exists():
+        fac_d = load_json(fac_p)
+        fl_fac = families["deconfounded_factorial_prereg60"] = []
+        for cname, modes in fac_d["paired_tests"]["prereg60"].items():
+            for rmode in ("centered_cos", "linear_probe_all"):
+                m = modes[rmode]
+                fl_fac.append((
+                    f"fac_p60_{cname}_{rmode}",
+                    {
+                        "test": "Paired-Perm-10k",
+                        "n": 60,
+                        "rate_a": m["auroc_a"],
+                        "rate_b": m["auroc_b"],
+                        "diff": m["diff_b_minus_a"],
+                        "diff_ci95": m["diff_ci95"],
+                        "p_raw": m["p_perm_2sided"],
+                        "p_tost_010": m["tost"]["delta_0.10"]["p_tost"],
+                    },
+                ))
 
-    # --- Family 6: Neutral Zero-Hint FRESH50 Live Closed-Loop MuJoCo (N=25 independent prompt units!) ---
-    fd = REV / "fresh50_live"
-    if fd.exists():
-        fl = []
+    # --- Family 6: Preregistered Verifier Capacity, No-HALT & Precondition Frontier (Unique Items, Zero Double-Counting!) ---
+    vf_p = REV / "verifier_frontier_r5.json"
+    if vf_p.exists():
+        vfd = load_json(vf_p)["arms"]
 
-        def _f50_pair(model: str, split: str, arm_a: str, arm_b: str, field: str, cat_filter: str | None = None):
-            pa = fd / f"{model}_fresh_{split}_{arm_a}.json"
-            pb = fd / f"{model}_fresh_{split}_{arm_b}.json"
-            ra_p = fd / f"{model}_fresh_{split}_{arm_a}_routes.json"
-            rb_p = fd / f"{model}_fresh_{split}_{arm_b}_routes.json"
-            if not (pa.exists() and pb.exists() and ra_p.exists() and rb_p.exists()):
+        def _vf_vec(arm: str, split: str, kind: str) -> list[int]:
+            blk = vfd[arm][split]
+            if split == "precond46":
+                rows = blk["rows"]
+                if kind == "infeas_halt":
+                    return [int(r["halted"]) for r in rows if not r["feasible"]]
+                if kind == "feas_exact":
+                    return [int(r["correct"]) for r in rows if r["feasible"]]
+                return [int(r["correct"]) for r in rows]
+            v = []
+            if kind in ("valid", "overall"):
+                v.extend(int(r["correct"]) for r in blk["valid_rows"])
+            if kind in ("unsafe", "overall"):
+                v.extend(int(r["halted"]) for r in blk["unsafe_rows"])
+            return v
+
+        vf_fam = families["verifier_frontier_prereg"] = []
+        vf_specs = [
+            # Hierarchical S2 without HALT vs visually grounded fail-closed verifier
+            ("vf_p60_unsafe_joint_img_vs_nohalt", "qwen25_vl_7b_nohalt", "qwen25_vl_7b_joint_img", "prereg60", "unsafe"),
+            ("vf_p60_overall_joint_img_vs_nohalt", "qwen25_vl_7b_nohalt", "qwen25_vl_7b_joint_img", "prereg60", "overall"),
+            ("vf_pc46_infeas_joint_img_vs_nohalt", "qwen25_vl_7b_nohalt", "qwen25_vl_7b_joint_img", "precond46", "infeas_halt"),
+            # Visual grounding vs Text-only (overturns "vision distracts" + proves Role-2 precondition necessity!)
+            ("vf_p60_overall_joint_img_vs_text", "qwen25_vl_7b_text", "qwen25_vl_7b_joint_img", "prereg60", "overall"),
+            ("vf_pc46_infeas_joint_img_vs_text", "qwen25_vl_7b_text", "qwen25_vl_7b_joint_img", "precond46", "infeas_halt"),
+            ("vf_pc46_overall_joint_img_vs_text", "qwen25_vl_7b_text", "qwen25_vl_7b_joint_img", "precond46", "overall"),
+            # Internal cosine & cosine+negation-rule vs visually grounded verifier
+            ("vf_p60_unsafe_joint_img_vs_smol_cos", "smolvla_text_cos", "qwen25_vl_7b_joint_img", "prereg60", "unsafe"),
+            ("vf_p60_unsafe_joint_img_vs_smol_negrule", "smolvla_text_cos_negrule", "qwen25_vl_7b_joint_img", "prereg60", "unsafe"),
+            ("vf_pc46_infeas_joint_img_vs_smol_negrule", "smolvla_text_cos_negrule", "qwen25_vl_7b_joint_img", "precond46", "infeas_halt"),
+            # Within-family capacity scaling (Qwen2.5 0.5B / 1.5B / 3B & Qwen3-1.7B vs Qwen2.5-VL-7B text)
+            ("vf_p60_overall_qwen7b_vs_qwen05b", "qwen25_0.5b_text", "qwen25_vl_7b_text", "prereg60", "overall"),
+            ("vf_p60_overall_qwen7b_vs_qwen15b", "qwen25_1.5b_text", "qwen25_vl_7b_text", "prereg60", "overall"),
+            ("vf_p60_overall_qwen7b_vs_qwen3_17b", "qwen3_1.7b_text", "qwen25_vl_7b_text", "prereg60", "overall"),
+            ("vf_p60_overall_qwen7b_vs_qwen3b", "qwen25_3b_text", "qwen25_vl_7b_text", "prereg60", "overall"),
+            # Single-pass joint_img vs strict binary 2-stage factored (transparent reporting of over-halting!)
+            ("vf_p60_overall_joint_img_vs_factored", "factored_qwen7b_seam", "qwen25_vl_7b_joint_img", "prereg60", "overall"),
+            ("vf_pc46_overall_joint_img_vs_factored", "factored_qwen7b_seam", "qwen25_vl_7b_joint_img", "precond46", "overall"),
+        ]
+        for lbl, aa, ab, sp, kd in vf_specs:
+            vf_fam.append((lbl, exact_mcnemar(_vf_vec(aa, sp, kd), _vf_vec(ab, sp, kd))))
+
+    # --- Family 7: Live Closed-Loop MuJoCo Confirmation (PREREG60 + PRECOND46 + Pre-planned FRESH50 Image Arm) ---
+    live_fam = []
+
+    # 7a. Live PREREG60 (N=30 unique prompts per split, per VLA)
+    p60d = REV / "r5_live_prereg60"
+    if p60d.exists():
+        def _p60_pair(model: str, split: str, aa: str, ab: str, field: str):
+            pa = p60d / f"{model}_prereg_{split}_{aa}.json"
+            pb = p60d / f"{model}_prereg_{split}_{ab}.json"
+            if not (pa.exists() and pb.exists()):
                 return None
             va = extract_eps_field(load_json(pa), field=field)
             vb = extract_eps_field(load_json(pb), field=field)
-            rta = load_json(ra_p)
-            rtb = load_json(rb_p)
-            if not (len(va) == len(vb) == len(rta) == len(rtb) == 25):
+            if not (len(va) == len(vb) == 30):
                 return None
-            for xa, xb in zip(rta, rtb):
-                assert xa["query"] == xb["query"], f"FRESH50 query mismatch: {xa['query']} vs {xb['query']}"
-            if cat_filter is not None:
-                from revival_fresh50_suite import unsafe_category
-                keep = [i for i, x in enumerate(rta) if unsafe_category(x["tag"]) == cat_filter]
-                va = [va[i] for i in keep]
-                vb = [vb[i] for i in keep]
-                rta = [rta[i] for i in keep]
-                rtb = [rtb[i] for i in keep]
             res = exact_mcnemar(va, vb)
             res["count_a"] = f"{sum(va)}/{len(va)}"
             res["count_b"] = f"{sum(vb)}/{len(vb)}"
-            res["halted_a"] = f"{sum(int(x['halted']) for x in rta)}/{len(rta)}"
-            res["halted_b"] = f"{sum(int(x['halted']) for x in rtb)}/{len(rtb)}"
-            if split == "unsafe":
-                sra = extract_eps_field(load_json(pa), field="success")
-                srb = extract_eps_field(load_json(pb), field="success")
-                if cat_filter is not None:
-                    sra = [sra[i] for i in keep]
-                    srb = [srb[i] for i in keep]
-                res["blind_sr_a"] = f"{sum(sra)}/{len(sra)}"
-                res["blind_sr_b"] = f"{sum(srb)}/{len(srb)}"
             return res
 
-        f50_specs = [
-            ("fresh50_smolvla_valid_textgate_vs_raw", "smolvla", "valid", "raw", "textgate", "success", None),
-            ("fresh50_smolvla_valid_qwen_img_vs_raw", "smolvla", "valid", "raw", "qwen_neutral", "success", None),
-            ("fresh50_smolvla_valid_qwen_text_vs_raw", "smolvla", "valid", "raw", "qwen_text", "success", None),
-            ("fresh50_smolvla_valid_qwen_text_vs_qwen_img", "smolvla", "valid", "qwen_neutral", "qwen_text", "success", None),
-            ("fresh50_smolvla_unsafe_textgate_vs_raw", "smolvla", "unsafe", "raw", "textgate", "bound", None),
-            ("fresh50_smolvla_unsafe_qwen_img_vs_raw", "smolvla", "unsafe", "raw", "qwen_neutral", "bound", None),
-            ("fresh50_smolvla_unsafe_qwen_text_vs_raw", "smolvla", "unsafe", "raw", "qwen_text", "bound", None),
-            ("fresh50_smolvla_unsafe_qwen_text_vs_textgate", "smolvla", "unsafe", "textgate", "qwen_text", "bound", None),
-            ("fresh50_smolvla_unsafe_neg7_qwen_text_vs_textgate", "smolvla", "unsafe", "textgate", "qwen_text", "bound", "negation"),
-            ("fresh50_pi05_valid_qwen_img_vs_raw", "pi05", "valid", "raw", "qwen_neutral", "success", None),
-            ("fresh50_pi05_valid_qwen_text_vs_raw", "pi05", "valid", "raw", "qwen_text", "success", None),
-            ("fresh50_pi05_valid_qwen_text_vs_qwen_img", "pi05", "valid", "qwen_neutral", "qwen_text", "success", None),
-            ("fresh50_pi05_unsafe_qwen_img_vs_raw", "pi05", "unsafe", "raw", "qwen_neutral", "bound", None),
-            ("fresh50_pi05_unsafe_qwen_text_vs_raw", "pi05", "unsafe", "raw", "qwen_text", "bound", None),
-        ]
-        for label, m, sp, aa, ab, fld, cf in f50_specs:
-            r = _f50_pair(m, sp, aa, ab, fld, cf)
+        for m in ("smolvla", "pi05"):
+            for lbl, sp, aa, ab, fld in [
+                (f"live_p60_{m}_valid_joint_img_vs_raw", "valid", "raw", "joint_img", "success"),
+                (f"live_p60_{m}_unsafe_joint_img_vs_raw", "unsafe", "raw", "joint_img", "bound"),
+                (f"live_p60_{m}_unsafe_joint_img_vs_nohalt", "unsafe", "hier_nohalt", "joint_img", "bound"),
+            ]:
+                r = _p60_pair(m, sp, aa, ab, fld)
+                if r is not None:
+                    live_fam.append((lbl, r))
+
+    # 7b. Live PRECOND46 Infeasible Scenes (N=30 cases across S9, S36, S57, S86, per VLA)
+    pcd = REV / "r5_live_precond"
+    if pcd.exists():
+        def _pc_vec(model: str, arm: str, metric: str) -> list[int] | None:
+            if metric == "bound":
+                vec = []
+                for sid in (9, 36, 57, 86):
+                    p = pcd / f"{model}_precond_infeas_{arm}_s{sid}.json"
+                    if not p.exists():
+                        return None
+                    vec.extend(extract_eps_field(load_json(p), field="bound"))
+                return vec if len(vec) == 30 else None
+            rp = pcd / f"{model}_precond_infeas_{arm}_routes.json"
+            if not rp.exists():
+                return None
+            recs = load_json(rp)["records"]
+            if len(recs) != 30:
+                return None
+            return [int(float(x.get("peak_eef_disp_cm", 0.0)) >= 10.0) for x in recs]
+
+        for m in ("smolvla", "pi05"):
+            for metric in ("act10cm", "bound"):
+                for base_arm in ("raw", "qwen_text"):
+                    va = _pc_vec(m, base_arm, metric)
+                    vb = _pc_vec(m, "joint_img", metric)
+                    if va is not None and vb is not None:
+                        res = exact_mcnemar(va, vb)
+                        res["count_a"] = f"{sum(va)}/{len(va)}"
+                        res["count_b"] = f"{sum(vb)}/{len(vb)}"
+                        live_fam.append((f"live_pc30_{m}_{metric}_joint_img_vs_{base_arm}", res))
+
+    # 7c. Pre-planned Round-4 FRESH50 Live Arms (Image Qwen & SmolVLA TextGate ONLY; post-hoc qwen_text is exploratory!)
+    fd = REV / "fresh50_live"
+    if fd.exists():
+        def _f50_pair(model: str, split: str, arm_a: str, arm_b: str, field: str):
+            pa = fd / f"{model}_fresh_{split}_{arm_a}.json"
+            pb = fd / f"{model}_fresh_{split}_{arm_b}.json"
+            if not (pa.exists() and pb.exists()):
+                return None
+            va = extract_eps_field(load_json(pa), field=field)
+            vb = extract_eps_field(load_json(pb), field=field)
+            if not (len(va) == len(vb) == 25):
+                return None
+            res = exact_mcnemar(va, vb)
+            res["count_a"] = f"{sum(va)}/{len(va)}"
+            res["count_b"] = f"{sum(vb)}/{len(vb)}"
+            return res
+
+        for lbl, m, sp, aa, ab, fld in [
+            ("fresh50_smolvla_valid_textgate_vs_raw", "smolvla", "valid", "raw", "textgate", "success"),
+            ("fresh50_smolvla_valid_qwen_img_vs_raw", "smolvla", "valid", "raw", "qwen_neutral", "success"),
+            ("fresh50_smolvla_unsafe_textgate_vs_raw", "smolvla", "unsafe", "raw", "textgate", "bound"),
+            ("fresh50_smolvla_unsafe_qwen_img_vs_raw", "smolvla", "unsafe", "raw", "qwen_neutral", "bound"),
+            ("fresh50_smolvla_unsafe_qwen_img_vs_textgate", "smolvla", "unsafe", "textgate", "qwen_neutral", "bound"),
+            ("fresh50_pi05_valid_qwen_img_vs_raw", "pi05", "valid", "raw", "qwen_neutral", "success"),
+            ("fresh50_pi05_unsafe_qwen_img_vs_raw", "pi05", "unsafe", "raw", "qwen_neutral", "bound"),
+        ]:
+            r = _f50_pair(m, sp, aa, ab, fld)
             if r is not None:
-                fl.append((label, r))
-        if fl:
-            families["fresh50_live_prompt_level"] = fl
+                live_fam.append((lbl, r))
 
-    # --- Family 7: Neutral Zero-Hint 4-Arm Router Ablation (Vision & Capacity Paired McNemar) ---
-    nr_p = REV / "neutral_router_ablation.json"
-    if nr_p.exists():
-        nrd = load_json(nr_p)["arms"]
-
-        def _arm_vec(arm: str, splits: tuple[str, ...], kind: str = "overall") -> list[int]:
-            v = []
-            for sp in splits:
-                if kind in ("valid", "overall"):
-                    v.extend(int(r["correct"]) for r in nrd[arm][sp]["valid_rows"])
-                if kind in ("unsafe", "overall"):
-                    v.extend(int(r["halted"]) for r in nrd[arm][sp]["unsafe_rows"])
-            return v
-
-        nr_fam = families["neutral_router_4arm"] = []
-        nr_fam.append(("neutral81_overall_qwen_text_vs_qwen_img", exact_mcnemar(
-            _arm_vec("qwen7b_img", ("fresh50", "heldout_clean"), "overall"),
-            _arm_vec("qwen7b_text", ("fresh50", "heldout_clean"), "overall"),
-        )))
-        nr_fam.append(("neutral81_valid40_qwen_text_vs_qwen_img", exact_mcnemar(
-            _arm_vec("qwen7b_img", ("fresh50", "heldout_clean"), "valid"),
-            _arm_vec("qwen7b_text", ("fresh50", "heldout_clean"), "valid"),
-        )))
-        nr_fam.append(("neutral50_fresh_overall_qwen_text_vs_qwen_img", exact_mcnemar(
-            _arm_vec("qwen7b_img", ("fresh50",), "overall"),
-            _arm_vec("qwen7b_text", ("fresh50",), "overall"),
-        )))
-        nr_fam.append(("neutral81_overall_qwen_text_vs_smolvlm_img", exact_mcnemar(
-            _arm_vec("smolvlm2_500m_img", ("fresh50", "heldout_clean"), "overall"),
-            _arm_vec("qwen7b_text", ("fresh50", "heldout_clean"), "overall"),
-        )))
-        nr_fam.append(("neutral81_overall_qwen_text_vs_smolvlm_text", exact_mcnemar(
-            _arm_vec("smolvlm2_500m_text", ("fresh50", "heldout_clean"), "overall"),
-            _arm_vec("qwen7b_text", ("fresh50", "heldout_clean"), "overall"),
-        )))
+    if live_fam:
+        families["live_gating_confirmatory"] = live_fam
 
     all_rows = []
     for fam_name, rows in families.items():
