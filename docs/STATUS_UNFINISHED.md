@@ -13,3 +13,6 @@ The goal (failure atlas + failure predictor + architectural repair across many b
 
 ## Storage cleared 2026-12-02 (user decision)
 All checkpoints deleted: trained (robot/checkpoints_l90c, robot/bench/mesa/xr_ckpt) and downloaded released models (robot/openpi_cache, robot/bench/mesa/checkpoints, robot/bench/hf, RoboCasa and RoboTwin checkpoint folders, robot/groot, robot/smolvla, robot/flower). Trained arms cannot be re-run without retraining. Code, rollout logs, result JSONs, prereg files and the paper source are kept.
+
+## Post-2026-12-05 Revival (Standalone ICML 2027 Position Paper)
+Starting 2026-12-05, public checkpoints (`pi0`, `pi0.5`, `SmolVLA`, `X-VLA`, `GR00T N1.5`, `SmolVLM2-500M-Video-Instruct`) were re-downloaded to run controlled interventional diagnostics across LIBERO and Meta-World MT50 Sawyer for the standalone position paper `paper/icml2027_position/main.tex` (which excludes the discontinued `xb` 25,860-episode cross-benchmark audit above). See `docs/REVIVAL_PROVENANCE.md` for the full experiment inventory, scripts, and Holm-Bonferroni statistical audit.
