@@ -453,8 +453,8 @@ def run_smolvla_stage(dev: str):
     g_st = np.array(g0["state"], dtype=np.float32)
 
     bk = load_backbone("smolvla", device=dev)
-    pol = bk.policy
-    vlm = pol.model.vlm_with_expert
+    m = bk.policy.model
+    from lerobot.policies.smolvla.modeling_smolvla import make_att_2d_masks
 
     cache_p: Dict[Tuple[str, str], Tuple[np.ndarray, np.ndarray, np.ndarray]] = {}
     cache_t: Dict[str, np.ndarray] = {}
@@ -464,38 +464,39 @@ def run_smolvla_stage(dev: str):
             key = (sid, prompt)
             if key not in cache_p:
                 o = bk.observations([{"observation/image": ag, "observation/wrist_image": wr, "observation/state": st, "prompt": prompt}])
-                images, img_masks = pol.prepare_images(o)
-                state = pol.prepare_state(o)
-                lang_tok, lang_mask = o["observation.language.tokens"], o["observation.language.attention_mask"]
-                embs, pad_masks, att_masks = pol.model.embed_prefix(images, img_masks, lang_tok, lang_mask, state=state)
-                from lerobot.policies.smolvla.modeling_smolvla import make_att_2d_masks
-                att = make_att_2d_masks(pad_masks, att_masks)
-                pos = torch.cumsum(pad_masks, dim=1) - 1
-                outs, kv = vlm.forward(attention_mask=att, position_ids=pos, past_key_values=None, inputs_embeds=[embs, None], use_cache=True, fill_kv_cache=True)
+                embs, pad, att = m.embed_prefix(o.images, o.img_masks, o.lang_tokens, o.lang_masks, state=o.state)
+                att2d = make_att_2d_masks(pad, att)
+                pos = torch.cumsum(pad, dim=1) - 1
+                outs, kv = m.vlm_with_expert.forward(
+                    attention_mask=att2d, position_ids=pos, past_key_values=None,
+                    inputs_embeds=[embs, None], use_cache=True, fill_kv_cache=True,
+                )
                 h_full = outs[0].float()
-                L_lang = lang_tok.shape[1]
-                # State token is appended after lang tokens in SmolVLA prefix
-                lang_start = h_full.shape[1] - L_lang - 1
-                lang_end = h_full.shape[1] - 1
-                lmask = lang_mask.bool()
+                P = h_full.shape[1]
+                L_lang = o.lang_tokens.shape[1]
+                lang_start = P - 1 - L_lang
+                lmask = o.lang_masks.bool()
                 lm_h = lmask.unsqueeze(-1).float()
-                h_lang = (h_full[:, lang_start:lang_end, :] * lm_h).sum(dim=1) / lm_h.sum(dim=1).clamp(min=1.0)
+                h_lang = (h_full[:, lang_start : P - 1, :] * lm_h).sum(dim=1) / lm_h.sum(dim=1).clamp(min=1.0)
                 h_vis = h_full[:, :lang_start, :].mean(dim=1)
                 h_vl = torch.cat([h_vis, h_lang], dim=1)
-                k, v = _extract_last_kv(kv)
-                lm_kv = lmask[:, None, :, None].float()
-                d_kv = lm_kv.sum(dim=2).clamp(min=1.0)
-                kl = ((k[:, :, lang_start:lang_end, :] * lm_kv).sum(dim=2) / d_kv).flatten(1)
-                vl = ((v[:, :, lang_start:lang_end, :] * lm_kv).sum(dim=2) / d_kv).flatten(1)
-                cache_p[key] = (h_lang[0].cpu().numpy(), torch.cat([kl, vl], dim=1)[0].cpu().numpy(), h_vl[0].cpu().numpy())
+                last_l = max(kv.keys())
+                k = kv[last_l]["key_states"].float()
+                v = kv[last_l]["value_states"].float()
+                lm_kv = lmask.unsqueeze(-1).unsqueeze(-1).float()
+                kl = (k[:, lang_start : P - 1, :, :] * lm_kv).sum(dim=1) / lm_kv.sum(dim=1).clamp(min=1.0)
+                vl = (v[:, lang_start : P - 1, :, :] * lm_kv).sum(dim=1) / lm_kv.sum(dim=1).clamp(min=1.0)
+                e_kv = torch.cat([kl.flatten(1), vl.flatten(1)], dim=1)
+                cache_p[key] = (h_lang[0].cpu().numpy(), e_kv[0].cpu().numpy(), h_vl[0].cpu().numpy())
             return cache_p[key]
 
         def extract_text(prompt: str) -> np.ndarray:
             if prompt not in cache_t:
                 o = bk.observations([{"observation/image": g_ag, "observation/wrist_image": g_wr, "observation/state": g_st, "prompt": prompt}])
-                lt, lm = o["observation.language.tokens"], o["observation.language.attention_mask"]
-                out = vlm.vlm.model.text_model(input_ids=lt, attention_mask=lm.long(), use_cache=False)
-                lm_h = lm.bool().unsqueeze(-1).float()
+                out = m.vlm_with_expert.vlm.model.text_model(
+                    input_ids=o.lang_tokens, attention_mask=o.lang_masks.long(), use_cache=True
+                )
+                lm_h = o.lang_masks.bool().unsqueeze(-1).float()
                 h = (out.last_hidden_state.float() * lm_h).sum(dim=1) / lm_h.sum(dim=1).clamp(min=1.0)
                 cache_t[prompt] = h[0].cpu().numpy()
             return cache_t[prompt]

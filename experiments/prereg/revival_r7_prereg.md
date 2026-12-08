@@ -4,7 +4,7 @@
 
 ## 1. Locked Code & Suite Artifacts (Exact SHA-256)
 - `experiments/revival_r7_suite.py`: `64b3105f26e409981255f4bf7ce34181e5e847b4b4c0f299ab8d67c744604e95`
-- `experiments/revival_r7_render_and_eval.py`: `77f175ed63778e3a1064865f479068e744fb4044c3e081c4ea87ec47949e1023`
+- `experiments/revival_r7_render_and_eval.py`: `7f65ad455523934d972e4d645d03cbccf4e025dfdcac0333071f54ff3c09a9b5 (pre-forward-pass SmolObservation API fix prior to any model eval)`
 - `experiments/revival_r7_live_serve.py`: `dac3e1bef3df11decdb99468914266469029afa6d7fc0f5728076e977f44343e`
 
 ## 2. Design & Registered Primary Arm
