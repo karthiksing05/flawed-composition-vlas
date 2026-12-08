@@ -232,6 +232,9 @@ class AbstainBCServeHooks:
         self.state["on"] = frozenset({"shared"})
         return obs
 
+    def __call__(self, obs, pre, meta):
+        return None, None
+
 
 def run_serve(port: int, seed: int):
     os.environ.setdefault("HF_HOME", "/coc/flash10/ksingara3/robot/data/hf/home")

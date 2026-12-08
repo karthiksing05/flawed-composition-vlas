@@ -2,7 +2,7 @@
 #SBATCH --job-name=rev_r8_abstain
 #SBATCH --partition=overcap
 #SBATCH --qos=short
-#SBATCH --gres=gpu:l40s:1
+#SBATCH --gres=gpu:a40:1
 #SBATCH --exclude=bishop
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=48G
@@ -23,8 +23,12 @@ SMOL_PY=/coc/flash10/ksingara3/robot/smolvla/.venv/bin/python
 LIBERO_PY=/coc/flash10/ksingara3/robot/openpi/examples/libero/.venv/bin/python
 PORT=8265
 
-echo "=== R8 ABSTAIN-BC STAGE 1: TRAIN (400 STEPS, JOINT VLM+EXPERT LORA) ==="
-$SMOL_PY experiments/revival_r8_abstain_bc.py --stage train --steps 400 --rank 16 --lr 2e-4 --batch 16 --seed 7
+if [ ! -f results/revival/r8_abstain_bc/smolvla_abstain_bc.pt ]; then
+  echo "=== R8 ABSTAIN-BC STAGE 1: TRAIN (400 STEPS, JOINT VLM+EXPERT LORA) ==="
+  $SMOL_PY experiments/revival_r8_abstain_bc.py --stage train --steps 400 --rank 16 --lr 2e-4 --batch 16 --seed 7
+else
+  echo "=== R8 ABSTAIN-BC STAGE 1: REUSING ALREADY-TRAINED ADAPTER FROM LOCKED RUN ==="
+fi
 
 echo "=== R8 ABSTAIN-BC STAGE 2: SERVE + LIVE EVAL (76 EPISODES) ==="
 $SMOL_PY experiments/revival_r8_abstain_bc.py --stage serve --port $PORT --seed 7 > logs/rev_r8_srv_abstain_${SLURM_JOB_ID}.log 2>&1 &
