@@ -125,6 +125,8 @@ class PolicyBackbone:
         prefix_embs, prefix_pad_masks, prefix_att_masks = m.embed_prefix(images, img_masks, lang_tokens, lang_masks)
         from openpi.models_pytorch.pi0_pytorch import make_att_2d_masks
         att = make_att_2d_masks(prefix_pad_masks, prefix_att_masks)
+        if getattr(self, "_vlm_att_modifier", None) is not None:
+            att = self._vlm_att_modifier(att)
         pos = torch.cumsum(prefix_pad_masks, dim=1) - 1
         m.paligemma_with_expert.paligemma.language_model.config._attn_implementation = "eager"
         self._span = self.text_span(observation)

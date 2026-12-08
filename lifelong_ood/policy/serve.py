@@ -50,6 +50,12 @@ class GuidedPolicy:
                 self.hooks.reset(meta)
         if hasattr(self.hooks, "rewrite"):
             obs = self.hooks.rewrite(obs, meta)
+        if getattr(self.hooks, "halt_episode", False):
+            halt_act = np.zeros((self.bk.H, 7), np.float32)
+            halt_act[:, 6] = -1.0  # open gripper, zero delta motion
+            self.calls += 1
+            self.ep_q += 1
+            return {"actions": halt_act, "state": np.asarray(obs["observation/state"], np.float32)}
         if meta.get("ff"):
             # FAST-FORWARD (a branch's prefix): the client executes the recorded actions; the hooks see the observation, so
             # their pointer and stall state evolve exactly as in the recorded episode, and nothing is sampled
