@@ -24,6 +24,8 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent.parent
 REV = ROOT / "results" / "revival"
+if not REV.exists() and (ROOT / "results").exists():
+    REV = ROOT / "results"
 if str(ROOT / "experiments") not in sys.path:
     sys.path.insert(0, str(ROOT / "experiments"))
 if str(ROOT / "scripts") not in sys.path:
@@ -35,7 +37,10 @@ KNOWN_TIDS = [0, 2, 4, 6, 10]
 CHEESE_TIDS = [16, 18, 20]
 BOTTLE_TIDS = [22, 24, 26]
 HELDOUT_TIDS = CHEESE_TIDS + BOTTLE_TIDS
-N2 = json.load(open(ROOT / "results/flawed/n2_tasks.json"))["tasks"]
+_n2_p = ROOT / "results" / "flawed" / "n2_tasks.json"
+if not _n2_p.exists():
+    _n2_p = REV / "n2_tasks.json"
+N2 = json.load(open(_n2_p))["tasks"]
 
 
 def load_json(p: Path):

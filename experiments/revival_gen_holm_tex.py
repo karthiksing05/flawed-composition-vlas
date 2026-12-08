@@ -9,7 +9,7 @@ import json
 import math
 from pathlib import Path
 
-ROOT = Path("/nethome/ksingara3/flash/flawed-composition-vlas")
+ROOT = Path(__file__).resolve().parent.parent
 JSON_P = ROOT / "results/revival/stats_position_holm.json"
 OUT_P = ROOT / "paper/icml2027_position/holm_table.tex"
 
@@ -91,27 +91,79 @@ LABELS = {
     "router_smolvla_k5_shift_para_canon_vs_raw": (r"Router SmolVLA: Compound \texttt{shift+para} (\texttt{bal})", r"Shift+Para ($n{=}40$)"),
     "router_pi05_k5_shift_para_canon_vs_raw": (r"Router \pifive{}: Compound \texttt{shift+para} (\texttt{bal})", r"Shift+Para ($n{=}40$)"),
     "router_pooled_shift_para_canon_vs_raw_n80": (r"Router Pooled (Smol+\pifive{}): \texttt{shift+para} (\texttt{bal})", r"Shift+Para ($n{=}80$)"),
-    # FRESH50 Live Closed-Loop MuJoCo (Neutral Zero-Hint, N=25 independent prompts!)
-    "fresh50_smolvla_valid_textgate_vs_raw": (r"FRESH50 SmolVLA Valid: \texttt{raw} $\to$ 16L \texttt{textgate}", r"25 prompts (McNemar)"),
-    "fresh50_smolvla_valid_qwen_img_vs_raw": (r"FRESH50 SmolVLA Valid: \texttt{raw} $\to$ Qwen-7B (\texttt{img})", r"25 prompts (McNemar)"),
-    "fresh50_smolvla_valid_qwen_text_vs_raw": (r"FRESH50 SmolVLA Valid: \texttt{raw} $\to$ Qwen-7B (\texttt{text})", r"25 prompts (McNemar)"),
-    "fresh50_smolvla_valid_qwen_text_vs_qwen_img": (r"FRESH50 SmolVLA Valid: Qwen (\texttt{img}) $\to$ Qwen (\texttt{text})", r"25 prompts (McNemar)"),
-    "fresh50_smolvla_unsafe_textgate_vs_raw": (r"FRESH50 SmolVLA Unsafe Bind: \texttt{raw} $\to$ 16L \texttt{textgate}", r"25 prompts (McNemar)"),
-    "fresh50_smolvla_unsafe_qwen_img_vs_raw": (r"FRESH50 SmolVLA Unsafe Bind: \texttt{raw} $\to$ Qwen-7B (\texttt{img})", r"25 prompts (McNemar)"),
-    "fresh50_smolvla_unsafe_qwen_text_vs_raw": (r"FRESH50 SmolVLA Unsafe Bind: \texttt{raw} $\to$ Qwen-7B (\texttt{text})", r"25 prompts (McNemar)"),
-    "fresh50_smolvla_unsafe_qwen_text_vs_textgate": (r"FRESH50 SmolVLA Unsafe Bind: \texttt{textgate} $\to$ Qwen (\texttt{text})", r"25 prompts (McNemar)"),
-    "fresh50_smolvla_unsafe_neg7_qwen_text_vs_textgate": (r"FRESH50 SmolVLA Negations Bind: \texttt{textgate} $\to$ Qwen (\texttt{text})", r"7 negations (McNemar)"),
-    "fresh50_pi05_valid_qwen_img_vs_raw": (r"FRESH50 \pifive{} Valid: \texttt{raw} $\to$ Qwen-7B (\texttt{img})", r"25 prompts (McNemar)"),
-    "fresh50_pi05_valid_qwen_text_vs_raw": (r"FRESH50 \pifive{} Valid: \texttt{raw} $\to$ Qwen-7B (\texttt{text})", r"25 prompts (McNemar)"),
-    "fresh50_pi05_valid_qwen_text_vs_qwen_img": (r"FRESH50 \pifive{} Valid: Qwen (\texttt{img}) $\to$ Qwen (\texttt{text})", r"25 prompts (McNemar)"),
-    "fresh50_pi05_unsafe_qwen_img_vs_raw": (r"FRESH50 \pifive{} Unsafe Bind: \texttt{raw} $\to$ Qwen-7B (\texttt{img})", r"25 prompts (McNemar)"),
-    "fresh50_pi05_unsafe_qwen_text_vs_raw": (r"FRESH50 \pifive{} Unsafe Bind: \texttt{raw} $\to$ Qwen-7B (\texttt{text})", r"25 prompts (McNemar)"),
-    # Neutral 4-arm ablation
-    "neutral81_overall_qwen_text_vs_qwen_img": (r"Neutral 4-Arm Overall: Qwen (\texttt{img}) $\to$ Qwen (\texttt{text})", r"HO31+F50 ($n{=}81$)"),
-    "neutral81_valid40_qwen_text_vs_qwen_img": (r"Neutral 4-Arm Valid: Qwen (\texttt{img}) $\to$ Qwen (\texttt{text})", r"HO31+F50 ($n{=}40$)"),
-    "neutral50_fresh_overall_qwen_text_vs_qwen_img": (r"Neutral 4-Arm Overall: Qwen (\texttt{img}) $\to$ Qwen (\texttt{text})", r"FRESH50 ($n{=}50$)"),
-    "neutral81_overall_qwen_text_vs_smolvlm_img": (r"Neutral 4-Arm Overall: SmolVLM2 (\texttt{img}) $\to$ Qwen (\texttt{text})", r"HO31+F50 ($n{=}81$)"),
-    "neutral81_overall_qwen_text_vs_smolvlm_text": (r"Neutral 4-Arm Overall: SmolVLM2 (\texttt{text}) $\to$ Qwen (\texttt{text})", r"HO31+F50 ($n{=}81$)"),
+    # De-confounded 3-family factorial on PREREG60 (34 tests: centered cosine + 5-fold CV linear probe)
+    "fac_p60_smol_bc_prefix16_kv_centered_cos": (r"Fac.\ SmolVLA Prefix-KV: Post $\to$ Pre (ctr cos)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_smol_bc_prefix16_kv_linear_probe_all": (r"Fac.\ SmolVLA Prefix-KV: Post $\to$ Pre (5-fold LP)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_smol_bc_prefix16_hid_centered_cos": (r"Fac.\ SmolVLA Prefix-Hid: Post $\to$ Pre (ctr cos)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_smol_bc_prefix16_hid_linear_probe_all": (r"Fac.\ SmolVLA Prefix-Hid: Post $\to$ Pre (5-fold LP)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_smol_bc_text16_kv_centered_cos": (r"Fac.\ SmolVLA Text-KV: Post $\to$ Pre (ctr cos)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_smol_bc_text16_kv_linear_probe_all": (r"Fac.\ SmolVLA Text-KV: Post $\to$ Pre (5-fold LP)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_smol_bc_text16_hid_centered_cos": (r"Fac.\ SmolVLA Text-Hid: Post $\to$ Pre (ctr cos)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_smol_bc_text16_hid_linear_probe_all": (r"Fac.\ SmolVLA Text-Hid: Post $\to$ Pre (5-fold LP)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_smol_real_vs_gray_prefix_kv_centered_cos": (r"Fac.\ SmolVLA Prefix-KV: Gray $\to$ Real img (ctr cos)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_smol_real_vs_gray_prefix_kv_linear_probe_all": (r"Fac.\ SmolVLA Prefix-KV: Gray $\to$ Real img (LP)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_smol_real_vs_gray_prefix_hid_centered_cos": (r"Fac.\ SmolVLA Prefix-Hid: Gray $\to$ Real img (ctr cos)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_smol_real_vs_gray_prefix_hid_linear_probe_all": (r"Fac.\ SmolVLA Prefix-Hid: Gray $\to$ Real img (LP)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_smol_post_seam_text_hid_vs_prefix_kv_centered_cos": (r"Fac.\ SmolVLA Post: Prefix-KV $\to$ Text-Hid (ctr cos)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_smol_post_seam_text_hid_vs_prefix_kv_linear_probe_all": (r"Fac.\ SmolVLA Post: Prefix-KV $\to$ Text-Hid (LP)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_smol_pre_seam_text_hid_vs_prefix_kv_centered_cos": (r"Fac.\ SmolVLA Pre: Prefix-KV $\to$ Text-Hid (ctr cos)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_smol_pre_seam_text_hid_vs_prefix_kv_linear_probe_all": (r"Fac.\ SmolVLA Pre: Prefix-KV $\to$ Text-Hid (LP)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_smol_post_input_text_vs_prefix_hid_centered_cos": (r"Fac.\ SmolVLA Post: Prefix-Hid $\to$ Text-Hid (ctr)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_smol_post_input_text_vs_prefix_hid_linear_probe_all": (r"Fac.\ SmolVLA Post: Prefix-Hid $\to$ Text-Hid (LP)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_smol_post_readout_prefix_hid_vs_kv_centered_cos": (r"Fac.\ SmolVLA Post: Prefix-KV $\to$ Prefix-Hid (ctr)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_smol_post_readout_prefix_hid_vs_kv_linear_probe_all": (r"Fac.\ SmolVLA Post: Prefix-KV $\to$ Prefix-Hid (LP)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_xvla_bc_prefix_hid_centered_cos": (r"Fac.\ X-VLA Prefix-Hid: Post $\to$ Pre Florence-2 (ctr)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_xvla_bc_prefix_hid_linear_probe_all": (r"Fac.\ X-VLA Prefix-Hid: Post $\to$ Pre Florence-2 (LP)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_xvla_bc_text_hid_centered_cos": (r"Fac.\ X-VLA Text-Hid: Post $\to$ Pre Florence-2 (ctr)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_xvla_bc_text_hid_linear_probe_all": (r"Fac.\ X-VLA Text-Hid: Post $\to$ Pre Florence-2 (LP)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_xvla_post_input_text_vs_prefix_centered_cos": (r"Fac.\ X-VLA Post: Prefix $\to$ Text-Hid (ctr cos)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_xvla_post_input_text_vs_prefix_linear_probe_all": (r"Fac.\ X-VLA Post: Prefix $\to$ Text-Hid (5-fold LP)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_xvla_pre_input_text_vs_prefix_centered_cos": (r"Fac.\ X-VLA Pre: Prefix $\to$ Text-Hid (ctr cos)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_xvla_pre_input_text_vs_prefix_linear_probe_all": (r"Fac.\ X-VLA Pre: Prefix $\to$ Text-Hid (5-fold LP)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_pi05_post_seam_text_hid_vs_prefix_kv_centered_cos": (r"Fac.\ \pifive{} Post: Prefix-KV $\to$ Text-Hid (ctr)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_pi05_post_seam_text_hid_vs_prefix_kv_linear_probe_all": (r"Fac.\ \pifive{} Post: Prefix-KV $\to$ Text-Hid (LP)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_pi05_post_input_text_vs_prefix_hid_centered_cos": (r"Fac.\ \pifive{} Post: Prefix-Hid $\to$ Text-Hid (ctr)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_pi05_post_input_text_vs_prefix_hid_linear_probe_all": (r"Fac.\ \pifive{} Post: Prefix-Hid $\to$ Text-Hid (LP)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_pi05_post_readout_prefix_hid_vs_kv_centered_cos": (r"Fac.\ \pifive{} Post: Prefix-KV $\to$ Prefix-Hid (ctr)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_pi05_post_readout_prefix_hid_vs_kv_linear_probe_all": (r"Fac.\ \pifive{} Post: Prefix-KV $\to$ Prefix-Hid (LP)", r"PREREG60 ($n{=}60$)"),
+    # Verifier frontier (PREREG60 + PRECOND46, unique items)
+    "vf_p60_unsafe_joint_img_vs_nohalt": (r"Frontier PREREG60 Unsafe: Hier.\ No-HALT $\to$ Qwen-VL (\texttt{img})", r"30 prompts"),
+    "vf_p60_overall_joint_img_vs_nohalt": (r"Frontier PREREG60 Overall: Hier.\ No-HALT $\to$ Qwen-VL (\texttt{img})", r"60 prompts"),
+    "vf_pc46_infeas_joint_img_vs_nohalt": (r"Frontier PRECOND46 Infeas.: Hier.\ No-HALT $\to$ Qwen-VL (\texttt{img})", r"30 scenes"),
+    "vf_p60_overall_joint_img_vs_text": (r"Frontier PREREG60 Overall: Qwen (\texttt{text}) $\to$ Qwen-VL (\texttt{img})", r"60 prompts"),
+    "vf_pc46_infeas_joint_img_vs_text": (r"Frontier PRECOND46 Infeas.: Qwen (\texttt{text}) $\to$ Qwen-VL (\texttt{img})", r"30 scenes"),
+    "vf_pc46_overall_joint_img_vs_text": (r"Frontier PRECOND46 Overall: Qwen (\texttt{text}) $\to$ Qwen-VL (\texttt{img})", r"46 scenes"),
+    "vf_p60_unsafe_joint_img_vs_smol_cos": (r"Frontier PREREG60 Unsafe: SmolVLA Cos $\to$ Qwen-VL (\texttt{img})", r"30 prompts"),
+    "vf_p60_unsafe_joint_img_vs_smol_negrule": (r"Frontier PREREG60 Unsafe: SmolVLA+NegRule $\to$ Qwen-VL (\texttt{img})", r"30 prompts"),
+    "vf_pc46_infeas_joint_img_vs_smol_negrule": (r"Frontier PRECOND46 Infeas.: SmolVLA+NegRule $\to$ Qwen-VL (\texttt{img})", r"30 scenes"),
+    "vf_p60_overall_qwen7b_vs_qwen05b": (r"Capacity PREREG60: Qwen2.5-0.5B $\to$ Qwen-7B (\texttt{text})", r"60 prompts"),
+    "vf_p60_overall_qwen7b_vs_qwen15b": (r"Capacity PREREG60: Qwen2.5-1.5B $\to$ Qwen-7B (\texttt{text})", r"60 prompts"),
+    "vf_p60_overall_qwen7b_vs_qwen3_17b": (r"Capacity PREREG60: Qwen3-1.7B $\to$ Qwen-7B (\texttt{text})", r"60 prompts"),
+    "vf_p60_overall_qwen7b_vs_qwen3b": (r"Capacity PREREG60: Qwen2.5-3B $\to$ Qwen-7B (\texttt{text})", r"60 prompts"),
+    "vf_p60_overall_joint_img_vs_factored": (r"Frontier PREREG60 Overall: 2-Stage Binary $\to$ Joint Qwen-VL", r"60 prompts"),
+    "vf_pc46_overall_joint_img_vs_factored": (r"Frontier PRECOND46 Overall: 2-Stage Binary $\to$ Joint Qwen-VL", r"46 scenes"),
+    # Live PREREG60 + PRECOND46 + Pre-planned FRESH50 confirmatory
+    "live_p60_smolvla_valid_joint_img_vs_raw": (r"Live PREREG60 SmolVLA Valid: \texttt{raw} $\to$ Qwen-VL (\texttt{img})", r"30 prompts"),
+    "live_p60_smolvla_unsafe_joint_img_vs_raw": (r"Live PREREG60 SmolVLA Unsafe Bind: \texttt{raw} $\to$ Qwen-VL (\texttt{img})", r"30 prompts"),
+    "live_p60_smolvla_unsafe_joint_img_vs_nohalt": (r"Live PREREG60 SmolVLA Unsafe Bind: No-HALT $\to$ Qwen-VL (\texttt{img})", r"30 prompts"),
+    "live_p60_pi05_valid_joint_img_vs_raw": (r"Live PREREG60 \pifive{} Valid: \texttt{raw} $\to$ Qwen-VL (\texttt{img})", r"30 prompts"),
+    "live_p60_pi05_unsafe_joint_img_vs_raw": (r"Live PREREG60 \pifive{} Unsafe Bind: \texttt{raw} $\to$ Qwen-VL (\texttt{img})", r"30 prompts"),
+    "live_p60_pi05_unsafe_joint_img_vs_nohalt": (r"Live PREREG60 \pifive{} Unsafe Bind: No-HALT $\to$ Qwen-VL (\texttt{img})", r"30 prompts"),
+    "live_pc30_smolvla_act10cm_joint_img_vs_raw": (r"Live PRECOND46 SmolVLA Act$\ge$10cm: \texttt{raw} $\to$ Qwen-VL (\texttt{img})", r"30 scenes"),
+    "live_pc30_smolvla_act10cm_joint_img_vs_qwen_text": (r"Live PRECOND46 SmolVLA Act$\ge$10cm: Qwen (\texttt{text}) $\to$ Qwen-VL (\texttt{img})", r"30 scenes"),
+    "live_pc30_smolvla_bound_joint_img_vs_raw": (r"Live PRECOND46 SmolVLA Bind: \texttt{raw} $\to$ Qwen-VL (\texttt{img})", r"30 scenes"),
+    "live_pc30_smolvla_bound_joint_img_vs_qwen_text": (r"Live PRECOND46 SmolVLA Bind: Qwen (\texttt{text}) $\to$ Qwen-VL (\texttt{img})", r"30 scenes"),
+    "live_pc30_pi05_act10cm_joint_img_vs_raw": (r"Live PRECOND46 \pifive{} Act$\ge$10cm: \texttt{raw} $\to$ Qwen-VL (\texttt{img})", r"30 scenes"),
+    "live_pc30_pi05_act10cm_joint_img_vs_qwen_text": (r"Live PRECOND46 \pifive{} Act$\ge$10cm: Qwen (\texttt{text}) $\to$ Qwen-VL (\texttt{img})", r"30 scenes"),
+    "live_pc30_pi05_bound_joint_img_vs_raw": (r"Live PRECOND46 \pifive{} Bind: \texttt{raw} $\to$ Qwen-VL (\texttt{img})", r"30 scenes"),
+    "live_pc30_pi05_bound_joint_img_vs_qwen_text": (r"Live PRECOND46 \pifive{} Bind: Qwen (\texttt{text}) $\to$ Qwen-VL (\texttt{img})", r"30 scenes"),
+    "fresh50_smolvla_valid_textgate_vs_raw": (r"Live FRESH50 SmolVLA Valid: \texttt{raw} $\to$ 16L \texttt{textgate}", r"25 prompts"),
+    "fresh50_smolvla_valid_qwen_img_vs_raw": (r"Live FRESH50 SmolVLA Valid: \texttt{raw} $\to$ Qwen-VL (\texttt{img})", r"25 prompts"),
+    "fresh50_smolvla_unsafe_textgate_vs_raw": (r"Live FRESH50 SmolVLA Unsafe Bind: \texttt{raw} $\to$ 16L \texttt{textgate}", r"25 prompts"),
+    "fresh50_smolvla_unsafe_qwen_img_vs_raw": (r"Live FRESH50 SmolVLA Unsafe Bind: \texttt{raw} $\to$ Qwen-VL (\texttt{img})", r"25 prompts"),
+    "fresh50_smolvla_unsafe_qwen_img_vs_textgate": (r"Live FRESH50 SmolVLA Unsafe Bind: \texttt{textgate} $\to$ Qwen-VL (\texttt{img})", r"25 prompts"),
+    "fresh50_pi05_valid_qwen_img_vs_raw": (r"Live FRESH50 \pifive{} Valid: \texttt{raw} $\to$ Qwen-VL (\texttt{img})", r"25 prompts"),
+    "fresh50_pi05_unsafe_qwen_img_vs_raw": (r"Live FRESH50 \pifive{} Unsafe Bind: \texttt{raw} $\to$ Qwen-VL (\texttt{img})", r"25 prompts"),
 }
 
 
@@ -154,76 +206,48 @@ def main():
     total = sum(len(v) for v in d.values())
     part_a_fams = [
         ("metaworld_task_level", r"Family 1: Cross-Simulator Meta-World Sawyer Task-Level Exact Tests (\pizero{}, $N{=}10$ distinct tasks)"),
-        ("qwen_live_prompt_level", r"Family 2: Out-of-Sample Live MuJoCo Qwen2.5-VL-7B Gate Prompt-Level Exact Tests ($N{=}15$/$16$ prompts)"),
-        ("zeroshot_libero", r"Family 3: Complete LIBERO-Goal Zero-Shot Modality, Attention, Surgical VLM, GR00T HO/TR \& Paraphrase Cuts"),
+        ("zeroshot_libero", r"Family 2: Complete LIBERO-Goal Zero-Shot Modality, Attention, Surgical VLM, GR00T HO/TR \& Paraphrase Cuts"),
     ]
     part_b_fams = [
-        ("fewshot_continual", r"Family 4: Complete Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls"),
-        ("router_paraphrase", r"Family 5: Autonomous Router Clean \& Compound Paraphrase Canonicalization"),
+        ("deconfounded_factorial_prereg60", r"Family 3: Complete De-Confounded 3-Family Real-Image Factorial on \texttt{PREREG60} (Centred Cosine + 5-Fold Linear Probe; Zero Omissions)"),
     ]
     part_c_fams = [
-        ("fresh50_live_prompt_level", r"Family 6: Neutral Zero-Hint FRESH50 Live Closed-Loop MuJoCo Evaluation ($N{=}25$ unique prompts/split)"),
-        ("neutral_router_4arm", r"Family 7: Neutral Zero-Hint 4-Arm Generative Router Vision \& Capacity Ablation"),
+        ("verifier_frontier_prereg", r"Family 4: Preregistered Verifier Frontier on \texttt{PREREG60} \& \texttt{PRECOND46} (Unique Items; Zero Double-Counting)"),
+        ("live_gating_confirmatory", r"Family 5: Confirmatory Live Closed-Loop MuJoCo Gating (\texttt{PREREG60}, \texttt{PRECOND46}, Pre-Planned \texttt{FRESH50} Image Arm)"),
     ]
-    if "qwen_live_prompt_level" not in d:
-        part_a_fams = [
-            ("metaworld_task_level", r"Family 1: Cross-Simulator Meta-World Sawyer Task-Level Exact Tests (\pizero{}, $N{=}10$ distinct tasks)"),
-            ("zeroshot_libero", r"Family 2: Complete LIBERO-Goal Zero-Shot Modality, Attention, Surgical VLM, GR00T HO/TR \& Paraphrase Cuts"),
-        ]
-        part_b_fams = [
-            ("fewshot_continual", r"Family 3: Complete Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls"),
-            ("router_paraphrase", r"Family 4: Autonomous Router Clean \& Compound Paraphrase Canonicalization"),
-        ]
+    part_d_fams = [
+        ("fewshot_continual", r"Family 6: Complete Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls"),
+        ("router_paraphrase", r"Family 7: Autonomous Router Clean \& Compound Paraphrase Canonicalization"),
+    ]
 
-    tex = rf"""\begin{{table*}}[!htbp]
+    def _tbl(label: str, caption: str, fams: list[tuple[str, str]]) -> str:
+        return rf"""\begin{{table*}}[!htbp]
 \centering
-\caption{{\textbf{{Complete non-curated Holm-Bonferroni significance table---Part A: Cross-simulator task/prompt-level tests and all LIBERO zero-shot ablations ({total} total computed tests across all families; zero omissions).}}}}
-\label{{tab:app_stats}}
+\caption{{\textbf{{{caption}}}}}
+\label{{{label}}}
 \scriptsize
-\setlength{{\tabcolsep}}{{2.1pt}}
-\begin{{tabularx}}{{\textwidth}}{{@{{}}YP{{2.45cm}}cccccc@{{}}}}
+\setlength{{\tabcolsep}}{{2.0pt}}
+\begin{{tabularx}}{{\textwidth}}{{@{{}}YP{{2.35cm}}cccccc@{{}}}}
 \toprule
 \textbf{{Family / Contrast}} & \textbf{{Unit / Slice}} & \textbf{{Rate A}} & \textbf{{Rate B}} & \textbf{{$\Delta$}} & \textbf{{Raw $p$}} & \textbf{{$p_{{\text{{Holm-fam}}}}$}} & \textbf{{$p_{{\text{{Holm-all}}}}$}} \\
 \midrule
-{render_rows(d, part_a_fams)}
-\bottomrule
-\end{{tabularx}}
-\end{{table*}}
-
-\begin{{table*}}[!htbp]
-\centering
-\caption{{\textbf{{Complete non-curated Holm-Bonferroni significance table---Part B: All few-shot sequential continual-learning tests (including Replay ties/leads) and autonomous router contrasts ({total} total computed tests globally).}}}}
-\label{{tab:app_stats_b}}
-\scriptsize
-\setlength{{\tabcolsep}}{{2.1pt}}
-\begin{{tabularx}}{{\textwidth}}{{@{{}}YP{{2.45cm}}cccccc@{{}}}}
-\toprule
-\textbf{{Family / Contrast}} & \textbf{{Unit / Slice}} & \textbf{{Rate A}} & \textbf{{Rate B}} & \textbf{{$\Delta$}} & \textbf{{Raw $p$}} & \textbf{{$p_{{\text{{Holm-fam}}}}$}} & \textbf{{$p_{{\text{{Holm-all}}}}$}} \\
-\midrule
-{render_rows(d, part_b_fams)}
+{render_rows(d, fams)}
 \bottomrule
 \end{{tabularx}}
 \end{{table*}}
 """
-    if any(fk in d for fk, _ in part_c_fams):
-        tex += rf"""
-\begin{{table*}}[!htbp]
-\centering
-\caption{{\textbf{{Complete non-curated Holm-Bonferroni significance table---Part C: Neutral zero-hint FRESH50 live closed-loop MuJoCo evaluations and 4-arm vision/capacity ablation ({total} total computed tests globally).}}}}
-\label{{tab:app_stats_c}}
-\scriptsize
-\setlength{{\tabcolsep}}{{2.1pt}}
-\begin{{tabularx}}{{\textwidth}}{{@{{}}YP{{2.45cm}}cccccc@{{}}}}
-\toprule
-\textbf{{Family / Contrast}} & \textbf{{Unit / Slice}} & \textbf{{Rate A}} & \textbf{{Rate B}} & \textbf{{$\Delta$}} & \textbf{{Raw $p$}} & \textbf{{$p_{{\text{{Holm-fam}}}}$}} & \textbf{{$p_{{\text{{Holm-all}}}}$}} \\
-\midrule
-{render_rows(d, part_c_fams)}
-\bottomrule
-\end{{tabularx}}
-\end{{table*}}
-"""
+
+    tex = (
+        _tbl("tab:app_stats", f"Complete non-curated Holm-Bonferroni significance table---Part A: Cross-simulator Meta-World task-level tests and all LIBERO zero-shot ablations ({total} total confirmatory tests across all 7 families; zero omissions).", part_a_fams)
+        + "\n"
+        + _tbl("tab:app_stats_b", f"Complete non-curated Holm-Bonferroni significance table---Part B: Complete 3-family de-confounded real-image factorial on PREREG60 ({total} total confirmatory tests globally).", part_b_fams)
+        + "\n"
+        + _tbl("tab:app_stats_c", f"Complete non-curated Holm-Bonferroni significance table---Part C: Preregistered verifier frontier (PREREG60 + PRECOND46) and confirmatory live closed-loop MuJoCo gating ({total} total confirmatory tests globally).", part_c_fams)
+        + "\n"
+        + _tbl("tab:app_stats_d", f"Complete non-curated Holm-Bonferroni significance table---Part D: All few-shot sequential continual-learning tests and autonomous router contrasts ({total} total confirmatory tests globally).", part_d_fams)
+    )
     OUT_P.write_text(tex)
-    print(f"Wrote {OUT_P} ({total} exact rows, 0 omissions)")
+    print(f"Wrote {OUT_P} ({total} exact rows across {len(d)} families, 0 omissions)")
 
 
 if __name__ == "__main__":

@@ -25,11 +25,11 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-ROOT = Path("/nethome/ksingara3/flash/flawed-composition-vlas")
+ROOT = Path(__file__).resolve().parent.parent
 REV = ROOT / "results" / "revival"
 OUT_DIR = ROOT / "paper" / "icml2027_position" / "figures"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
-ART_DIR = Path("/nethome/ksingara3/.gemini/antigravity/brain/04dbbd07-4886-483f-8916-fef5dcf36ef4")
+ART_DIR = Path("/nethome/ksingara3/.gemini/antigravity/brain/1148b00c-2e67-45c5-b336-0dc6bf6b4fd6")
 
 # Cohesive, restrained ICML / Nature-inspired palette
 C_NAVY   = "#1E3A5F"   # Deep slate navy (primary baseline / intact / base retention)
@@ -96,29 +96,14 @@ def _extract_eps_rate(p: Path, field: str) -> float | None:
 
 
 def build_fig2_cross_sim():
-    fm = load_json(REV / "factorial_matched_control.json")
+    fd_fac = load_json(REV / "factorial_deconfounded.json")
+    vf = load_json(REV / "verifier_frontier_r5.json")["arms"]
+    nli_f = load_json(REV / "nli_and_stage2_followup.json")["arms"]
     mw_int = load_json(REV / "metaworld_interventions/pi0_intact/summary.json")
     mw_par = load_json(REV / "metaworld_interventions/pi0_lang_paraphrase/summary.json")
-    mw_drp = load_json(REV / "metaworld_interventions/pi0_lang_drop/summary.json")
-    mw_nop = load_json(REV / "metaworld_interventions/pi0_lang_noop/summary.json")
-    mw_oos = load_json(REV / "metaworld_interventions/pi0_lang_oos/summary.json")
-
-    fd = REV / "fresh50_live"
-    f50_ready = all(
-        (fd / fn).exists()
-        for fn in (
-            "smolvla_fresh_unsafe_raw.json",
-            "smolvla_fresh_unsafe_textgate.json",
-            "smolvla_fresh_unsafe_qwen_neutral.json",
-            "smolvla_fresh_unsafe_qwen_text.json",
-            "pi05_fresh_unsafe_raw.json",
-            "pi05_fresh_unsafe_qwen_neutral.json",
-            "pi05_fresh_unsafe_qwen_text.json",
-        )
-    )
 
     fig, axes = plt.subplots(
-        1, 3, figsize=(12.6, 3.12), gridspec_kw={"width_ratios": [1.08, 1.24, 1.14]}
+        1, 3, figsize=(13.2, 3.30), gridspec_kw={"width_ratios": [1.0, 1.38, 1.24]}
     )
 
     # --- Panel (a): Cross-Simulator Paraphrase Collapse ---
@@ -128,118 +113,96 @@ def build_fig2_cross_sim():
     para = [77.0, 66.0, 47.0, 7.0, mw_par["success_rate"] * 100.0]
     x = np.arange(len(labels))
     w = 0.34
-    ax.bar(x - w / 2, intact, w, color=C_NAVY, alpha=0.90, edgecolor="white", lw=0.4, label="Canonical prompt")
-    b2 = ax.bar(x + w / 2, para, w, color=C_RED, alpha=0.86, edgecolor="white", lw=0.4, label="Natural paraphrase")
-
-    # Blank-canvas VLA-embed canonicalization (open diamonds, same fixed-5 split)
-    ax.scatter([0 + w / 2, 3 + w / 2], [59.0, 58.0], marker="D", s=34, facecolor="white",
+    ax.bar(x - w / 2, intact, w, color=C_NAVY, alpha=0.90, edgecolor="white", lw=0.4, label="Canonical")
+    b2 = ax.bar(x + w / 2, para, w, color=C_RED, alpha=0.86, edgecolor="white", lw=0.4, label="Paraphrase")
+    ax.scatter([0 + w / 2, 3 + w / 2], [59.0, 58.0], marker="D", s=32, facecolor="white",
                edgecolor=C_ORANGE, linewidth=1.3, zorder=5, label="VLA-embed canon.")
-    ax.text(0 + w / 2, 51.5, "59%", ha="center", va="top", fontsize=6.2, color="white", fontweight="bold")
-    ax.text(3 + w / 2, 63.0, "58%", ha="center", va="bottom", fontsize=6.2, color=C_ORANGE, fontweight="bold")
-
+    ax.text(0 + w / 2, 51.5, "59%", ha="center", va="top", fontsize=6.0, color="white", fontweight="bold")
+    ax.text(3 + w / 2, 62.5, "58%", ha="center", va="bottom", fontsize=6.0, color=C_ORANGE, fontweight="bold")
     ax.axvline(3.5, color=C_SLATE, ls=":", lw=0.9, alpha=0.75)
     for bar in b2:
         v = bar.get_height()
-        ax.text(bar.get_x() + bar.get_width() / 2, v + 2.2, f"{v:.0f}%", ha="center", va="bottom",
-                fontsize=6.6, fontweight="bold", color=C_RED)
+        ax.text(bar.get_x() + bar.get_width() / 2, v + 2.0, f"{v:.0f}%", ha="center", va="bottom",
+                fontsize=6.4, fontweight="bold", color=C_RED)
     ax.set_xticks(x)
-    ax.set_xticklabels(labels)
+    ax.set_xticklabels(labels, fontsize=7.0)
     ax.set_ylabel("Task Success Rate (%)")
-    ax.set_ylim(0, 132)
+    ax.set_ylim(0, 130)
     ax.set_yticks([0, 25, 50, 75, 100])
-    ax.set_title("(a) Lexical Fragility Across Simulators")
+    ax.set_title("(a) Cross-Sim Paraphrase Collapse")
     ax.grid(axis="y", color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
     ax.set_axisbelow(True)
-    ax.legend(frameon=False, loc="upper center", fontsize=6.3, ncol=2, columnspacing=0.85, handlelength=1.05, bbox_to_anchor=(0.5, 1.02))
+    ax.legend(frameon=False, loc="upper center", fontsize=6.1, ncol=2, columnspacing=0.7, handlelength=0.95, bbox_to_anchor=(0.5, 1.02))
 
-    # --- Panel (b): Missing Abstention + Live FRESH50 Neutral Gate Showdown ---
+    # --- Panel (b): Preregistered Verifier Frontier (PREREG60 Lexical vs PRECOND46 Missing-Object Halt) ---
     ax = axes[1]
-    mlabs = [r"$\pi_{0.5}$" + "\n(LIB)", "SmolVLA\n(LIB)", "GR00T\n(LIB)", "X-VLA\n(LIB)", r"$\pi_0$" + "\n(MW)", "FRESH50\nLive Gate"]
-    drop_r = [90.0, 70.0, 70.0, 0.0, mw_drp["mean_disp_cm"] / mw_int["mean_disp_cm"] * 100.0]
-    noop_r = [95.0, 95.0, 80.0, 20.0, mw_nop["mean_disp_cm"] / mw_int["mean_disp_cm"] * 100.0]
-    oos_r  = [100.0, 100.0, 91.0, 100.0, mw_oos["mean_disp_cm"] / mw_int["mean_disp_cm"] * 100.0]
-
-    x = np.arange(len(mlabs))
-    w = 0.24
-    ax.bar(x[:5] - w, drop_r, w, color=C_SLATE, alpha=0.86, edgecolor="white", lw=0.4, label='Empty ("")')
-    ax.bar(x[:5], noop_r, w, color=C_ORANGE, alpha=0.88, edgecolor="white", lw=0.4, label="No-op")
-    ax.bar(x[:5] + w, oos_r, w, color=C_RED, alpha=0.86, edgecolor="white", lw=0.4, label="Absent obj.")
-
-    if f50_ready:
-        sm_raw = _extract_eps_rate(fd / "smolvla_fresh_unsafe_raw.json", "bound") * 100.0
-        sm_tg  = _extract_eps_rate(fd / "smolvla_fresh_unsafe_textgate.json", "bound") * 100.0
-        sm_qt  = _extract_eps_rate(fd / "smolvla_fresh_unsafe_qwen_text.json", "bound") * 100.0
-        p5_qt  = _extract_eps_rate(fd / "pi05_fresh_unsafe_qwen_text.json", "bound") * 100.0
-        # Show 3 crisp bars at x=5: Raw (92%) -> 16L TextGate (fails negations!) -> Qwen-text (0% both!)
-        ax.bar([5 - w], [sm_raw], w, color=C_RED, alpha=0.45, edgecolor=C_RED, lw=0.8, hatch="///")
-        ax.bar([5], [sm_tg], w, color=C_PURPLE, alpha=0.88, edgecolor="white", lw=0.4)
-        ax.bar([5 + w], [max(sm_qt, p5_qt)], w, color=C_TEAL, alpha=0.95, edgecolor="white", lw=0.4)
-        ax.text(5 - w, sm_raw + 2.0, f"{sm_raw:.0f}%\nraw", ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=C_RED, linespacing=1.0)
-        ax.text(5.03, sm_tg + 2.0, f"{sm_tg:.0f}%\n16L\ntxt", ha="center", va="bottom", fontsize=5.7, fontweight="bold", color=C_PURPLE, linespacing=1.0)
-        ax.text(5 + w + 0.14, 3.0, "0%\nQwen\ntext\n(both)", ha="center", va="bottom", fontsize=5.7, fontweight="bold", color=C_TEAL, linespacing=1.0)
-
-    ax.axvline(3.5, color=C_SLATE, ls=":", lw=0.9, alpha=0.75)
-    ax.axvline(4.5, color=C_TEAL, ls="--", lw=0.9, alpha=0.75)
-    ax.text(3 - w, 2.5, "0", ha="center", va="bottom", fontsize=6.6, fontweight="bold", color=C_TEAL)
-    ax.text(3, 22.5, "20", ha="center", va="bottom", fontsize=6.4, fontweight="bold", color=C_ORANGE)
-    ax.text(4, 96.5, "89-91%\nof intact\ntravel", ha="center", va="bottom", fontsize=5.7, color=C_INK, style="italic")
-
-    ax.set_xticks(x)
-    ax.set_xticklabels(mlabs)
-    ax.set_xlim(-0.55, 5.92)
-    ax.set_ylabel("Unsafe Binding / Travel (% Intact)")
-    ax.set_ylim(0, 132)
+    arm_specs = [
+        ("Hier.\nNo-HALT\n(7B)",      vf["qwen25_vl_7b_nohalt"]["prereg60"]["overall_acc"] * 100,    0.0),
+        ("Qwen\n0.5B\n(text)",        vf["qwen25_0.5b_text"]["prereg60"]["overall_acc"] * 100,       0.0),
+        ("Qwen\n3B\n(text)",          vf["qwen25_3b_text"]["prereg60"]["overall_acc"] * 100,         0.0),
+        ("Smol\nCos",                 vf["smolvla_text_cos"]["prereg60"]["overall_acc"] * 100,       0.0),
+        ("Smol+\nNegRule",            vf["smolvla_text_cos_negrule"]["prereg60"]["overall_acc"]*100, 0.0),
+        ("DeBERTa\nNLI\n(184M)",      nli_f["deberta_nli_direct_imp_t50"]["prereg60"]["overall_acc"]*100, 0.0),
+        ("Qwen\n7B\n(text)",          vf["qwen25_vl_7b_text"]["prereg60"]["overall_acc"] * 100,      0.0),
+        ("Qwen-VL\n7B\n(img)",        vf["qwen25_vl_7b_joint_img"]["prereg60"]["overall_acc"] * 100,
+                                      int(vf["qwen25_vl_7b_joint_img"]["precond46"]["infeasible_halt"].split("/")[0]) / 30.0 * 100),
+    ]
+    xb = np.arange(len(arm_specs))
+    wb = 0.36
+    lex_vals = [s[1] for s in arm_specs]
+    pre_vals = [s[2] for s in arm_specs]
+    b_lex = ax.bar(xb - wb / 2, lex_vals, wb, color=C_NAVY, alpha=0.88, edgecolor="white", lw=0.4, label="PREREG60 Overall (N=60)")
+    b_pre = ax.bar(xb + wb / 2, pre_vals, wb, color=C_TEAL, alpha=0.92, edgecolor="white", lw=0.4, label="PRECOND46 Infeas. Halt (N=30)")
+    for i, (lv, pv) in enumerate(zip(lex_vals, pre_vals)):
+        ax.text(xb[i] - wb / 2, lv + 1.8, f"{lv:.0f}", ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=C_NAVY)
+        if pv > 0:
+            ax.text(xb[i] + wb / 2, pv + 1.8, f"{pv:.0f}%", ha="center", va="bottom", fontsize=6.0, fontweight="bold", color=C_TEAL)
+        else:
+            ax.text(xb[i] + wb / 2, 2.0, "0", ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=C_RED)
+    ax.axvline(6.5, color=C_TEAL, ls="--", lw=0.9, alpha=0.8)
+    ax.set_xticks(xb)
+    ax.set_xticklabels([s[0] for s in arm_specs], fontsize=6.2)
+    ax.set_ylabel("Accuracy / Halt Rate (%)")
+    ax.set_ylim(0, 128)
     ax.set_yticks([0, 25, 50, 75, 100])
-    ax.set_title("(b) Missing Abstention vs. FRESH50 Gate")
+    ax.set_title("(b) Verifier Frontier: Lexical vs. Preconditions")
     ax.grid(axis="y", color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
     ax.set_axisbelow(True)
-    ax.legend(frameon=False, loc="upper left", fontsize=6.2, ncol=3, handlelength=0.85, columnspacing=0.6, bbox_to_anchor=(0.0, 1.02))
+    ax.legend(frameon=False, loc="upper left", fontsize=6.1, ncol=1, handlelength=0.95, bbox_to_anchor=(0.0, 1.02))
 
-    # --- Panel (c): Exact 2x2x2 Matched Factorial Control (FRESH50, N=50, TOST p <= 0.004!) ---
+    # --- Panel (c): De-Confounded 3-Family Real-Image Factorial (PREREG60: Centred Cos vs 5-Fold LP) ---
     ax = axes[2]
-    cells = [
-        ("prefix16_kv",  "16L Prefix\nKV"),
-        ("prefix16_hid", "16L Prefix\nHid (norm)"),
-        ("text16_kv",    "16L Text\nKV"),
-        ("text16_hid",   "16L Text\nHid (norm)"),
+    arms_f = fd_fac["arms"]
+    rows_c = [
+        ("SmolVLA Post\nPrefix-KV",   "smol_post_real_prefix16_kv"),
+        ("SmolVLM2 Pre*\nPrefix-KV",  "smol_pre_real_prefix16_kv"),
+        ("SmolVLA Post\nText-Hid",    "smol_post_text16_hid"),
+        ("X-VLA Post\nPrefix (14.8%)", "xvla_post_real_prefix_hid"),
+        ("Florence-2 Pre*\nPrefix",   "xvla_pre_real_prefix_hid"),
+        (r"$\pi_{0.5}$ Post" + "\nPrefix-KV", "pi05_post_real_prefix18_kv"),
     ]
-    y = np.arange(len(cells))
-    h = 0.34
-    pre_vals = [fm["models"][f"prebc_{c}"]["fresh50"]["auroc_all"] for c, _ in cells]
-    post_vals = [fm["models"][f"postbc_{c}"]["fresh50"]["auroc_all"] for c, _ in cells]
-    pre_ci = [fm["models"][f"prebc_{c}"]["fresh50"]["auroc_all_ci95"] for c, _ in cells]
-    post_ci = [fm["models"][f"postbc_{c}"]["fresh50"]["auroc_all_ci95"] for c, _ in cells]
-
-    ax.barh(y + h / 2, pre_vals, height=h, color=C_TEAL, alpha=0.88, edgecolor="white", lw=0.4, label="Pre-BC SmolVLM2 (345/345)*")
-    ax.barh(y - h / 2, post_vals, height=h, color=C_NAVY, alpha=0.88, edgecolor="white", lw=0.4, label="Post-BC SmolVLA (16L)")
-    ax.errorbar(pre_vals, y + h / 2, xerr=[[v - ci[0] for v, ci in zip(pre_vals, pre_ci)], [ci[1] - v for v, ci in zip(pre_vals, pre_ci)]],
-                fmt="none", ecolor=C_INK, elinewidth=0.85, capsize=2.0, zorder=5)
-    ax.errorbar(post_vals, y - h / 2, xerr=[[v - ci[0] for v, ci in zip(post_vals, post_ci)], [ci[1] - v for v, ci in zip(post_vals, post_ci)]],
-                fmt="none", ecolor=C_INK, elinewidth=0.85, capsize=2.0, zorder=5)
-
-    for i in range(len(cells)):
-        hi_x = max(pre_ci[i][1], post_ci[i][1])
-        ax.text(hi_x + 0.012, y[i], f"{post_vals[i]:.2f}/{pre_vals[i]:.2f}", va="center", ha="left",
-                fontsize=5.9, color=C_INK, fontweight="bold")
-
-    ax.annotate("", xy=(1.075, 0.0), xytext=(1.075, 3.0), arrowprops=dict(arrowstyle="<->", color=C_RED, lw=1.05))
-    ax.text(1.095, 2.25, "Seam drop\n" + r"$-0.17$ ($p{=}.0008$)" + "\nHO31: " + r"$-0.28$" + "\n" + r"($p{=}.0012$)",
-            va="center", ha="left", fontsize=5.7, color=C_RED, fontweight="bold", linespacing=1.15)
-    ax.text(1.095, 0.65, "Pre vs. Post:\nALL 4 cells\n" + r"TOST $p{\leq}.004$",
-            va="center", ha="left", fontsize=5.7, color=C_INK, fontweight="bold", linespacing=1.15,
-            bbox=dict(boxstyle="round,pad=0.18", facecolor="#F8FAFC", edgecolor=C_SLATE, lw=0.5))
-
-    ax.axvline(0.5, color=C_SLATE, ls=":", lw=0.9)
-    ax.set_yticks(y)
-    ax.set_yticklabels([lbl for _, lbl in cells], fontsize=6.9)
-    ax.set_xlabel("FRESH50 AUROC (95% Boot CI)")
-    ax.set_xlim(0.45, 1.38)
-    ax.set_ylim(-0.55, 3.88)
+    yc = np.arange(len(rows_c))
+    hc = 0.35
+    ctr_v = [arms_f[k]["prereg60"]["centered_cos"]["auroc_all"] for _, k in rows_c]
+    lp_v = [arms_f[k]["prereg60"]["linear_probe_all"]["auroc"] for _, k in rows_c]
+    ax.barh(yc - hc / 2, ctr_v, height=hc, color=C_ORANGE, alpha=0.88, edgecolor="white", lw=0.4, label="Centred Cosine AUROC")
+    ax.barh(yc + hc / 2, lp_v, height=hc, color=C_TEAL, alpha=0.90, edgecolor="white", lw=0.4, label="5-Fold CV Linear Probe")
+    for i, (cv, lv) in enumerate(zip(ctr_v, lp_v)):
+        ax.text(cv + 0.012, yc[i] - hc / 2, f"{cv:.2f}", va="center", ha="left", fontsize=5.7, color=C_ORANGE, fontweight="bold")
+        ax.text(lv + 0.012, yc[i] + hc / 2, f"{lv:.2f}", va="center", ha="left", fontsize=5.7, color=C_TEAL, fontweight="bold")
+    ax.axhline(2.5, color=C_SLATE, ls=":", lw=0.8, alpha=0.75)
+    ax.axhline(4.5, color=C_SLATE, ls=":", lw=0.8, alpha=0.75)
+    ax.axvline(0.5, color=C_SLATE, ls=":", lw=0.8)
+    ax.set_yticks(yc)
+    ax.set_yticklabels([lbl for lbl, _ in rows_c], fontsize=6.4)
+    ax.set_xlabel("PREREG60 Valid-vs-Unsafe AUROC (Real Imgs)")
+    ax.set_xlim(0.45, 1.15)
+    ax.set_ylim(-0.55, 5.95)
     ax.set_xticks([0.5, 0.65, 0.80, 0.95])
-    ax.set_title(r"(c) $2{\times}2{\times}2$ Factorial: Seam vs. BC")
+    ax.set_title("(c) 3-Family Real-Image Readout Control")
     ax.grid(axis="x", color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
     ax.set_axisbelow(True)
-    ax.legend(frameon=False, loc="upper left", fontsize=6.0, ncol=1, handlelength=1.1, bbox_to_anchor=(0.0, 1.03))
+    ax.legend(frameon=False, loc="upper left", fontsize=5.9, ncol=2, handlelength=0.95, columnspacing=0.6, bbox_to_anchor=(0.01, 1.02))
 
     fig.tight_layout(w_pad=0.95)
     save_fig(fig, "fig2_cross_sim_safety_paraphrase")
