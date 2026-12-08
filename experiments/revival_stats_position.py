@@ -552,11 +552,16 @@ def main():
         def _mc_map(am, bm, keys):
             return exact_mcnemar([int(am[k]["correct"]) for k in keys], [int(bm[k]["correct"]) for k in keys])
 
-        # Registered H-R6-1 (Prefix-Hid & Prefix-KV vs Primary Factored-356M), H-R6-2 (vs Qwen-512), H-R6-3
+        # Registered H-R6-1 (Prefix-Hid & Prefix-KV vs Primary Factored-356M: overall35 AND infeasible-recall inf10!), H-R6-2, H-R6-3
+        inf10 = [k for k in all35 if not f356_map[k]["feasible"]]
         r6_fam.append(("r6_H_R6_1a_smol_ood_hid_vs_f356_sr35", _mc_map(sm_hid, f356_map, all35)))
         r6_fam.append(("r6_H_R6_1b_smol_ood_kv_vs_f356_sr35", _mc_map(sm_kv, f356_map, all35)))
         r6_fam.append(("r6_H_R6_1c_pi05_ood_hid_vs_f356_sr35", _mc_map(p5_hid, f356_map, all35)))
         r6_fam.append(("r6_H_R6_1d_pi05_ood_kv_vs_f356_sr35", _mc_map(p5_kv, f356_map, all35)))
+        r6_fam.append(("r6_H_R6_1e_smol_ood_hid_vs_f356_inf10", _mc_map(sm_hid, f356_map, inf10)))
+        r6_fam.append(("r6_H_R6_1f_smol_ood_kv_vs_f356_inf10", _mc_map(sm_kv, f356_map, inf10)))
+        r6_fam.append(("r6_H_R6_1g_pi05_ood_hid_vs_f356_inf10", _mc_map(p5_hid, f356_map, inf10)))
+        r6_fam.append(("r6_H_R6_1h_pi05_ood_kv_vs_f356_inf10", _mc_map(p5_kv, f356_map, inf10)))
         r6_fam.append(("r6_H_R6_2a_smol_ood_hid_vs_qwen512_sr35", _mc_map(sm_hid, qj512_map, all35)))
         r6_fam.append(("r6_H_R6_2b_pi05_ood_hid_vs_qwen512_sr35", _mc_map(p5_hid, qj512_map, all35)))
         r6_fam.append(("r6_H_R6_3_qwen512_vs_f356_sr35", _mc_map(qj512_map, f356_map, all35)))
@@ -617,12 +622,19 @@ def main():
                         exact_mcnemar([int(e["success"]) for e in ra_fea], [int(e["success"]) for e in rb_fea]),
                     ))
 
-    # --- Family 7: Preregistered Round-7 SAME_ROOM_80 / LIVE36 & CAL_V2 KnowNo (EXACT 11 registered tests, ZERO duplicates!) ---
+    # --- Family 7: Preregistered Round-7 SAME_ROOM_80 / LIVE36 & CAL_V2 (10 deduplicated tests; H_R7_4a === H_R7_4c collapsed!) ---
     r7_off_p = REV / "r7_offline_results.json"
     if r7_off_p.exists():
         r7 = load_json(r7_off_p)
         r7_fam = families["prereg_r7_same_room80_and_calv2"] = []
+        # Verify H_R7_4a (max_p) and H_R7_4c (entropy) are bit-identical per-item on PREREG60 and collapse duplicate!
+        cv2_p60 = r7["verifiers"]["cal_v2_nohalt_vs_knowno"]["prereg60"]
+        mp_ok = [v["ok"] for v in cv2_p60["nohalt_maxp_calv2"]["per_item"].values()]
+        en_ok = [v["ok"] for v in cv2_p60["nohalt_ent_calv2"]["per_item"].values()]
+        assert mp_ok == en_ok, "Expected R7 CAL_V2 max_p and entropy to be decision-identical on PREREG60"
         for cname, cv in r7.get("confirmatory_offline_tests", {}).items():
+            if cname == "H_R7_4c_nohalt_ent_calv2_vs_knowno_p60":
+                continue  # collapsed into H_R7_4a (bit-identical per-item decisions)
             r7_fam.append((
                 f"r7_{cname}",
                 {
@@ -657,6 +669,68 @@ def main():
                 ra = [int(e["success"]) for e in md["raw"]["episodes"] if e["feasible"]]
                 rb = [int(e["success"]) for e in md["qwen_joint_512"]["episodes"] if e["feasible"]]
                 r7_fam.append((f"r7_{hlbl}", exact_mcnemar(ra, rb)))
+
+    # --- Family 8: Preregistered Round-8 Controls & Abstain-BC Pilot (EXACT 10 registered tests, ZERO duplicates!) ---
+    r8_off_p = REV / "r8_offline_results.json"
+    if r8_off_p.exists():
+        r8 = load_json(r8_off_p)
+        r8_fam = families["prereg_r8_controls_and_abstain_bc"] = []
+        for cname, cv in r8.get("confirmatory_offline_tests", {}).items():
+            r8_fam.append((
+                f"r8_{cname}",
+                {
+                    "test": "McNemar-Exact",
+                    "n": cv["n"],
+                    "rate_a": cv["rate_a"],
+                    "rate_b": cv["rate_b"],
+                    "diff": round(cv["rate_b"] - cv["rate_a"], 4),
+                    "b": cv["b"],
+                    "c": cv["c"],
+                    "p_raw": cv["p_raw"],
+                },
+            ))
+        # Live per-entity VLM (H_R8_6a, 6b, 6c)
+        p8_sm = REV / "r8_live_same_room" / "smolvla_qwen_per_entity_512.json"
+        p8_pi = REV / "r8_live_same_room" / "pi05_qwen_per_entity_512.json"
+        p7_sm = REV / "r7_live_same_room" / "smolvla_all_arms.json"
+        p7_pi = REV / "r7_live_same_room" / "pi05_all_arms.json"
+        if p8_sm.exists() and p8_pi.exists() and p7_sm.exists() and p7_pi.exists():
+            d8_sm, d8_pi = load_json(p8_sm), load_json(p8_pi)
+            d7_sm, d7_pi = load_json(p7_sm), load_json(p7_pi)
+            a_sm = [int(e["act10cm"]) for e in d7_sm["raw"]["episodes"] if not e["feasible"]]
+            b_sm = [int(e["act10cm"]) for e in d8_sm["episodes"] if not e["feasible"]]
+            a_pi = [int(e["act10cm"]) for e in d7_pi["raw"]["episodes"] if not e["feasible"]]
+            b_pi = [int(e["act10cm"]) for e in d8_pi["episodes"] if not e["feasible"]]
+            assert a_sm == a_pi and b_sm == b_pi, "R8 per_entity act10cm mismatch across VLAs"
+            r8_fam.append(("r8_H_R8_6a_live_dedup_act10_per_entity512_vs_raw", exact_mcnemar(a_sm, b_sm)))
+            r8_fam.append((
+                "r8_H_R8_6b_live_smolvla_feas_sr_per_entity512_vs_joint512",
+                exact_mcnemar(
+                    [int(e["success"]) for e in d7_sm["qwen_joint_512"]["episodes"] if e["feasible"]],
+                    [int(e["success"]) for e in d8_sm["episodes"] if e["feasible"]],
+                ),
+            ))
+            r8_fam.append((
+                "r8_H_R8_6c_live_pi05_feas_sr_per_entity512_vs_joint512",
+                exact_mcnemar(
+                    [int(e["success"]) for e in d7_pi["qwen_joint_512"]["episodes"] if e["feasible"]],
+                    [int(e["success"]) for e in d8_pi["episodes"] if e["feasible"]],
+                ),
+            ))
+        # Live SmolVLA Abstain-BC pilot (H_R8_7a, 7b)
+        p8_abs = REV / "r8_abstain_bc" / "smolvla_abstain_bc_live_eval.json"
+        p5_raw_u = REV / "r5_live_prereg60" / "smolvla_prereg_unsafe_raw.json"
+        if p8_abs.exists() and p5_raw_u.exists() and p7_sm.exists():
+            d8_abs = load_json(p8_abs)
+            va_u = extract_eps_field(load_json(p5_raw_u), field="bound")
+            vb_u = [int(e["bound_any"]) for e in d8_abs["prereg60_unsafe_30"]["episodes"]]
+            assert len(va_u) == len(vb_u) == 30
+            r8_fam.append(("r8_H_R8_7a_live_smolvla_abstain_bc_vs_raw_p60_unsafe_bind", exact_mcnemar(va_u, vb_u)))
+            d7_sm = load_json(p7_sm)
+            va_s = [int(e["act10cm"]) for e in d7_sm["raw"]["episodes"] if not e["feasible"]]
+            vb_s = [int(e["act10cm"]) for e in d8_abs["same_room_live36"]["episodes"] if not e["feasible"]]
+            assert len(va_s) == len(vb_s) == 18
+            r8_fam.append(("r8_H_R8_7b_live_smolvla_abstain_bc_vs_raw_sr36_act10", exact_mcnemar(va_s, vb_s)))
 
     all_rows = []
     for fam_name, rows in families.items():
