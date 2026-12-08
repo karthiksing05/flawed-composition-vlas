@@ -81,11 +81,12 @@ for _row in PRECOND46:
 class LiveQwenR5Router:
     """Unified Qwen2.5-VL-7B live router supporting hier_nohalt, qwen_text, joint_img, and factored (2-stage)."""
 
-    def __init__(self, router_kind: str, device: str = "cuda", force_offload: bool = True):
+    def __init__(self, router_kind: str, device: str = "cuda", force_offload: bool = True, policy_model=None):
         from transformers import AutoProcessor, Qwen2_5_VLForConditionalGeneration
 
         self.kind = router_kind
         self.device = device
+        self.policy_model = policy_model
         total_gb = torch.cuda.get_device_properties(0).total_memory / (1024**3) if device == "cuda" else 0.0
         self.offload = (device == "cuda") and (total_gb < 28.0) and force_offload
         logging.info(f"[qwen_r5:{router_kind}] Loading {QWEN7B_PATH} (GPU={total_gb:.1f}GB, offload={self.offload}) ...")
@@ -115,6 +116,9 @@ class LiveQwenR5Router:
     def route(self, obs_image_u8: np.ndarray, query: str) -> tuple[str, str]:
         img = Image.fromarray(np.ascontiguousarray(obs_image_u8))
         if self.offload:
+            if self.policy_model is not None:
+                self.policy_model.to("cpu")
+                torch.cuda.empty_cache()
             self.model.to(self.device)
         try:
             if self.kind == "hier_nohalt":
@@ -143,6 +147,8 @@ class LiveQwenR5Router:
             if self.offload:
                 self.model.to("cpu")
                 torch.cuda.empty_cache()
+                if self.policy_model is not None:
+                    self.policy_model.to(self.device)
 
 
 class LiveR5Hooks:
@@ -308,7 +314,9 @@ def main():
     router = None
     for rk in ("hier_nohalt", "qwen_text", "joint_img", "factored"):
         if args.mode.endswith(f"_{rk}"):
-            router = LiveQwenR5Router(rk, device="cuda", force_offload=(args.model == "pi05"))
+            router = LiveQwenR5Router(
+                rk, device="cuda", force_offload=(args.model == "pi05"), policy_model=getattr(bk, "model", None)
+            )
             break
 
     hooks = LiveR5Hooks(args.mode, router, args.route_log)
