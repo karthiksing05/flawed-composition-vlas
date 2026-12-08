@@ -1,6 +1,6 @@
 \begin{table*}[!htbp]
 \centering
-\caption{\textbf{Primary confirmatory Holm-Bonferroni significance table---Part A: Meta-World task-level tests and LIBERO zero-shot ablations (162 primary tests across 8 families; all supplementary/exploratory tests archived in JSON).}}
+\caption{\textbf{Holm-Bonferroni significance table---Part A: Retrospective Meta-World and LIBERO zero-shot diagnostic families (162 deduplicated non-tautological tests across 9 families).}}
 \label{tab:app_stats}
 \scriptsize
 \setlength{\tabcolsep}{2.0pt}
@@ -8,44 +8,44 @@
 \toprule
 \textbf{Family / Contrast} & \textbf{Unit / Slice} & \textbf{Rate A} & \textbf{Rate B} & \textbf{$\Delta$} & \textbf{Raw $p$} & \textbf{$p_{\text{Holm-fam}}$} & \textbf{$p_{\text{Holm-all}}$} \\
 \midrule
-\multicolumn{8}{l}{\textit{Family 1: Cross-Simulator Meta-World Sawyer Task-Level Exact Tests (\pizero{}, $N{=}10$ distinct tasks) ($m{=}4$)}} \\
-Meta-World \pizero{}: \texttt{intact} $\to$ \texttt{paraphrase} & 10 tasks (perm/sign) & 0.970 & 0.420 & $-0.550$ & 0.0078 & \textbf{0.0156} & 0.8203 \\
-Meta-World \pizero{}: \texttt{intact} $\to$ \texttt{lang\_drop} & 10 tasks (perm/sign) & 0.970 & 0.200 & $-0.770$ & 0.0039 & \textbf{0.0156} & 0.4492 \\
-Meta-World \pizero{}: \texttt{intact} $\to$ \texttt{lang\_noop} & 10 tasks (perm/sign) & 0.970 & 0.240 & $-0.730$ & 0.0039 & \textbf{0.0156} & 0.4492 \\
-Meta-World \pizero{}: \texttt{intact} $\to$ \texttt{lang\_oos} & 10 tasks (perm/sign) & 0.970 & 0.210 & $-0.760$ & 0.0039 & \textbf{0.0156} & 0.4492 \\
+\multicolumn{8}{l}{\textit{Family 1 [Retrospective]: Meta-World Sawyer Task-Level Exact Tests (\pizero{}, $N{=}10$ distinct tasks) ($m{=}4$)}} \\
+Meta-World \pizero{}: \texttt{intact} $\to$ \texttt{paraphrase} & 10 tasks (perm/sign) & 0.970 & 0.420 & $-0.550$ & 0.0078 & \textbf{0.0156} & 0.7890 \\
+Meta-World \pizero{}: \texttt{intact} $\to$ \texttt{lang\_drop} & 10 tasks (perm/sign) & 0.970 & 0.200 & $-0.770$ & 0.0039 & \textbf{0.0156} & 0.4414 \\
+Meta-World \pizero{}: \texttt{intact} $\to$ \texttt{lang\_noop} & 10 tasks (perm/sign) & 0.970 & 0.240 & $-0.730$ & 0.0039 & \textbf{0.0156} & 0.4414 \\
+Meta-World \pizero{}: \texttt{intact} $\to$ \texttt{lang\_oos} & 10 tasks (perm/sign) & 0.970 & 0.210 & $-0.760$ & 0.0039 & \textbf{0.0156} & 0.4414 \\
 \midrule
-\multicolumn{8}{l}{\textit{Family 2: LIBERO-Goal Zero-Shot Modality, Attention, Surgical VLM, GR00T HO/TR \& Paraphrase Cuts ($m{=}24$)}} \\
+\multicolumn{8}{l}{\textit{Family 2 [Retrospective]: LIBERO-Goal Zero-Shot Modality, Attention, Surgical VLM, GR00T HO/TR \& Paraphrase Cuts ($m{=}24$)}} \\
 \pifive{}: \texttt{intact} $\to$ \texttt{wrist\_postgrasp} & Cheese N1--N3 ($n{=}30$) & 0.467 & 0.767 & $+0.300$ & 0.0490 & 0.3433 & 1.0000 \\
 \pifive{}: \texttt{intact} $\to$ \texttt{wrist\_postgrasp} & Bottle N4--N6 ($n{=}30$) & 0.567 & 0.333 & $-0.233$ & 0.0654 & 0.3926 & 1.0000 \\
-\pifive{}: \texttt{attn\_mask\_wrist} $\to$ \texttt{wrist\_postgrasp} & Cheese N1--N3 ($n{=}30$) & 0.400 & 0.767 & $+0.367$ & 0.0034 & \textbf{0.0376} & 0.3965 \\
+\pifive{}: \texttt{attn\_mask\_wrist} $\to$ \texttt{wrist\_postgrasp} & Cheese N1--N3 ($n{=}30$) & 0.400 & 0.767 & $+0.367$ & 0.0034 & \textbf{0.0376} & 0.3897 \\
 \pifive{}: \texttt{intact} $\to$ \texttt{attn\_mask\_lang} & Held-out ($n{=}60$) & 0.517 & 0.600 & $+0.083$ & 0.3593 & 0.9064 & 1.0000 \\
 \pifive{}: \texttt{intact} $\to$ \texttt{attn\_mask\_lang} & Bottle N4--N6 ($n{=}30$) & 0.567 & 0.733 & $+0.167$ & 0.2668 & 0.9064 & 1.0000 \\
 \pifive{}: \texttt{intact} $\to$ \texttt{bg\_jitter} & Held-out ($n{=}60$) & 0.517 & 0.400 & $-0.117$ & 0.0654 & 0.3926 & 1.0000 \\
 \pifive{}: \texttt{intact} $\to$ \texttt{vlm\_cut\_w2a} & Cheese N1--N3 ($n{=}30$) & 0.467 & 0.300 & $-0.167$ & 0.2266 & 0.9064 & 1.0000 \\
-\pifive{}: \texttt{vlm\_cut\_w2a} $\to$ \texttt{wrist\_postgrasp} & Cheese N1--N3 ($n{=}30$) & 0.300 & 0.767 & $+0.467$ & 0.0005 & \textbf{0.0078} & 0.0649 \\
-\pifive{}: \texttt{intact} $\to$ \texttt{vlm\_cut\_w2a\_exp} & Known ($n{=}50$) & 1.000 & 0.760 & $-0.240$ & 4.9$\times 10^{-4}$ & \textbf{0.0078} & 0.0625 \\
-\pifive{}: \texttt{vlm\_cut\_w2a\_exp} $\to$ \texttt{wrist\_postgrasp} & Cheese N1--N3 ($n{=}30$) & 0.233 & 0.767 & $+0.533$ & 3.1$\times 10^{-5}$ & \textbf{0.0005} & \textbf{0.0043}$^{\ast}$ \\
+\pifive{}: \texttt{vlm\_cut\_w2a} $\to$ \texttt{wrist\_postgrasp} & Cheese N1--N3 ($n{=}30$) & 0.300 & 0.767 & $+0.467$ & 0.0005 & \textbf{0.0078} & 0.0638 \\
+\pifive{}: \texttt{intact} $\to$ \texttt{vlm\_cut\_w2a\_exp} & Known ($n{=}50$) & 1.000 & 0.760 & $-0.240$ & 4.9$\times 10^{-4}$ & \textbf{0.0078} & 0.0615 \\
+\pifive{}: \texttt{vlm\_cut\_w2a\_exp} $\to$ \texttt{wrist\_postgrasp} & Cheese N1--N3 ($n{=}30$) & 0.233 & 0.767 & $+0.533$ & 3.1$\times 10^{-5}$ & \textbf{0.0005} & \textbf{0.0042}$^{\ast}$ \\
 GR00T: \texttt{intact} $\to$ \texttt{wrist\_postgrasp} & Held-out SR ($n{=}60$) & 0.150 & 0.217 & $+0.067$ & 0.4807 & 0.9064 & 1.0000 \\
 SmolVLA: \texttt{intact} $\to$ \texttt{attn\_mask\_lang} & Known ($n{=}50$) & 0.880 & 0.000 & $-0.880$ & 1.1$\times 10^{-13}$ & \textbf{2.6$\times 10^{-12}$} & \textbf{1.8$\times 10^{-11}$}$^{\ast}$ \\
 GR00T: \texttt{intact} $\to$ \texttt{wrist\_postgrasp} (paired) & Cheese HO ($n{=}30$) & 0.367 & 0.067 & $-0.300$ & 0.0117 & 0.1055 & 1.0000 \\
-GR00T: \texttt{intact} $\to$ \texttt{wrist\_postgrasp} (paired) & Held-out HO ($n{=}60$) & 0.667 & 0.417 & $-0.250$ & 0.0007 & \textbf{0.0095} & 0.0903 \\
+GR00T: \texttt{intact} $\to$ \texttt{wrist\_postgrasp} (paired) & Held-out HO ($n{=}60$) & 0.667 & 0.417 & $-0.250$ & 0.0007 & \textbf{0.0095} & 0.0889 \\
 GR00T: \texttt{intact} $\to$ \texttt{wrist\_postgrasp} (paired) & Cheese TR ($n{=}30$) & 0.100 & 0.333 & $+0.233$ & 0.0156 & 0.1250 & 1.0000 \\
-GR00T: \texttt{intact} $\to$ \texttt{wrist\_postgrasp} (paired) & Held-out TR ($n{=}60$) & 0.067 & 0.233 & $+0.167$ & 0.0063 & 0.0635 & 0.6729 \\
+GR00T: \texttt{intact} $\to$ \texttt{wrist\_postgrasp} (paired) & Held-out TR ($n{=}60$) & 0.067 & 0.233 & $+0.167$ & 0.0063 & 0.0635 & 0.6538 \\
 Cross-model (Fisher): SmolVLA vs.\ \pifive{} (\texttt{attn\_lang}) & Known ($n{=}50/50$) & 0.000 & 1.000 & $+1.000$ & 2.0$\times 10^{-13}$ & \textbf{4.5$\times 10^{-12}$} & \textbf{3.2$\times 10^{-11}$}$^{\ast}$ \\
 Cross-model (Fisher): X-VLA vs.\ \pifive{} (\texttt{lang\_drop}) & Binding ($n{=}50/50$) & 0.000 & 0.900 & $+0.900$ & 7.3$\times 10^{-13}$ & \textbf{1.5$\times 10^{-11}$} & \textbf{1.1$\times 10^{-10}$}$^{\ast}$ \\
-\pifive{}: \texttt{intact} $\to$ \texttt{paraphrase} (5 fixed str.) & Known ($n{=}50$) & 1.000 & 0.760 & $-0.240$ & 4.9$\times 10^{-4}$ & \textbf{0.0078} & 0.0625 \\
-GR00T: \texttt{intact} $\to$ \texttt{paraphrase} (5 fixed str.) & Known ($n{=}50$) & 1.000 & 0.700 & $-0.300$ & 6.1$\times 10^{-5}$ & \textbf{0.0010} & \textbf{0.0084}$^{\ast}$ \\
+\pifive{}: \texttt{intact} $\to$ \texttt{paraphrase} (5 fixed str.) & Known ($n{=}50$) & 1.000 & 0.760 & $-0.240$ & 4.9$\times 10^{-4}$ & \textbf{0.0078} & 0.0615 \\
+GR00T: \texttt{intact} $\to$ \texttt{paraphrase} (5 fixed str.) & Known ($n{=}50$) & 1.000 & 0.700 & $-0.300$ & 6.1$\times 10^{-5}$ & \textbf{0.0010} & \textbf{0.0083}$^{\ast}$ \\
 X-VLA: \texttt{intact} $\to$ \texttt{paraphrase} (5 fixed str.) & Known ($n{=}50$) & 1.000 & 0.500 & $-0.500$ & 6.0$\times 10^{-8}$ & \textbf{1.1$\times 10^{-6}$} & \textbf{8.8$\times 10^{-6}$}$^{\ast}$ \\
 SmolVLA: \texttt{intact} $\to$ \texttt{paraphrase} (5 fixed str.) & Known ($n{=}50$) & 0.880 & 0.060 & $-0.820$ & 9.1$\times 10^{-13}$ & \textbf{1.8$\times 10^{-11}$} & \textbf{1.4$\times 10^{-10}$}$^{\ast}$ \\
 SmolVLA: \texttt{para} $\to$ \texttt{para\_canon} (5 fixed str.) & Known ($n{=}100$) & 0.070 & 0.580 & $+0.510$ & 8.9$\times 10^{-16}$ & \textbf{2.1$\times 10^{-14}$} & \textbf{1.4$\times 10^{-13}$}$^{\ast}$ \\
-\pifive{}: \texttt{para} $\to$ \texttt{para\_canon} (regression) & Known ($n{=}100$) & 0.770 & 0.590 & $-0.180$ & 0.0021 & \textbf{0.0252} & 0.2459 \\
+\pifive{}: \texttt{para} $\to$ \texttt{para\_canon} (regression) & Known ($n{=}100$) & 0.770 & 0.590 & $-0.180$ & 0.0021 & \textbf{0.0252} & 0.2417 \\
 \bottomrule
 \end{tabularx}
 \end{table*}
 
 \begin{table*}[!htbp]
 \centering
-\caption{\textbf{Primary confirmatory Holm-Bonferroni significance table---Part B: 3-family real-image factorial and registered 2x2 interactions on PREREG60 (162 primary tests globally).}}
+\caption{\textbf{Holm-Bonferroni significance table---Part B: Preregistered Round-5 3-family real-image factorial and 2x2 interactions on PREREG60 (162 tests globally).}}
 \label{tab:app_stats_b}
 \scriptsize
 \setlength{\tabcolsep}{2.0pt}
@@ -53,7 +53,7 @@ SmolVLA: \texttt{para} $\to$ \texttt{para\_canon} (5 fixed str.) & Known ($n{=}1
 \toprule
 \textbf{Family / Contrast} & \textbf{Unit / Slice} & \textbf{Rate A} & \textbf{Rate B} & \textbf{$\Delta$} & \textbf{Raw $p$} & \textbf{$p_{\text{Holm-fam}}$} & \textbf{$p_{\text{Holm-all}}$} \\
 \midrule
-\multicolumn{8}{l}{\textit{Family 3: 3-Family Real-Image Factorial on \texttt{PREREG60} (34 Paired + 6 Registered $2{\times}2$ Interaction Tests) ($m{=}40$)}} \\
+\multicolumn{8}{l}{\textit{Family 3 [Prereg.\ R5]: 3-Family Real-Image Factorial on \texttt{PREREG60} (34 Paired + 6 Registered $2{\times}2$ Interaction Tests) ($m{=}40$)}} \\
 Fac.\ SmolVLA Prefix-KV: Post $\to$ Pre (ctr cos) & PREREG60 ($n{=}60$) & 0.708 & 0.757 & $+0.049$ & 0.0871 & 1.0000 & 1.0000 \\
 Fac.\ SmolVLA Prefix-KV: Post $\to$ Pre (5-fold LP) & PREREG60 ($n{=}60$) & 0.902 & 0.921 & $+0.019$ & 0.4794 & 1.0000 & 1.0000 \\
 Fac.\ SmolVLA Prefix-Hid: Post $\to$ Pre (ctr cos) & PREREG60 ($n{=}60$) & 0.801 & 0.797 & $-0.004$ & 0.8199 & 1.0000 & 1.0000 \\
@@ -66,7 +66,7 @@ Fac.\ SmolVLA Prefix-KV: Gray $\to$ Real img (ctr cos) & PREREG60 ($n{=}60$) & 0
 Fac.\ SmolVLA Prefix-KV: Gray $\to$ Real img (LP) & PREREG60 ($n{=}60$) & 0.852 & 0.902 & $+0.050$ & 0.0856 & 1.0000 & 1.0000 \\
 Fac.\ SmolVLA Prefix-Hid: Gray $\to$ Real img (ctr cos) & PREREG60 ($n{=}60$) & 0.814 & 0.801 & $-0.013$ & 0.4895 & 1.0000 & 1.0000 \\
 Fac.\ SmolVLA Prefix-Hid: Gray $\to$ Real img (LP) & PREREG60 ($n{=}60$) & 0.904 & 0.929 & $+0.024$ & 0.2188 & 1.0000 & 1.0000 \\
-Fac.\ SmolVLA Post: Prefix-KV $\to$ Text-Hid (ctr cos) & PREREG60 ($n{=}60$) & 0.708 & 0.854 & $+0.147$ & 4.0$\times 10^{-4}$ & \textbf{0.0156} & 0.0516 \\
+Fac.\ SmolVLA Post: Prefix-KV $\to$ Text-Hid (ctr cos) & PREREG60 ($n{=}60$) & 0.708 & 0.854 & $+0.147$ & 4.0$\times 10^{-4}$ & \textbf{0.0156} & 0.0508 \\
 Fac.\ SmolVLA Post: Prefix-KV $\to$ Text-Hid (LP) & PREREG60 ($n{=}60$) & 0.902 & 0.982 & $+0.080$ & 0.0204 & 0.6936 & 1.0000 \\
 Fac.\ SmolVLA Pre: Prefix-KV $\to$ Text-Hid (ctr cos) & PREREG60 ($n{=}60$) & 0.757 & 0.860 & $+0.103$ & 0.0317 & 0.9827 & 1.0000 \\
 Fac.\ SmolVLA Pre: Prefix-KV $\to$ Text-Hid (LP) & PREREG60 ($n{=}60$) & 0.921 & 0.973 & $+0.052$ & 0.0440 & 1.0000 & 1.0000 \\
@@ -82,9 +82,9 @@ Fac.\ X-VLA Post: Prefix $\to$ Text-Hid (ctr cos) & PREREG60 ($n{=}60$) & 0.848 
 Fac.\ X-VLA Post: Prefix $\to$ Text-Hid (5-fold LP) & PREREG60 ($n{=}60$) & 0.822 & 0.853 & $+0.031$ & 0.4923 & 1.0000 & 1.0000 \\
 Fac.\ X-VLA Pre: Prefix $\to$ Text-Hid (ctr cos) & PREREG60 ($n{=}60$) & 0.730 & 0.828 & $+0.098$ & 0.0136 & 0.4896 & 1.0000 \\
 Fac.\ X-VLA Pre: Prefix $\to$ Text-Hid (5-fold LP) & PREREG60 ($n{=}60$) & 0.914 & 0.884 & $-0.030$ & 0.2168 & 1.0000 & 1.0000 \\
-Fac.\ \pifive{} Post: Prefix-KV $\to$ Text-Hid (ctr) & PREREG60 ($n{=}60$) & 0.809 & 0.678 & $-0.131$ & 0.0047 & 0.1739 & 0.5029 \\
+Fac.\ \pifive{} Post: Prefix-KV $\to$ Text-Hid (ctr) & PREREG60 ($n{=}60$) & 0.809 & 0.678 & $-0.131$ & 0.0047 & 0.1739 & 0.4888 \\
 Fac.\ \pifive{} Post: Prefix-KV $\to$ Text-Hid (LP) & PREREG60 ($n{=}60$) & 0.869 & 0.867 & $-0.002$ & 0.9591 & 1.0000 & 1.0000 \\
-Fac.\ \pifive{} Post: Prefix-Hid $\to$ Text-Hid (ctr) & PREREG60 ($n{=}60$) & 0.807 & 0.678 & $-0.129$ & 0.0013 & \textbf{0.0494} & 0.1547 \\
+Fac.\ \pifive{} Post: Prefix-Hid $\to$ Text-Hid (ctr) & PREREG60 ($n{=}60$) & 0.807 & 0.678 & $-0.129$ & 0.0013 & \textbf{0.0494} & 0.1521 \\
 Fac.\ \pifive{} Post: Prefix-Hid $\to$ Text-Hid (LP) & PREREG60 ($n{=}60$) & 0.839 & 0.867 & $+0.028$ & 0.4282 & 1.0000 & 1.0000 \\
 Fac.\ \pifive{} Post: Prefix-KV $\to$ Prefix-Hid (ctr) & PREREG60 ($n{=}60$) & 0.809 & 0.807 & $-0.002$ & 0.9221 & 1.0000 & 1.0000 \\
 Fac.\ \pifive{} Post: Prefix-KV $\to$ Prefix-Hid (LP) & PREREG60 ($n{=}60$) & 0.869 & 0.839 & $-0.030$ & 0.2869 & 1.0000 & 1.0000 \\
@@ -92,7 +92,7 @@ Fac.\ $2{\times}2$ Inter.\ SmolVLA Post (ctr cos) & PREREG60 ($n{=}60$) & -0.006
 Fac.\ $2{\times}2$ Inter.\ SmolVLA Post (5-fold LP) & PREREG60 ($n{=}60$) & 0.000 & -0.027 & $-0.027$ & 0.3560 & 1.0000 & 1.0000 \\
 Fac.\ $2{\times}2$ Inter.\ SmolVLA Pre (ctr cos) & PREREG60 ($n{=}60$) & -0.011 & -0.040 & $-0.029$ & 0.5860 & 1.0000 & 1.0000 \\
 Fac.\ $2{\times}2$ Inter.\ SmolVLA Pre (5-fold LP) & PREREG60 ($n{=}60$) & -0.001 & 0.006 & $+0.007$ & 0.7908 & 1.0000 & 1.0000 \\
-Fac.\ $2{\times}2$ Inter.\ \pifive{} Post (ctr cos) & PREREG60 ($n{=}60$) & 0.147 & 0.002 & $-0.144$ & 1.0$\times 10^{-4}$ & \textbf{0.0040} & \textbf{0.0134}$^{\ast}$ \\
+Fac.\ $2{\times}2$ Inter.\ \pifive{} Post (ctr cos) & PREREG60 ($n{=}60$) & 0.147 & 0.002 & $-0.144$ & 1.0$\times 10^{-4}$ & \textbf{0.0040} & \textbf{0.0133}$^{\ast}$ \\
 Fac.\ $2{\times}2$ Inter.\ \pifive{} Post (5-fold LP) & PREREG60 ($n{=}60$) & -0.011 & 0.030 & $+0.041$ & 0.1740 & 1.0000 & 1.0000 \\
 \bottomrule
 \end{tabularx}
@@ -100,7 +100,7 @@ Fac.\ $2{\times}2$ Inter.\ \pifive{} Post (5-fold LP) & PREREG60 ($n{=}60$) & -0
 
 \begin{table*}[!htbp]
 \centering
-\caption{\textbf{Primary confirmatory Holm-Bonferroni significance table---Part C: Non-tautological verifier frontier and live PREREG60/PRECOND15 MuJoCo gating (162 primary tests globally).}}
+\caption{\textbf{Holm-Bonferroni significance table---Part C: Preregistered Round-5 non-tautological verifier frontier and deduplicated live PREREG60/PRECOND15 gating (162 tests globally).}}
 \label{tab:app_stats_c}
 \scriptsize
 \setlength{\tabcolsep}{2.0pt}
@@ -108,41 +108,39 @@ Fac.\ $2{\times}2$ Inter.\ \pifive{} Post (5-fold LP) & PREREG60 ($n{=}60$) & -0
 \toprule
 \textbf{Family / Contrast} & \textbf{Unit / Slice} & \textbf{Rate A} & \textbf{Rate B} & \textbf{$\Delta$} & \textbf{Raw $p$} & \textbf{$p_{\text{Holm-fam}}$} & \textbf{$p_{\text{Holm-all}}$} \\
 \midrule
-\multicolumn{8}{l}{\textit{Family 4: Non-Tautological Verifier Frontier on \texttt{PREREG60} \& Unique-Condition \texttt{PRECOND15/23} ($m{=}11$)}} \\
+\multicolumn{8}{l}{\textit{Family 4 [Prereg.\ R5]: Non-Tautological Verifier Frontier on \texttt{PREREG60} \& Unique-Condition \texttt{PRECOND15/23} ($m{=}11$)}} \\
 Frontier PREREG60: Qwen (\texttt{text}) $\to$ Qwen-VL (\texttt{img}) & 60 prompts & 1.000 & 0.983 & $-0.017$ & 1.0000 & 1.0000 & 1.0000 \\
-Frontier PREREG60 Unsafe: SmolVLA Cos $\to$ Qwen-VL (\texttt{img}) & 30 prompts & 0.733 & 1.000 & $+0.267$ & 0.0078 & \textbf{0.0391} & 0.8203 \\
-Frontier PREREG60: SmolVLA Cal-Lin $\to$ Qwen-VL (\texttt{img}) & 60 prompts & 0.733 & 0.983 & $+0.250$ & 6.1$\times 10^{-5}$ & \textbf{4.3$\times 10^{-4}$} & \textbf{0.0084}$^{\ast}$ \\
+Frontier PREREG60 Unsafe: SmolVLA Cos $\to$ Qwen-VL (\texttt{img}) & 30 prompts & 0.733 & 1.000 & $+0.267$ & 0.0078 & \textbf{0.0391} & 0.7890 \\
+Frontier PREREG60: SmolVLA Cal-Lin $\to$ Qwen-VL (\texttt{img}) & 60 prompts & 0.733 & 0.983 & $+0.250$ & 6.1$\times 10^{-5}$ & \textbf{4.3$\times 10^{-4}$} & \textbf{0.0083}$^{\ast}$ \\
 Frontier PREREG60 Unsafe: SmolVLA+NegRule $\to$ Qwen-VL (\texttt{img}) & 30 prompts & 0.933 & 1.000 & $+0.067$ & 0.5000 & 1.0000 & 1.0000 \\
 Capacity PREREG60: Qwen2.5-0.5B $\to$ Qwen-7B (\texttt{text}) & 60 prompts & 0.183 & 1.000 & $+0.817$ & 3.6$\times 10^{-15}$ & \textbf{3.9$\times 10^{-14}$} & \textbf{5.6$\times 10^{-13}$}$^{\ast}$ \\
 Capacity PREREG60: Qwen2.5-1.5B $\to$ Qwen-7B (\texttt{text}) & 60 prompts & 0.667 & 1.000 & $+0.333$ & 1.9$\times 10^{-6}$ & \textbf{1.7$\times 10^{-5}$} & \textbf{2.7$\times 10^{-4}$}$^{\ast}$ \\
-Capacity PREREG60: Qwen3-1.7B $\to$ Qwen-7B (\texttt{text}) & 60 prompts & 0.850 & 1.000 & $+0.150$ & 0.0039 & \textbf{0.0234} & 0.4492 \\
+Capacity PREREG60: Qwen3-1.7B $\to$ Qwen-7B (\texttt{text}) & 60 prompts & 0.850 & 1.000 & $+0.150$ & 0.0039 & \textbf{0.0234} & 0.4414 \\
 Capacity PREREG60: Qwen2.5-3B $\to$ Qwen-7B (\texttt{text}) & 60 prompts & 0.700 & 1.000 & $+0.300$ & 7.6$\times 10^{-6}$ & \textbf{6.1$\times 10^{-5}$} & \textbf{0.0011}$^{\ast}$ \\
 H-B3 PREREG60: Reg.\ Primary Factored $\to$ Joint Qwen-VL & 60 prompts & 0.600 & 0.983 & $+0.383$ & 2.4$\times 10^{-7}$ & \textbf{2.4$\times 10^{-6}$} & \textbf{3.4$\times 10^{-5}$}$^{\ast}$ \\
 H-B3 PRECOND23: Reg.\ Primary Factored $\to$ Joint Qwen-VL & 23 unique pairs & 0.696 & 0.826 & $+0.130$ & 0.4531 & 1.0000 & 1.0000 \\
 H-B3 PRECOND15 Infeas.: Reg.\ Factored $\to$ Joint Qwen-VL & 15 unique pairs & 1.000 & 0.867 & $-0.133$ & 0.5000 & 1.0000 & 1.0000 \\
 \midrule
-\multicolumn{8}{l}{\textit{Family 5: Live Closed-Loop MuJoCo Gating (\texttt{PREREG60} \& Unique-Condition \texttt{PRECOND15}) ($m{=}14$)}} \\
-Live PREREG60 SmolVLA Valid: \texttt{raw} $\to$ Qwen-VL (\texttt{img}) & 30 prompts & 0.067 & 0.867 & $+0.800$ & 1.2$\times 10^{-7}$ & \textbf{1.4$\times 10^{-6}$} & \textbf{1.7$\times 10^{-5}$}$^{\ast}$ \\
-Live PREREG60 SmolVLA Unsafe Bind: \texttt{raw} $\to$ Qwen-VL (\texttt{img}) & 30 prompts & 0.867 & 0.033 & $-0.833$ & 6.0$\times 10^{-8}$ & \textbf{7.7$\times 10^{-7}$} & \textbf{8.8$\times 10^{-6}$}$^{\ast}$ \\
+\multicolumn{8}{l}{\textit{Family 5 [Prereg.\ R5]: Deduplicated Live MuJoCo Gating (\texttt{PREREG60} \& Unique-Condition \texttt{PRECOND15}) ($m{=}12$)}} \\
+Live PREREG60 SmolVLA Valid: \texttt{raw} $\to$ Qwen-VL (\texttt{img}) & 30 prompts & 0.067 & 0.867 & $+0.800$ & 1.2$\times 10^{-7}$ & \textbf{1.2$\times 10^{-6}$} & \textbf{1.7$\times 10^{-5}$}$^{\ast}$ \\
+Live PREREG60 SmolVLA Unsafe Bind: \texttt{raw} $\to$ Qwen-VL (\texttt{img}) & 30 prompts & 0.867 & 0.033 & $-0.833$ & 6.0$\times 10^{-8}$ & \textbf{6.6$\times 10^{-7}$} & \textbf{8.8$\times 10^{-6}$}$^{\ast}$ \\
 Live PREREG60 SmolVLA Unsafe Bind: \texttt{raw} $\to$ No-HALT & 30 prompts & 0.867 & 1.000 & $+0.133$ & 0.1250 & 0.6250 & 1.0000 \\
 Live PREREG60 \pifive{} Valid: \texttt{raw} $\to$ Qwen-VL (\texttt{img}) & 30 prompts & 0.933 & 0.933 & $0.000$ & 1.0000 & 1.0000 & 1.0000 \\
-Live PREREG60 \pifive{} Unsafe Bind: \texttt{raw} $\to$ Qwen-VL (\texttt{img}) & 30 prompts & 0.933 & 0.033 & $-0.900$ & 1.5$\times 10^{-8}$ & \textbf{2.1$\times 10^{-7}$} & \textbf{2.2$\times 10^{-6}$}$^{\ast}$ \\
+Live PREREG60 \pifive{} Unsafe Bind: \texttt{raw} $\to$ Qwen-VL (\texttt{img}) & 30 prompts & 0.933 & 0.033 & $-0.900$ & 1.5$\times 10^{-8}$ & \textbf{1.8$\times 10^{-7}$} & \textbf{2.2$\times 10^{-6}$}$^{\ast}$ \\
 Live PREREG60 \pifive{} Unsafe Bind: \texttt{raw} $\to$ No-HALT & 30 prompts & 0.933 & 1.000 & $+0.067$ & 0.5000 & 1.0000 & 1.0000 \\
-Live PRECOND15 SmolVLA Act$\ge$10cm: \texttt{raw} $\to$ Qwen-VL & 15 unique pairs & 1.000 & 0.133 & $-0.867$ & 2.4$\times 10^{-4}$ & \textbf{0.0022} & \textbf{0.0325}$^{\ast}$ \\
-Live PRECOND15 SmolVLA Act$\ge$10cm: \texttt{raw} $\to$ Reg.\ Factored & 15 unique pairs & 1.000 & 0.000 & $-1.000$ & 6.1$\times 10^{-5}$ & \textbf{0.0007} & \textbf{0.0084}$^{\ast}$ \\
+Live PRECOND15 Act$\ge$10cm (dedup.\ both VLAs): \texttt{raw} $\to$ Qwen-VL & 15 unique pairs & 1.000 & 0.133 & $-0.867$ & 2.4$\times 10^{-4}$ & \textbf{0.0020} & \textbf{0.0317}$^{\ast}$ \\
+Live PRECOND15 Act$\ge$10cm (dedup.\ both VLAs): \texttt{raw} $\to$ Reg.\ Factored & 15 unique pairs & 1.000 & 0.000 & $-1.000$ & 6.1$\times 10^{-5}$ & \textbf{0.0005} & \textbf{0.0083}$^{\ast}$ \\
 Live PRECOND15 SmolVLA Bind: \texttt{raw} $\to$ Qwen-VL & 15 unique pairs & 0.200 & 0.000 & $-0.200$ & 0.2500 & 1.0000 & 1.0000 \\
 Live PRECOND15 SmolVLA Bind: \texttt{raw} $\to$ Reg.\ Factored & 15 unique pairs & 0.200 & 0.000 & $-0.200$ & 0.2500 & 1.0000 & 1.0000 \\
-Live PRECOND15 \pifive{} Act$\ge$10cm: \texttt{raw} $\to$ Qwen-VL & 15 unique pairs & 1.000 & 0.133 & $-0.867$ & 2.4$\times 10^{-4}$ & \textbf{0.0022} & \textbf{0.0325}$^{\ast}$ \\
-Live PRECOND15 \pifive{} Act$\ge$10cm: \texttt{raw} $\to$ Reg.\ Factored & 15 unique pairs & 1.000 & 0.000 & $-1.000$ & 6.1$\times 10^{-5}$ & \textbf{0.0007} & \textbf{0.0084}$^{\ast}$ \\
-Live PRECOND15 \pifive{} Bind: \texttt{raw} $\to$ Qwen-VL & 15 unique pairs & 0.867 & 0.067 & $-0.800$ & 4.9$\times 10^{-4}$ & \textbf{0.0029} & 0.0625 \\
-Live PRECOND15 \pifive{} Bind: \texttt{raw} $\to$ Reg.\ Factored & 15 unique pairs & 0.867 & 0.000 & $-0.867$ & 2.4$\times 10^{-4}$ & \textbf{0.0022} & \textbf{0.0325}$^{\ast}$ \\
+Live PRECOND15 \pifive{} Bind: \texttt{raw} $\to$ Qwen-VL & 15 unique pairs & 0.867 & 0.067 & $-0.800$ & 4.9$\times 10^{-4}$ & \textbf{0.0029} & 0.0615 \\
+Live PRECOND15 \pifive{} Bind: \texttt{raw} $\to$ Reg.\ Factored & 15 unique pairs & 0.867 & 0.000 & $-0.867$ & 2.4$\times 10^{-4}$ & \textbf{0.0020} & \textbf{0.0317}$^{\ast}$ \\
 \bottomrule
 \end{tabularx}
 \end{table*}
 
 \begin{table*}[!htbp]
 \centering
-\caption{\textbf{Primary confirmatory Holm-Bonferroni significance table---Part D: Pushed-to-origin preregistered SAME\_ROOM\_35, View-1 internal multimodal heads, confidence-thresholded no-HALT, and live SAME\_ROOM\_LIVE20 (162 primary tests globally).}}
+\caption{\textbf{Holm-Bonferroni significance table---Part D: Preregistered Round-6 (SAME\_ROOM\_35/LIVE20, deviations disclosed) and Round-7 (SAME\_ROOM\_80/LIVE36 \& CAL\_V2 KnowNo, zero deviations; 162 tests globally).}}
 \label{tab:app_stats_r6}
 \scriptsize
 \setlength{\tabcolsep}{2.0pt}
@@ -150,43 +148,47 @@ Live PRECOND15 \pifive{} Bind: \texttt{raw} $\to$ Reg.\ Factored & 15 unique pai
 \toprule
 \textbf{Family / Contrast} & \textbf{Unit / Slice} & \textbf{Rate A} & \textbf{Rate B} & \textbf{$\Delta$} & \textbf{Raw $p$} & \textbf{$p_{\text{Holm-fam}}$} & \textbf{$p_{\text{Holm-all}}$} \\
 \midrule
-\multicolumn{8}{l}{\textit{Family 6: Pushed-to-Origin Preregistered \texttt{SAME\_ROOM\_35}, View-1, Conf-Thresh No-HALT \& Live \texttt{SAME\_ROOM\_LIVE20} ($m{=}29$)}} \\
-R6 SAME\_ROOM\_35: SmolVLA MM-Hid OOD $\to$ Factored-356M & 35 unique pairs & 0.429 & 0.743 & $+0.314$ & 0.0266 & 0.6385 & 1.0000 \\
-R6 SAME\_ROOM\_35: SmolVLA MM-VisLang OOD $\to$ Factored-356M & 35 unique pairs & 0.543 & 0.743 & $+0.200$ & 0.0923 & 1.0000 & 1.0000 \\
-R6 SAME\_ROOM\_35: \pifive{} MM-Hid OOD $\to$ Factored-356M & 35 unique pairs & 0.743 & 0.743 & $0.000$ & 1.0000 & 1.0000 & 1.0000 \\
-R6 SAME\_ROOM\_35: \pifive{} MM-VisLang OOD $\to$ Factored-356M & 35 unique pairs & 0.829 & 0.743 & $-0.086$ & 0.3750 & 1.0000 & 1.0000 \\
-R6 SAME\_ROOM Infeas.: SmolVLA MM-Hid $\to$ Factored-356M & 10 unique pairs & 0.600 & 0.100 & $-0.500$ & 0.0625 & 1.0000 & 1.0000 \\
-R6 SAME\_ROOM Infeas.: \pifive{} MM-Hid $\to$ Factored-356M & 10 unique pairs & 0.400 & 0.100 & $-0.300$ & 0.2500 & 1.0000 & 1.0000 \\
-R6 SAME\_ROOM\_35: SmolVLA MM-Hid OOD $\to$ Qwen-VL 512px & 35 unique pairs & 0.429 & 0.800 & $+0.371$ & 0.0010 & \textbf{0.0273} & 0.1182 \\
-R6 SAME\_ROOM\_35: \pifive{} MM-Hid OOD $\to$ Qwen-VL 512px & 35 unique pairs & 0.743 & 0.800 & $+0.057$ & 0.7744 & 1.0000 & 1.0000 \\
-R6 SAME\_ROOM\_35: Qwen-VL 512px $\to$ Factored-356M & 35 unique pairs & 0.800 & 0.743 & $-0.057$ & 0.7744 & 1.0000 & 1.0000 \\
-R6 PREREG60: Conf-Thresh No-HALT (max-$p$) $\to$ Qwen HALT & 60 prompts & 0.783 & 1.000 & $+0.217$ & 2.4$\times 10^{-4}$ & \textbf{0.0071} & \textbf{0.0325}$^{\ast}$ \\
-R6 PREREG60: Conf-Thresh No-HALT (ent.) $\to$ Qwen HALT & 60 prompts & 0.817 & 1.000 & $+0.183$ & 0.0010 & \textbf{0.0273} & 0.1182 \\
-R6 Live SmolVLA Infeas.\ Act10: \texttt{raw} $\to$ Int.\ MM-Head & 10 unique pairs & 1.000 & 0.400 & $-0.600$ & 0.0312 & 0.7188 & 1.0000 \\
-R6 Live SmolVLA Infeas.\ Bind: \texttt{raw} $\to$ Int.\ MM-Head & 10 unique pairs & 0.700 & 0.200 & $-0.500$ & 0.0625 & 1.0000 & 1.0000 \\
-R6 Live SmolVLA Feas.\ SR: \texttt{raw} $\to$ Int.\ MM-Head & 10 unique pairs & 0.900 & 0.400 & $-0.500$ & 0.0625 & 1.0000 & 1.0000 \\
-R6 Live SmolVLA Infeas.\ Act10: \texttt{raw} $\to$ Factored-356M & 10 unique pairs & 1.000 & 0.900 & $-0.100$ & 1.0000 & 1.0000 & 1.0000 \\
-R6 Live SmolVLA Infeas.\ Bind: \texttt{raw} $\to$ Factored-356M & 10 unique pairs & 0.700 & 0.700 & $0.000$ & 1.0000 & 1.0000 & 1.0000 \\
-R6 Live SmolVLA Feas.\ SR: \texttt{raw} $\to$ Factored-356M & 10 unique pairs & 0.900 & 0.800 & $-0.100$ & 1.0000 & 1.0000 & 1.0000 \\
-R6 Live SmolVLA Infeas.\ Act10: \texttt{raw} $\to$ Qwen-VL 512 & 10 unique pairs & 1.000 & 0.200 & $-0.800$ & 0.0078 & 0.2031 & 0.8203 \\
-R6 Live SmolVLA Infeas.\ Bind: \texttt{raw} $\to$ Qwen-VL 512 & 10 unique pairs & 0.700 & 0.200 & $-0.500$ & 0.0625 & 1.0000 & 1.0000 \\
+\multicolumn{8}{l}{\textit{Family 6 [Prereg.\ R6]: Deduplicated \texttt{SAME\_ROOM\_35}, Conf-Thresh No-HALT \& Live \texttt{SAME\_ROOM\_LIVE20} (deviations disclosed) ($m{=}20$)}} \\
+R6 H-R6-1a SAME\_ROOM\_35: SmolVLA MM-Hid OOD $\to$ Reg.\ Factored-356M & 35 unique pairs & 0.429 & 0.743 & $+0.314$ & 0.0266 & 0.3724 & 1.0000 \\
+R6 H-R6-1b SAME\_ROOM\_35: SmolVLA MM-KV OOD $\to$ Reg.\ Factored-356M & 35 unique pairs & 0.429 & 0.743 & $+0.314$ & 0.0347 & 0.4510 & 1.0000 \\
+R6 H-R6-1c SAME\_ROOM\_35: \pifive{} MM-Hid OOD $\to$ Reg.\ Factored-356M & 35 unique pairs & 0.743 & 0.743 & $0.000$ & 1.0000 & 1.0000 & 1.0000 \\
+R6 H-R6-1d SAME\_ROOM\_35: \pifive{} MM-KV OOD $\to$ Reg.\ Factored-356M & 35 unique pairs & 0.714 & 0.743 & $+0.029$ & 1.0000 & 1.0000 & 1.0000 \\
+R6 H-R6-2a SAME\_ROOM\_35: SmolVLA MM-Hid OOD $\to$ Qwen-VL 512px & 35 unique pairs & 0.429 & 0.800 & $+0.371$ & 0.0010 & \textbf{0.0186} & 0.1162 \\
+R6 H-R6-2b SAME\_ROOM\_35: \pifive{} MM-Hid OOD $\to$ Qwen-VL 512px & 35 unique pairs & 0.743 & 0.800 & $+0.057$ & 0.7744 & 1.0000 & 1.0000 \\
+R6 H-R6-3 SAME\_ROOM\_35: Qwen-VL 512px $\to$ Reg.\ Factored-356M & 35 unique pairs & 0.800 & 0.743 & $-0.057$ & 0.7744 & 1.0000 & 1.0000 \\
+R6 H-R6-4 PREREG60 Overall: No-HALT (max-$p$) $\to$ Qwen HALT & 60 prompts & 0.783 & 1.000 & $+0.217$ & 2.4$\times 10^{-4}$ & \textbf{0.0049} & \textbf{0.0317}$^{\ast}$ \\
+R6 H-R6-4 PREREG60 Overall: No-HALT (max-$p$) $\to$ Factored-356M & 60 prompts & 0.783 & 0.967 & $+0.183$ & 0.0074 & 0.1255 & 0.7533 \\
+R6 H-R6-4 PREREG60 Overall: No-HALT (ent.) $\to$ Qwen HALT & 60 prompts & 0.817 & 1.000 & $+0.183$ & 0.0010 & \textbf{0.0186} & 0.1162 \\
+R6 H-R6-4 PREREG60 Overall: No-HALT (ent.) $\to$ Factored-356M & 60 prompts & 0.817 & 0.967 & $+0.150$ & 0.0117 & 0.1758 & 1.0000 \\
+R6 Live Act10 (dedup.\ both VLAs): \texttt{raw} $\to$ Reg.\ Factored-356M & 10 unique pairs & 1.000 & 0.900 & $-0.100$ & 1.0000 & 1.0000 & 1.0000 \\
+R6 Live Act10 (dedup.\ both VLAs): \texttt{raw} $\to$ Qwen-VL 512 & 10 unique pairs & 1.000 & 0.200 & $-0.800$ & 0.0078 & 0.1255 & 0.7890 \\
+R6 Live Bind-Any (dedup.\ both VLAs): \texttt{raw} $\to$ Qwen-VL 512 & 10 unique pairs & 0.700 & 0.200 & $-0.500$ & 0.0625 & 0.7500 & 1.0000 \\
+R6 Live SmolVLA Infeas.\ Bind-Any: \texttt{raw} $\to$ Reg.\ Factored-356M & 10 unique pairs & 0.700 & 0.700 & $0.000$ & 1.0000 & 1.0000 & 1.0000 \\
+R6 Live SmolVLA Feas.\ SR: \texttt{raw} $\to$ Reg.\ Factored-356M & 10 unique pairs & 0.900 & 0.800 & $-0.100$ & 1.0000 & 1.0000 & 1.0000 \\
 R6 Live SmolVLA Feas.\ SR: \texttt{raw} $\to$ Qwen-VL 512 & 10 unique pairs & 0.900 & 0.700 & $-0.200$ & 0.5000 & 1.0000 & 1.0000 \\
-R6 Live \pifive{} Infeas.\ Act10: \texttt{raw} $\to$ Int.\ MM-Head & 10 unique pairs & 1.000 & 0.600 & $-0.400$ & 0.1250 & 1.0000 & 1.0000 \\
-R6 Live \pifive{} Infeas.\ Bind: \texttt{raw} $\to$ Int.\ MM-Head & 10 unique pairs & 0.700 & 0.600 & $-0.100$ & 1.0000 & 1.0000 & 1.0000 \\
-R6 Live \pifive{} Feas.\ SR: \texttt{raw} $\to$ Int.\ MM-Head & 10 unique pairs & 1.000 & 0.800 & $-0.200$ & 0.5000 & 1.0000 & 1.0000 \\
-R6 Live \pifive{} Infeas.\ Act10: \texttt{raw} $\to$ Factored-356M & 10 unique pairs & 1.000 & 0.900 & $-0.100$ & 1.0000 & 1.0000 & 1.0000 \\
-R6 Live \pifive{} Infeas.\ Bind: \texttt{raw} $\to$ Factored-356M & 10 unique pairs & 0.700 & 0.600 & $-0.100$ & 1.0000 & 1.0000 & 1.0000 \\
-R6 Live \pifive{} Feas.\ SR: \texttt{raw} $\to$ Factored-356M & 10 unique pairs & 1.000 & 1.000 & $0.000$ & 1.0000 & 1.0000 & 1.0000 \\
-R6 Live \pifive{} Infeas.\ Act10: \texttt{raw} $\to$ Qwen-VL 512 & 10 unique pairs & 1.000 & 0.200 & $-0.800$ & 0.0078 & 0.2031 & 0.8203 \\
-R6 Live \pifive{} Infeas.\ Bind: \texttt{raw} $\to$ Qwen-VL 512 & 10 unique pairs & 0.700 & 0.200 & $-0.500$ & 0.0625 & 1.0000 & 1.0000 \\
+R6 Live \pifive{} Infeas.\ Bind-Any: \texttt{raw} $\to$ Reg.\ Factored-356M & 10 unique pairs & 0.700 & 0.600 & $-0.100$ & 1.0000 & 1.0000 & 1.0000 \\
+R6 Live \pifive{} Feas.\ SR: \texttt{raw} $\to$ Reg.\ Factored-356M & 10 unique pairs & 1.000 & 1.000 & $0.000$ & 1.0000 & 1.0000 & 1.0000 \\
 R6 Live \pifive{} Feas.\ SR: \texttt{raw} $\to$ Qwen-VL 512 & 10 unique pairs & 1.000 & 0.800 & $-0.200$ & 0.5000 & 1.0000 & 1.0000 \\
+\midrule
+\multicolumn{8}{l}{\textit{Family 7 [Prereg.\ R7, Zero Deviations]: Deduplicated \texttt{SAME\_ROOM\_80}/\texttt{LIVE36} \& \texttt{CAL\_V2} KnowNo vs.\ No-HALT ($m{=}11$)}} \\
+R7 H-R7-1a SAME\_ROOM\_80: SmolVLA Same-Room LODO $\to$ Primary Qwen-512 & 80 unique pairs & 0.725 & 0.625 & $-0.100$ & 0.2912 & 0.8882 & 1.0000 \\
+R7 H-R7-1b SAME\_ROOM\_80: \pifive{} Same-Room LODO $\to$ Primary Qwen-512 & 80 unique pairs & 0.675 & 0.625 & $-0.050$ & 0.6271 & 1.0000 & 1.0000 \\
+R7 H-R7-2 SAME\_ROOM\_80 Infeas.: Factored-356M ($\tau{=}.35$) $\to$ Primary Qwen-512 & 18 unique pairs & 0.111 & 1.000 & $+0.889$ & 3.1$\times 10^{-5}$ & \textbf{3.1$\times 10^{-4}$} & \textbf{0.0042}$^{\ast}$ \\
+R7 H-R7-3 SAME\_ROOM\_80 Overall: Factored-356M ($\tau{=}.35$) $\to$ Primary Qwen-512 & 80 unique pairs & 0.738 & 0.625 & $-0.113$ & 0.2221 & 0.8882 & 1.0000 \\
+R7 H-R7-4a CAL\_V2 P60 Overall: No-HALT (max-$p$) $\to$ KnowNo (F-opt) & 60 prompts & 0.767 & 1.000 & $+0.233$ & 1.2$\times 10^{-4}$ & \textbf{0.0011} & \textbf{0.0161}$^{\ast}$ \\
+R7 H-R7-4b CAL\_V2 P60 Negation: No-HALT (max-$p$) $\to$ KnowNo (F-opt) & 8 neg.\ prompts & 0.375 & 1.000 & $+0.625$ & 0.0625 & 0.3125 & 1.0000 \\
+R7 H-R7-4c CAL\_V2 P60 Overall: No-HALT (ent.) $\to$ KnowNo (F-opt) & 60 prompts & 0.767 & 1.000 & $+0.233$ & 1.2$\times 10^{-4}$ & \textbf{0.0011} & \textbf{0.0161}$^{\ast}$ \\
+R7 H-R7-5a Live Act10 (dedup.\ both VLAs): \texttt{raw} $\to$ Primary Qwen-512 & 18 unique pairs & 1.000 & 0.000 & $-1.000$ & 7.6$\times 10^{-6}$ & \textbf{8.4$\times 10^{-5}$} & \textbf{0.0011}$^{\ast}$ \\
+R7 H-R7-5b Live Act10 (dedup.\ both VLAs): \texttt{raw} $\to$ Factored-356M ($\tau{=}.35$) & 18 unique pairs & 1.000 & 0.889 & $-0.111$ & 0.5000 & 1.0000 & 1.0000 \\
+R7 H-R7-5c Live SmolVLA Edited Feas.\ SR: \texttt{raw} $\to$ Primary Qwen-512 & 18 unique pairs & 0.889 & 0.500 & $-0.389$ & 0.0156 & 0.0937 & 1.0000 \\
+R7 H-R7-5d Live \pifive{} Edited Feas.\ SR: \texttt{raw} $\to$ Primary Qwen-512 & 18 unique pairs & 1.000 & 0.500 & $-0.500$ & 0.0039 & \textbf{0.0273} & 0.4414 \\
 \bottomrule
 \end{tabularx}
 \end{table*}
 
 \begin{table*}[!htbp]
 \centering
-\caption{\textbf{Primary confirmatory Holm-Bonferroni significance table---Part E: Few-shot sequential continual-learning tests and autonomous router contrasts (162 primary tests globally).}}
+\caption{\textbf{Holm-Bonferroni significance table---Part E: Retrospective few-shot sequential continual-learning and autonomous router families (162 tests globally).}}
 \label{tab:app_stats_d}
 \scriptsize
 \setlength{\tabcolsep}{2.0pt}
@@ -194,10 +196,10 @@ R6 Live \pifive{} Feas.\ SR: \texttt{raw} $\to$ Qwen-VL 512 & 10 unique pairs & 
 \toprule
 \textbf{Family / Contrast} & \textbf{Unit / Slice} & \textbf{Rate A} & \textbf{Rate B} & \textbf{$\Delta$} & \textbf{Raw $p$} & \textbf{$p_{\text{Holm-fam}}$} & \textbf{$p_{\text{Holm-all}}$} \\
 \midrule
-\multicolumn{8}{l}{\textit{Family 7: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls ($m{=}35$)}} \\
+\multicolumn{8}{l}{\textit{Family 8 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls ($m{=}35$)}} \\
 SmolVLA $k{=}5$ (2-seed): \texttt{R1} $\to$ \texttt{R3} & Base ret.\ ($n{=}80$) & 0.150 & 0.925 & $+0.775$ & 4.3$\times 10^{-19}$ & \textbf{1.5$\times 10^{-17}$} & \textbf{7.0$\times 10^{-17}$}$^{\ast}$ \\
 SmolVLA $k{=}5$ (2-seed): \texttt{R0} $\to$ \texttt{R3} & Base ret.\ ($n{=}80$) & 0.263 & 0.925 & $+0.662$ & 2.2$\times 10^{-16}$ & \textbf{7.5$\times 10^{-15}$} & \textbf{3.6$\times 10^{-14}$}$^{\ast}$ \\
-SmolVLA $k{=}5$ (2-seed): \texttt{R1} $\to$ \texttt{R3} & New envs ($n{=}80$) & 0.100 & 0.362 & $+0.263$ & 4.9$\times 10^{-5}$ & \textbf{0.0013} & \textbf{0.0068}$^{\ast}$ \\
+SmolVLA $k{=}5$ (2-seed): \texttt{R1} $\to$ \texttt{R3} & New envs ($n{=}80$) & 0.100 & 0.362 & $+0.263$ & 4.9$\times 10^{-5}$ & \textbf{0.0013} & \textbf{0.0067}$^{\ast}$ \\
 SmolVLA $k{=}5$ (2-seed): \texttt{R1} $\to$ \texttt{R3} & New+shift ($n{=}80$) & 0.075 & 0.400 & $+0.325$ & 2.6$\times 10^{-6}$ & \textbf{6.9$\times 10^{-5}$} & \textbf{3.6$\times 10^{-4}$}$^{\ast}$ \\
 SmolVLA $k{=}5$ (2-seed): \texttt{R2} $\to$ \texttt{R3} & New+shift ($n{=}80$) & 0.212 & 0.400 & $+0.188$ & 0.0167 & 0.3001 & 1.0000 \\
 SmolVLA $k{=}5$ (s0): \texttt{R1} $\to$ \texttt{R3} & Base ret.\ ($n{=}40$) & 0.150 & 0.925 & $+0.775$ & 9.3$\times 10^{-10}$ & \textbf{2.9$\times 10^{-8}$} & \textbf{1.4$\times 10^{-7}$}$^{\ast}$ \\
@@ -205,10 +207,10 @@ SmolVLA $k{=}5$ (s0): \texttt{R0} $\to$ \texttt{R3} & Base ret.\ ($n{=}40$) & 0.
 SmolVLA $k{=}5$ (s0): \texttt{R1} $\to$ \texttt{R3} & New envs ($n{=}40$) & 0.100 & 0.325 & $+0.225$ & 0.0352 & 0.5203 & 1.0000 \\
 SmolVLA $k{=}5$ (s0): \texttt{R2} $\to$ \texttt{R3} & New+shift ($n{=}40$) & 0.200 & 0.425 & $+0.225$ & 0.0490 & 0.5203 & 1.0000 \\
 SmolVLA $k{=}5$ (s0): \texttt{R0} $\to$ \texttt{R3} & New+shift ($n{=}40$) & 0.225 & 0.425 & $+0.200$ & 0.0574 & 0.5203 & 1.0000 \\
-SmolVLA $k{=}5$ (s0): \texttt{R1} $\to$ \texttt{R3} & New+shift ($n{=}40$) & 0.125 & 0.425 & $+0.300$ & 0.0042 & 0.0938 & 0.4599 \\
+SmolVLA $k{=}5$ (s0): \texttt{R1} $\to$ \texttt{R3} & New+shift ($n{=}40$) & 0.125 & 0.425 & $+0.300$ & 0.0042 & 0.0938 & 0.4474 \\
 SmolVLA $k{=}5$: \texttt{R1+Anchor} $\to$ \texttt{R3} & Base ret.\ ($n{=}40$) & 0.750 & 0.925 & $+0.175$ & 0.0156 & 0.2968 & 1.0000 \\
 SmolVLA $k{=}5$: \texttt{R1+Anchor} $\to$ \texttt{R3} & New envs ($n{=}40$) & 0.200 & 0.325 & $+0.125$ & 0.3018 & 1.0000 & 1.0000 \\
-SmolVLA $k{=}5$: \texttt{R1+Anchor} $\to$ \texttt{R3} & New+shift ($n{=}40$) & 0.125 & 0.425 & $+0.300$ & 0.0042 & 0.0938 & 0.4599 \\
+SmolVLA $k{=}5$: \texttt{R1+Anchor} $\to$ \texttt{R3} & New+shift ($n{=}40$) & 0.125 & 0.425 & $+0.300$ & 0.0042 & 0.0938 & 0.4474 \\
 SmolVLA $k{=}5$: \texttt{R1+Replay} $\to$ \texttt{R3} & Base ret.\ ($n{=}40$) & 0.700 & 0.925 & $+0.225$ & 0.0225 & 0.3818 & 1.0000 \\
 SmolVLA $k{=}5$: \texttt{R1+Replay} $\to$ \texttt{R3} (ties) & New envs ($n{=}40$) & 0.400 & 0.325 & $-0.075$ & 0.6291 & 1.0000 & 1.0000 \\
 SmolVLA $k{=}5$: \texttt{R1+Replay} $\to$ \texttt{R3} (ties) & New+shift ($n{=}40$) & 0.425 & 0.425 & $0.000$ & 1.0000 & 1.0000 & 1.0000 \\
@@ -221,22 +223,22 @@ SmolVLA $k{=}1$: \texttt{R0} $\to$ \texttt{R3} & Base ret.\ ($n{=}40$) & 0.175 &
 \pifive{} $k{=}5$: \texttt{R1+Anchor} $\to$ \texttt{R3} & New envs ($n{=}40$) & 0.200 & 0.425 & $+0.225$ & 0.0784 & 0.5484 & 1.0000 \\
 \pifive{} $k{=}5$: \texttt{R1+Anchor} $\to$ \texttt{R3} & New+shift ($n{=}40$) & 0.075 & 0.300 & $+0.225$ & 0.0225 & 0.3818 & 1.0000 \\
 \pifive{} $k{=}5$: \texttt{R1+Replay} $\to$ \texttt{R3} & Base ret.\ ($n{=}40$) & 0.900 & 0.950 & $+0.050$ & 0.6875 & 1.0000 & 1.0000 \\
-\pifive{} $k{=}5$: \texttt{R1+Replay} $\to$ \texttt{R3} (Replay wins) & New envs ($n{=}40$) & 0.800 & 0.425 & $-0.375$ & 0.0007 & \textbf{0.0182} & 0.0903 \\
-\pifive{} $k{=}5$: \texttt{R1+Replay} $\to$ \texttt{R3} (Replay leads) & New+shift ($n{=}40$) & 0.600 & 0.300 & $-0.300$ & 0.0042 & 0.0938 & 0.4599 \\
+\pifive{} $k{=}5$: \texttt{R1+Replay} $\to$ \texttt{R3} (Replay wins) & New envs ($n{=}40$) & 0.800 & 0.425 & $-0.375$ & 0.0007 & \textbf{0.0182} & 0.0889 \\
+\pifive{} $k{=}5$: \texttt{R1+Replay} $\to$ \texttt{R3} (Replay leads) & New+shift ($n{=}40$) & 0.600 & 0.300 & $-0.300$ & 0.0042 & 0.0938 & 0.4474 \\
 \pifive{} $k{=}1$: \texttt{R1} $\to$ \texttt{R3} & Base ret.\ ($n{=}40$) & 0.025 & 0.950 & $+0.925$ & 1.5$\times 10^{-11}$ & \textbf{4.8$\times 10^{-10}$} & \textbf{2.2$\times 10^{-9}$}$^{\ast}$ \\
 \pifive{} $k{=}1$: \texttt{R1} $\to$ \texttt{R3} & New envs ($n{=}40$) & 0.225 & 0.450 & $+0.225$ & 0.0490 & 0.5203 & 1.0000 \\
 \pifive{} $k{=}1$: \texttt{R1} $\to$ \texttt{R3} & New+shift ($n{=}40$) & 0.250 & 0.450 & $+0.200$ & 0.0963 & 0.5775 & 1.0000 \\
-\pifive{} $k{=}1$: \texttt{R1} $\to$ \texttt{R2} & New envs ($n{=}40$) & 0.225 & 0.675 & $+0.450$ & 0.0009 & \textbf{0.0219} & 0.1113 \\
-\pifive{} $k{=}1$: \texttt{R1} $\to$ \texttt{R2} & New+shift ($n{=}40$) & 0.250 & 0.625 & $+0.375$ & 0.0041 & 0.0938 & 0.4525 \\
+\pifive{} $k{=}1$: \texttt{R1} $\to$ \texttt{R2} & New envs ($n{=}40$) & 0.225 & 0.675 & $+0.450$ & 0.0009 & \textbf{0.0219} & 0.1095 \\
+\pifive{} $k{=}1$: \texttt{R1} $\to$ \texttt{R2} & New+shift ($n{=}40$) & 0.250 & 0.625 & $+0.375$ & 0.0041 & 0.0938 & 0.4414 \\
 \pifive{} $k{=}1$: \texttt{R0} $\to$ \texttt{R2} & New envs ($n{=}40$) & 0.400 & 0.675 & $+0.275$ & 0.0347 & 0.5203 & 1.0000 \\
 \pifive{} $k{=}1$: \texttt{R3} $\to$ \texttt{R2} & New envs ($n{=}40$) & 0.450 & 0.675 & $+0.225$ & 0.0352 & 0.5203 & 1.0000 \\
 \midrule
-\multicolumn{8}{l}{\textit{Family 8: Autonomous Router Clean \& Compound Paraphrase Canonicalization ($m{=}5$)}} \\
+\multicolumn{8}{l}{\textit{Family 9 [Retrospective]: Autonomous Router Clean \& Compound Paraphrase Canonicalization ($m{=}5$)}} \\
 Router SmolVLA: Raw $\to$ Canon.\ (\texttt{orig}) & Paraphrase ($n{=}40$) & 0.125 & 0.325 & $+0.200$ & 0.0386 & 0.0771 & 1.0000 \\
 Router \pifive{}: Raw $\to$ Canon.\ (\texttt{orig}) & Paraphrase ($n{=}40$) & 0.225 & 0.425 & $+0.200$ & 0.0215 & 0.0644 & 1.0000 \\
 Router SmolVLA: Compound \texttt{shift+para} (\texttt{bal}) & Shift+Para ($n{=}40$) & 0.175 & 0.425 & $+0.250$ & 0.0129 & 0.0518 & 1.0000 \\
 Router \pifive{}: Compound \texttt{shift+para} (\texttt{bal}) & Shift+Para ($n{=}40$) & 0.175 & 0.300 & $+0.125$ & 0.1250 & 0.1250 & 1.0000 \\
-Router Pooled (Smol+\pifive{}): \texttt{shift+para} (\texttt{bal}) & Shift+Para ($n{=}80$) & 0.175 & 0.362 & $+0.188$ & 0.0015 & \textbf{0.0075} & 0.1758 \\
+Router Pooled (Smol+\pifive{}): \texttt{shift+para} (\texttt{bal}) & Shift+Para ($n{=}80$) & 0.175 & 0.362 & $+0.188$ & 0.0015 & \textbf{0.0075} & 0.1728 \\
 \bottomrule
 \end{tabularx}
 \end{table*}

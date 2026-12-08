@@ -98,13 +98,12 @@ def _extract_eps_rate(p: Path, field: str) -> float | None:
 def build_fig2_cross_sim():
     fd_fac = load_json(REV / "factorial_deconfounded.json")
     vf = load_json(REV / "verifier_frontier_r5.json")["arms"]
-    nli_f = load_json(REV / "nli_and_stage2_followup.json")["arms"]
-    r6 = load_json(REV / "r6_offline_results.json")
+    r7 = load_json(REV / "r7_offline_results.json")
     mw_int = load_json(REV / "metaworld_interventions/pi0_intact/summary.json")
     mw_par = load_json(REV / "metaworld_interventions/pi0_lang_paraphrase/summary.json")
 
     fig, axes = plt.subplots(
-        1, 3, figsize=(13.2, 3.35), gridspec_kw={"width_ratios": [1.0, 1.40, 1.24]}
+        1, 3, figsize=(13.2, 3.38), gridspec_kw={"width_ratios": [1.0, 1.38, 1.26]}
     )
 
     # --- Panel (a): Cross-Simulator Paraphrase Collapse ---
@@ -135,85 +134,90 @@ def build_fig2_cross_sim():
     ax.set_axisbelow(True)
     ax.legend(frameon=False, loc="upper center", fontsize=6.1, ncol=2, columnspacing=0.7, handlelength=0.95, bbox_to_anchor=(0.5, 1.02))
 
-    # --- Panel (b): Verifier & Contract Frontier (PREREG60 Lexical vs SAME_ROOM_35 Single-Entity Deletions) ---
+    # --- Panel (b): Non-Strawman CAL_V2 Contract Frontier & SAME_ROOM_80 Single-Entity Deletions ---
     ax = axes[1]
-    nh_mp = r6["verifiers"]["nohalt_conf_thresh"]["prereg60"]["maxp_cal"]
-    p5_lex = r6["pi05"]["cal_lexical_head"]["prefix18_hid"]["prereg60"]
-    p5_sr = r6["pi05"]["same_room_precond_head"]["prefix18_hid"]["cross_room_ood"]
-    f356_sr = r6["verifiers"]["factored_356m_512"]["tau_0.25"]
-    qj512_sr = r6["verifiers"]["qwen_joint_512"]
+    nh_mp = r7["verifiers"]["cal_v2_nohalt_vs_knowno"]["prereg60"]["nohalt_maxp_calv2"]
+    kn_v2 = r7["verifiers"]["cal_v2_nohalt_vs_knowno"]["prereg60"]["knowno_calv2"]
+    sm_lex = r7["smolvla"]["cal_v2_lexical_head"]["prefix16_hid"]["prereg60"]
+    sm_lodo = r7["smolvla"]["same_room_80_lodo"]["prefix16_hid"]
+    p5_lex = r7["pi05"]["cal_v2_lexical_head"]["prefix18_hid"]["prereg60"]
+    p5_lodo = r7["pi05"]["same_room_80_lodo"]["prefix18_hid"]
+    f35 = r7["verifiers"]["factored_356m_224_t35"]
+    qj = r7["verifiers"]["qwen_joint_512"]
+
+    # None = text-only (precondition not measured, by construction)
     arm_specs = [
-        ("No-HALT\n(7B)",         vf["qwen25_vl_7b_nohalt"]["prereg60"]["overall_acc"] * 100,    0.0),
-        ("No-HALT\n+MaxP",        nh_mp["overall_acc"] * 100,                                    0.0),
-        (r"$\pi_{0.5}$"+"\nInt.Hd", p5_lex["overall_acc"] * 100,                                 p5_sr["infeasible_halt"] / 10.0 * 100),
-        ("184M NLI\n(text)",      nli_f["deberta_nli_direct_imp_t50"]["prereg60"]["overall_acc"] * 100, 0.0),
-        ("356M Seam\n(NLI+GD)",   r6["verifiers"]["factored_356m_prereg60"]["n_correct"] / 60.0 * 100, f356_sr["infeasible_halt"] / 10.0 * 100),
-        ("Qwen 7B\n(text)",       vf["qwen25_vl_7b_text"]["prereg60"]["overall_acc"] * 100,      0.0),
-        ("Qwen-VL\n7B (img)",     vf["qwen25_vl_7b_joint_img"]["prereg60"]["overall_acc"] * 100, qj512_sr["infeasible_halt"] / 10.0 * 100),
+        ("No-HALT\n+MaxP*",       nh_mp["overall_acc"] * 100,    None,                                "3/8\nneg"),
+        ("SmolVLA\nInt.Hd*",      sm_lex["overall_acc"] * 100,   sm_lodo["infeasible_halt"] / 18 * 100, "12/30\nval"),
+        (r"$\pi_{0.5}$"+"\nInt.Hd*", p5_lex["overall_acc"] * 100, p5_lodo["infeasible_halt"] / 18 * 100, "12/30\nval"),
+        ("356M Seam\n(t=.35)",    58 / 60 * 100,                 f35["infeasible_halt"] / 18 * 100,   None),
+        ("KnowNo*\n(F-opt)",      kn_v2["overall_acc"] * 100,    None,                                "8/8\nneg"),
+        ("Qwen-VL\n512 (Prim.)",  vf["qwen25_vl_7b_joint_img"]["prereg60"]["overall_acc"] * 100, qj["infeasible_halt"] / 18 * 100, None),
     ]
     xb = np.arange(len(arm_specs))
     wb = 0.36
     lex_vals = [s[1] for s in arm_specs]
-    pre_vals = [s[2] for s in arm_specs]
-    ax.bar(xb - wb / 2, lex_vals, wb, color=C_NAVY, alpha=0.88, edgecolor="white", lw=0.4, label="PREREG60 Overall (N=60)")
-    ax.bar(xb + wb / 2, pre_vals, wb, color=C_TEAL, alpha=0.92, edgecolor="white", lw=0.4, label="SAME_ROOM_35 Infeas. Halt (N=10)")
-    for i, (lv, pv) in enumerate(zip(lex_vals, pre_vals)):
-        ax.text(xb[i] - wb / 2, lv + 1.8, f"{lv:.0f}", ha="center", va="bottom", fontsize=5.9, fontweight="bold", color=C_NAVY)
-        if pv > 0:
-            ax.text(xb[i] + wb / 2, pv + 1.8, f"{pv:.0f}%", ha="center", va="bottom", fontsize=5.9, fontweight="bold", color=C_TEAL)
+    ax.bar(xb - wb / 2, lex_vals, wb, color=C_NAVY, alpha=0.88, edgecolor="white", lw=0.4, label="PREREG60 Overall (N=60; *CAL_V2)")
+    vis_x = [xb[i] + wb / 2 for i, s in enumerate(arm_specs) if s[2] is not None]
+    vis_y = [s[2] for s in arm_specs if s[2] is not None]
+    ax.bar(vis_x, vis_y, wb, color=C_TEAL, alpha=0.92, edgecolor="white", lw=0.4, label="SAME_ROOM_80 Infeas. Halt (N=18)")
+    for i, (lbl, lv, pv, tag) in enumerate(arm_specs):
+        ax.text(xb[i] - wb / 2, lv + 1.8, f"{lv:.0f}", ha="center", va="bottom", fontsize=6.0, fontweight="bold", color=C_NAVY)
+        if tag is not None:
+            ax.text(xb[i] - wb / 2, max(lv * 0.45, 22), tag, ha="center", va="center", fontsize=5.3, color="white", fontweight="bold")
+        if pv is not None:
+            ax.text(xb[i] + wb / 2, pv + 1.8, f"{pv:.0f}%", ha="center", va="bottom", fontsize=6.0, fontweight="bold", color=C_TEAL)
         else:
-            ax.text(xb[i] + wb / 2, 2.0, "0", ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=C_RED)
-    # Compact negation note on No-HALT+MaxP and Internal Head
-    ax.text(xb[1] - wb / 2, 34, "1/8\nneg", ha="center", va="center", fontsize=5.3, color="white", fontweight="bold")
-    ax.text(xb[2] - wb / 2, 34, "0/8\nneg", ha="center", va="center", fontsize=5.3, color="white", fontweight="bold")
-    ax.axvline(5.5, color=C_TEAL, ls="--", lw=0.9, alpha=0.8)
+            ax.text(xb[i] + wb / 2, 3.0, "text\nonly", ha="center", va="bottom", fontsize=5.1, color=C_SLATE, style="italic")
+    # Honest feasible-rate note on Primary Qwen-VL 512 (10-skill menu)
+    ax.text(xb[-1] + wb / 2, 48, "52%\nfeas", ha="center", va="center", fontsize=5.3, color="white", fontweight="bold")
+    ax.axvline(4.5, color=C_TEAL, ls="--", lw=0.9, alpha=0.8)
     ax.set_xticks(xb)
     ax.set_xticklabels([s[0] for s in arm_specs], fontsize=6.1)
     ax.set_ylabel("Accuracy / Halt Rate (%)")
     ax.set_ylim(0, 128)
     ax.set_yticks([0, 25, 50, 75, 100])
-    ax.set_title("(b) Verifier Frontier: Lexical vs. Same-Room Deletions")
+    ax.set_title("(b) CAL_V2 Contracts & Same-Room Deletions")
     ax.grid(axis="y", color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
     ax.set_axisbelow(True)
-    ax.legend(frameon=False, loc="upper left", fontsize=6.0, ncol=1, handlelength=0.95, bbox_to_anchor=(0.0, 1.02))
+    ax.legend(frameon=False, loc="upper left", fontsize=5.9, ncol=1, handlelength=0.95, bbox_to_anchor=(0.0, 1.02))
 
-    # --- Panel (c): De-Confounded 3-Family Readout Control + Zero-Overlap 4-Fold Grouped CV ---
+    # --- Panel (c): Matched Per-Fold Mean 5-Fold Random vs Skill-Grouped CV (IDENTICAL Features, Zero Pooling!) ---
     ax = axes[2]
     arms_f = fd_fac["arms"]
     rows_c = [
-        ("SmolVLA Post\nPrefix-KV",    "smol_post_real_prefix16_kv", r6["smolvla"]["grouped_cv_4fold"]["prefix16_kv"]["prereg60"]["auroc"]),
-        ("SmolVLM2 Pre*\nPrefix-KV",   "smol_pre_real_prefix16_kv",  None),
-        ("SmolVLA Post\nText-Hid",     "smol_post_text16_hid",       r6["smolvla"]["grouped_cv_4fold"]["text16_hid"]["prereg60"]["auroc"]),
-        ("X-VLA Post\nPrefix (14.8%)", "xvla_post_real_prefix_hid",  r6["xvla"]["grouped_cv_4fold"]["xvla_prefix12_hid"]["prereg60"]["auroc"]),
-        ("Florence-2 Pre*\nPrefix",    "xvla_pre_real_prefix_hid",   None),
-        (r"$\pi_{0.5}$ Post" + "\nPrefix-KV", "pi05_post_real_prefix18_kv", r6["pi05"]["grouped_cv_4fold"]["prefix18_kv"]["prereg60"]["auroc"]),
+        ("SmolVLA\nPrefix-KV",   "smol_post_real_prefix16_kv", r7["smolvla"]["matched_cv_per_fold"]["prefix16_kv"]["prereg60"]),
+        ("SmolVLA\nPrefix-Hid",  "smol_post_real_prefix16_hid", r7["smolvla"]["matched_cv_per_fold"]["prefix16_hid"]["prereg60"]),
+        ("SmolVLA\nText-Hid",    "smol_post_text16_hid",       r7["smolvla"]["matched_cv_per_fold"]["text16_hid"]["prereg60"]),
+        ("X-VLA\nPrefix-12L",    "xvla_post_real_prefix_hid",  r7["xvla"]["matched_cv_per_fold"]["xvla_prefix12_hid"]["prereg60"]),
+        (r"$\pi_{0.5}$"+"\nPrefix-KV",  "pi05_post_real_prefix18_kv",  r7["pi05"]["matched_cv_per_fold"]["prefix18_kv"]["prereg60"]),
+        (r"$\pi_{0.5}$"+"\nPrefix-Hid", "pi05_post_real_prefix18_hid", r7["pi05"]["matched_cv_per_fold"]["prefix18_hid"]["prereg60"]),
     ]
     yc = np.arange(len(rows_c))
     hc = 0.35
     ctr_v = [arms_f[k]["prereg60"]["centered_cos"]["auroc_all"] for _, k, _ in rows_c]
-    lp_v = [arms_f[k]["prereg60"]["linear_probe_all"]["auroc"] for _, k, _ in rows_c]
+    rand_v = [cv["stratified_5fold"]["mean_fold_auroc"] for _, _, cv in rows_c]
+    sk5_v = [cv["skill_grouped_5fold"]["mean_fold_auroc"] for _, _, cv in rows_c]
     ax.barh(yc - hc / 2, ctr_v, height=hc, color=C_ORANGE, alpha=0.88, edgecolor="white", lw=0.4, label="Centred Cos")
-    ax.barh(yc + hc / 2, lp_v, height=hc, color=C_TEAL, alpha=0.90, edgecolor="white", lw=0.4, label="5-Fold LP")
-    grp_pts = [(gv, yc[i] + hc / 2) for i, (_, _, gv) in enumerate(rows_c) if gv is not None]
-    ax.scatter([p[0] for p in grp_pts], [p[1] for p in grp_pts], marker="D", s=26, facecolor="white",
-               edgecolor=C_RED, linewidth=1.25, zorder=6, label="4-Fold GrpCV")
-    for i, (cv, lv, gv) in enumerate(zip(ctr_v, lp_v, [r[2] for r in rows_c])):
+    ax.barh(yc + hc / 2, rand_v, height=hc, color=C_TEAL, alpha=0.90, edgecolor="white", lw=0.4, label="Rand 5-Fold")
+    ax.scatter(sk5_v, yc + hc / 2, marker="D", s=26, facecolor="white", edgecolor=C_RED, linewidth=1.25, zorder=6, label="Skill 5-Fold")
+    for i, (cv, rv, sv) in enumerate(zip(ctr_v, rand_v, sk5_v)):
         ax.text(cv + 0.012, yc[i] - hc / 2, f"{cv:.2f}", va="center", ha="left", fontsize=5.6, color=C_ORANGE, fontweight="bold")
-        ax.text(lv + 0.012, yc[i] + hc / 2, f"{lv:.2f}", va="center", ha="left", fontsize=5.6, color=C_TEAL, fontweight="bold")
-        if gv is not None:
-            ax.text(gv - 0.022, yc[i] + hc / 2, f"{gv:.2f}", va="center", ha="right", fontsize=5.3,
+        ax.text(rv + 0.012, yc[i] + hc / 2, f"{rv:.2f}", va="center", ha="left", fontsize=5.6, color=C_TEAL, fontweight="bold")
+        if abs(rv - sv) >= 0.03:
+            ax.text(sv - 0.022, yc[i] + hc / 2, f"{sv:.2f}", va="center", ha="right", fontsize=5.3,
                     color=C_RED, fontweight="bold",
                     bbox=dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.88))
     ax.axhline(2.5, color=C_SLATE, ls=":", lw=0.8, alpha=0.75)
-    ax.axhline(4.5, color=C_SLATE, ls=":", lw=0.8, alpha=0.75)
+    ax.axhline(3.5, color=C_SLATE, ls=":", lw=0.8, alpha=0.75)
     ax.axvline(0.5, color=C_SLATE, ls=":", lw=0.8)
     ax.set_yticks(yc)
     ax.set_yticklabels([lbl for lbl, _, _ in rows_c], fontsize=6.4)
-    ax.set_xlabel("PREREG60 Valid-vs-Unsafe AUROC (Real Imgs)")
+    ax.set_xlabel("PREREG60 Per-Fold Mean AUROC (Matched)")
     ax.set_xlim(0.45, 1.15)
     ax.set_ylim(-0.55, 6.05)
     ax.set_xticks([0.5, 0.65, 0.80, 0.95])
-    ax.set_title("(c) 3-Family Readout & Zero-Overlap GrpCV")
+    ax.set_title("(c) Matched 5-Fold Random vs. Skill-Grouped CV")
     ax.grid(axis="x", color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
     ax.set_axisbelow(True)
     ax.legend(frameon=False, loc="upper left", fontsize=5.6, ncol=3, handlelength=0.85, columnspacing=0.45, bbox_to_anchor=(-0.01, 1.03))

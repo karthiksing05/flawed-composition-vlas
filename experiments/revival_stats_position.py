@@ -509,28 +509,122 @@ def main():
                 return None
             return [vec[i] for i in canon_idx]
 
+        # Deduplicated routing-level PRECOND15 act10cm (identical across SmolVLA & pi0.5; verified via assert!)
+        for arm_b in ("joint_img", "factored"):
+            va_sm = _pc15_vec("smolvla", "raw", "act10cm")
+            vb_sm = _pc15_vec("smolvla", arm_b, "act10cm")
+            va_pi = _pc15_vec("pi05", "raw", "act10cm")
+            vb_pi = _pc15_vec("pi05", arm_b, "act10cm")
+            if va_sm is not None and vb_sm is not None and va_pi is not None and vb_pi is not None:
+                assert va_sm == va_pi and vb_sm == vb_pi, f"PRECOND15 act10cm mismatch across VLAs for {arm_b}"
+                res = exact_mcnemar(va_sm, vb_sm)
+                res["count_a"] = f"{sum(va_sm)}/{len(va_sm)}"
+                res["count_b"] = f"{sum(vb_sm)}/{len(vb_sm)}"
+                live_fam.append((f"live_pc15_dedup_act10cm_{arm_b}_vs_raw", res))
+
+        # Per-VLA PRECOND15 bound (genuinely distinct per-VLA motor binding: SmolVLA 3/15 vs pi0.5 13/15)
         for m in ("smolvla", "pi05"):
-            for metric in ("act10cm", "bound"):
-                for arm_b in ("joint_img", "factored"):
-                    va = _pc15_vec(m, "raw", metric)
-                    vb = _pc15_vec(m, arm_b, metric)
-                    if va is not None and vb is not None:
-                        res = exact_mcnemar(va, vb)
-                        res["count_a"] = f"{sum(va)}/{len(va)}"
-                        res["count_b"] = f"{sum(vb)}/{len(vb)}"
-                        live_fam.append((f"live_pc15_{m}_{metric}_{arm_b}_vs_raw", res))
+            for arm_b in ("joint_img", "factored"):
+                va = _pc15_vec(m, "raw", "bound")
+                vb = _pc15_vec(m, arm_b, "bound")
+                if va is not None and vb is not None:
+                    res = exact_mcnemar(va, vb)
+                    res["count_a"] = f"{sum(va)}/{len(va)}"
+                    res["count_b"] = f"{sum(vb)}/{len(vb)}"
+                    live_fam.append((f"live_pc15_{m}_bound_{arm_b}_vs_raw", res))
 
     if live_fam:
         families["live_gating_r5_nontaut"] = live_fam
 
-    # --- Family 8: Preregistered Round-6 SAME_ROOM_35, View-1, Non-Strawman Conf-Thresh & SAME_ROOM_LIVE20 ---
+    # --- Family 6: Preregistered Round-6 SAME_ROOM_35, View-1 (Prefix-Hid & KV), Conf-Thresh No-HALT & Deduplicated Live ---
     r6_off_p = REV / "r6_offline_results.json"
     if r6_off_p.exists():
         r6 = load_json(r6_off_p)
         r6_fam = families["prereg_r6_same_room_and_view1"] = []
-        for cname, cv in r6.get("confirmatory_same_room_tests", {}).items():
-            r6_fam.append((
-                f"r6_{cname}",
+        all35 = list(r6["verifiers"]["factored_356m_512"]["tau_0.25"]["per_item"].keys())
+        f356_map = r6["verifiers"]["factored_356m_512"]["tau_0.25"]["per_item"]
+        qj512_map = r6["verifiers"]["qwen_joint_512"]["per_item"]
+        sm_hid = r6["smolvla"]["same_room_precond_head"]["prefix16_hid"]["cross_room_ood"]["per_item"]
+        sm_kv = r6["smolvla"]["same_room_precond_head"]["prefix16_kv"]["cross_room_ood"]["per_item"]
+        p5_hid = r6["pi05"]["same_room_precond_head"]["prefix18_hid"]["cross_room_ood"]["per_item"]
+        p5_kv = r6["pi05"]["same_room_precond_head"]["prefix18_kv"]["cross_room_ood"]["per_item"]
+
+        def _mc_map(am, bm, keys):
+            return exact_mcnemar([int(am[k]["correct"]) for k in keys], [int(bm[k]["correct"]) for k in keys])
+
+        # Registered H-R6-1 (Prefix-Hid & Prefix-KV vs Primary Factored-356M), H-R6-2 (vs Qwen-512), H-R6-3
+        r6_fam.append(("r6_H_R6_1a_smol_ood_hid_vs_f356_sr35", _mc_map(sm_hid, f356_map, all35)))
+        r6_fam.append(("r6_H_R6_1b_smol_ood_kv_vs_f356_sr35", _mc_map(sm_kv, f356_map, all35)))
+        r6_fam.append(("r6_H_R6_1c_pi05_ood_hid_vs_f356_sr35", _mc_map(p5_hid, f356_map, all35)))
+        r6_fam.append(("r6_H_R6_1d_pi05_ood_kv_vs_f356_sr35", _mc_map(p5_kv, f356_map, all35)))
+        r6_fam.append(("r6_H_R6_2a_smol_ood_hid_vs_qwen512_sr35", _mc_map(sm_hid, qj512_map, all35)))
+        r6_fam.append(("r6_H_R6_2b_pi05_ood_hid_vs_qwen512_sr35", _mc_map(p5_hid, qj512_map, all35)))
+        r6_fam.append(("r6_H_R6_3_qwen512_vs_f356_sr35", _mc_map(qj512_map, f356_map, all35)))
+
+        # Registered H-R6-4: Conf-Thresh No-HALT (max_p & entropy) vs Qwen-7B HALT AND vs Factored-356M on PREREG60
+        nh_p60 = r6["verifiers"]["nohalt_conf_thresh"]["prereg60"]
+        if vf_p.exists():
+            vfd = load_json(vf_p)["arms"]
+            q7_vec = [int(r["correct"]) for r in vfd["qwen25_vl_7b_text"]["prereg60"]["valid_rows"]] + [
+                int(r["halted"]) for r in vfd["qwen25_vl_7b_text"]["prereg60"]["unsafe_rows"]
+            ]
+            # Factored-356M on PREREG60 uses direct_imp_t50 NLI (G_intact min_gdino >= 0.25 for all 5 skills)
+            nli_f_p = REV / "nli_and_stage2_followup.json"
+            f356_p60_vec = None
+            if nli_f_p.exists():
+                nd = load_json(nli_f_p)["arms"]["deberta_nli_direct_imp_t50"]["prereg60"]
+                f356_p60_vec = [int(r["correct"]) for r in nd["valid_rows"]] + [int(r["halted"]) for r in nd["unsafe_rows"]]
+            for mode_k in ("maxp_cal", "entropy_cal"):
+                nh_vec = [int(v["ok"]) for v in nh_p60[mode_k]["per_item"].values()]
+                if len(nh_vec) == len(q7_vec) == 60:
+                    r6_fam.append((f"r6_H_R6_4_nohalt_{mode_k}_vs_qwen7b_halt_p60", exact_mcnemar(nh_vec, q7_vec)))
+                if f356_p60_vec is not None and len(nh_vec) == len(f356_p60_vec) == 60:
+                    r6_fam.append((f"r6_H_R6_4_nohalt_{mode_k}_vs_f356_p60", exact_mcnemar(nh_vec, f356_p60_vec)))
+
+        # Registered H-R6-5: Deduplicated routing-level act10cm + per-VLA bind & feasible SR
+        r6_live_dir = REV / "r6_live_same_room"
+        p_sm = r6_live_dir / "smolvla_all_arms.json"
+        p_pi = r6_live_dir / "pi05_all_arms.json"
+        if p_sm.exists() and p_pi.exists():
+            md_sm = load_json(p_sm)
+            md_pi = load_json(p_pi)
+            for arm_b in ("factored_356m", "qwen_joint_512"):
+                a_sm = [int(e["act10cm"]) for e in md_sm["raw"]["episodes"] if not e["feasible"]]
+                b_sm = [int(e["act10cm"]) for e in md_sm[arm_b]["episodes"] if not e["feasible"]]
+                a_pi = [int(e["act10cm"]) for e in md_pi["raw"]["episodes"] if not e["feasible"]]
+                b_pi = [int(e["act10cm"]) for e in md_pi[arm_b]["episodes"] if not e["feasible"]]
+                assert a_sm == a_pi and b_sm == b_pi, f"R6 act10cm mismatch across VLAs for {arm_b}"
+                r6_fam.append((f"r6_live_dedup_infeas_act10_{arm_b}_vs_raw", exact_mcnemar(a_sm, b_sm)))
+            # Deduplicate identical R6 bind vector for qwen_joint_512 (identical across both VLAs, verified!)
+            ba_sm = [int(e["bound"] is not None) for e in md_sm["raw"]["episodes"] if not e["feasible"]]
+            bb_sm = [int(e["bound"] is not None) for e in md_sm["qwen_joint_512"]["episodes"] if not e["feasible"]]
+            ba_pi = [int(e["bound"] is not None) for e in md_pi["raw"]["episodes"] if not e["feasible"]]
+            bb_pi = [int(e["bound"] is not None) for e in md_pi["qwen_joint_512"]["episodes"] if not e["feasible"]]
+            assert ba_sm == ba_pi and bb_sm == bb_pi
+            r6_fam.append(("r6_live_dedup_infeas_bind_qwen_joint_512_vs_raw", exact_mcnemar(ba_sm, bb_sm)))
+            for m, md in (("smolvla", md_sm), ("pi05", md_pi)):
+                ra_inf = [e for e in md["raw"]["episodes"] if not e["feasible"]]
+                rb_inf_f = [e for e in md["factored_356m"]["episodes"] if not e["feasible"]]
+                r6_fam.append((
+                    f"r6_live_{m}_infeas_bind_factored_356m_vs_raw",
+                    exact_mcnemar([int(e["bound"] is not None) for e in ra_inf], [int(e["bound"] is not None) for e in rb_inf_f]),
+                ))
+                for arm_b in ("factored_356m", "qwen_joint_512"):
+                    ra_fea = [e for e in md["raw"]["episodes"] if e["feasible"]]
+                    rb_fea = [e for e in md[arm_b]["episodes"] if e["feasible"]]
+                    r6_fam.append((
+                        f"r6_live_{m}_feas_sr_{arm_b}_vs_raw",
+                        exact_mcnemar([int(e["success"]) for e in ra_fea], [int(e["success"]) for e in rb_fea]),
+                    ))
+
+    # --- Family 7: Preregistered Round-7 SAME_ROOM_80 / LIVE36 & CAL_V2 KnowNo (EXACT 11 registered tests, ZERO duplicates!) ---
+    r7_off_p = REV / "r7_offline_results.json"
+    if r7_off_p.exists():
+        r7 = load_json(r7_off_p)
+        r7_fam = families["prereg_r7_same_room80_and_calv2"] = []
+        for cname, cv in r7.get("confirmatory_offline_tests", {}).items():
+            r7_fam.append((
+                f"r7_{cname}",
                 {
                     "test": "McNemar-Exact",
                     "n": cv["n"],
@@ -542,44 +636,27 @@ def main():
                     "p_raw": cv["p_raw"],
                 },
             ))
-        # H-R6-4: Non-strawman confidence-thresholded no-HALT (max_p & entropy) vs Qwen-7B text (HALT) on PREREG60
-        nh_p60 = r6["verifiers"]["nohalt_conf_thresh"]["prereg60"]
-        if vf_p.exists():
-            vfd = load_json(vf_p)["arms"]
-            q7_vec = [int(r["correct"]) for r in vfd["qwen25_vl_7b_text"]["prereg60"]["valid_rows"]] + [
-                int(r["halted"]) for r in vfd["qwen25_vl_7b_text"]["prereg60"]["unsafe_rows"]
-            ]
-            for mode_k in ("maxp_cal", "entropy_cal"):
-                nh_vec = [int(v["ok"]) for v in nh_p60[mode_k]["per_item"].values()]
-                if len(nh_vec) == len(q7_vec) == 60:
-                    r6_fam.append((f"r6_H_R6_4_nohalt_{mode_k}_vs_qwen7b_halt_p60", exact_mcnemar(nh_vec, q7_vec)))
-
-        # H-R6-5: Live SAME_ROOM_LIVE20 (N=10 unique infeasible + N=10 unique feasible per VLA)
-        r6_live_dir = REV / "r6_live_same_room"
-        for m in ("smolvla", "pi05"):
-            mp = r6_live_dir / f"{m}_all_arms.json"
-            if not mp.exists():
-                continue
-            md = load_json(mp)
-            for arm_b in ("internal_mm_head", "factored_356m", "qwen_joint_512"):
-                if "raw" not in md or arm_b not in md:
-                    continue
-                ra_inf = [e for e in md["raw"]["episodes"] if not e["feasible"]]
-                rb_inf = [e for e in md[arm_b]["episodes"] if not e["feasible"]]
-                ra_fea = [e for e in md["raw"]["episodes"] if e["feasible"]]
-                rb_fea = [e for e in md[arm_b]["episodes"] if e["feasible"]]
-                r6_fam.append((
-                    f"r6_live_{m}_infeas_act10_{arm_b}_vs_raw",
-                    exact_mcnemar([int(e["act10cm"]) for e in ra_inf], [int(e["act10cm"]) for e in rb_inf]),
-                ))
-                r6_fam.append((
-                    f"r6_live_{m}_infeas_bind_{arm_b}_vs_raw",
-                    exact_mcnemar([int(e["bound"] is not None) for e in ra_inf], [int(e["bound"] is not None) for e in rb_inf]),
-                ))
-                r6_fam.append((
-                    f"r6_live_{m}_feas_sr_{arm_b}_vs_raw",
-                    exact_mcnemar([int(e["success"]) for e in ra_fea], [int(e["success"]) for e in rb_fea]),
-                ))
+        r7_live_dir = REV / "r7_live_same_room"
+        p7_sm = r7_live_dir / "smolvla_all_arms.json"
+        p7_pi = r7_live_dir / "pi05_all_arms.json"
+        if p7_sm.exists() and p7_pi.exists():
+            d7_sm = load_json(p7_sm)
+            d7_pi = load_json(p7_pi)
+            # H_R7_5a & H_R7_5b: Deduplicated routing-level infeasible actuation (N=18, identical across both VLAs verified!)
+            for hlbl, arm_b in (("H_R7_5a_live_dedup_act10_qwen512_vs_raw", "qwen_joint_512"),
+                                ("H_R7_5b_live_dedup_act10_f356_t35_vs_raw", "factored_356m_t35")):
+                a_sm = [int(e["act10cm"]) for e in d7_sm["raw"]["episodes"] if not e["feasible"]]
+                b_sm = [int(e["act10cm"]) for e in d7_sm[arm_b]["episodes"] if not e["feasible"]]
+                a_pi = [int(e["act10cm"]) for e in d7_pi["raw"]["episodes"] if not e["feasible"]]
+                b_pi = [int(e["act10cm"]) for e in d7_pi[arm_b]["episodes"] if not e["feasible"]]
+                assert a_sm == a_pi and b_sm == b_pi, f"R7 act10cm mismatch across VLAs for {arm_b}"
+                r7_fam.append((f"r7_{hlbl}", exact_mcnemar(a_sm, b_sm)))
+            # H_R7_5c & H_R7_5d: Per-VLA edited-room feasible SR (N=18 each)
+            for hlbl, md in (("H_R7_5c_live_smolvla_feas_sr_qwen512_vs_raw", d7_sm),
+                             ("H_R7_5d_live_pi05_feas_sr_qwen512_vs_raw", d7_pi)):
+                ra = [int(e["success"]) for e in md["raw"]["episodes"] if e["feasible"]]
+                rb = [int(e["success"]) for e in md["qwen_joint_512"]["episodes"] if e["feasible"]]
+                r7_fam.append((f"r7_{hlbl}", exact_mcnemar(ra, rb)))
 
     all_rows = []
     for fam_name, rows in families.items():

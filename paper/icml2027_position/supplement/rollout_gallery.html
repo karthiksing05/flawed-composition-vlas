@@ -180,7 +180,7 @@
             <span class="px-2 py-0.5 rounded-full font-mono text-xs border border-[var(--error)] text-[var(--error)]">SmolVLA 75% fail here</span>
           </div>
           <p class="text-[var(--muted-foreground)] leading-relaxed">
-            Before the gripper ever touches an object, the policy must bind the linguistic referent (<em>&ldquo;cream cheese&rdquo;</em>) to a 3D reach target while ignoring salient distractors. In compact joint-prefix models like <strong>SmolVLA</strong>, ungrounded scene-to-action attractors pull the arm toward habitual training objects right off the start (<strong>51.7% wrong-object grasps</strong>, <strong>23.3% misses</strong>). Even 3.6B <strong>&pi;<sub>0.5</sub></strong> carries such a strong unconditional <code>Vision&rarr;Action</code> prior that removing the prompt entirely (<code>lang_drop</code>) triggers spontaneous grasping in <strong>90% of episodes</strong>&mdash;and completes <strong>16% of known tasks blind</strong> (8/10 on K1 bowl-to-plate alone)!
+            Before the gripper ever touches an object, the policy must bind the linguistic referent (<em>&ldquo;cream cheese&rdquo;</em>) to a 3D reach target while ignoring salient distractors. In compact joint-prefix models like <strong>SmolVLA</strong>, ungrounded scene-to-action attractors pull the arm toward habitual training objects right off the start (<strong>51.7% wrong-object grasps</strong>, <strong>23.3% misses</strong>). Even 3.6B <strong>&pi;<sub>0.5</sub></strong> carries such a strong unconditional <code>Vision&rarr;Action</code> prior that removing the prompt entirely (<code>lang_drop</code>) triggers spontaneous grasping in <strong>90% of episodes</strong>&mdash;and completes <strong>16% of known tasks blind</strong> (8/10 on K1 bowl-to-plate alone).
           </p>
         </div>
 
@@ -200,7 +200,7 @@
             <span class="px-2 py-0.5 rounded-full font-mono text-xs border border-[var(--warning)] text-[var(--warning)]">GR00T 67% / &pi;<sub>0.5</sub> 42%</span>
           </div>
           <p class="text-[var(--muted-foreground)] leading-relaxed">
-            The instant the parallel jaws close and lift the object, the wrist camera's field of view becomes dominated by the <strong>visual identity of the grasped object</strong> (see Pair 1 above: the blue-and-white cream cheese box fills the lower half of the wrist frame). Under sparse LIBERO-Goal training, cream cheese was only ever placed in the metal bowl (<code>K6</code>). Because monolithic and latent-coupled VLAs violate <strong>Invariant I1</strong> (context-invariant constituent identity), held-object identity leaks straight through bidirectional VLM attention (or GR00T's dense latent connector) into the transport flow field, pulling the arm over the bowl even while the instructed plate is visibly right below the gripper!
+            The instant the parallel jaws close and lift the object, the wrist camera's field of view becomes dominated by the <strong>visual identity of the grasped object</strong> (see Pair 1 above: the blue-and-white cream cheese box fills the lower half of the wrist frame). Under sparse LIBERO-Goal training, cream cheese was only ever placed in the metal bowl (<code>K6</code>). Because monolithic and latent-coupled VLAs violate <strong>Invariant I1</strong> (context-invariant constituent identity), held-object identity leaks straight through bidirectional VLM attention (or GR00T's dense latent connector) into the transport flow field, pulling the arm over the bowl even while the instructed plate is visibly right below the gripper.
           </p>
         </div>
 
@@ -331,7 +331,7 @@
           tone: "success",
           title: "pi0.5 Wrist Post-Grasp | N1: \"put the cream cheese on the plate\"",
           meta: "132 steps (SUCCESS) • Exact same fresh start state (branch k37)",
-          caption: "Exact same reach & grasp. Once ProprioHeld detects closed fingers + lift, the wrist view turns neutral gray (WRIST MASKED badge), severing the identity cue so the arm smoothly places onto the plate!"
+          caption: "Exact same reach & grasp. Once ProprioHeld detects closed fingers + lift, the wrist view turns neutral gray (WRIST MASKED badge), severing the identity cue so the arm smoothly places onto the plate."
         },
         walkthroughTitle: "Manipulation Walkthrough — Pair 1: Why Held-Object Identity Hijacks Post-Grasp Transport",
         steps: [
@@ -355,7 +355,7 @@
           tone: "error",
           title: "pi0.5 Wrist Post-Grasp | N4: \"put the wine bottle on the plate\"",
           meta: "300 steps (FAILURE) • Exact same fresh start state (branch k38)",
-          caption: "Bluntly blinding the wrist camera post-grasp breaks fine geometric alignment on the tall bottle: without close-range clearance feedback, the arm misaligns and fails placement (N4 drops 60% -> 0%!)."
+          caption: "Bluntly blinding the wrist camera post-grasp breaks fine geometric alignment on the tall bottle: without close-range clearance feedback, the arm misaligns and fails placement (N4 drops 60% -> 0%.)."
         },
         walkthroughTitle: "Manipulation Walkthrough — Pair 2: The Crossover Tradeoff Between Semantic Identity & Contact Geometry",
         steps: [
@@ -370,8 +370,8 @@
           badge: "BLIND SUCCESS — Empty Prompt \"\"",
           tone: "warning",
           title: "pi0.5 Lang Drop | Prompt: \"\" (ZERO LANGUAGE)",
-          meta: "87 steps (SUCCESS!) • K1 kitchen state with empty instruction",
-          caption: "With literally an empty string prompt, pi0.5 immediately drives across the workspace, grasps the metal bowl, carries it to the plate, and completes the entire pick-and-place task in 87 steps!"
+          meta: "87 steps (SUCCESS.) • K1 kitchen state with empty instruction",
+          caption: "With literally an empty string prompt, pi0.5 immediately drives across the workspace, grasps the metal bowl, carries it to the plate, and completes the entire pick-and-place task in 87 steps."
         },
         right: {
           vidKey: "v6",
@@ -403,11 +403,11 @@
           tone: "success",
           title: "SmolVLA R3 Structured | LIBERO-90 Scene 36 under bg_jitter",
           meta: "251 steps (SUCCESS) • Warm lighting cast + corner visual distractors",
-          caption: "Isolated KeyedLoRA + appearance/wrist bottleneck regularization enforces exact weight invariance (Δθ_base = 0; 92.5% base retention) AND cleanly lifts the white bowl off the microwave onto the red-rimmed plate under unseen lighting shift!"
+          caption: "Isolated KeyedLoRA + appearance/wrist bottleneck regularization enforces exact weight invariance (Δθ_base = 0; 92.5% base retention) AND cleanly lifts the white bowl off the microwave onto the red-rimmed plate under unseen lighting shift."
         },
         walkthroughTitle: "Manipulation Walkthrough — Pair 4: Sequential Motor Overwriting vs. Bottlenecked Few-Shot Transfer",
         steps: [
-          ["1. Why 'Knowledge Insulation' Alone Backfires (Left):", "Freezing the VLM while sharing one action-expert adapter (R1) forces every new kitchen's kinematics (elevated white bowl pickup off a microwave, frying pan to cabinet, tray drop, cabinet shelf book placement) through the exact same motor weights. Later rooms overwrite earlier ones completely (Scenes 36, 41, 57 = 0.00; only final Scene 86 survives) and crush base skills (-72.5% to -92.5% across SmolVLA and pi0.5!)."],
+          ["1. Why 'Knowledge Insulation' Alone Backfires (Left):", "Freezing the VLM while sharing one action-expert adapter (R1) forces every new kitchen's kinematics (elevated white bowl pickup off a microwave, frying pan to cabinet, tray drop, cabinet shelf book placement) through the exact same motor weights. Later rooms overwrite earlier ones completely (Scenes 36, 41, 57 = 0.00; only final Scene 86 survives) and crush base skills (-72.5% to -92.5% across SmolVLA and pi0.5.)."],
           ["2. Breaking Background Shortcuts (Right):", "Notice the warm color cast and blue/orange corner patches in the 3rd-person view (bg_jitter). Without appearance-invariant bottleneck training, 5-shot adapters memorize room lighting and drop sharply under shift (R2 = 20% seed 0). R3 raises shift robustness to 42.5% (raw p = .049, Holm n.s.; 2-seed mean 40.0% across 80 eps) while enforcing exact weight invariance (Δθ_base = 0)."],
           ["3. Shared-Adapter Controls Confirm the Tradeoff:", "Adding R3's exact base-velocity anchoring and jitter to a shared adapter (R1+Anchor) still forgets base tasks (-17.5% SmolVLA, raw p=.016, Holm n.s.; -12.5% pi0.5) and drops under shift (12.5% / 7.5%). Privileged 50/50 experience replay retains strong new-task transfer (leading R3 on pi0.5 clean/shift) while leaking base forgetting on SmolVLA (-22.5%, raw p=.023, Holm n.s.) at O(T) replay retraining cost."]
         ]
@@ -439,11 +439,11 @@
       overfusion: {
         left: {
           vidKey: "v11",
-          badge: "SUCCESS — All Language KV = 0!",
+          badge: "SUCCESS — All Language KV = 0.",
           tone: "success",
           title: "pi0.5 AttnMask Lang | N4: \"put the wine bottle on the plate\"",
-          meta: "101 steps (SUCCESS!) • Action expert sees ZERO language KV tokens",
-          caption: "We zero EVERY language KV column inside pi0.5's action-expert attention mask (LANG KV = 0 badge). Yet pi0.5 still executes a flawless 101-step wine-bottle placement onto the plate (100% known, 90% on N4)!"
+          meta: "101 steps (SUCCESS.) • Action expert sees ZERO language KV tokens",
+          caption: "We zero EVERY language KV column inside pi0.5's action-expert attention mask (LANG KV = 0 badge). Yet pi0.5 still executes a flawless 101-step wine-bottle placement onto the plate (100% known, 90% on N4)."
         },
         right: {
           vidKey: "v12",
@@ -466,7 +466,7 @@
           badge: "CLEAN HALT — 0% Spontaneous Grasp",
           tone: "primary",
           title: "X-VLA Lang Drop | Prompt: \"\" (ZERO LANGUAGE)",
-          meta: "300 steps (0% object displacement) • Contrasts pi0.5's 90% blind grasp!",
+          meta: "300 steps (0% object displacement) • Contrasts pi0.5's 90% blind grasp.",
           caption: "Under an empty instruction string, soft-prompted X-VLA refuses to execute a habitual motor prior (0% object displacement across 50 episodes, raw p = 7.3e-13 vs. pi0.5's 90% spontaneous grasping)."
         },
         right: {
@@ -475,12 +475,12 @@
           tone: "warning",
           title: "pi0.5 Lang Swap | K1 Scene -> \"put the cream cheese in the bowl\"",
           meta: "300 steps • Counterfactual prompt overrides habitual K1 bowl->plate",
-          caption: "Given a counterfactual valid instruction in the exact same K1 scene, pi0.5 immediately ignores the bowl->plate visual habit during reach, grasps the cream cheese, and executes the swapped prompt (100% swap compliance!)."
+          caption: "Given a counterfactual valid instruction in the exact same K1 scene, pi0.5 immediately ignores the bowl->plate visual habit during reach, grasps the cream cheese, and executes the swapped prompt (100% swap compliance.)."
         },
         walkthroughTitle: "Manipulation Walkthrough — Pair 7: Separating Visual Priors from Reach-Phase Language Grounding",
         steps: [
           ["1. Architecture Controls Unconditional Motor Priors (Left):", "Compare X-VLA's clean halt here (0% displacement) against pi0.5 completing K1 blind in 87 steps (Pair 3). Soft-prompted DiT conditioning suppresses unprompted motion, yet X-VLA still suffers 40% post-grasp handoffs and 60% cheese release-height failures."],
-          ["2. Monolithic VLAs DO Read Language During Reach (Right):", "Under counterfactual lang_swap, pi0.5, GR00T N1.5, and X-VLA switch to the counterfactual object 100% of the time (SmolVLA 84%, with 12% habitual grabs). The failure is NOT 'ignoring language'—it is post-grasp identity overpowering language!"],
+          ["2. Monolithic VLAs DO Read Language During Reach (Right):", "Under counterfactual lang_swap, pi0.5, GR00T N1.5, and X-VLA switch to the counterfactual object 100% of the time (SmolVLA 84%, with 12% habitual grabs). The failure is NOT 'ignoring language'—it is post-grasp identity overpowering language."],
           ["3. Complete Diagnostic Matrix:", "Combining lang_drop (visual prior), lang_swap (reach grounding), wrist_postgrasp (identity vs. geometry), and attn_mask_lang (VLM over-fusion) cleanly fingerprints every VLA family's exact failure seam."]
         ]
       },
@@ -491,20 +491,20 @@
           tone: "error",
           title: "pi0.5 1-Shot R1 Shared Expert | Base LIBERO-Goal: \"open the middle drawer\"",
           meta: "400 steps (FAILURE) • 1 demo/room via shared expert drops 95% base skill",
-          caption: "After just ONE demonstration per unseen LIBERO-90 room with a frozen VLM and shared action-expert LoRA (R1), 3.6B pi0.5 catastrophically forgets how to open a basic cabinet drawer (base retention collapses 95.0% -> 2.5%!)."
+          caption: "After just ONE demonstration per unseen LIBERO-90 room with a frozen VLM and shared action-expert LoRA (R1), 3.6B pi0.5 catastrophically forgets how to open a basic cabinet drawer (base retention collapses 95.0% -> 2.5%.)."
         },
         right: {
           vidKey: "v16",
-          badge: "SUCCESS — 1-Shot Unseen Room + Visual Shift!",
+          badge: "SUCCESS — 1-Shot Unseen Room + Visual Shift.",
           tone: "success",
           title: "pi0.5 1-Shot R3 Structured | LIBERO-90 Scene 57 under bg_jitter",
           meta: "145 steps (SUCCESS from 1 DEMO) • Warm lighting + distractors • Exact Weight Invariance (Δθ_base=0; 95.0% Base)",
-          caption: "With isolated KeyedLoRA + cross-modal bottleneck regularization (R3), 3.6B pi0.5 learns from literally ONE demo per room to pick up cream cheese and place it into a wooden tray in an unseen living room under visual shift (45% new env, 45% shift, 95% base — #1 on ALL 3 metrics!)."
+          caption: "With isolated KeyedLoRA + cross-modal bottleneck regularization (R3), 3.6B pi0.5 learns from literally ONE demo per room to pick up cream cheese and place it into a wooden tray in an unseen living room under visual shift (45% new env, 45% shift, 95% base — #1 on ALL 3 metrics.)."
         },
         walkthroughTitle: "Manipulation Walkthrough — Pair 8: 1-Shot Continual Manipulation at 3.6B Scale",
         steps: [
-          ["1. One Demo Is Enough to Wipe Out a 3.6B Foundation Model (Left):", "Freezing PaliGemma while training a single shared action-expert adapter (R1) across 4 new rooms (1 demo each!) collapses base LIBERO-Goal accuracy from 95.0% -> 2.5% (BWT = -0.925), destroying articulated drawer pulling, bowl placement, and bottle manipulation."],
-          ["2. 1-Shot Unseen-Room Mastery Under Visual Shift (Right):", "Enforcing hard parameter isolation + appearance/wrist bottlenecks (R3) flips the outcome completely: 1-shot pi0.5 solves ALL FOUR unseen LIBERO-90 scenes under bg_jitter (including 10/10 on Living Room cheese->tray and 5/10 on frying pan->cabinet!) while preserving bit-for-bit 95.0% base skills."],
+          ["1. One Demo Is Enough to Wipe Out a 3.6B Foundation Model (Left):", "Freezing PaliGemma while training a single shared action-expert adapter (R1) across 4 new rooms (1 demo each.) collapses base LIBERO-Goal accuracy from 95.0% -> 2.5% (BWT = -0.925), destroying articulated drawer pulling, bowl placement, and bottle manipulation."],
+          ["2. 1-Shot Unseen-Room Mastery Under Visual Shift (Right):", "Enforcing hard parameter isolation + appearance/wrist bottlenecks (R3) flips the outcome completely: 1-shot pi0.5 solves ALL FOUR unseen LIBERO-90 scenes under bg_jitter (including 10/10 on Living Room cheese->tray and 5/10 on frying pan->cabinet.) while preserving bit-for-bit 95.0% base skills."],
           ["3. Zero-Parameter Autonomous Routing Completes the Loop:", "Pairing isolated adapters with a zero-parameter frozen-VLM cosine router eliminates oracle task IDs entirely: 100% routing accuracy across unseen scenes, visual shift, and open-vocabulary paraphrases, plus 97.5% (SmolVLA) / 92.5% (pi0.5) balanced base rejection."]
         ]
       }
@@ -611,7 +611,7 @@
         evidence: [
           "GR00T N1.5 achieves 1.00 on known LIBERO tasks yet collapses to 0.15 on held-out pairings (66.7% cue-routed wrong-target handoffs; 96.7% on bottles).",
           "Severing wrist input post-grasp (wrist_postgrasp) cuts paired wrong-target handoffs from 66.7% -> 41.7% (raw p = 0.0007; cheese 36.7% -> 6.7%, raw p = 0.012) while transport errors rise (6.7% -> 23.3%, raw p = 0.0063).",
-          "Counterfactual probing confirms causal Eagle-2.5 stays at 0.00 relative L2 drift (architectural sanity baseline), then GR00T's 201M-param 4-layer bidirectional connector connector blows Wrist->AgentView drift to 105.71% and Lang->AgentView drift to 52.45% (both 100.0% decodable)!"
+          "Counterfactual probing confirms causal Eagle-2.5 stays at 0.00 relative L2 drift (architectural sanity baseline), then GR00T's 201M-param 4-layer bidirectional connector connector blows Wrist->AgentView drift to 105.71% and Lang->AgentView drift to 52.45% (both 100.0% decodable)."
         ],
         edges: [
           { from: "agent", to: "vlm", color: "var(--chart-1)", label: "Raw RGB", dashed: false },
@@ -704,18 +704,18 @@
     // ---------- 2. 4-VLA ZERO-SHOT ABLATION DATA ----------
     const ZS_DATA = {
       pi05: {
-        insight: "<strong>Key Finding (&pi;<sub>0.5</sub>, 1,100 episodes incl. surgical VLM cuts):</strong> Masking all language KV tokens inside the action expert (<code>attn_mask_lang</code>) keeps known tasks at <strong>100%</strong> and reaches <strong>60%</strong> on held-out pairings (raw <em>p</em>&nbsp;=&nbsp;0.359 n.s.). Pre-VLM <code>wrist_postgrasp</code> shows a nominal cheese gain <strong>46.7% &rarr; 76.7%</strong> (raw <em>p</em>&nbsp;=&nbsp;0.049, Holm n.s.), whereas post-VLM <code>attn_mask_wrist</code> (40.0%, raw <em>p</em>=.0034, Holm-fam .038) and <strong>surgical internal PaliGemma self-attention pruning</strong> (<code>vlm_cut_w2a</code> = 30.0%, raw <em>p</em>=.0005, Holm-all .025 vs pre-VLM; <code>vlm_cut_w2a_exp</code> = 23.3%, known drops 100% &rarr; 76%, Holm-all <em>p</em>=.025) degrade control!",
+        insight: "<strong>Key Finding (&pi;<sub>0.5</sub>, 1,100 episodes incl. surgical VLM cuts):</strong> Masking all language KV tokens inside the action expert (<code>attn_mask_lang</code>) keeps known tasks at <strong>100%</strong> and reaches <strong>60%</strong> on held-out pairings (raw <em>p</em>&nbsp;=&nbsp;0.359 n.s.). Pre-VLM <code>wrist_postgrasp</code> shows a nominal cheese gain <strong>46.7% &rarr; 76.7%</strong> (raw <em>p</em>&nbsp;=&nbsp;0.049, Holm n.s.), whereas post-VLM <code>attn_mask_wrist</code> (40.0%, raw <em>p</em>=.0034, Holm-fam .038) and <strong>surgical internal PaliGemma self-attention pruning</strong> (<code>vlm_cut_w2a</code> = 30.0%, raw <em>p</em>=.0005, Holm-all .025 vs pre-VLM; <code>vlm_cut_w2a_exp</code> = 23.3%, known drops 100% &rarr; 76%, Holm-all <em>p</em>=.025) degrade control.",
         rows: [
           { mode: "Intact Baseline", known: 1.00, ho: 0.517 },
-          { mode: "Lang Drop (empty)", known: 0.16, ho: 0.000, note: "90% spontaneous grasp (8/10 K1 blind!)" },
+          { mode: "Lang Drop (empty)", known: 0.16, ho: 0.000, note: "90% spontaneous grasp (8/10 K1 blind.)" },
           { mode: "Lang Swap (counterf.)", known: 0.00, ho: 0.000, note: "100% follows swapped object" },
           { mode: "Wrist Zero (all steps)", known: 0.00, ho: 0.000, note: "98% grasp miss without wrist parallax" },
           { mode: "Wrist Post-Grasp (pre-VLM)", known: 0.90, ho: 0.550, note: "Cheese 47%->77% (p=.049), Bottle 57%->33%" },
           { mode: "BG Jitter (visual shift)", known: 0.96, ho: 0.400, note: "-11.7% on held-out" },
           { mode: "AttnMask Wrist (post-VLM)", known: 0.98, ho: 0.367, note: "Too late: leaked inside VLM (p=.0034)" },
-          { mode: "AttnMask Lang (post-VLM)", known: 1.00, ho: 0.600, note: "100% known w/o lang KV! Bottle 57%->73%" },
+          { mode: "AttnMask Lang (post-VLM)", known: 1.00, ho: 0.600, note: "100% known w/o lang KV. Bottle 57%->73%" },
           { mode: "Surgical VLM Cut (vlm_cut_w2a)", known: 0.98, ho: 0.367, note: "Cheese drops to 30% (p=.0005); HO rises 53.3%" },
-          { mode: "Surgical VLM+Exp Cut (w2a_exp)", known: 0.76, ho: 0.167, note: "Off-manifold! Known -24 pts (p=.0005), HO 68.3%" }
+          { mode: "Surgical VLM+Exp Cut (w2a_exp)", known: 0.76, ho: 0.167, note: "Off-manifold. Known -24 pts (p=.0005), HO 68.3%" }
         ]
       },
       groot: {
@@ -739,7 +739,7 @@
           { mode: "Wrist Post-Grasp (0-priv)", known: 0.84, ho: 0.033 },
           { mode: "BG Jitter (visual shift)", known: 0.94, ho: 0.050 },
           { mode: "AttnMask Wrist (post-VLM)", known: 0.86, ho: 0.050 },
-          { mode: "AttnMask Lang (post-VLM)", known: 0.00, ho: 0.000, note: "Total collapse (p=1e-13) vs. pi0.5!" }
+          { mode: "AttnMask Lang (post-VLM)", known: 0.00, ho: 0.000, note: "Total collapse (p=1e-13) vs. pi0.5." }
         ]
       },
       xvla: {
@@ -769,12 +769,12 @@
       if (key === "kvprobe") {
         const rows = [
           { probe: "Class 1b &bull; Probe A: Wrist &rarr; AgentView (Layer 0 / Pre-VLM)", piDrift: "0.00%", piAcc: "50.0% (chance)", smDrift: "0.00%", smAcc: "50.0% (chance)", note: "Exact zero-confounder sanity floor (GroupKFold CV)" },
-          { probe: "Class 1b &bull; Probe A: Wrist &rarr; AgentView (Layer 1 — 1st Attn!)", piDrift: "11.88%", piAcc: "100.0%", smDrift: "0.14%", smAcc: "50.0%", note: "PaliGemma leaks held object into 3rd-person KV at Layer 1!" },
+          { probe: "Class 1b &bull; Probe A: Wrist &rarr; AgentView (Layer 1 — 1st Attn.)", piDrift: "11.88%", piAcc: "100.0%", smDrift: "0.14%", smAcc: "50.0%", note: "PaliGemma leaks held object into 3rd-person KV at Layer 1." },
           { probe: "Class 1b &bull; Probe A: Wrist &rarr; AgentView (Peak L14 / Final)", piDrift: "26.42% (6.17%)", piAcc: "100.0% (100%)", smDrift: "1.70% (1.70%)", smAcc: "98.3% (98.3%)", note: "15.6&times; stronger drift explains why post-VLM attn_mask_wrist fails (p=.0034)" },
-          { probe: "Class 1b &bull; Probe B: Lang &rarr; AgentView (Peak L14 / Final)", piDrift: "21.14% (3.57%)", piAcc: "100.0% (99.2%)", smDrift: "0.41% (0.41%)", smAcc: "61.7% (56.7%)", note: "51&times; stronger drift explains 100% vs. 0% attn_mask_lang (p=2e-13)!" },
-          { probe: "Class 2 (GR00T N1.5) &bull; Frozen Causal Eagle-2.5 VLM (Pre-Seam)", piDrift: "0.00% (W&rarr;A)", piAcc: "50.0% (chance)", smDrift: "0.00% (L&rarr;A)", smAcc: "25.0% (chance)", note: "Causal System-2 VLM keeps AgentView tokens 100% clean!" },
-          { probe: "Class 2 (GR00T N1.5) &bull; 4L Connector Curve (L0&rarr;C1&rarr;C4)", piDrift: "Rel. L2: 0.00&rarr;0.16&rarr;1.06", piAcc: "100% @ C1!", smDrift: "0&rarr;6.5&rarr;52.5%", smAcc: "100% @ C1!", note: "Monotonic exponential blowup across all 4 connector blocks!" },
-          { probe: "Class 1b/2 (X-VLA) &bull; Florence-2 VLM &rarr; Dense DiT Head", piDrift: "0.0% &rarr; 111.9%", piAcc: "50% &rarr; 98.3%", smDrift: "71.5% &rarr; 45.4%", smAcc: "100% &rarr; 95.8%", note: "Wrist bypasses VLM then explodes 2.5&times; stronger than lang inside DiT!" }
+          { probe: "Class 1b &bull; Probe B: Lang &rarr; AgentView (Peak L14 / Final)", piDrift: "21.14% (3.57%)", piAcc: "100.0% (99.2%)", smDrift: "0.41% (0.41%)", smAcc: "61.7% (56.7%)", note: "51&times; stronger drift explains 100% vs. 0% attn_mask_lang (p=2e-13)." },
+          { probe: "Class 2 (GR00T N1.5) &bull; Frozen Causal Eagle-2.5 VLM (Pre-Seam)", piDrift: "0.00% (W&rarr;A)", piAcc: "50.0% (chance)", smDrift: "0.00% (L&rarr;A)", smAcc: "25.0% (chance)", note: "Causal System-2 VLM keeps AgentView tokens 100% clean." },
+          { probe: "Class 2 (GR00T N1.5) &bull; 4L Connector Curve (L0&rarr;C1&rarr;C4)", piDrift: "Rel. L2: 0.00&rarr;0.16&rarr;1.06", piAcc: "100% @ C1.", smDrift: "0&rarr;6.5&rarr;52.5%", smAcc: "100% @ C1.", note: "Monotonic exponential blowup across all 4 connector blocks." },
+          { probe: "Class 1b/2 (X-VLA) &bull; Florence-2 VLM &rarr; Dense DiT Head", piDrift: "0.0% &rarr; 111.9%", piAcc: "50% &rarr; 98.3%", smDrift: "71.5% &rarr; 45.4%", smAcc: "100% &rarr; 95.8%", note: "Wrist bypasses VLM then explodes 2.5&times; stronger than lang inside DiT." }
         ];
         chart.innerHTML = `
           <div class="overflow-x-auto">
@@ -811,10 +811,10 @@
         const pairs = [
           { label: "Intact (Full Wrist)", cheese: 0.467, bottle: 0.567, desc: "Held cheese identity hijacks N1-N2 place (47% wrong-target HO)" },
           { label: "Pre-VLM Wrist Post-Grasp", cheese: 0.767, bottle: 0.333, desc: "Cheese jumps +30% (p=.049), but tall bottle loses geometry (-23%)" },
-          { label: "Post-VLM AttnMask Wrist", cheese: 0.400, bottle: 0.333, desc: "Too late: VLM already leaked cheese identity into agent tokens (p=.0034)!" },
-          { label: "Surgical VLM Cut (vlm_cut_w2a)", cheese: 0.300, bottle: 0.433, desc: "Pruning VLM cross-camera edges fails off-manifold (p=.0005 vs pre-VLM)!" },
-          { label: "Surgical VLM+Exp Cut (w2a_exp)", cheese: 0.233, bottle: 0.100, desc: "Off-manifold collapse: known tasks drop to 76% (p=.0005), HO 68.3%!" },
-          { label: "Post-VLM AttnMask Lang", cheese: 0.467, bottle: 0.733, desc: "Language already fused in VLM; bottle pairings rise +17%!" }
+          { label: "Post-VLM AttnMask Wrist", cheese: 0.400, bottle: 0.333, desc: "Too late: VLM already leaked cheese identity into agent tokens (p=.0034)." },
+          { label: "Surgical VLM Cut (vlm_cut_w2a)", cheese: 0.300, bottle: 0.433, desc: "Pruning VLM cross-camera edges fails off-manifold (p=.0005 vs pre-VLM)." },
+          { label: "Surgical VLM+Exp Cut (w2a_exp)", cheese: 0.233, bottle: 0.100, desc: "Off-manifold collapse: known tasks drop to 76% (p=.0005), HO 68.3%." },
+          { label: "Post-VLM AttnMask Lang", cheese: 0.467, bottle: 0.733, desc: "Language already fused in VLM; bottle pairings rise +17%." }
         ];
         chart.innerHTML = `
           <div class="flex flex-wrap gap-4 text-xs pb-1">
@@ -906,13 +906,13 @@
           { model: "SmolVLA (k=5, 2 seeds)", rung: "R2: Isolated KeyedLoRA", base: 0.900, bwt: "Δθ=0*", newEnv: 0.238, shift: 0.213, tone: "success", note: "Mean of s0 (.25/.20) & s1 (.23/.23; 2/40 rollout var); replay-free" },
           { model: "SmolVLA (k=5, 2 seeds)", rung: "R3: Structured Bottleneck", base: 0.925, bwt: "Δθ=0", newEnv: 0.363, shift: 0.400, tone: "success", note: "Both seeds strong: s0 .33/.43, s1 .40/.38 (Holm-all p=1.5e-4 vs R1)" },
           { model: "SmolVLA (k=1)", rung: "R1 Shared vs. R3 Struct.", base: 0.025, bwt: "-0.900", newEnv: 0.075, shift: 0.025, tone: "error", note: "R1 loses -90%; R3 locks 0.925 / 0.100 / 0.075" },
-          { model: "pi0.5 3.6B (k=5)", rung: "R0 Joint / R1 Shared", base: 0.225, bwt: "-0.725", newEnv: 0.275, shift: 0.175, tone: "error", note: "R1 collapses -72.5% (Holm-all p=1.8e-6); R0 keeps 0.875 base!" },
+          { model: "pi0.5 3.6B (k=5)", rung: "R0 Joint / R1 Shared", base: 0.225, bwt: "-0.725", newEnv: 0.275, shift: 0.175, tone: "error", note: "R1 collapses -72.5% (Holm-all p=1.8e-6); R0 keeps 0.875 base." },
           { model: "pi0.5 3.6B (k=5, Ctrl A)", rung: "R1 + Anchor/Jitter (Shared)", base: 0.825, bwt: "-0.125", newEnv: 0.200, shift: 0.075, tone: "warning", note: "Degrades shift (raw p=.022 vs R3, Holm n.s.)" },
           { model: "pi0.5 3.6B (k=5, Ctrl B)", rung: "R1 + 50% Replay (Shared)", base: 0.900, bwt: "-0.050", newEnv: 0.800, shift: 0.600, tone: "warning", note: "Beats R3 on clean (Holm-all p=.035) & leads shift (raw p=.0042) at O(T) replay cost" },
           { model: "pi0.5 3.6B (k=5)", rung: "R2 Isol. / R3 Struct.", base: 0.950, bwt: "Δθ=0", newEnv: 0.425, shift: 0.300, tone: "success", note: "Exact weight invariance (Δθ_base=0) without O(T) continual replay retraining" },
-          { model: "pi0.5 3.6B (k=1!)", rung: "R1: Frozen VLM + Shared Exp", base: 0.025, bwt: "-0.925", newEnv: 0.225, shift: 0.250, tone: "error", note: "-92.5% catastrophic collapse from 1 demo/env!" },
-          { model: "pi0.5 3.6B (k=1!)", rung: "R2: Isolated KeyedLoRA", base: 0.950, bwt: "Δθ=0", newEnv: 0.675, shift: 0.625, tone: "success", note: "67.5% clean / 62.5% shift from 1 demo! (Holm-all p=.042 vs R1)" },
-          { model: "pi0.5 3.6B (k=1!)", rung: "R3: Structured Bottleneck", base: 0.950, bwt: "Δθ=0", newEnv: 0.450, shift: 0.450, tone: "success", note: "Exact weight invariance (Δθ_base=0); strong visual priors favor R2 at k=1" }
+          { model: "pi0.5 3.6B (k=1.)", rung: "R1: Frozen VLM + Shared Exp", base: 0.025, bwt: "-0.925", newEnv: 0.225, shift: 0.250, tone: "error", note: "-92.5% catastrophic collapse from 1 demo/env." },
+          { model: "pi0.5 3.6B (k=1.)", rung: "R2: Isolated KeyedLoRA", base: 0.950, bwt: "Δθ=0", newEnv: 0.675, shift: 0.625, tone: "success", note: "67.5% clean / 62.5% shift from 1 demo. (Holm-all p=.042 vs R1)" },
+          { model: "pi0.5 3.6B (k=1.)", rung: "R3: Structured Bottleneck", base: 0.950, bwt: "Δθ=0", newEnv: 0.450, shift: 0.450, tone: "success", note: "Exact weight invariance (Δθ_base=0); strong visual priors favor R2 at k=1" }
         ];
         el.innerHTML = `
           <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
@@ -958,17 +958,17 @@
         `;
       } else {
         const rrows = [
-          { model: "SmolVLA (k=5)", regime: "base_goal (orig / balanced)", oracle: "0.925", str: "1.000", route: "90.0% / 97.5% (39/40)", sr: "0.950 / 0.900", tone: "success", note: "Balanced 1:1 visual/lang prototypes reject 39/40 base trials!" },
+          { model: "SmolVLA (k=5)", regime: "base_goal (orig / balanced)", oracle: "0.925", str: "1.000", route: "90.0% / 97.5% (39/40)", sr: "0.950 / 0.900", tone: "success", note: "Balanced 1:1 visual/lang prototypes reject 39/40 base trials." },
           { model: "SmolVLA (k=5)", regime: "new_env (clean)", oracle: "0.325", str: "1.000", route: "100.0% (40/40)", sr: "0.325", tone: "success", note: "Exact match to oracle R3 with zero task IDs" },
           { model: "SmolVLA (k=5)", regime: "new_env_shift (bg_jitter)", oracle: "0.425", str: "1.000", route: "100.0% (40/40)", sr: "0.425", tone: "success", note: "100% routing invariance under lighting/distractor shift" },
           { model: "SmolVLA (k=5)", regime: "new_env_paraphrase (raw)", oracle: "—", str: "0.000", route: "100.0% (40/40)", sr: "0.125", tone: "error", note: "Right adapter 100%, yet raw text drops -20 pts (lexical overconn.)" },
-          { model: "SmolVLA (k=5)", regime: "paraphrase_canon (Class 4)", oracle: "0.325", str: "0.000", route: "100.0% (40/40)", sr: "0.325", tone: "success", note: "+20.0 pts exact restoration (McNemar p=0.0386)!" },
-          { model: "pi0.5 3.6B (k=5)", regime: "base_goal (orig / balanced)", oracle: "0.950", str: "1.000", route: "80.0% / 92.5% (37/40)", sr: "0.850 / 0.900", tone: "success", note: "Balanced prototypes cut base collisions 8->3 & lift SR to 0.900!" },
+          { model: "SmolVLA (k=5)", regime: "paraphrase_canon (Class 4)", oracle: "0.325", str: "0.000", route: "100.0% (40/40)", sr: "0.325", tone: "success", note: "+20.0 pts exact restoration (McNemar p=0.0386)." },
+          { model: "pi0.5 3.6B (k=5)", regime: "base_goal (orig / balanced)", oracle: "0.950", str: "1.000", route: "80.0% / 92.5% (37/40)", sr: "0.850 / 0.900", tone: "success", note: "Balanced prototypes cut base collisions 8->3 & lift SR to 0.900." },
           { model: "pi0.5 3.6B (k=5)", regime: "new_env (clean)", oracle: "0.425", str: "1.000", route: "100.0% (40/40)", sr: "0.425", tone: "success", note: "Exact match to oracle R3 across all 4 scenes" },
           { model: "pi0.5 3.6B (k=5)", regime: "new_env_shift (bg_jitter)", oracle: "0.300", str: "1.000", route: "100.0% (40/40)", sr: "0.300", tone: "success", note: "Exact oracle parity under visual shift" },
           { model: "pi0.5 3.6B (k=5)", regime: "new_env_paraphrase (raw)", oracle: "—", str: "0.000", route: "100.0% (40/40)", sr: "0.225", tone: "error", note: "Scenes 36, 41, 86 collapse to 0.00 on raw wording (-20 pts)" },
-          { model: "pi0.5 3.6B (k=5)", regime: "paraphrase_canon (orig & bal)", oracle: "0.425", str: "0.000", route: "100.0% (40/40)", sr: "0.425", tone: "success", note: "+20.0 pts exact restoration (McNemar p=0.0215) on both!" },
-          { model: "SmolVLA (k=5)", regime: "COMPOUND shift+paraphrase (raw &rarr; canon)", oracle: "0.425", str: "0.000", route: "100.0% (80/80)", sr: "0.175 &rarr; 0.425", tone: "success", note: "+25.0 pts exact oracle restoration under simultaneous shift+para (p=0.0129)!" },
+          { model: "pi0.5 3.6B (k=5)", regime: "paraphrase_canon (orig & bal)", oracle: "0.425", str: "0.000", route: "100.0% (40/40)", sr: "0.425", tone: "success", note: "+20.0 pts exact restoration (McNemar p=0.0215) on both." },
+          { model: "SmolVLA (k=5)", regime: "COMPOUND shift+paraphrase (raw &rarr; canon)", oracle: "0.425", str: "0.000", route: "100.0% (80/80)", sr: "0.175 &rarr; 0.425", tone: "success", note: "+25.0 pts exact oracle restoration under simultaneous shift+para (p=0.0129)." },
           { model: "pi0.5 3.6B (k=5)", regime: "COMPOUND shift+paraphrase (raw &rarr; canon)", oracle: "0.300", str: "0.000", route: "100.0% (80/80)", sr: "0.175 &rarr; 0.300", tone: "success", note: "+12.5 pts oracle parity (pooled compound raw p=0.0015, Holm-fam p=0.0075)" }
         ];
         el.innerHTML = `

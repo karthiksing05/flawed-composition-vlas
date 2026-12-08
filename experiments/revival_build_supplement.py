@@ -4,7 +4,8 @@ Bundles into paper/icml2027_position/supplement/icml2027_supplement.zip:
   - README.md (one-command reproduction instructions)
   - rollout_gallery.html (self-contained offline 16-rollout video gallery, zero external URLs)
   - REVIVAL_PROVENANCE.md (up-to-date experiment ledger, zero Slurm IDs or unrelated audit refs)
-  - prereg/revival_r5_prereg.md & prereg/revival_r6_prereg.md (git-locked preregistrations with SHA-256)
+  - prereg/revival_r{5,6,7}_prereg.md (git-locked preregistrations with SHA-256)
+  - vla_eval_pkg/policy/{__init__.py,backbone.py,serve.py} (minimal anonymized policy-hook package)
   - scripts/*.py (all anonymized experiment, verifier, factorial, stats, and figure scripts + pp_atlas.py)
   - results/** (ALL verified JSON summaries + episode JSONs + GR00T track NPZs + n2_tasks.json needed so
     `python scripts/revival_stats_position.py` runs out-of-the-box from an unzipped copy and reproduces
@@ -47,6 +48,9 @@ SCRIPTS = [
     "experiments/revival_r6_render_same_room.py",
     "experiments/revival_r6_view1_and_frontier.py",
     "experiments/revival_r6_live_serve.py",
+    "experiments/revival_r7_suite.py",
+    "experiments/revival_r7_render_and_eval.py",
+    "experiments/revival_r7_live_serve.py",
     "experiments/revival_stats_position.py",
     "experiments/revival_gen_holm_tex.py",
     "experiments/revival_position_figures.py",
@@ -69,6 +73,12 @@ TOP_JSONS = [
     "results/revival/r6_part_pi05.json",
     "results/revival/r6_part_verifiers.json",
     "results/revival/same_room_scenes/manifest.json",
+    "results/revival/r7_offline_results.json",
+    "results/revival/r7_part_smolvla.json",
+    "results/revival/r7_part_xvla.json",
+    "results/revival/r7_part_pi05.json",
+    "results/revival/r7_part_verifiers.json",
+    "results/revival/r7_same_room_scenes/manifest.json",
     "results/revival/factorial_matched_control.json",
     "results/revival/neutral_router_ablation.json",
     "results/revival/gen_canon_eval.json",
@@ -88,6 +98,7 @@ GLOB_PATTERNS = [
     "results/revival/r5_live_precond/*.json",
     "results/revival/r5_live_prereg60/*.json",
     "results/revival/r6_live_same_room/*.json",
+    "results/revival/r7_live_same_room/*.json",
     "results/revival/qwen_live_gate/*.json",
 ]
 
@@ -95,16 +106,17 @@ README_TXT = """# ICML 2027 Position Paper Supplementary Archive (Anonymized)
 
 ## Contents
 - `rollout_gallery.html`: Self-contained offline 16-rollout dual-camera video gallery (zero external URLs).
-- `REVIVAL_PROVENANCE.md`: Complete experiment inventory, Round-5 deviation disclosure, and file-to-claim ledger.
-- `prereg/revival_r5_prereg.md` & `prereg/revival_r6_prereg.md`: Git-locked preregistration documents for `PREREG60`, `PRECOND46`, `SAME_ROOM_35`/`LIVE20`, View-1, and calibrated no-HALT controls.
+- `REVIVAL_PROVENANCE.md`: Complete experiment inventory, Round-5 & Round-6 deviation disclosures, Round-7 zero-deviation ledger, and file-to-claim mapping.
+- `prereg/revival_r{5,6,7}_prereg.md`: Preregistration documents with exact SHA-256 hashes for `PREREG60`, `PRECOND46`, `SAME_ROOM_35`/`LIVE20`, and `SAME_ROOM_80`/`LIVE36` + `CAL_V2`.
+- `vla_eval_pkg/policy/`: Minimal anonymized policy-hook package (`backbone.py`, `serve.py`) imported by live evaluation scripts.
 - `scripts/`: All anonymized evaluation, factorial, verifier-frontier, same-room deletion, statistical, and figure scripts.
 - `results/`: All verified JSON summaries, per-episode logs, route logs, and GR00T phase-track arrays.
 
-## Reproducing the Complete 162-Test Holm-Bonferroni Statistical Audit
+## Reproducing the Complete 162-Test Deduplicated Holm-Bonferroni Audit
 ```bash
 python3 scripts/revival_stats_position.py
 ```
-This recomputes every non-tautological confirmatory test across all 8 families directly from the bundled `results/` directory and writes `results/stats_position_holm.json`.
+This recomputes all 162 deduplicated non-tautological tests across 9 families (94 preregistered + 68 retrospective) directly from the bundled `results/` directory and writes `results/stats_position_holm.json`.
 """
 
 
@@ -117,7 +129,7 @@ def anonymize_text(txt: str) -> str:
     txt = txt.replace("/coc/flash10/ksingara3", "<STORAGE_ROOT>")
     txt = txt.replace("/nethome/ksingara3", "<HOME>")
     txt = txt.replace("lifelong_ood", "vla_eval_pkg")
-    txt = txt.replace("results/flawed/", "results/tasks/")
+    txt = txt.replace("results/flawed", "results/tasks")
     txt = re.sub(r"ksingara3", "anon_user", txt, flags=re.IGNORECASE)
     return txt
 
@@ -138,11 +150,22 @@ def main():
             zf.writestr("REVIVAL_PROVENANCE.md", anonymize_text(prov.read_text()))
             added.add("REVIVAL_PROVENANCE.md")
 
-        for pname in ("revival_r5_prereg.md", "revival_r6_prereg.md"):
+        for pname in ("revival_r5_prereg.md", "revival_r6_prereg.md", "revival_r7_prereg.md"):
             prereg = ROOT / "experiments" / "prereg" / pname
             if prereg.exists():
                 zf.writestr(f"prereg/{pname}", anonymize_text(prereg.read_text()))
                 added.add(f"prereg/{pname}")
+
+        # Minimal anonymized policy-hook package imported by live scripts
+        zf.writestr("vla_eval_pkg/__init__.py", "")
+        zf.writestr("vla_eval_pkg/policy/__init__.py", "")
+        added.update({"vla_eval_pkg/__init__.py", "vla_eval_pkg/policy/__init__.py"})
+        for pmod in ("backbone.py", "serve.py"):
+            mp = ROOT / "lifelong_ood" / "policy" / pmod
+            if mp.exists():
+                arc = f"vla_eval_pkg/policy/{pmod}"
+                zf.writestr(arc, anonymize_text(mp.read_text()))
+                added.add(arc)
 
         for rel in SCRIPTS:
             p = ROOT / rel
@@ -195,6 +218,9 @@ def main():
                 r"4978843|4981723",
                 r"lifelong_ood",
                 r"flawed-composition-vlas",
+                r"results/flawed",
+                r"7f8a807ad",
+                r"karthiksing",
             ):
                 if re.search(pat, txt, flags=re.IGNORECASE):
                     leaks.append((name, pat))
