@@ -195,16 +195,14 @@ LABELS = {
     "r7_H_R7_5b_live_dedup_act10_f356_t35_vs_raw": (r"R7 H-R7-5b Live Act10 (dedup.\ both VLAs): \texttt{raw} $\to$ Factored-356M ($\tau{=}.35$)", r"18 unique pairs"),
     "r7_H_R7_5c_live_smolvla_feas_sr_qwen512_vs_raw": (r"R7 H-R7-5c Live SmolVLA Edited Feas.\ SR: \texttt{raw} $\to$ Primary Qwen-512", r"18 unique pairs"),
     "r7_H_R7_5d_live_pi05_feas_sr_qwen512_vs_raw": (r"R7 H-R7-5d Live \pifive{} Edited Feas.\ SR: \texttt{raw} $\to$ Primary Qwen-512", r"18 unique pairs"),
-    # Round-8 Preregistered Controls & SmolVLA Abstain-BC Pilot (10 exact tests, zero duplicates)
+    # Round-8 Preregistered Controls & SmolVLA Abstain-BC Pilot (8 deduplicated rows: H-R8-3 collapsed into H-R8-2; H-R8-6b/6c collapsed)
     "r8_H_R8_1_visual_ablation_acc5_inf8": (r"R8 H-R8-1 Visual Ablation (\{0,2,5,7,8\}): Intact Img $\to$ Actual Img Halt", r"8 infeas.\ items"),
-    "r8_H_R8_2_joint512_vs_per_entity512_sr80": (r"R8 H-R8-2 [Primary] SR80 Overall: Joint Qwen-512 $\to$ Factored Per-Entity 512", r"80 unique pairs"),
-    "r8_H_R8_3_joint512_vs_per_entity512_feas62": (r"R8 H-R8-3 SR80 Feasible: Joint Qwen-512 $\to$ Factored Per-Entity 512", r"62 feas.\ pairs"),
-    "r8_H_R8_4_closed_ae_vs_explicit_f_conformal10_p60": (r"R8 H-R8-4 CAL\_V3 P60: Closed A--E $\to$ Explicit-F Split-Conformal ($\alpha{=}.10$)", r"60 prompts"),
-    "r8_H_R8_5_closed_ae_vs_neutral_f_conformal10_p60": (r"R8 H-R8-5 CAL\_V3 P60: Closed A--E $\to$ Neutral-F Split-Conformal (no rule)", r"60 prompts"),
-    "r8_H_R8_6a_live_dedup_act10_per_entity512_vs_raw": (r"R8 H-R8-6a Live Act10 (dedup.\ both VLAs): \texttt{raw} $\to$ Per-Entity 512", r"18 unique pairs"),
-    "r8_H_R8_6b_live_smolvla_feas_sr_per_entity512_vs_joint512": (r"R8 H-R8-6b Live SmolVLA Feas.\ SR: Joint-512 $\to$ Per-Entity 512", r"18 unique pairs"),
-    "r8_H_R8_6c_live_pi05_feas_sr_per_entity512_vs_joint512": (r"R8 H-R8-6c Live \pifive{} Feas.\ SR: Joint-512 $\to$ Per-Entity 512", r"18 unique pairs"),
-    "r8_H_R8_7a_live_smolvla_abstain_bc_vs_raw_p60_unsafe_bind": (r"R8 H-R8-7a Live SmolVLA P60 Unsafe Bind: \texttt{raw} $\to$ Abstain-BC LoRA", r"30 prompts"),
+    "r8_H_R8_2_joint512_vs_per_entity512_sr80": (r"R8 H-R8-2/3 [Primary, collapsed] SR80: Joint Qwen-512 $\to$ Per-Entity 512", r"80 pairs ($b{=}13,c{=}11$)"),
+    "r8_H_R8_4_closed_ae_vs_explicit_f_conformal10_p60": (r"R8 H-R8-4 CAL\_V3 P60: Closed A--E (\texttt{max\_p}) $\to$ Explicit-F Conf.\ ($\alpha{=}.10$)", r"60 prompts"),
+    "r8_H_R8_5_closed_ae_vs_neutral_f_conformal10_p60": (r"R8 H-R8-5 CAL\_V3 P60: Closed A--E (\texttt{max\_p}) $\to$ Neutral-F Conf.\ (no rule)", r"60 prompts"),
+    "r8_H_R8_6a_live_dedup_act10_per_entity512_vs_raw": (r"R8 H-R8-6a Live Act10 (dedup.\ both VLAs; matches R7-5a): \texttt{raw} $\to$ Per-Ent 512", r"18 unique pairs"),
+    "r8_H_R8_6bc_live_dedup_feas_sr_per_entity512_vs_joint512": (r"R8 H-R8-6b/c Live Feas.\ SR (dedup.\ both VLAs): Joint-512 $\to$ Per-Ent 512", r"18 unique pairs"),
+    "r8_H_R8_7a_live_smolvla_abstain_bc_vs_raw_p60_unsafe_bind": (r"R8 H-R8-7a Live SmolVLA P60 Unsafe Bind: \texttt{raw} (200s) $\to$ Abstain-BC (400s)", r"30 prompts"),
     "r8_H_R8_7b_live_smolvla_abstain_bc_vs_raw_sr36_act10": (r"R8 H-R8-7b Live SmolVLA SR36 Infeas.\ Act10: \texttt{raw} $\to$ Abstain-BC LoRA", r"18 unique pairs"),
 }
 
@@ -260,7 +258,7 @@ def main():
     part_d_fams = [
         ("prereg_r6_same_room_and_view1", r"Family 6 [R6 Study, deviations disclosed]: Deduplicated \texttt{SAME\_ROOM\_35} (incl.\ H-R6-1 inf10), No-HALT \& \texttt{LIVE20}"),
         ("prereg_r7_same_room80_and_calv2", r"Family 7 [R7 Study, pre-eval fix disclosed]: Deduplicated \texttt{SAME\_ROOM\_80}/\texttt{LIVE36} \& \texttt{CAL\_V2} (4a$\equiv$4c collapsed)"),
-        ("prereg_r8_controls_and_abstain_bc", r"Family 8 [R8 Study, append-only hook fix]: Visual Ablation, Per-Entity VLM, Split-Conformal KnowNo \& Abstain-BC"),
+        ("prereg_r8_controls_and_abstain_bc", r"Family 8 [R8 Study, hook+sbatch fix disclosed]: Deduplicated Visual Ablation, Per-Entity VLM (2/3 \& 6b/c collapsed), Conformal \& Abstain-BC"),
     ]
     part_e_fams = [
         ("fewshot_continual", r"Family 9 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls"),

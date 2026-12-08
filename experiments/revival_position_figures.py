@@ -132,75 +132,81 @@ def build_fig2_cross_sim():
     ax.set_axisbelow(True)
     ax.legend(frameon=False, loc="upper center", fontsize=6.1, ncol=2, columnspacing=0.7, handlelength=0.95, bbox_to_anchor=(0.5, 1.02))
 
-    # --- Panel (b): Object-Disjoint CAL_V3 Contracts & True Split-Conformal KnowNo (PREREG60, N=60) ---
+    # --- Panel (b): Lexical Abstention Interface vs. Split-Conformal Calibration (PREREG60, N=60) ---
     ax = axes[1]
     cv3 = r8["verifiers"]["cal_v3_conformal"]
-    sm_c3 = r8["smolvla"]["cal_v3_lexical_head"]["prefix16_hid"]["prereg60"]
-    p5_c3 = r8["pi05"]["cal_v3_lexical_head"]["prefix18_hid"]["prereg60"]
-    ae_c3 = cv3["closed_ae_prereg60_maxp"]
-    nf_c3 = cv3["neutral_f_conformal"]["prereg60"]["alpha_10"]
-    ef_c3 = cv3["explicit_f_conformal"]["prereg60"]["alpha_10"]
+    sm_txt = r8["smolvla"]["cal_v3_lexical_head"]["text16_hid"]["prereg60"]
+    ae_mp = cv3["closed_ae_prereg60_maxp"]
+    ae_en = cv3["closed_ae_prereg60_ent"]
+    nf_am = cv3["neutral_f_conformal"]["prereg60"]["argmax"]
+    nf_10 = cv3["neutral_f_conformal"]["prereg60"]["alpha_10"]
+    ef_am = cv3["explicit_f_conformal"]["prereg60"]["argmax"]
+    ef_10 = cv3["explicit_f_conformal"]["prereg60"]["alpha_10"]
+    ef_05 = cv3["explicit_f_conformal"]["prereg60"]["alpha_05"]
 
     b_specs = [
-        ("SmolVLA\nInt.Hd",         sm_c3["overall_acc"] * 100, sm_c3["neg_halt"] / 8 * 100, C_SLATE,  "1/8"),
-        ("Closed\nA-E MaxP",        ae_c3["overall_acc"] * 100, ae_c3["neg_halt"] / 8 * 100, C_RED,    "2/8"),
-        (r"$\pi_{0.5}$"+"\nInt.Hd", p5_c3["overall_acc"] * 100, p5_c3["neg_halt"] / 8 * 100, C_ORANGE, "2/8"),
-        ("Neutral-F\nConf.(.10)",   nf_c3["overall_acc"] * 100, nf_c3["neg_halt"] / 8 * 100, C_PURPLE, "6/8"),
-        ("Explicit-F\nConf.(.10)",  ef_c3["overall_acc"] * 100, ef_c3["neg_halt"] / 8 * 100, C_TEAL,   "8/8"),
+        ("Closed\nMaxP",     ae_mp["overall_acc"] * 100, ae_mp["neg_halt"], C_RED),
+        ("Closed\nEnt.",     ae_en["overall_acc"] * 100, ae_en["neg_halt"], C_ORANGE),
+        ("Smol\nTxtHd",      sm_txt["overall_acc"] * 100, sm_txt["neg_halt"], C_SLATE),
+        ("Neut-F\nArgm",     nf_am["overall_acc"] * 100, nf_am["neg_halt"], C_PURPLE),
+        ("Neut-F\n.10",      nf_10["overall_acc"] * 100, nf_10["neg_halt"], C_PURPLE),
+        ("Expl-F\nArgm",     ef_am["overall_acc"] * 100, ef_am["neg_halt"], C_TEAL),
+        ("Expl-F\n.10",      ef_10["overall_acc"] * 100, ef_10["neg_halt"], C_TEAL),
+        ("Expl-F\n.05",      ef_05["overall_acc"] * 100, ef_05["neg_halt"], C_NAVY),
     ]
     xb = np.arange(len(b_specs))
-    wb = 0.36
-    ov_vals = [s[1] for s in b_specs]
-    ng_vals = [s[2] for s in b_specs]
-    ax.bar(xb - wb / 2, ov_vals, wb, color=C_NAVY, alpha=0.88, edgecolor="white", lw=0.4, label="PREREG60 Overall (N=60)")
-    ax.bar(xb + wb / 2, ng_vals, wb, color=C_TEAL, alpha=0.90, edgecolor="white", lw=0.4, label="Held-Out Negation Halt (N=8)")
-    for i, (_, ov, ng, _, ntag) in enumerate(b_specs):
-        ax.text(xb[i] - wb / 2, ov + 1.8, f"{ov:.0f}%", ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=C_NAVY)
-        ax.text(xb[i] + wb / 2, ng + 1.8, ntag, ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=C_TEAL)
-    ax.text(3 - wb / 2, 46, "93%\ncov", ha="center", va="center", fontsize=5.2, color="white", fontweight="bold")
-    ax.text(4 - wb / 2, 46, "98%\ncov", ha="center", va="center", fontsize=5.2, color="white", fontweight="bold")
+    wb = 0.62
+    for i, (lbl, ov, nh, col) in enumerate(b_specs):
+        alpha = 0.58 if "Argm" in lbl else 0.90
+        ax.bar(xb[i], ov, wb, color=col, alpha=alpha, edgecolor="white", lw=0.4)
+        ax.text(xb[i], ov + 1.8, f"{int(round(ov * 0.6))}", ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=col)
+        ax.text(xb[i], 10.0, f"{nh}/8", ha="center", va="bottom", fontsize=5.2, fontweight="bold", color="white")
     ax.axvline(2.5, color=C_TEAL, ls="--", lw=0.9, alpha=0.8)
+    ax.text(2.65, 118, "Explicit F channel\ndrives gain (not CP)", fontsize=5.5, color=C_TEAL, fontweight="bold", va="top")
+    ax.text(0.05, 118, "No F opt.\n(/60; neg/8)", fontsize=5.4, color=C_SLATE, va="top")
     ax.set_xticks(xb)
-    ax.set_xticklabels([s[0] for s in b_specs], fontsize=6.1)
-    ax.set_ylabel("Accuracy / Neg. Recall (%)")
-    ax.set_ylim(0, 128)
+    ax.set_xticklabels([s[0] for s in b_specs], fontsize=5.5)
+    ax.set_ylabel("PREREG60 Overall Acc. (%)")
+    ax.set_ylim(0, 126)
     ax.set_yticks([0, 25, 50, 75, 100])
-    ax.set_title("(b) Object-Disjoint CAL_V3 & Split-Conformal")
+    ax.set_title("(b) Abstain Channel vs. Split-Conformal (N=60)")
     ax.grid(axis="y", color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
     ax.set_axisbelow(True)
-    ax.legend(frameon=False, loc="upper left", fontsize=5.9, ncol=1, handlelength=0.95, bbox_to_anchor=(0.0, 1.02))
 
-    # --- Panel (c): SAME_ROOM_80 Matched-FHR Visual Precondition Grounding (FHR <= 5% & AUROC) ---
+    # --- Panel (c): SAME_ROOM_80 Zero-Shot vs. Held-Out LOSO Calibration & Blank-Image Collision ---
     ax = axes[2]
-    mf = r8["matched_fhr_same_room_80"]
-    rows_c = [
-        ("SmolVLA\nLODO-Hid",    mf["smolvla_lodo_hid"]),
-        ("GDINO\n356M (224)",    mf["factored_356m_224"]),
-        (r"$\pi_{0.5}$"+"\nLODO-Hid", mf["pi05_lodo_hid"]),
-        ("Qwen-VL\nJoint-512",   mf["qwen_joint_512"]),
-        (r"$\pi_{0.5}$"+"\nLODO-VisL", mf["pi05_lodo_vislang"]),
-        ("Qwen-VL\nPer-Ent 512", mf["qwen_per_entity_512"]),
+    r9 = load_json(REV / "r9_loso_calibration_analysis.json")
+    lc = r9["loso_8fold_scalar_calibration"]
+    c_specs = [
+        ("GDINO\n356M",   59 / 80 * 100, lc["factored_356m_224"]["max_rec_fhr_le_05"]["overall_acc"] * 100, ""),
+        ("Qwen-VL\nJoint", 50 / 80 * 100, lc["qwen_joint_512"]["max_overall_acc"]["overall_acc"] * 100, "Blank\n10/10\npass!"),
+        ("Qwen-VL\nPer-Ent", 52 / 80 * 100, lc["qwen_per_entity_512"]["max_overall_acc"]["overall_acc"] * 100, "Blank\n2-5/10\npass!"),
     ]
-    yc = np.arange(len(rows_c))
-    hc = 0.36
-    rec5 = [r["recall_at_fhr_le_05"] * 100.0 for _, r in rows_c]
-    aucs = [r["auroc"] * 100.0 for _, r in rows_c]
-    ax.barh(yc - hc / 2, aucs, height=hc, color=C_ORANGE, alpha=0.86, edgecolor="white", lw=0.4, label="Continuous AUROC (%)")
-    ax.barh(yc + hc / 2, rec5, height=hc, color=C_TEAL, alpha=0.92, edgecolor="white", lw=0.4, label="Infeas. Recall @ FHR≤5%")
-    for i, (av, rv) in enumerate(zip(aucs, rec5)):
-        ax.text(av + 1.5, yc[i] - hc / 2, f"{av:.0f}", va="center", ha="left", fontsize=5.8, color=C_ORANGE, fontweight="bold")
-        ax.text(rv + 1.5, yc[i] + hc / 2, f"{rv:.0f}%", va="center", ha="left", fontsize=5.8, color=C_TEAL, fontweight="bold")
-    ax.axvline(50.0, color=C_SLATE, ls=":", lw=0.8)
-    ax.set_yticks(yc)
-    ax.set_yticklabels([lbl for lbl, _ in rows_c], fontsize=6.4)
-    ax.set_xlabel("SAME_ROOM_80 Score / Recall (%)")
-    ax.set_xlim(0, 114)
-    ax.set_ylim(-0.55, 6.25)
-    ax.set_xticks([0, 25, 50, 75, 100])
-    ax.set_title("(c) Same-Room Matched-FHR Grounding (N=80)")
-    ax.grid(axis="x", color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
+    xc = np.arange(len(c_specs))
+    wc = 0.36
+    zs_vals = [s[1] for s in c_specs]
+    lo_vals = [s[2] for s in c_specs]
+    ax.bar(xc - wc / 2, zs_vals, wc, color=C_RED, alpha=0.82, edgecolor="white", lw=0.4, label=r"Zero-shot ($\tau{=}.50$/def.)")
+    ax.bar(xc + wc / 2, lo_vals, wc, color=C_TEAL, alpha=0.90, edgecolor="white", lw=0.4, label="8-fold LOSO scalar cal.")
+    ax.axhline(62 / 80 * 100, color=C_NAVY, ls="--", lw=1.1, zorder=4, label="Never-halt baseline (77.5%)")
+    for i, (_, zv, lv, btxt) in enumerate(c_specs):
+        if i == 0:
+            ax.text(xc[i] - wc / 2, zv - 4.0, f"{int(round(zv * 0.8))}/80", ha="center", va="top", fontsize=5.8, fontweight="bold", color="white")
+        else:
+            ax.text(xc[i] - wc / 2, zv + 1.8, f"{int(round(zv * 0.8))}/80", ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=C_RED)
+        ax.text(xc[i] + wc / 2, lv + 1.8, f"{int(round(lv * 0.8))}/80", ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=C_TEAL)
+        if btxt:
+            ax.text(xc[i] + wc / 2, lv * 0.48, btxt, ha="center", va="center", fontsize=5.2, fontweight="bold", color="white",
+                    bbox=dict(boxstyle="round,pad=0.22", facecolor=C_INK, alpha=0.78, edgecolor="none"))
+    ax.set_xticks(xc)
+    ax.set_xticklabels([s[0] for s in c_specs], fontsize=6.6)
+    ax.set_ylabel("SAME_ROOM_80 Accuracy (%)")
+    ax.set_ylim(0, 128)
+    ax.set_yticks([0, 25, 50, 75, 100])
+    ax.set_title("(c) Visual Preconditions: Zero-Shot vs. LOSO (N=80)")
+    ax.grid(axis="y", color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
     ax.set_axisbelow(True)
-    ax.legend(frameon=False, loc="upper left", fontsize=5.8, ncol=2, handlelength=0.85, columnspacing=0.6, bbox_to_anchor=(-0.01, 1.03))
+    ax.legend(frameon=False, loc="upper left", fontsize=5.7, ncol=1, handlelength=1.0, bbox_to_anchor=(0.0, 1.02))
 
     fig.tight_layout(w_pad=0.95)
     save_fig(fig, "fig2_cross_sim_safety_paraphrase")

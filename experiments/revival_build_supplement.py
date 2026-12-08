@@ -55,6 +55,7 @@ SCRIPTS = [
     "experiments/revival_r8_offline.py",
     "experiments/revival_r8_live_serve.py",
     "experiments/revival_r8_abstain_bc.py",
+    "experiments/revival_r9_calibration_and_stats.py",
     "experiments/revival_stats_position.py",
     "experiments/revival_gen_holm_tex.py",
     "experiments/revival_position_figures.py",
@@ -88,6 +89,7 @@ TOP_JSONS = [
     "results/revival/r8_part_xvla.json",
     "results/revival/r8_part_pi05.json",
     "results/revival/r8_part_verifiers.json",
+    "results/revival/r9_loso_calibration_analysis.json",
     "results/revival/factorial_matched_control.json",
     "results/revival/neutral_router_ablation.json",
     "results/revival/gen_canon_eval.json",
@@ -123,11 +125,12 @@ README_TXT = """# ICML 2027 Position Paper Supplementary Archive (Anonymized)
 - `scripts/`: All anonymized evaluation, factorial, verifier-frontier, same-room deletion, abstain-BC, statistical, and figure scripts. (Note: anonymizing local filesystem paths to `<REPO_ROOT>` / `<ROBOT_CACHE>` alters script SHA-256s relative to the raw repo copies; pure-Python suite files `revival_r{5,6,7,8}_suite.py` contain no paths and hash identically.)
 - `results/`: All verified JSON summaries, per-episode logs, route logs, and GR00T phase-track arrays.
 
-## Reproducing the Complete 175-Test Deduplicated Holm-Bonferroni Audit
+## Reproducing the Complete 173-Test Holm Audit & Held-Out LOSO Calibration Analysis
 ```bash
 python3 scripts/revival_stats_position.py
+python3 scripts/revival_r9_calibration_and_stats.py
 ```
-This recomputes all 175 deduplicated non-tautological tests across 10 families (107 in preregistered-study families F3--F8 + 68 retrospective diagnostic tests in F1, F2, F9, F10) directly from the bundled `results/` directory and writes `results/stats_position_holm.json`.
+The first command recomputes all 173 deduplicated non-tautological tests across 10 families (105 in preregistered-study families F3--F8 + 68 retrospective diagnostic tests in F1, F2, F9, F10) directly from the bundled `results/` directory and writes `results/stats_position_holm.json`. The second recomputes the strict 8-fold LOSO scalar calibration, blank-image collision counts, 10,000-resample bootstrap 95% CIs, and extra `PREREG60` McNemar contrasts into `results/r9_loso_calibration_analysis.json`.
 """
 
 

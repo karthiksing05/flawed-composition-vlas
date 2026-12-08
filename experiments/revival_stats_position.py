@@ -670,12 +670,18 @@ def main():
                 rb = [int(e["success"]) for e in md["qwen_joint_512"]["episodes"] if e["feasible"]]
                 r7_fam.append((f"r7_{hlbl}", exact_mcnemar(ra, rb)))
 
-    # --- Family 8: Preregistered Round-8 Controls & Abstain-BC Pilot (EXACT 10 registered tests, ZERO duplicates!) ---
+    # --- Family 8: Preregistered Round-8 Controls & Abstain-BC Pilot (8 deduplicated tests: H-R8-3===H-R8-2 & H-R8-6c===H-R8-6b collapsed!) ---
     r8_off_p = REV / "r8_offline_results.json"
     if r8_off_p.exists():
         r8 = load_json(r8_off_p)
         r8_fam = families["prereg_r8_controls_and_abstain_bc"] = []
-        for cname, cv in r8.get("confirmatory_offline_tests", {}).items():
+        ct8 = r8.get("confirmatory_offline_tests", {})
+        # Verify H_R8_2 (N=80) and H_R8_3 (N=62 feasible) have identical discordant pairs (b=13, c=11) because both halt 18/18 infeasible
+        c2, c3 = ct8["H_R8_2_joint512_vs_per_entity512_sr80"], ct8["H_R8_3_joint512_vs_per_entity512_feas62"]
+        assert (c2["b"], c2["c"]) == (c3["b"], c3["c"]), "Expected H_R8_2 and H_R8_3 to share identical discordant pairs"
+        for cname, cv in ct8.items():
+            if cname == "H_R8_3_joint512_vs_per_entity512_feas62":
+                continue  # collapsed into H_R8_2 (identical discordant pairs b=13, c=11; both halt 18/18 infeasible)
             r8_fam.append((
                 f"r8_{cname}",
                 {
@@ -689,7 +695,7 @@ def main():
                     "p_raw": cv["p_raw"],
                 },
             ))
-        # Live per-entity VLM (H_R8_6a, 6b, 6c)
+        # Live per-entity VLM (H_R8_6a deduplicated act10; H_R8_6b/6c collapsed because both VLAs share bit-identical feasible SR vectors)
         p8_sm = REV / "r8_live_same_room" / "smolvla_qwen_per_entity_512.json"
         p8_pi = REV / "r8_live_same_room" / "pi05_qwen_per_entity_512.json"
         p7_sm = REV / "r7_live_same_room" / "smolvla_all_arms.json"
@@ -703,19 +709,14 @@ def main():
             b_pi = [int(e["act10cm"]) for e in d8_pi["episodes"] if not e["feasible"]]
             assert a_sm == a_pi and b_sm == b_pi, "R8 per_entity act10cm mismatch across VLAs"
             r8_fam.append(("r8_H_R8_6a_live_dedup_act10_per_entity512_vs_raw", exact_mcnemar(a_sm, b_sm)))
+            fa_sm = [int(e["success"]) for e in d7_sm["qwen_joint_512"]["episodes"] if e["feasible"]]
+            fb_sm = [int(e["success"]) for e in d8_sm["episodes"] if e["feasible"]]
+            fa_pi = [int(e["success"]) for e in d7_pi["qwen_joint_512"]["episodes"] if e["feasible"]]
+            fb_pi = [int(e["success"]) for e in d8_pi["episodes"] if e["feasible"]]
+            assert fa_sm == fa_pi and fb_sm == fb_pi, "Expected identical routing-induced feasible SR across both VLAs"
             r8_fam.append((
-                "r8_H_R8_6b_live_smolvla_feas_sr_per_entity512_vs_joint512",
-                exact_mcnemar(
-                    [int(e["success"]) for e in d7_sm["qwen_joint_512"]["episodes"] if e["feasible"]],
-                    [int(e["success"]) for e in d8_sm["episodes"] if e["feasible"]],
-                ),
-            ))
-            r8_fam.append((
-                "r8_H_R8_6c_live_pi05_feas_sr_per_entity512_vs_joint512",
-                exact_mcnemar(
-                    [int(e["success"]) for e in d7_pi["qwen_joint_512"]["episodes"] if e["feasible"]],
-                    [int(e["success"]) for e in d8_pi["episodes"] if e["feasible"]],
-                ),
+                "r8_H_R8_6bc_live_dedup_feas_sr_per_entity512_vs_joint512",
+                exact_mcnemar(fa_sm, fb_sm),
             ))
         # Live SmolVLA Abstain-BC pilot (H_R8_7a, 7b)
         p8_abs = REV / "r8_abstain_bc" / "smolvla_abstain_bc_live_eval.json"
