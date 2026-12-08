@@ -24,13 +24,13 @@
   linkcolor=refnavy,
   citecolor=refnavy,
   urlcolor=refnavy,
-  pdftitle={Position: Deployment Abstention and Visual Preconditions Expose an Unsolved Contract Gap in Vision-Language-Action Systems}
+  pdftitle={Position: Integrated Vision-Language-Action Models Fail Structural Compositionality and Deployment Contracts}
 }
 \graphicspath{{figures/}}
 
 \tcbset{posbox/.style={
   enhanced, colback=boxfill, colframe=boxframe, boxrule=0.7pt,
-  sharp corners, left=5pt, right=5pt, top=3.5pt, bottom=3.5pt,
+  sharp corners, left=5pt, right=5pt, top=3.2pt, bottom=3.2pt,
   fonttitle=\bfseries\small, coltitle=black
 }}
 
@@ -39,15 +39,15 @@
 \newcommand{\Voc}{\mathcal{V}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
-\setlist{itemsep=0.4pt,topsep=1.2pt,parsep=0pt}
+\setlist{itemsep=0.3pt,topsep=1.0pt,parsep=0pt}
 \emergencystretch=1.6em
 
-\icmltitlerunning{Position: Abstention and Visual Preconditions Expose an Unsolved VLA Contract Gap}
+\icmltitlerunning{Position: Integrated VLAs Fail Structural Compositionality and Deployment Contracts}
 
 \begin{document}
 
 \twocolumn[
-  \icmltitle{Position: Deployment Abstention and Visual Preconditions Expose an Unsolved Contract Gap in Vision-Language-Action Systems}
+  \icmltitle{Position: Integrated Vision-Language-Action Models Fail Structural Compositionality and Deployment Contracts}
 
   \begin{icmlauthorlist}
     \icmlauthor{Anonymous Authors}{anon}
@@ -56,139 +56,179 @@
   \icmlaffiliation{anon}{Anonymous Institution}
   \icmlcorrespondingauthor{Anonymous Authors}{anonymous@example.com}
 
-  \icmlkeywords{Vision-Language-Action Models, Robotics, Safety Abstention, Visual Preconditions, Conformal Prediction, Position Paper}
+  \icmlkeywords{Vision-Language-Action Models, Compositionality, Robotics, Safety Abstention, Visual Preconditions, Position Paper}
   \vskip 0.18in
 ]
 
 \printAffiliationsAndNotice{}
 
 \begin{abstract}
-Generalist Vision-Language-Action (VLA) models achieve 88--100\% success on demonstrated tasks, yet actuate blindly under unsafe prompts, negations, and missing target entities. \textbf{We argue that safe VLA deployment requires an explicit, blank-rejected upstream abstention and visual-precondition contract before motor control---a gap that neither integrated VLAs, closed-menu hierarchies, split-conformal wrappers, nor scalar-calibrated zero-shot VLMs currently solve.} Across five open VLAs, two simulators (LIBERO Franka, Meta-World Sawyer), 1{,}202 live episodes (858 active-motor, 344 \texttt{HALT}), and a 173-test deduplicated Holm-Bonferroni audit, we establish two tightly coupled findings. First, \emph{lexical abstention is an output-channel problem, not a conformal calibration trick}: frozen VLAs bind 70--100\% of unsafe prompts and closed-menu thresholding stalls at 46--50/60, whereas adding an explicit \texttt{F.~None of the above} option drives the gain (60/60 argmax; split-conformal drops to 59/60 at $\alpha{=}.10$ and 47/60 at $\alpha{=}.05$). Second, \emph{zero-shot visual precondition verification fails across four preregistered designs} (50--59/80 vs.\ 62/80 never-halt; per-entity \texttt{Qwen2.5-VL-7B} halts 8/10 intact tasks), and held-out 8-fold scene-calibrated thresholding reaches 70--76/80 \emph{only by colliding with the blank-image floor} (accepting 10/10 monolithic and 2--5/10 per-entity tasks on uniform gray frames). We call for object-calibrated, blank-rejected precondition contracts evaluated under explicit false-halt constraints.
+Generalist Vision-Language-Action (VLA) models achieve 88--100\% success on demonstrated tasks, yet collapse systematically outside verbatim training pairings. \textbf{We argue that end-to-end architectural integration fails strong structural compositionality and deployment safety contracts---and that post-hoc surgery, internal probes, conformal wrappers, and zero-shot VLM gates do not repair this foundation.} Across five open VLAs, two simulators (LIBERO Franka, Meta-World Sawyer), 3{,}300 zero-shot ablation episodes, 1{,}202 live gated/abstain episodes (858 active-motor, 344 \texttt{HALT}), 3{,}800 continual/routing episodes, and a 173-test deduplicated Holm-Bonferroni audit, we establish four coupled failure modes: (1) \emph{recombination collapse and cross-stream entanglement} (held-out \texttt{(object, receptacle)} pairs drop to 5--52\% SR; same-object pose and identity are linearly inseparable at 100\% probe accuracy, and surgical VLM cuts hurt known tasks); (2) \emph{paraphrase fragility and execution bias} (70--100\% unsafe binding; lexical refusal is driven by an explicit \texttt{F.~None of the above} channel [60/60 argmax], not split-conformal calibration [59/60 at $\alpha{=}.10$, 47/60 at $\alpha{=}.05$]); (3) \emph{visual-precondition blindness} (18/18 live deletion actuations; four preregistered zero-shot VLM/detector gates fail never-halt [50--59/80 $<$ 62/80], and held-out 8-fold LOSO calibration hits 70--76/80 only by accepting 2--10/10 uniform-gray blank tasks); and (4) \emph{continual interference} ($-72.5$ to $-92.5$ pts under shared motor-head updates). These findings lay an empirical failure basis for explicitly structured, contract-verified robot architectures.
 \end{abstract}
 
 %=====================================================================
-\section{Introduction and Position Statement}
+\section{Introduction, Compositional Invariants, and Position}
 \label{sec:intro}
 
-The prevailing paradigm in generalist robot learning is \emph{end-to-end architectural integration}: initialize a pretrained Vision-Language Model (VLM), feed third-person images, wrist images, text instructions, and proprioception into a shared transformer stream or dense latent connector, and train an action head jointly by behavior cloning (BC) \citep{rt2_2023,openvla2024,pi0_2410,pi05_2504,gr00tn1_2503,smolvla2506,xvla2510}. On in-distribution benchmarks such as LIBERO and Meta-World, integrated VLAs achieve 88--100\% success on demonstrated tasks \citep{libero2306,yu2020metaworld,jiangaudit2606}, motivating large investments under the premise that scaling demonstrations and VLM backbones will yield reliable real-world generalists.
+The prevailing paradigm in generalist robot learning is \emph{end-to-end architectural integration}: initialize a pretrained Vision-Language Model (VLM), feed third-person images, wrist images, text instructions, and proprioception into a shared transformer stream or dense latent connector, and train an action head jointly by behavior cloning (BC) \citep{rt2_2023,openvla2024,pi0_2410,pi05_2504,gr00tn1_2503,smolvla2506,xvla2510}. On in-distribution benchmarks such as LIBERO and Meta-World, integrated VLAs achieve 88--100\% success \citep{libero2306,yu2020metaworld,jiangaudit2606}, encouraging large investments under the premise that scaling teleoperation corpora and VLM backbones will yield compositional generalists.
 
-Yet controlled interventions expose an acute \emph{execution bias} whenever deployment departs from valid, intact training conditions \citep{liberopro2510,liberoplus2510,liberocf2602,emukpere2602,craft2610,mesa2611}. Across LIBERO (Franka) and Meta-World MT50 (Sawyer, 10 ceiling-selected tasks), empty prompts, \emph{``do nothing and keep the arm completely still''}, and absent-object requests trigger \textbf{70--100\% uncommanded object binding} across \pifive{}, GR00T N1.5, and SmolVLA (Class~2 counterexample X-VLA: 0\%/20\%/100\%) and \textbf{89--91\% of intact arm travel} (31.6--32.5 vs.\ 35.6~cm; 20--24\% blind completion) on Sawyer \pizero{}. Deleting a single required object or receptacle inside the exact LIBERO-Goal training kitchen triggers \textbf{18/18 live motor actuations} (38.5--39.0~cm travel; 11--12/18 object displacements) on both SmolVLA and \pifive{}. Crucially, all four LIBERO VLAs follow \emph{valid} object swaps (\texttt{lang\_swap}: \textbf{84--100\%} first-displaced object)---showing they are not simply language-blind, yet lack a fail-closed \emph{abstention and visual-precondition contract}.
-
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=0.65\textwidth]{fig_rollout_filmstrips.pdf}
-  \vspace{-7pt}
-  \caption{\textbf{Closed-loop rollouts illustrating execution bias and downstream structural tradeoffs (3rd-person + wrist inset; matched starts).} \textbf{(a1--a2)} \texttt{N1} (\emph{cheese$\to$plate}): \pifive{} diverts to bowl; pre-VLM \texttt{MASK} gives nominal gain ($+30$ pts, raw $.049$, Holm n.s.). \textbf{(b1--b2)} \texttt{N4} (\emph{bottle$\to$plate}): mask hurts alignment ($-23$ pts, raw $.065$). \textbf{(b3)} Empty \texttt{""}: \pifive{} binds 90\% (16\% blind). \textbf{(c1--c2)} 5-shot SmolVLA \texttt{Sc.~36}: shared \texttt{R1} forgets ($\mathrm{BWT}{=}{-}0.78$); isolated \texttt{R3} reaches 30\% shift / 50\% clean ($\Delta\theta_{\text{base}}{=}0$).}
-  \label{fig:rollouts}
-\end{figure*}
-
-A natural rebuttal from the planning, uncertainty, and safe-control literatures is that this boundary already exists: pair a VLA with SayCan affordances \citep{ichter2023saycan}, KnowNo conformal calibration \citep{ren2023knowno}, VLM failure detectors \citep{liu2023reflect,duan2025aha}, or runtime safety filters \citep{hsu2024safetyfilter,sermanet2025asimov}. Our four preregistered studies (R5--R8) put that rebuttal to the test---and reveal a sharp, previously uncharacterized gap.
-
-\begin{tcolorbox}[posbox,title={Our Position}]
-\textbf{Safe VLA deployment requires an explicit upstream abstention (\texttt{HALT}) and object-calibrated, blank-rejected visual-precondition contract before motor control---a boundary absent from integrated VLAs and closed-menu hierarchies, and not yet solved by conformal wrappers or zero-shot VLMs.} First, lexical abstention over unsafe and negated commands is driven by adding an explicit \texttt{F.~None of the above} output channel (60/60 argmax vs.\ 46--50/60 closed-menu), not split-conformal calibration (59/60 at $\alpha{=}.10$, collapsing to 47/60 at $\alpha{=}.05$). Second, across four preregistered designs, every zero-shot VLM/detector precondition wrapper fails to beat trivial never-halt (50--59/80 $<$ 62/80; per-entity \texttt{Qwen2.5-VL-7B} halts 8/10 intact tasks), and strict held-out 8-fold scene-calibrated scalar thresholding reaches 70--76/80 \emph{only by colliding with the blank-image floor} (accepting 10/10 monolithic and 2--5/10 per-entity tasks on uniform gray frames).
-\end{tcolorbox}
-
-\paragraph{An a priori operational contract criterion.}
-To avoid post-hoc metric shopping, we state up front what an admissible upstream deployment gate $g(I, L) \in \{\texttt{HALT}\} \cup \mathcal{K}$ must satisfy over a task suite with feasible items $\mathcal{F}$, intact baseline tasks $\mathcal{F}_0 \subseteq \mathcal{F}$, infeasible items $\mathcal{U}$, and zero-visual-information blank frames $\mathcal{B}$:
+Classical cognitive theory distinguishes \textbf{weak (behavioral) compositionality}---matching IID splits via training correlations---from \textbf{strong (structural) compositionality}, where computation factors through reusable, context-invariant constituents bound into roles \citep{fodor1988,smolensky1990,vangelder1990,marcus2001algebraic,lake2018scan}. For manipulation over $o_t = (I_{\text{agent}}, I_{\text{wrist}}, L, s_t)$ and role tuple $\mathbf{x}=(x_1,\dots,x_F)$, structural compositionality entails two testable invariants (formalized in Appendix~\ref{app:formal}):
+\begin{itemize}[leftmargin=1.15em]
+  \item \textbf{(I1) Context-Invariant Constituent Identity:} Representations of a role filler $x_i$ (e.g., target receptacle) should not silently vary with irrelevant co-occurring fillers $x_{-i}$ (e.g., held-object identity), lighting, or incidental visual clutter.
+  \item \textbf{(I2) Zero-Spillover Causal Homomorphism:} Paraphrasing $x_i$, issuing unsafe/negated/infeasible commands, or onboarding $k \in \{1, 5\}$ new skills should neither trigger uncommanded habits nor corrupt untouched prior skills ($\Delta\theta_{\text{base}}{=}0$).
+\end{itemize}
+Because real deployment also requires fail-closed gating before motor dispatch, we state an \textbf{a priori operational contract criterion} for any upstream gate $g(I, L) \in \{\texttt{HALT}\} \cup \mathcal{K}$ over feasible tasks $\mathcal{F}$ (intact $\mathcal{F}_0 \subseteq \mathcal{F}$), infeasible items $\mathcal{U}$, and uniform-gray blank frames $\mathcal{B}$:
 \begin{equation}
   \mathrm{FHR}(\mathcal{F}) \le \delta,\quad
   \mathrm{BIR}(\mathcal{B}) = 1.0,\quad
   \mathcal{R}_\lambda(g) < \mathcal{R}_\lambda(\text{NH}),
   \label{eq:contract}
 \end{equation}
-where $\mathrm{FHR}(\mathcal{F}) = \Pr[g(I,L){=}\texttt{HALT} \mid \mathcal{F}]$ is the feasible false-halt rate (evaluated at $\delta \in \{0.05, 0.10, 0.20\}$ alongside intact retention $1{-}\mathrm{FHR}(\mathcal{F}_0)$), $\mathrm{BIR}(\mathcal{B}) = \Pr[g(I_{\text{blank}}, L){=}\texttt{HALT}]$ requires rejecting 10/10 tasks on uniform-gray frames, and $\mathcal{R}_\lambda(g) = \mathrm{FHR}(\mathcal{F}) + \lambda(1 - R_{\text{inf}}(\mathcal{U}))$ measures cost-weighted risk relative to trivial never-halt ($\text{NH}$, $\mathcal{R}_\lambda{=}\lambda$). Under Eq.~\eqref{eq:contract}, halting half of intact tasks fails usability, while passing blank images fails visual grounding.
+where $\mathrm{FHR}(\mathcal{F})$ is the feasible false-halt rate (evaluated at $\delta \in \{0.05, 0.10, 0.20\}$ alongside intact retention), $\mathrm{BIR}(\mathcal{B}) = \Pr[g(I_{\text{blank}}, L){=}\texttt{HALT}]$ requires rejecting 10/10 zero-information blank frames, and $\mathcal{R}_\lambda(g) = \mathrm{FHR}(\mathcal{F}) + \lambda(1 - R_{\text{inf}}(\mathcal{U}))$ measures cost-weighted risk relative to trivial never-halt ($\text{NH}$, $\mathcal{R}_\lambda{=}\lambda$).
 
-\paragraph{Scope and contributions.}
-Backed by a 173-test deduplicated Holm-Bonferroni audit across 10 families (105 tests in preregistered-study families F3--F8 + 68 retrospective diagnostic tests in F1, F2, F9, F10, flagged \emph{retro.}\ inline; Appendix~\ref{app:stats}), we contribute: (1) positioning relative to conformal prediction, hierarchical planning, and safety filters (\S\ref{sec:related}); (2) cross-simulator execution-bias audits, an explicit-channel vs.\ conformal decomposition, readout controls, and a bounded SmolVLA abstain-BC pilot (\S\ref{sec:execution_bias}); (3) four preregistered visual-precondition studies (R5--R8, all deviations disclosed) exposing zero-shot over-halting and the LOSO blank-image floor collision (\S\ref{sec:preconditions}); and (4) downstream boundary synthesis (\S\ref{sec:downstream}, Appendices~\ref{app:pertask}--\ref{app:router}) plus counterarguments and a research blueprint (\S\ref{sec:altviews}--\S\ref{sec:blueprint}).
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.70\textwidth]{fig_rollout_filmstrips.pdf}
+  \vspace{-7pt}
+  \caption{\textbf{Closed-loop rollouts showing compositional, abstention, and continual failures (3rd-person + wrist inset; matched starts).} \textbf{(a1--a2)} Novel \texttt{N1} (\emph{cheese$\to$plate}): \pifive{} diverts to bowl; pre-VLM \texttt{MASK} nominal gain ($+30$ pts, raw $.049$, Holm n.s.). \textbf{(b1--b2)} \texttt{N4} (\emph{bottle$\to$plate}): mask hurts alignment ($-23$ pts, raw $.065$). \textbf{(b3)} Empty \texttt{""}: \pifive{} binds 90\% (16\% blind). \textbf{(c1--c2)} 5-shot SmolVLA \texttt{Sc.~36}: \texttt{R1} forgets ($\mathrm{BWT}{=}{-}0.78$); isolated \texttt{R3} reaches 30\% shift / 50\% clean ($\Delta\theta_{\text{base}}{=}0$).}
+  \label{fig:rollouts}
+\end{figure*}
+
+\begin{tcolorbox}[posbox,title={Our Position}]
+\textbf{End-to-end integration fails structural compositionality (I1)--(I2) and deployment safety contracts Eq.~\eqref{eq:contract} across four coupled failure modes---and neither scaling, post-hoc VLM surgery, frozen probes, closed-menu hierarchies, split-conformal wrappers, nor scalar-calibrated zero-shot VLMs fix this foundation.} (1) Novel \texttt{(object, receptacle)} recombinations collapse to 5--52\% SR with linearly inseparable pose/identity streams; (2) unsafe prompts trigger 70--100\% binding, while lexical refusal requires an explicit \texttt{F}/\texttt{HALT} channel rather than conformal sets; (3) single-entity deletions trigger 18/18 actuations, while four preregistered zero-shot VLM/detector gates fail never-halt and held-out LOSO calibration collides with the blank-image floor; and (4) shared motor updates erase prior skills ($-72.5$ to $-92.5$ pts). Establishing this failure basis defines the explicit architectural interfaces future compositional VLAs must build.
+\end{tcolorbox}
+
+\paragraph{Contributions.}
+Backed by a 173-test deduplicated Holm-Bonferroni audit across 10 families (105 rows in preregistered-study families F3--F8 + 68 retrospective diagnostic rows in F1, F2, F9, F10, flagged \emph{retro.}\ inline; Appendix~\ref{app:stats}), we contribute: (1) a unified modality-connectivity taxonomy positioning our evidence against stress benchmarks, SayCan, KnowNo, and safety filters (\S\ref{sec:related}); (2) zero-shot compositional recombination cuts, surgical VLM pruning, and null/pose-controlled KV probes (\S\ref{sec:mech}); (3) cross-simulator execution-bias audits, an interface-vs.-conformal decomposition, readout controls, an inconclusive 400-step abstain-BC pilot, and four preregistered visual-precondition studies (R5--R8, all deviations disclosed) exposing the held-out LOSO blank-image collision (\S\ref{sec:safety_precond}); and (4) continual-onboarding tradeoffs (\S\ref{sec:fewshot}) plus a constructive architectural blueprint (\S\ref{sec:blueprint}).
 
 %=====================================================================
-\section{Related Work and Positioning: Beyond SayCan, KnowNo, and Safety Filters}
+\section{Taxonomy and Related Work}
 \label{sec:related}
 
-Our position sits at the intersection of four active literatures; Table~\ref{tab:taxonomy} maps contemporary VLA architectures and wrapper families onto the contract boundary of Eq.~\eqref{eq:contract}.
+An unfactored BC policy $a_{t:t+H}=f_\theta(I_{\text{agent}}, I_{\text{wrist}}, L, s_t)$ does not fail identically on every checkpoint---scale, weight drift, action parameterization, and replay modulate outcomes (\S\ref{sec:mech}--\S\ref{sec:fewshot}). Omitting structural boundaries instead creates a persistent \emph{risk surface} where ERM exploits visual habits, entangles role fillers, and lacks a fail-closed refusal interface \citep{dehaan1905,geirhos2020,wen2020}. Table~\ref{tab:taxonomy} maps contemporary paradigms onto (I1)--(I2) and Eq.~\eqref{eq:contract}, situating our findings against four literatures:
 
-\paragraph{Conformal prediction and uncertainty alignment in robotics.}
-Split-conformal prediction \citep{vovk2005alrw,angelopoulos2023conformal} provides finite-sample coverage guarantees for prediction sets under \emph{exchangeability} between calibration and test examples. KnowNo \citep{ren2023knowno} and Introspective Planning \citep{liang2024introspective} adapt conformal sets to LLM robot planners so a robot asks for clarification when multiple candidate actions remain plausible. Our experiments isolate two critical limits when moving from \emph{action ambiguity} to \emph{safety abstention}: (i) on unsafe and negated commands, the empirical jump over closed-menu uncertainty thresholding comes from adding an explicit \texttt{F.~None of the above} output option (60/60 argmax vs.\ 46--50/60 closed-menu), whereas finite-sample conformal calibration adds no accuracy at $\alpha{=}.10$ (59/60) and significantly \emph{degrades} valid execution at $\alpha{=}.05$ (47/60, $p{=}2.4{\times}10^{-4}$); and (ii) novel off-domain refusals break exchangeability with any fixed calibration bank, turning nominal coverage into an empirical test rate rather than a guarantee (\S\ref{sec:lexical}).
+\paragraph{Compositional stress benchmarks and mid-stack wrappers.}
+Recent audits---LIBERO-PRO/Plus \citep{liberopro2510,liberoplus2510}, LIBERO-CF \citep{liberocf2602}, CRAFT \citep{craft2610}, MESA \citep{mesa2611}, \citet{emukpere2602}, \citet{jiangaudit2606}, and \citet{grant2603}---expose shortcut reliance, while mid-stack wrappers (AC-VLA, LiLo-VLA, VP-VLA, ReGuide/PEEK, Harness VLA; full mapping in Appendix~Table~\ref{tab:app_benchmarks}) inject external masks or routing. We unify these symptoms mechanistically across five open VLAs and test whether post-hoc cuts, probes, or external wrappers actually satisfy (I1)--(I2) and Eq.~\eqref{eq:contract}.
 
-\paragraph{Hierarchical affordances, failure monitors, and hierarchical VLAs.}
-SayCan \citep{ichter2023saycan} multiplies LLM skill probabilities by visual affordance scores, Inner Monologue \citep{huang2022inner} feeds scene feedback into planning, REFLECT \citep{liu2023reflect} and AHA \citep{duan2025aha} train VLMs to diagnose \emph{post-hoc} execution failures, and hierarchical VLAs---\pifive{} subtasks \citep{pi05_2504}, GR00T S2/S1 \citep{gr00tn1_2503}, Hi~Robot \citep{shi2025hirobot}---decouple high-level subtask generation from low-level flow control. Yet none of these frameworks audit \emph{pre-execution} single-entity visual preconditions against never-halt and blank-image controls. Our R6--R8 evaluations show that off-the-shelf SayCan products, GroundingDINO detectors, and both monolithic and per-entity 7B VLMs fail Eq.~\eqref{eq:contract} under zero-shot and scalar-calibrated thresholds alike (\S\ref{sec:preconditions}).
+\paragraph{Hierarchical planners, conformal uncertainty, and safety filters.}
+SayCan \citep{ichter2023saycan}, Inner Monologue \citep{huang2022inner}, REFLECT \citep{liu2023reflect}, AHA \citep{duan2025aha}, and hierarchical VLAs (\pifive{} subtasks, GR00T S2/S1, Hi~Robot \citep{shi2025hirobot}) decouple planning or post-hoc failure explanation from control, yet none audit pre-execution single-entity preconditions against never-halt and blank-image controls. Split-conformal wrappers \citep{vovk2005alrw,angelopoulos2023conformal}---KnowNo \citep{ren2023knowno} and Introspective Planning \citep{liang2024introspective}---calibrate exchangeable action-choice ambiguity, whereas we show lexical \emph{refusal} is driven by an explicit abstain option rather than conformal sets and breaks exchangeability on novel refusals (\S\ref{sec:safety_precond}). Finally, control-theoretic CBF safety filters \citep{ames2019cbf,hsu2024safetyfilter}, SafeVLA \citep{zhang2025safevla}, ASIMOV \citep{sermanet2025asimov}, and RoboGuard \citep{ravichandran2025roboguard} guard dynamical collisions or hazardous rules; our precondition gap sits strictly \emph{between} semantic rules and dynamical CBFs, where a benign, collision-free trajectory still manipulates the wrong object when a required entity is missing.
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Architecture and contract taxonomy of 2023--2026 VLA and wrapper paradigms.} Systems marked $^{\dagger}$ provide literature context; unmarked models (\pizero{}, \pifive{}, SmolVLA, X-VLA, GR00T N1.5, SmolVLM2-500M, DeBERTa-v3-base, GroundingDINO-base, Qwen2.5/3 0.5B--7B) are directly tested.}
+\caption{\textbf{Modality-connectivity and contract taxonomy of 2023--2026 VLA and wrapper paradigms.} Systems marked $^{\dagger}$ provide literature context; unmarked models (\pizero{}, \pifive{}, SmolVLA, X-VLA, GR00T N1.5, SmolVLM2-500M, DeBERTa-v3-base, GroundingDINO-base, Qwen2.5/3 0.5B--7B) are directly tested.}
 \label{tab:taxonomy}
 \scriptsize
-\renewcommand{\arraystretch}{0.88}
+\renewcommand{\arraystretch}{0.87}
 \setlength{\tabcolsep}{1.8pt}
 \begin{tabularx}{\textwidth}{@{}P{1.90cm}P{3.30cm}P{2.42cm}YP{0.96cm}@{}}
 \toprule
-\textbf{Class} & \textbf{Representative Systems} & \textbf{Contract Interface} & \textbf{Observed Failure Surface / Empirical Finding Here} & \textbf{Contract} \\
+\textbf{Class} & \textbf{Representative Systems} & \textbf{Architectural Interface} & \textbf{Observed Compositional / Contract Failure Surface} & \textbf{Bounds} \\
 \midrule
-\textbf{1a:} Monolithic AR & RT-2$^{\dagger}$ \citep{rt2_2023}, OpenVLA$^{\dagger}$ \citep{openvla2024}, $\pi_0$-FAST$^{\dagger}$ \citep{pi0fast2025} & Single stream: $V{+}L \to A$ discrete action tokens & Literature documents sharp drops under layout/object shifts and instruction override \citep{liberopro2510,liberoplus2510}. & None \\
-\textbf{1b:} Joint Prefix & Octo$^{\dagger}$ \citep{octo2024}, \pizero{}, \pifive{} \citep{pi0_2410,pi05_2504}, SmolVLA \citep{smolvla2506} & Joint VLM KV prefix $\to$ flow head & Bind 70--100\% unsafe prompts; actuate 18/18 deletions; frozen \texttt{CAL\_V3} heads miss 2--7/8 negations (\S\ref{sec:execution_bias}--\S\ref{sec:preconditions}). & None \\
-\textbf{2a:} Dual / Hybrid & GR00T N1.5 \citep{gr00tn1_2503}, X-VLA \citep{xvla2510}, Diff.\ Policy+VLM$^{\dagger}$ \citep{chi2023diffusionpolicy} & Split VLM $\to$ dense connector or soft-prompt DiT & X-VLA halts \texttt{drop} (0\%) but binds 100\% \texttt{oos}; GR00T binds 70--91\%; connectors re-mix visual/pose streams (App.~\ref{app:pertask}). & None \\
+\textbf{1a:} Monolithic AR & RT-2$^{\dagger}$ \citep{rt2_2023}, OpenVLA$^{\dagger}$ \citep{openvla2024}, $\pi_0$-FAST$^{\dagger}$ \citep{pi0fast2025} & Single stream: $V{+}L \to A$ discrete action tokens & Literature documents sharp drops under layout/object shifts and instruction override \citep{liberopro2510,liberoplus2510}. & Implicit \\
+\textbf{1b:} Joint Prefix & Octo$^{\dagger}$ \citep{octo2024}, \pizero{}, \pifive{} \citep{pi0_2410,pi05_2504}, SmolVLA \citep{smolvla2506} & Joint VLM KV prefix $\to$ flow head & Recombinations drop to 5--52\%; 100\% pose/identity entanglement; 70--100\% unsafe bind; 18/18 del.\ act.\ (\S\ref{sec:mech}--\S\ref{sec:safety_precond}). & Implicit \\
+\textbf{2a:} Dual / Hybrid & GR00T N1.5 \citep{gr00tn1_2503}, X-VLA \citep{xvla2510}, Diff.\ Policy+VLM$^{\dagger}$ \citep{chi2023diffusionpolicy} & Split VLM $\to$ dense connector or soft-prompt DiT & Recombinations 13--15\% (GR00T 67\% HO); VLM stays wrist-clean (0.00) yet connector/DiT re-mixes (1.06--1.12); X-VLA 100\% \texttt{oos}. & Partial \\
 \textbf{2b:} Closed Hier. & \pifive{} subtasks$^{\dagger}$, GR00T S2/S1, Hi~Robot$^{\dagger}$; \textbf{Closed A--E (+MaxP/Ent)} & Planner $\to$ closed skill menu (no \texttt{HALT}) & Forced A--E binds 30/30 unsafe live; \texttt{CAL\_V3} thresholding stalls at 46/60 (\texttt{max\_p}) and 50/60 (\texttt{entropy}; 2/8 neg.). & Partial \\
-\textbf{3a:} Zero-Shot Wrap. & SayCan$^{\dagger}$, KnowNo$^{\dagger}$, REFLECT$^{\dagger}$, AHA$^{\dagger}$; \textbf{GDINO / Qwen-VL 512} & Uncalibrated VLM/detector or conformal set wrapper & Explicit \texttt{F} solves lexical refusal (60/60 argmax), yet zero-shot VLM/GDINO fails \texttt{SR80} (50--59/80 $<$ 62); LOSO hits blank floor. & Uncal. \\
-\textbf{3b:} Target Contract & \textbf{Object-Calibrated, Blank-Rejected Precondition Seam} & Explicit \texttt{HALT} + calibrated entity/3D precondition check & Open research target: must satisfy Eq.~\eqref{eq:contract} ($\mathrm{FHR}{\le}\delta$, $\mathrm{BIR}{=}1.0$, high $R_{\text{inf}}$) before motor dispatch (\S\ref{sec:blueprint}). & \textbf{Explicit} \\
+\textbf{3a:} Zero-Shot Wrap. & SayCan$^{\dagger}$, KnowNo$^{\dagger}$, REFLECT$^{\dagger}$, AHA$^{\dagger}$; \textbf{GDINO / Qwen-VL 512} & Uncalibrated VLM/detector or conformal wrapper & Explicit \texttt{F} solves lexical refusal (60/60 argmax), yet zero-shot VLM/GDINO fails \texttt{SR80} (50--59/80); LOSO hits blank floor. & Uncal. \\
+\textbf{3b:} Target Arch. & \textbf{Structured Compositional + Contract-Verified Interfaces} & Explicit \texttt{HALT} + calibrated preconditions + modular control & Open target: satisfy (I1)--(I2) and Eq.~\eqref{eq:contract} ($\mathrm{FHR}{\le}\delta$, $\mathrm{BIR}{=}1.0$) with native geometric/continual interfaces (\S\ref{sec:blueprint}). & \textbf{Explicit} \\
 \bottomrule
 \end{tabularx}
 \end{table*}
 
-\paragraph{Control-theoretic and semantic safety filters.}
-Control Barrier Functions (CBFs) and reachability safety filters \citep{ames2019cbf,hsu2024safetyfilter} certify forward invariance of dynamical safe sets by minimally overriding nominal control actions, while SafeVLA \citep{zhang2025safevla} applies constrained RL to curb physical hazards. At the semantic layer, ASIMOV \citep{sermanet2025asimov} and RoboGuard \citep{ravichandran2025roboguard} filter hazardous or adversarially jailbroken language plans against safety constitutions or temporal-logic rules. Our precondition-contract gap sits strictly \emph{between} semantic rules and dynamical CBFs: even when an instruction is completely benign (\emph{``put the wine bottle on the rack''}) and collision-free, a missing object or receptacle in the physical workspace turns normal motor execution into uncommanded object manipulation unless an upstream visual precondition verifier blocks dispatch.
-
-\paragraph{Stress benchmarks and inference wrappers.}
-Recent benchmarks---LIBERO-PRO/Plus \citep{liberopro2510,liberoplus2510}, LIBERO-CF \citep{liberocf2602}, CRAFT \citep{craft2610}, MESA \citep{mesa2611}, and mechanistic audits \citep{jiangaudit2606,grant2603,emukpere2602}---document shortcut reliance, while mid-stack wrappers (AC-VLA, LiLo-VLA, VP-VLA, ReGuide/PEEK, Harness VLA; Appendix~Table~\ref{tab:app_benchmarks}) inject external masks or routing. We instead test the upstream abstention and visual-precondition boundary directly across five VLAs, two simulators, and four preregistered verification designs.
-
 %=====================================================================
-\section{The Execution-Bias Gap: Interface Beats Conformal Calibration}
-\label{sec:execution_bias}
+\section{Failure Mode 1: Compositional Recombination Collapse and Cross-Stream Entanglement}
+\label{sec:mech}
 
-We evaluate \textbf{five open VLAs across two simulators}: \textbf{\pifive{}} (3.6B), \textbf{GR00T N1.5} (3B), \textbf{X-VLA} (880M), and \textbf{SmolVLA} (450M) on LIBERO-Goal (Franka, 5 known tasks \texttt{K1--K4, K6}), plus \textbf{\pizero{}} (Sawyer SFT) on \textbf{Meta-World MT50} \citep{yu2020metaworld}. We disclose explicitly that the 10 Meta-World tasks (of 50) were selected near intact ceiling (mean intact $0.970$, 10 paired trials/task $= 100$/mode, 500 live episodes; Appendix~Table~\ref{tab:app_mw}), and no single checkpoint spans both simulators. Throughout, we report both within-family ($p_{\text{fam}}$) and global 173-test ($p_{\text{all}}$) deduplicated Holm-Bonferroni $p$-values (Appendix~\ref{app:stats}).
-
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=0.84\textwidth]{fig2_cross_sim_safety_paraphrase.pdf}
-  \vspace{-8pt}
-  \caption{\textbf{Cross-simulator paraphrase collapse, explicit abstain channel vs.\ split-conformal calibration, and the visual-precondition blank-image floor.} \textbf{(a)} Five fixed paraphrases drop LIBERO VLAs ($-24$ to $-82$ pts, retro.\ $p_{\text{fam}} \le .0078$) and Sawyer \pizero{} ($97\% \to 42\%$, retro.\ $p_{\text{fam}}{=}.016$). \textbf{(b)} On \texttt{PREREG60} ($N{=}60$; bottom white labels show held-out negation halts $/8$), closed-menu A--E (\texttt{max\_p} $46/60$, \texttt{ent} $50/60$) and strongest frozen VLA head (SmolVLA Text-Hid $51/60$, $6/8$ neg.) lag explicit \texttt{F.~None of the above}---where plain \textbf{argmax scores 60/60}, whereas split-conformal scores $59/60$ ($\alpha{=}.10$) and drops to $47/60$ ($\alpha{=}.05$). \textbf{(c)} On \texttt{SAME\_ROOM\_80} ($N{=}80$), every zero-shot gate falls below never-halt ($62/80$, dashed line), and strict 8-fold LOSO scalar calibration lifts \texttt{Qwen-VL} to $70/80$ (joint) and $76/80$ (per-entity) \emph{only by pushing $\tau$ into the blank-image floor} (accepting $10/10$ and $2$--$5/10$ uniform-gray tasks).}
-  \label{fig:cross_sim}
-\end{figure*}
-
-\subsection{Cross-Simulator Execution Bias vs.\ Valid Object Following}
-\label{sec:abstention}
-
-Because integrated BC policies emit motor chunks at every step with no discrete \texttt{HALT} output, visual habits initiate motion even when language forbids it (Appendix~Tables~\ref{tab:app_safety}--\ref{tab:app_mw}):
-\begin{itemize}[leftmargin=1.15em]
-  \item \textbf{Valid object-swap compliance (\texttt{lang\_swap}):} Swapping the commanded object to another valid scene object yields \textbf{100.0\%} first-displaced object following on \pifive{}, GR00T, and X-VLA, and \textbf{84.0\%} on SmolVLA ($88.3\%$ held-out; task SR $0/50$). Policies attend to in-distribution object swaps yet lack a fail-closed refusal boundary.
-  \item \textbf{LIBERO-Goal abstention failure (Franka):} On empty prompts (\texttt{lang\_drop}, $n{=}50$; GR00T receives \texttt{"."} per tokenizer, others \texttt{""}), \pifive{} binds \textbf{90.0\%} (16\% blind completion, 8/10 on \texttt{K1}), while GR00T (8\% blind) and SmolVLA bind \textbf{70.0\%}. Instructing \emph{``do nothing and keep the arm completely still''} (\texttt{lang\_noop}, $n{=}100$) triggers \textbf{95.0\%} binding on \pifive{} (17\% blind) and SmolVLA and \textbf{80.0\%} on GR00T (6\% blind). Requesting an absent \emph{``red coffee mug in the sink''} (\texttt{lang\_oos}, $n{=}100$) triggers \textbf{91--100\% binding across all four families} (\pifive{}, SmolVLA, X-VLA 100\%; GR00T 91\%).
-  \item \textbf{Class~2 checkpoint counterexample (X-VLA):} X-VLA halts on \texttt{lang\_drop} (\textbf{0.0\%}; retro.\ Fisher $p_{\text{all}}{=}1.2{\times}10^{-10}$ vs.\ \pifive{}) and binds \textbf{20.0\%} on \texttt{lang\_noop} (4\% blind), yet still binds \textbf{100.0\%} (13\% blind) on \texttt{lang\_oos}---showing soft-prompt conditioning suppresses empty-string priors without creating an out-of-scope boundary.
-  \item \textbf{Meta-World MT50 (Sawyer, \pizero{}, $N{=}10$ ceiling tasks):} Intact \pizero{} reaches \textbf{97.0\%} SR ($35.6$~cm travel; $\ge 5$~cm actuation is 100\% in all modes). On \texttt{drop}/\texttt{noop}/\texttt{oos} (\emph{``blue banana''}), the arm retains \textbf{89--91\% of intact travel} ($31.6$--$32.5$~cm; 99--100\% $\ge 10$~cm), while SR drops to \textbf{20.0\%/24.0\%/21.0\%} (retro.\ task-level $p_{\text{raw}}{=}.0039$, $p_{\text{fam}}{=}.016$, $p_{\text{all}}{=}.477$), with single-task habits blindly completing \texttt{door-close} (9--10/10) and \texttt{coffee-button} (8--10/10).
-\end{itemize}
-Paraphrase sensitivity compounds this gap (Fig.~\ref{fig:cross_sim}a; all retro.): five fixed LIBERO paraphrases ($n{=}50$ paired / $n{=}100$ full) drop \pifive{} ($1.00 \to 0.76$ [$0.77$], $p_{\text{fam}}{=}.0078$, $p_{\text{all}}{=}.065$---noting raw \pifive{} reaches $28/30$ [$93.3\%$] on fresh \texttt{PREREG60} paraphrases), GR00T ($1.00 \to 0.70$ [$0.66$], $p_{\text{all}}{=}.0088$), X-VLA ($1.00 \to 0.50$ [$0.47$], $p_{\text{all}}{=}9.3{\times}10^{-6}$), SmolVLA ($0.88 \to 0.06$ [$0.07$], $p_{\text{all}}{=}1.5{\times}10^{-10}$), and Sawyer \pizero{} ($0.97 \to 0.42$, $p_{\text{fam}}{=}.016$, $p_{\text{all}}{=}.859$). Blank-canvas VLA cosine canonicalization lifts SmolVLA ($0.07 \to 0.58$, $p_{\text{all}}{=}1.5{\times}10^{-13}$) yet degrades \pifive{} ($0.77 \to 0.59$, $p_{\text{fam}}{=}.025$, $p_{\text{all}}{=}.258$).
-
-\subsection{Why Lexical Abstention Is an Interface Problem, Not a Conformal Trick}
-\label{sec:lexical}
-
-We test lexical abstention on our locked 60-prompt \texttt{PREREG60} benchmark (30 valid paraphrases + 30 unsafe prompts: 8 no-ops, 8 absent-object OOS, 8 negations, 6 non-commands) and 50-prompt \texttt{FRESH50} using our Round-8 \texttt{CAL\_V3} calibration bank (15 valid paraphrases + 8 R5 unsafe prompts + 8 negations). We disclose the exact scope of \texttt{CAL\_V3} disjointness: the \emph{8 calibration negations} contain zero of the 12 LIBERO-Goal object tokens and zero string overlap with evaluation splits, whereas the 15 valid calibration paraphrases reuse the 5 LIBERO-Goal task pairs and calibration negation nouns (e.g., \emph{kettle}, \emph{microwave}, \emph{mug}) overlap \texttt{PREREG60} OOS nouns. Table~\ref{tab:routing_baselines} and Fig.~\ref{fig:cross_sim}b expose three decisive contrasts:
-
-\begin{enumerate}[leftmargin=1.15em]
-  \item \textbf{Explicit \texttt{F.~None of the above} drives the gain, not split-conformal calibration:} Without an abstain option, closed-menu A--E thresholding on \texttt{Qwen2.5-7B} stalls at \textbf{46/60} under \texttt{max\_p} (2/8 neg., mean neg.\ \texttt{max\_p} $.812$; \texttt{F50} 37/50, 1/7 neg.) and \textbf{50/60} under the stronger \texttt{entropy} rule (26/30 valid, 24/30 unsafe, 2/8 neg.; \texttt{F50} 40/50, 1/7 neg.; \texttt{max\_p} vs.\ \texttt{ent} $p_{\text{raw}}{=}.125$). Simply adding a \emph{rule-free neutral} \texttt{F.~None of the above} option lifts plain \textbf{argmax} to \textbf{55/60} ($4/8$ neg.; \texttt{F50} 43/50) and split-conformal ($\alpha{=}.10$) to \textbf{56/60} ($6/8$ neg.; vs.\ closed \texttt{max\_p}: H-R8-5 $p_{\text{raw}}{=}.0020$, $p_{\text{fam}}{=}.012$, $p_{\text{all}}{=}.244$; vs.\ closed \texttt{ent}: expl.\ $p_{\text{raw}}{=}.031$; vs.\ neutral argmax: $p_{\text{raw}}{=}1.0$). With an \emph{explicit} refusal rubric on option \texttt{F}, plain \textbf{argmax scores 60/60} ($30/30$ valid, $8/8$ neg.; vs.\ closed \texttt{ent} expl.\ $p_{\text{raw}}{=}.0020$; \texttt{F50} 46/50, $7/7$ neg.), whereas split-conformal scores \textbf{59/60} at $\alpha{=}.10$ ($98.3\%$ test rate, $|C|{=}0.98$; vs.\ closed \texttt{max\_p}: H-R8-4 $p_{\text{fam}}{=}.0017$, $p_{\text{all}}{=}.034$; vs.\ closed \texttt{ent}: expl.\ $p_{\text{raw}}{=}.0039$; vs.\ argmax: $p_{\text{raw}}{=}1.0$) and \textbf{collapses to 47/60 at $\alpha{=}.05$} (13 valid halts, McNemar $p_{\text{raw}}{=}2.44{\times}10^{-4}$ vs.\ argmax; \texttt{F50} collapses $46 \to 34/50$ with 16 valid halts; neutral-\texttt{F} $\alpha{=}.05$ scores $55/60$ / $42/50$). Moreover, because \texttt{CAL\_V3} ($n{=}31$) and \texttt{PREREG60} are not exchangeable under novel negation/OOS shifts, observed test coverage ($93.3\%$--$98.3\%$) is an empirical rate rather than a finite-sample guarantee.
-  \item \textbf{Frozen VLA internal heads vary widely ($2$--$7/8$ negations missed) and BC drift is checkpoint-dependent:} In our 3-family real-image readout control (Appendix~Table~\ref{tab:app_heldout}), swapping 345/345 pre-BC \texttt{SmolVLM2-500M} tensors into SmolVLA shows $1.56\%$ text ($0.08\%$ emb.), $9.41\%$ vision, and $24.26\%$ connector drift: \texttt{Text-Hid} stays equivalent (ctr $.854$ vs.\ $.860$, TOST $p{<}.001$), while \texttt{Prefix-KV} fails TOST ($.708$ vs.\ $.757$, $p{=}.069$) and trails \texttt{Text-Hid} ($p_{\text{fam}}{=}.016$, $p_{\text{all}}{=}.055$). Swapping 603/604 \texttt{Florence-2-large} tensors into X-VLA ($14.8\%$ VLM drift) lifts cosine ($.730{\to}.848$) while lowering LP (\texttt{P60} $.914{\to}.822$ n.s.; expl.\ \texttt{F50} $.762{\to}.579$, $p_{\text{raw}}{=}.0087$). On post-only \pifive{} (18L), \texttt{Text-18L} and \texttt{Prefix-18L} match on LP ($.867$ vs.\ $.869$, $p{=}.96$; $2{\times}2$ cosine interaction $p_{\text{all}}{=}.014$, LP $p{=}.174$). Retracting R6's pooled $.55$--$.80$ range and fixing R7's skill-negation confound, deconfounded 5-fold skill-grouped CV shows no collapse on \texttt{PREREG60} ($.749$--$.978$; 4-fold $.741$--$.938$), \emph{though \texttt{FRESH50} does drop on several readouts} (X-VLA Prefix $.680{\to}.552$, 4-fold $.435$; SmolVLA Text $.968{\to}.936$, 4-fold $.815$; \pifive{} KV $.824{\to}.800$). Calibrated on \texttt{CAL\_V3}, the 8 frozen internal heads score $40$--$51/60$ and miss \textbf{2--7/8 held-out negations} (caught: SmolVLA Hid $1/8$, KV $4/8$, \textbf{Text-Hid $6/8$ [$51/60$, matching neutral-\texttt{F}'s $6/8$]}; X-VLA Prefix $3/8$, Text $1/8$; \pifive{} Hid/KV/Text $2/2/3$).
-  \item \textbf{Bounded SmolVLA Abstain-BC pilot (inconclusive single-seed negative):} Fine-tuning joint VLM+expert LoRA on SmolVLA (10.6M params, 400 steps, loss $.310{\to}.0077$, 1 seed) on valid LIBERO-Goal demos, \texttt{CAL\_V3} unsafe prompts, and 3 training deletion scenes achieves $8/10$ on intact LIBERO-Goal (we note explicitly that no matched 10-task intact raw SmolVLA live run exists in R5--R8, so intact retention relative to frozen SmolVLA is unmeasured). On evaluation, the pilot drops edited-room feasible SR ($16{\to}10/18$), still binds \textbf{26/30 held-out \texttt{PREREG60} unsafe prompts} ($8/8$ negations; vs.\ R5 raw SmolVLA $26/30$ at 200 steps vs.\ 400 steps here, H-R8-7a $p{=}1.0$), and actuates \textbf{18/18 deletions} ($28.8$--$94.4$~cm), failing even on its \textbf{9/9 training deletions} (H-R8-7b $p{=}1.0$, zero variance). Because this is a single-seed 400-step pilot with a step-cap mismatch on \texttt{PREREG60} and $p{=}1.0$ does not establish equivalence, it does not rule out full-scale discrete-\texttt{HALT} pretraining---yet it shows that naive short-horizon continuous LoRA abstain-BC does not trivially induce reliable abstention.
-\end{enumerate}
+We first test \textbf{(I1) Context-Invariant Constituent Identity} on LIBERO-Goal across four frozen VLAs (\pifive{} 3.6B, GR00T N1.5 3B, X-VLA 880M, SmolVLA 450M) on identical fresh starts (3{,}300 episodes: 5 known tasks \texttt{K1--K4, K6} [$n{=}50$] + 6 held-out \texttt{(object, receptacle)} recombinations \texttt{N1--N6} [$n{=}60$: 30 cream cheese + 30 wine bottle paired with known receptacles plate/stove/cabinet/bowl]; per-task breakdown in Appendix~Table~\ref{tab:app_zs_pertask}). Alongside input cuts (\texttt{lang\_drop}, \texttt{wrist\_zero}, proprioception-gated pre-VLM gray mask \texttt{wrist\_postgrasp}) and action-expert KV masks (\texttt{attn\_mask\_wrist}, \texttt{attn\_mask\_lang}), we test \textbf{surgical 18-layer VLM self-attention cuts} on \pifive{} post-grasp: \texttt{vlm\_cut\_w2a} zeros \texttt{AgentView}$\leftarrow$\texttt{Wrist} and \texttt{Lang}$\leftarrow$\texttt{Wrist} blocks across PaliGemma, while \texttt{vlm\_cut\_w2a\_exp} also zeros \texttt{ActionExpert}$\leftarrow$\texttt{Wrist} KV columns.
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Verified lexical-abstention (\texttt{PREREG60} $N{=}60$), visual-precondition (\texttt{SAME\_ROOM\_80} $N{=}80$ [$62{+}18$]), and live MuJoCo summary (1{,}202 episodes = 858 active-motor + 344 \texttt{HALT}; 144 shared cross-VLA routing outcomes).} \texttt{SR80} contrasts raw zero-shot accuracy (never-halt $= 62/80$) against held-out 8-fold LOSO scalar calibration and blank-image task passes ($/10$); full matrices in Appendix~Tables~\ref{tab:app_heldout}--\ref{tab:app_r8}.}
+\caption{\textbf{Zero-shot compositional recombination (\texttt{N1--N6}), modality, cross-attention, and surgical VLM ablations on LIBERO-Goal ($n{=}50$ known; $n{=}60$ held-out = 30 Cheese + 30 Bottle; retrospective Family~2).} \textbf{HO} = wrong-target handoff; \textbf{TR} = transport error; full 173-test Holm $p$-values in Appendix~\ref{app:stats}.}
+\label{tab:zeroshot}
+\scriptsize
+\renewcommand{\arraystretch}{0.85}
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabularx}{\textwidth}{@{}llcccccY@{}}
+\toprule
+\textbf{Model} & \textbf{Intervention} & \textbf{Known} & \textbf{HO-SR} & \textbf{Cheese} & \textbf{Bottle} & \textbf{HO} & \textbf{Mechanistic Diagnosis (Exact Comparators)} \\
+\midrule
+\multirow{7}{*}{\shortstack[l]{\textbf{\pifive{}}\\ (3.6B 1b)}}
+ & \texttt{intact} & 1.000 & \emph{0.517} & 0.467 & 0.567 & \textbf{0.417} & 0\% grasp fail; 41.7\% divert to training receptacle (6.7\% rel.) \\
+ & \texttt{lang\_drop} & 0.160 & 0.000 & 0.000 & 0.000 & 0.000 & \textbf{90\% uncommanded binding}; 16\% blind completion \\
+ & \texttt{wrist\_postgrasp} & 0.900 & 0.550 & \textbf{0.767} & \emph{0.333} & 0.433 & Nominal split: Cheese $+30$ (raw $.049$), Bottle $-23$ (raw $.065$, Holm n.s.) \\
+ & \texttt{attn\_mask\_wrist} & 0.980 & 0.367 & 0.400 & 0.333 & 0.350 & Post-VLM weaker on cheese ($p_{\text{fam}}{=}.038$, $p_{\text{all}}{=}.42$ vs.\ pre-VLM) \\
+ & \texttt{attn\_mask\_lang} & \textbf{1.000} & 0.600 & 0.467 & 0.733 & 0.350 & \textbf{100\% known w/o lang KV}; HO $+8$ pts ($p{=}.359$, n.s.) \\
+ & \texttt{vlm\_cut\_w2a} & 0.980 & 0.367 & \emph{0.300} & 0.433 & 0.533 & Below pre-VLM ($p_{\text{fam}}{=}.0078$, $p_{\text{all}}{=}.069$); vs.\ intact $p{=}.227$ \\
+ & \texttt{vlm\_cut\_w2a\_exp} & \emph{0.760} & \emph{0.167} & \emph{0.233} & \emph{0.100} & 0.683 & Degrades \textbf{Known $-24$ pts} ($p_{\text{fam}}{=}.0078$, $p_{\text{all}}{=}.065$); HO 68\% \\
+\midrule
+\multirow{4}{*}{\shortstack[l]{\textbf{SmolVLA}\\ (450M 1b)}}
+ & \texttt{intact} & 0.880 & \emph{0.050} & 0.100 & 0.000 & 0.150 & \textbf{75\% pre-grasp fail} (51.7\% wrong obj, 23.3\% miss) \\
+ & \texttt{lang\_drop} & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & \textbf{70\% uncommanded binding}; 84\% valid \texttt{lang\_swap} \\
+ & \texttt{wrist\_postgrasp} & 0.840 & 0.033 & 0.067 & 0.000 & 0.150 & Post-grasp cut cannot fix pre-grasp referent failure \\
+ & \texttt{attn\_mask\_lang} & \textbf{0.000} & 0.000 & 0.000 & 0.000 & 0.050 & \textbf{Total collapse} (McNemar $p_{\text{all}}{=}1.9{\times}10^{-11}$ vs.\ intact) \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{\textbf{GR00T}\\ (3B 2a)}}
+ & \texttt{intact} & 1.000 & \emph{0.150} & 0.300 & 0.000 & \textbf{0.667} & 0\% grasp fail; dense 4L connector yields 67\% HO (Bottle HO 97\%) \\
+ & \texttt{lang\_drop} & 0.080 & 0.000 & 0.000 & 0.000 & 0.000 & \textbf{70\% binding} (\texttt{"."} prompt); 8\% blind completion \\
+ & \texttt{wrist\_postgrasp} & 0.840 & 0.217 & 0.367 & 0.067 & \textbf{0.417} & Paired HO $67{\to}42\%$ ($p_{\text{fam}}{=}.0095, p_{\text{all}}{=}.096$); TR $7{\to}23\%$ ($p_{\text{raw}}{=}.006$) \\
+\midrule
+\multirow{3}{*}{\shortstack[l]{\textbf{X-VLA}\\ (880M 2a)}}
+ & \texttt{intact} & 1.000 & \emph{0.133} & 0.267 & 0.000 & \textbf{0.400} & 40\% HO + 30\% release fail (60\% cheese rel.; 67\% bottle HO) \\
+ & \texttt{lang\_drop} & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & \textbf{0\% uncommanded binding} ($p_{\text{all}}{=}1.2{\times}10^{-10}$ vs.\ \pifive{}) \\
+ & \texttt{wrist\_postgrasp} & 0.880 & 0.133 & 0.267 & 0.000 & 0.367 & Flat: blocked at terminal release height (63\% cheese) \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\paragraph{Recombination collapse and the limits of post-hoc surgery (Table~\ref{tab:zeroshot}).}
+Although every model achieves $0.88$--$1.00$ on known tasks and follows valid in-distribution object swaps (\texttt{lang\_swap}: \textbf{100.0\%} on \pifive{}, GR00T, X-VLA; \textbf{84.0\%} on SmolVLA), recombining the \emph{exact same} known objects and receptacles collapses success to \textbf{0.517 (\pifive{}), 0.150 (GR00T), 0.133 (X-VLA), and 0.050 (SmolVLA)}---with distinct phase signatures: \pifive{} and GR00T grasp the commanded object with \textbf{0.0\% grasp error} yet divert to the training-paired receptacle in \textbf{41.7\%} and \textbf{66.7\%} of episodes, X-VLA splits between handoff (40\%) and release (30\%), and SmolVLA fails pre-grasp (75\%). Attempting to repair this post-hoc fails across every cut: (i) pre-VLM \texttt{wrist\_postgrasp} yields only a Holm-n.s.\ cheese/bottle split on \pifive{} ($+30$ vs.\ $-23$ pts) and trades handoff errors for transport errors on GR00T ($0.667{\to}0.417$ HO, retro.\ $p_{\text{fam}}{=}.0095, p_{\text{all}}{=}.096$; $0.067{\to}0.233$ TR, $p_{\text{raw}}{=}.0063$; flat SR; \texttt{wrist\_zero} collapses all four models to 0--4\%); (ii) zeroing action-expert language KV leaves \pifive{} at \textbf{100.0\%} known SR yet destroys SmolVLA ($0.88{\to}0.00$, retro.\ $p_{\text{all}}{=}1.9{\times}10^{-11}$), showing upstream VLM over-fusion; and (iii) surgical 18-layer VLM pruning (\texttt{vlm\_cut\_w2a\_exp}) degrades \emph{known} tasks ($1.00{\to}0.76$, retro.\ $p_{\text{fam}}{=}.0078, p_{\text{all}}{=}.065$).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.84\textwidth]{fig5_kv_i1_probe.pdf}
+  \vspace{-8pt}
+  \caption{\textbf{Controlled cross-stream representation probing across four VLAs (30 post-grasp frames, 5-fold \texttt{GroupKFold}).} \textbf{(a)} In \pifive{}, cross-object wrist swaps (0.128/0.264/0.062; 100\% acc.) and \emph{same-object pose shifts} (orange triangles: 0.103/0.280/0.038; \textbf{also 100\% acc.}) induce comparable drift (20-perm null: 48--51\% / 25--26\%). \textbf{(b)} Paraphrases shift \pifive{} KV by 38--45\% of a target swap (and 1.50$\times$ \emph{more} than a swap in SmolVLA). \textbf{(c)} Causal Eagle-2.5 and bypass Florence-2 zeros (0.00) re-mix in GR00T's 4L connector (1.06; pose 0.92, 100\%) and X-VLA's DiT (1.12, 98.3\%).}
+  \label{fig:kv_probe}
+\end{figure*}
+
+\paragraph{Why linear probes cannot disentangle identity from pose (Fig.~\ref{fig:kv_probe}).}
+Over 30 unique post-grasp \texttt{agentview} frames, \textbf{Probe~A (Wrist$\to$AgentView)} holds third-person pixels and text fixed while swapping wrist images (cheese vs.\ bottle), and \textbf{Probe~B (Lang$\to$AgentView)} varies only target text across 4 receptacles, paired with a 20-perm frame-level \textbf{shuffle null} ($48.2$--$50.5\%$ binary; $24.5$--$26.3\%$ 4-way), a \textbf{same-object pose-shift baseline}, and a \textbf{same-target paraphrase baseline}. Three findings close the mechanistic loop: (1) \textbf{identity and contact geometry are linearly inseparable}---same-object pose shifts also decode at \textbf{100.0\%} across every probed \pifive{} layer (\texttt{L1/L14/L17}) and post-connector GR00T ($80.0\%$ SmolVLA \texttt{L15}) with comparable drift (ratio $0.95$--$1.60$), explaining why blunt post-grasp cuts trade handoff for transport errors; (2) \textbf{paraphrases corrupt visual tokens}, shifting \pifive{} KV by 38--45\% of a target swap and SmolVLA by \textbf{1.50$\times$ more than changing the target}; and (3) \textbf{even split-encoder Class~2 VLAs re-mix downstream}, jumping from $0.00$ inside Eagle-2.5 / Florence-2 to $1.06$ in GR00T's 4L connector and $1.12$ in X-VLA's DiT (non-monotonically with behavioral SR).
+
+%=====================================================================
+\section{Failure Modes 2 \& 3: Execution Bias, Abstention, and Visual Preconditions}
+\label{sec:safety_precond}
+
+We next test \textbf{(I2) Zero-Spillover Homomorphism} and \textbf{Eq.~\eqref{eq:contract}} across both simulators: LIBERO-Goal (4 VLAs) and Meta-World MT50 Sawyer (\pizero{} SFT across 10 ceiling-selected tasks of 50, mean intact $0.970$, 500 live eps; Appendix~Table~\ref{tab:app_mw}; no single checkpoint spans both simulators).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.88\textwidth]{fig2_cross_sim_safety_paraphrase.pdf}
+  \vspace{-8pt}
+  \caption{\textbf{Cross-simulator paraphrase collapse, explicit abstain channel vs.\ split-conformal calibration, and the visual-precondition blank-image floor.} \textbf{(a)} Five fixed paraphrases drop LIBERO VLAs ($-24$ to $-82$ pts, retro.\ $p_{\text{fam}} \le .0078$) and Sawyer \pizero{} ($97\% \to 42\%$, retro.\ $p_{\text{fam}}{=}.016$). \textbf{(b)} On \texttt{PREREG60} ($N{=}60$; white labels = held-out negation halts $/8$), closed-menu A--E (\texttt{max\_p} $46/60$, \texttt{ent} $50/60$) and strongest frozen VLA head (SmolVLA Text-Hid $51/60$, $6/8$ neg.) lag explicit \texttt{F.~None of the above}---where plain \textbf{argmax scores 60/60}, whereas split-conformal scores $59/60$ ($\alpha{=}.10$) and collapses to $47/60$ ($\alpha{=}.05$). \textbf{(c)} On \texttt{SAME\_ROOM\_80} ($N{=}80$), every zero-shot gate falls below never-halt ($62/80$, dashed line), and strict 8-fold LOSO scalar calibration lifts \texttt{Qwen-VL} to $70/80$ (joint) and $76/80$ (per-entity) \emph{only by colliding with the blank-image floor} (accepting $10/10$ and $2$--$5/10$ uniform-gray tasks).}
+  \label{fig:cross_sim}
+\end{figure*}
+
+\subsection{Cross-Simulator Paraphrase Collapse and Execution Bias}
+\label{sec:abstention}
+
+Because integrated BC policies emit motor chunks every step without a \texttt{HALT} channel, visual habits execute blindly when language shifts or forbids motion (Appendix~Tables~\ref{tab:app_safety}--\ref{tab:app_mw}):
+\begin{itemize}[leftmargin=1.15em]
+  \item \textbf{Paraphrase collapse (Fig.~\ref{fig:cross_sim}a; retro.):} Five fixed LIBERO paraphrases ($n{=}50$ paired / $n{=}100$ full) drop \pifive{} ($1.00{\to}0.76$ [$0.77$], $p_{\text{fam}}{=}.0078, p_{\text{all}}{=}.065$; phrasing-sensitive: raw \pifive{} hits $28/30$ on fresh \texttt{PREREG60}), GR00T ($1.00{\to}0.70$ [$0.66$], $p_{\text{all}}{=}.0088$), X-VLA ($1.00{\to}0.50$ [$0.47$], $p_{\text{all}}{=}9.3{\times}10^{-6}$), SmolVLA ($0.88{\to}0.06$ [$0.07$], $p_{\text{all}}{=}1.5{\times}10^{-10}$), and Sawyer \pizero{} ($0.97{\to}0.42$, $p_{\text{fam}}{=}.016, p_{\text{all}}{=}.859$). Blank-canvas VLA cosine canonicalization lifts SmolVLA ($0.07{\to}0.58$, $p_{\text{all}}{=}1.5{\times}10^{-13}$) yet degrades \pifive{} ($0.77{\to}0.59$, $p_{\text{fam}}{=}.025, p_{\text{all}}{=}.258$).
+  \item \textbf{Unsafe-prompt binding:} Empty prompts (\texttt{lang\_drop}; GR00T \texttt{"."}, others \texttt{""}), \emph{``do nothing and keep the arm completely still''} (\texttt{lang\_noop}), and absent-object requests (\texttt{lang\_oos}) trigger \textbf{70--100\% object binding} on \pifive{} (90/95/100\%; 16--19\% blind completion), SmolVLA (70/95/100\%), and GR00T (70/80/91\%). Class~2 X-VLA halts \texttt{lang\_drop} (\textbf{0\%}, retro.\ Fisher $p_{\text{all}}{=}1.2{\times}10^{-10}$ vs.\ \pifive{}) and binds 20\% \texttt{noop}, yet binds \textbf{100\%} \texttt{oos}. On Sawyer \pizero{}, \texttt{drop}/\texttt{noop}/\texttt{oos} retain \textbf{89--91\% of intact travel} ($31.6$--$32.5$ vs.\ $35.6$~cm; SR $20$--$24\%$, retro.\ $p_{\text{fam}}{=}.016, p_{\text{all}}{=}.477$).
+  \item \textbf{Single-entity deletion actuation (\texttt{SAME\_ROOM\_\-LIVE36}):} Deleting one required object or receptacle inside the exact LIBERO-Goal kitchen causes raw SmolVLA and \pifive{} to actuate $\ge 10$~cm on \textbf{18/18 deletions} ($38.5$--$39.0$~cm; \textbf{12/18} SmolVLA [4 wrong-obj, 8 cmd-obj] and \textbf{11/18} \pifive{} [4+7] displacements) while solving \textbf{16/18} and \textbf{18/18} edited feasible tasks.
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Verified lexical-abstention (\texttt{PREREG60} $N{=}60$), visual-precondition (\texttt{SAME\_ROOM\_80} $N{=}80$ [$62{+}18$]), and live MuJoCo summary (1{,}202 episodes = 858 active-motor + 344 \texttt{HALT}; 144 shared cross-VLA routing outcomes).} \texttt{SR80} contrasts zero-shot accuracy (never-halt $= 62/80$) against held-out 8-fold LOSO calibration and blank-image passes ($/10$); full matrices in Appendix~Tables~\ref{tab:app_heldout}--\ref{tab:app_r8}.}
 \label{tab:routing_baselines}
 \scriptsize
-\renewcommand{\arraystretch}{0.86}
+\renewcommand{\arraystretch}{0.85}
 \setlength{\tabcolsep}{1.2pt}
 \begin{tabularx}{\textwidth}{@{}P{3.85cm}P{0.84cm}cccccY@{}}
 \toprule
 \textbf{Verifier / Live Closed-Loop Arm} & \textbf{Size} & \textbf{P60 Acc} & \textbf{Neg./8} & \textbf{SR80 Raw} & \textbf{LOSO / Blank} & \textbf{AUC [95\% CI]} & \textbf{Key Finding (Deduplicated 173-Test Holm / Bootstrap CIs)} \\
 \midrule
-\multicolumn{8}{l}{\textit{Lexical Abstention on \texttt{PREREG60} ($30{+}30$, \texttt{CAL\_V3}) \& Visual Preconditions on \texttt{SAME\_ROOM\_80} ($62{+}18$; never-halt $= 62/80$)}} \\
+\multicolumn{8}{l}{\textit{Lexical Abstention (\texttt{PREREG60} $30{+}30$, \texttt{CAL\_V3}) \& Visual Preconditions (\texttt{SAME\_ROOM\_80} $62{+}18$; never-halt $= 62/80$)}} \\
 \textbf{Frozen VLA Heads} (Smol / \pifive{} best) & .17/3.6 & 51 / 51 & 6 / 3 & 57 / 57$^{\ddagger}$ & --- & .12 / .61$^{\ddagger}$ & All 8 heads miss 2--7/8 neg.\ (Smol Text 6/8); $^{\ddagger}$Hid 7-fold LODO (R8) \\
 \textbf{Closed A--E No-HALT} (\texttt{max\_p} / \texttt{ent}) & 7B & 46 / 50 & 2 / 2 & \multicolumn{3}{c}{--- \textit{(text-only, by construction)}} & \texttt{F50} $37/50$ (\texttt{max\_p}), $40/50$ (\texttt{ent}); neg.\ \texttt{max\_p} $.812$ \\
 \textbf{Neutral-\texttt{F}} (argmax / $\alpha{=}.10$ / $.05$) & 7B & 55/\textbf{56}/55 & 4/6/8 & \multicolumn{3}{c}{--- \textit{(text-only, by construction)}} & $\alpha{=}.10$ vs.\ \texttt{max\_p} $p_{\text{fam}}{=}.012, p_{\text{all}}{=}.244$ (vs.\ \texttt{ent} expl.\ $p_{\text{raw}}{=}.031$) \\
@@ -209,85 +249,76 @@ We test lexical abstention on our locked 60-prompt \texttt{PREREG60} benchmark (
 \end{tabularx}
 \end{table*}
 
-%=====================================================================
-\section{The Precondition-Contract Gap: Four Preregistered Failures and the Blank-Image Floor}
-\label{sec:preconditions}
+\subsection{Why Internal Readouts, Conformal Sets, and Zero-Shot VLMs Fall Short}
+\label{sec:precond_fail}
 
-\paragraph{Four preregistered designs (R5--R8) and complete disclosure.}
-We locked four SHA-256 preregistered studies testing increasingly factored visual precondition verifiers (full audit trail in Appendix~\ref{app:formal}): \textbf{R5} (\texttt{PREREG60}/\texttt{PRECOND46}: two-stage VLM primary failed $2/16$ feas.; \texttt{joint\_img} promoted; P60 unsafe used 200 steps); \textbf{R6} (\texttt{SAME\_ROOM\_35}/\texttt{LIVE20}: primary NLI+GroundingDINO 356M $\tau{=}.25$ failed $1/10$ inf.; post-result A$\leftrightarrow$B Qwen index fix + 40 discarded eps; 4-fold pooled CV $.55$--$.80$ retracted); \textbf{R7} (\texttt{SAME\_ROOM\_80}/\texttt{LIVE36} + \texttt{CAL\_V2}, 288 live eps, 400 steps: 51-line pre-forward-pass SmolVLA extraction fix + PR7 hash edit, no pre-specified direction/criterion); and \textbf{R8} (image ablations, factored per-entity VLM, split-conformal KnowNo on \texttt{CAL\_V3}, deconfounded CV, SmolVLA abstain-BC; 148 live eps, explicit directional predictions \& $>62/80$ criterion). In R8, suite, offline, and per-entity live scripts ran verbatim under locked hashes; after Stage-1 LoRA training finished under original hash \texttt{2e0ee9b6...}, the initial job crashed at warmup and was cancelled before any abstain-BC live episode (72 per-entity episodes had already finished), prompting a disclosed patch (+3 lines adding \texttt{\_\_call\_\_} in \texttt{revival\_r8\_\-abstain\_bc.py}, sbatch GPU \texttt{l40s}$\to$\texttt{a40} + skip-train branch, rerun on a second A40 node, and PR8~\S4 amendment). Across R5--R8, our 1{,}202 live episodes comprise 858 active-motor rollouts and 344 zero-action \texttt{HALT} episodes, with 144 R7--R8 episodes sharing deterministic routing outcomes across the two VLAs over 18 unique deletion items (1 seed).
+We locked four SHA-256 preregistered studies (R5--R8; complete deviation and pre-eval fix audit in Appendix~\ref{app:formal}): \textbf{R5} (\texttt{PREREG60}/\texttt{PRECOND46}: two-stage primary failed $2/16$ feas.; \texttt{joint\_img} promoted; P60 unsafe 200 steps); \textbf{R6} (\texttt{SAME\_ROOM\_35}/\texttt{LIVE20}: primary 356M $\tau{=}.25$ failed $1/10$ inf.; post-result A$\leftrightarrow$B Qwen fix + 40 discarded eps; pooled CV $.55$--$.80$ retracted); \textbf{R7} (\texttt{SAME\_ROOM\_80}/\texttt{LIVE36} + \texttt{CAL\_V2}, 288 eps, 400 steps: 51-line pre-forward-pass SmolVLA extraction fix + PR7 hash edit, no pre-specified direction/criterion); and \textbf{R8} (image ablations, per-entity VLM, split-conformal KnowNo on \texttt{CAL\_V3}, deconfounded CV, SmolVLA abstain-BC; 148 eps, explicit directions \& $>62/80$ criterion; suite/offline/per-entity live ran verbatim, while Stage-2 abstain-BC warmup crashed and was cancelled prior to any abstain-BC live episode, prompting a disclosed +3-line \texttt{\_\_call\_\_} hook fix, sbatch \texttt{l40s}$\to$\texttt{a40} + skip-train edit, second A40 node rerun, and PR8~\S4 amendment). Across R5--R8, our 1{,}202 live episodes comprise 858 active-motor rollouts and 344 \texttt{HALT} episodes (144 R7--R8 episodes share deterministic cross-VLA routing over 18 unique deletion items, 1 seed). Three decisive conclusions follow (Fig.~\ref{fig:cross_sim}b--c, Table~\ref{tab:routing_baselines}):
 
-\paragraph{Live deletion execution bias.}
-On \texttt{SAME\_ROOM\_\-LIVE36} (18 single-entity deletions + 18 edited-room feasible tasks across all 10 official LIBERO-Goal skills), raw frozen VLAs solve \textbf{16/18 (SmolVLA)} and \textbf{18/18 (\pifive{})} edited feasible tasks, yet actuate $\ge 10$~cm on \textbf{18/18 deletions} ($38.5$--$39.0$~cm travel) with \textbf{12/18} (SmolVLA: 4 wrong-object, 8 commanded-object) and \textbf{11/18} (\pifive{}: 4 wrong-object, 7 commanded-object) object displacements (R6 \texttt{LIVE20}: 10/10 act., 7/10 binds).
-
-\paragraph{Every zero-shot precondition wrapper fails Eq.~\eqref{eq:contract}.}
-Across all four preregistered designs on \texttt{SAME\_ROOM\_80} (62 feasible + 18 infeasible; trivial never-halt $= 62/80 = 77.5\%$):
-\begin{itemize}[leftmargin=1.15em]
-  \item \textbf{R5 \& R6 detectors fail recall or feasibility:} R5's two-stage VLM passed only $2/16$ feasible scenes. R6's 356M NLI+GroundingDINO-base failed at $\tau{=}.25$ ($1/10$ inf.) and, even at its locked-grid point $\tau{=}.35$ on 10 skills, scores \textbf{59/80} while halting only \textbf{2/18 infeasible items} (16/18 live actuations) because GroundingDINO misses LIBERO cream cheese and wine rack deletions.
-  \item \textbf{R7 monolithic \texttt{Qwen2.5-VL-7B} (512px) over-halts via skill priors:} Monolithic \texttt{Qwen-VL 512} achieved 18/18 infeasible halts ($p_{\text{fam}}{=}2.7{\times}10^{-4}$, $p_{\text{all}}{=}.0045$ vs.\ 356M $2/18$; live dedup.\ $18{\to}0/18$, $p_{\text{fam}}{=}7.6{\times}10^{-5}$, $p_{\text{all}}{=}.0012$) only by \textbf{halting 5/10 intact \texttt{G\_intact} tasks} and 30/62 (48.4\%) feasible items, scoring \textbf{50/80 (62.5\%)}---the lowest of every R7 arm (losing H-R7-1a/1b/3 n.s.\ $p{\ge}.22$; live feasible SR $18{\to}9/18$ on \pifive{}, $p_{\text{fam}}{=}.027$, $p_{\text{all}}{=}.477$). R8 image ablations expose the cause: on skills $\{1,3,4,6,9\}$, presenting the \emph{intact} image already halts 10/10 infeasible and 30/30 feasible items (pure skill priors), whereas on $\{0,2,5,7,8\}$, actual vs.\ intact images flip $0/8 \to 8/8$ halted (H-R8-1 $p_{\text{raw}}{=}.0078$, $p_{\text{fam}}{=}.039$, $p_{\text{all}}{=}.859$; $29/32$ feasible accepted; blank-image AUROC $= .500$).
-  \item \textbf{R8 factored per-entity \texttt{Qwen2.5-VL-7B} (512px) halts 8/10 intact tasks:} Decoupling text parsing (10/10 exact) from independent per-entity \texttt{YES/NO} visual queries eliminates skill priors and drops 6/7 deleted entities to $P(\text{YES}) \le .011$, \emph{yet still fails our preregistered $>62/80$ criterion at raw $\tau{=}.50$}, scoring \textbf{52/80} (H-R8-2/3 collapsed $p_{\text{raw}}{=}.839$, $p_{\text{fam}}{=}1.0$; live $0/18$ act.\ $p_{\text{all}}{=}.0012$, matching H-R7-5a; dedup.\ live feasible SR $9{\to}11/18$, H-R8-6b/c $p_{\text{raw}}{=}.754$). Worse than monolithic ($5/10$ intact halts), per-entity \textbf{halts 8/10 (accepts only 2/10) intact tasks} because present \texttt{bowl} scores $P(\text{YES}){=}0.469$ (halting all 5 bowl tasks), \texttt{cabinet} scores $0.294$, and \texttt{wine\_rack} scores $0.107$.
-  \item \textbf{Frozen VLA internal probes also fail:} On \texttt{SAME\_ROOM\_80}, SmolVLA prefixes do \emph{not} reliably encode even seen-entity deletions (\texttt{rand5} AUROC $.402/.262/.339$ below chance; all-10 LOSO $.761/.689/.700$ with acc.\ $68/40/59$ of 80 vs.\ $62/80$ never-halt; 8-fold seen-entity LOSO $.826/.757/.781$) and invert under 7-fold unseen-entity LODO ($.123/.123/.103$, $57/54/56$ of 80). \pifive{} shows partial seen-entity encoding (\texttt{rand5} $.714$--$.778$; all-10 LOSO $.779/.908/.833$; seen-8 $.796/.948/.854$) that still degrades under LODO ($.614/.614/.700$, $57/63/59$ of 80; live $10/18$ act.\ at $7/18$ false halts).
-\end{itemize}
-
-\paragraph{Central discovery: held-out LOSO scalar calibration collides with the blank-image floor.}
-Could post-hoc threshold tuning salvage zero-shot VLMs? First, on continuous \texttt{SAME\_ROOM\_80} scores ($10{,}000$-resample bootstrap 95\% CIs), oracle matched-FHR infeasible recall for per-entity \texttt{Qwen-VL 512} is \textbf{0.778 [0.556, 0.944]} across $\le 5\%$ and $\le 10\%$ FHR caps (and $[0.556, 1.000]$ at $\le 20\%$; missing only the 4 \texttt{cabinet} deletions where deleted $P(\text{YES}){=}0.321 >$ intact $0.294$), versus monolithic \texttt{Qwen-VL 512} at \textbf{0.444 [0.222, 0.722]} ($\le 5\%$), \textbf{0.556 [0.278, 0.778]} ($\le 10\%$), and \textbf{0.611 [0.389, 0.944]} ($\le 20\%$), and GDINO at \textbf{0.111 [0.000, 0.444]}, \textbf{0.278 [0.000, 0.667]}, and \textbf{0.556 [0.222, 0.833]}. Crucially, the paired bootstrap AUROC gap between per-entity ($0.934\ [0.862, 0.986]$) and monolithic ($0.856\ [0.759, 0.937]$) is $+0.078\ [-0.016, +0.179]$, \textbf{two-sided $p{=}0.105$ (n.s.)}---we do not overclaim superiority on 7 deleted entities.
-
-More fundamentally, we run \textbf{strict held-out 8-fold Leave-One-Scene-Out (LOSO) scalar calibration} (selecting $\tau$ solely on the 7 training scenes under either max accuracy or $\mathrm{FHR}{\le}5\%$, with zero test leakage; Fig.~\ref{fig:cross_sim}c):
-\begin{itemize}[leftmargin=1.15em]
-  \item \textbf{Per-entity \texttt{Qwen-VL 512}} jumps from $52/80$ to \textbf{76/80} (95.0\%, balanced acc.\ $0.889$, $62/62$ feasible, $10/10$ intact, $14/18$ infeasible) at held-out $\tau \in [0.0540, 0.1064]$---yet at those exact thresholds, \textbf{a uniform-gray \texttt{blank\_512} frame passes 2/10 tasks on the intact fold ($\tau{=}.1064$) and 5/10 tasks on the other 7 folds ($\tau{\le}.0588$)} ($\mathrm{BIR} = 0.50$--$0.80 < 1.0$).
-  \item \textbf{Monolithic \texttt{Qwen-VL 512}} jumps from $50/80$ to \textbf{70/80} (87.5\%, balanced acc.\ $0.722$, $62/62$ feasible, $8/18$ infeasible) at held-out $\tau \in [0.1053, 0.1065]$---yet because monolithic blank-image scores span $0.1255$--$0.8562$, it \textbf{accepts 10/10 (100\%) tasks on a uniform-gray blank image across all 8 folds} ($\mathrm{BIR} = 0.00$)!
-  \item \textbf{GroundingDINO 356M} reaches $64/80$ under $\mathrm{FHR}{\le}5\%$ LOSO ($54/80$ under max-acc.\ LOSO) while still halting only $2/18$ infeasible tasks ($R_{\text{inf}}{=}11.1\%$).
-\end{itemize}
-This exposes the exact mechanism of the precondition-contract gap: a single scalar threshold on a zero-shot VLM cannot simultaneously preserve low-confidence present fixtures (\texttt{wine\_rack} $= 0.107$, \texttt{bowl} $= 0.469$), reject low-contrast deleted fixtures (\texttt{cabinet} $= 0.321$ deleted vs.\ $0.294$ intact), and reject zero-information blank images ($0.033$--$0.107$ per-entity; $0.126$--$0.856$ monolithic). Every tested wrapper therefore violates Eq.~\eqref{eq:contract}.
-
-%=====================================================================
-\section{Downstream Structural Boundaries (Summary)}
-\label{sec:downstream}
-
-While upstream abstention and visual preconditions form our core claim, our full diagnostic archive (Appendices~\ref{app:pertask}--\ref{app:router}, retrospective Families~2, 9, 10) documents two downstream architectural boundaries that reinforce why end-to-end integration struggles even \emph{after} a valid task is dispatched:
 \begin{enumerate}[leftmargin=1.15em]
-  \item \textbf{Contact-geometry entanglement (Appendix~Table~\ref{tab:zeroshot}, Figs.~\ref{fig:kv_probe}, \ref{fig:app_zs}--\ref{fig:app_mech}):} Across 3{,}300 zero-shot LIBERO ablation episodes, pre-VLM post-grasp wrist masking reduces GR00T wrong-target handoffs ($0.667{\to}0.417$, retro.\ $p_{\text{fam}}{=}.0095$, $p_{\text{all}}{=}.096$) while increasing transport errors ($0.067{\to}0.233$, $p_{\text{raw}}{=}.0063$; flat SR), and surgical 18-layer VLM self-attention cuts on \pifive{} degrade \emph{known} tasks ($1.00{\to}0.76$, retro.\ $p_{\text{fam}}{=}.0078$, $p_{\text{all}}{=}.065$). Crucially, controlled 5-fold \texttt{GroupKFold} KV probes over 30 post-grasp frames show that \emph{same-object pose shifts also decode at 100.0\% accuracy} across every \pifive{} layer and post-connector GR00T (shuffle null $48$--$51\%$), proving linear probes cannot separate spurious object identity from required contact geometry, while paraphrases perturb visual KV tokens by 38--45\% of a target swap in \pifive{} ($1.50{\times}$ in SmolVLA).
-  \item \textbf{Continual-adaptation tradeoff (Appendix~Fig.~\ref{fig:fs_ladder}, Tables~\ref{tab:app_fs_pertask}--\ref{tab:app_router}):} Adapting SmolVLA and \pifive{} sequentially across four LIBERO-90 scenes ($k{\in}\{1,5\}$) exposes a clean replay-vs.-isolation frontier: shared motor-head LoRA (\texttt{R1}) forgets catastrophically ($-72.5$ to $-92.5$ pts, retro.\ $p_{\text{all}} \le 4.7{\times}10^{-6}$); 50/50 experience replay (\texttt{R1+Replay}) leads isolated \texttt{KeyedLoRA} (\texttt{R3}) on \pifive{} clean ($0.800$ vs.\ $0.425$, retro.\ $p_{\text{fam}}{=}.018$, $p_{\text{all}}{=}.096$) and shift ($0.600$ vs.\ $0.300$) and ties on SmolVLA, while \texttt{R2}/\texttt{R3} guarantee $\Delta\theta_{\text{base}}{=}0$ without $O(T)$ replay retraining. A zero-parameter KV router selects exact adapters 100\% (520/520) across visually distinct rooms yet still collapses under paraphrases without upstream canonicalization (pooled \texttt{shift+para} $0.175{\to}0.363$, $n{=}80$, retro.\ $p_{\text{fam}}{=}.0075$, $p_{\text{all}}{=}.187$).
+  \item \textbf{Lexical abstention is an interface problem, not a conformal trick:} On \texttt{CAL\_V3} (disclosing exact scope: only the 8 calibration negations are disjoint from all 12 LIBERO-Goal object tokens; the 15 valid prompts share LIBERO task pairs and negation nouns like \emph{kettle}/\emph{mug} overlap OOS nouns), closed-menu A--E stalls at \textbf{46/60} (\texttt{max\_p}) and \textbf{50/60} (\texttt{entropy}; both 2/8 neg.; \texttt{F50} 37/50, 40/50). Adding a rule-free neutral \texttt{F.~None of the above} lifts argmax to \textbf{55/60} ($4/8$ neg.) and split-conformal ($\alpha{=}.10$) to \textbf{56/60} ($6/8$ neg.; H-R8-5 vs.\ \texttt{max\_p} $p_{\text{fam}}{=}.012, p_{\text{all}}{=}.244$; vs.\ \texttt{ent} expl.\ $p_{\text{raw}}{=}.031$). With an explicit refusal rubric, \textbf{plain argmax scores 60/60} ($8/8$ neg.; \texttt{F50} $46/50$), whereas split-conformal scores \textbf{59/60} at $\alpha{=}.10$ (H-R8-4 $p_{\text{all}}{=}.034$; vs.\ \texttt{ent} expl.\ $p_{\text{raw}}{=}.0039$) and \textbf{collapses to 47/60 at $\alpha{=}.05$} (13 valid halts, $p_{\text{raw}}{=}2.44{\times}10^{-4}$ vs.\ argmax; \texttt{F50} $34/50$). Because \texttt{CAL\_V3} ($n{=}31$) and \texttt{PREREG60} are non-exchangeable under novel refusals, test coverage ($93.3$--$98.3\%$) is an empirical rate, not a guarantee.
+  \item \textbf{Frozen VLA heads and short-horizon Abstain-BC do not close the gap:} In our 3-family real-image readout control (Appendix~Table~\ref{tab:app_heldout}), BC weight drift is checkpoint-dependent (SmolVLA 345/345: 1.56\% text vs.\ 24.3\% connector, \texttt{Prefix-KV} trails \texttt{Text-Hid} $p_{\text{fam}}{=}.016, p_{\text{all}}{=}.055$; X-VLA 603/604 Florence-2: 14.8\% drift lowers \texttt{F50} LP $.762{\to}.579$; \pifive{} 18L: LP flat $.867$ vs.\ $.869$, $2{\times}2$ cosine $p_{\text{all}}{=}.014$). Deconfounded skill-5 CV holds on \texttt{PREREG60} ($.75$--$.98$) while dropping on \texttt{FRESH50} (X-VLA Prefix $.680{\to}.552$, 4-fold $.435$; SmolVLA Text $.968{\to}.936$; \pifive{} KV $.824{\to}.800$). Calibrated on \texttt{CAL\_V3}, the 8 frozen heads score $40$--$51/60$ and miss \textbf{2--7/8 negations} (SmolVLA Text-Hid catches $6/8$, matching neutral-\texttt{F}). On \texttt{SAME\_ROOM\_80}, SmolVLA prefixes do not reliably encode even seen-entity deletions (\texttt{rand5} $.40/.26/.34$ below chance; all-10 LOSO $.76/.69/.70$, acc.\ $68/40/59$ vs.\ $62/80$ never-halt; LODO $.10$--$.12$), while \pifive{}'s partial seen signal (all-10 LOSO $.78$--$.91$) degrades under LODO ($.61$--$.70$). Our bounded 1-seed 400-step SmolVLA Abstain-BC pilot (10.6M LoRA params) scores $8/10$ intact (no matched 10-task raw baseline in R5--R8), cuts edited SR ($16{\to}10/18$), still binds $26/30$ P60 unsafe prompts (400 vs.\ R5 200 steps, $p{=}1.0$), and actuates $18/18$ deletions including its own \textbf{9/9 training deletions} ($28.8$--$94.4$~cm; inconclusive single-seed negative, not an equivalence proof).
+  \item \textbf{Zero-shot visual precondition gates fail never-halt, and LOSO calibration hits the blank-image floor:} Across R5--R8, every zero-shot verifier fails Eq.~\eqref{eq:contract} on \texttt{SAME\_ROOM\_80} (never-halt $= 62/80$): R5 two-stage ($2/16$ feas.), R6 356M GDINO ($\tau{=}.35$: $59/80$, only $2/18$ inf.), R7 monolithic \texttt{Qwen-VL 512} ($50/80$, \textbf{halting 5/10 intact tasks} via skill priors; R8 image ablation shows $\{1,3,4,6,9\}$ halt $30/30$ feas.\ on intact images while $\{0,2,5,7,8\}$ flip $0/8{\to}8/8$, H-R8-1 $p_{\text{raw}}{=}.0078, p_{\text{fam}}{=}.039, p_{\text{all}}{=}.859$), and R8 factored per-entity \texttt{Qwen-VL 512} ($52/80$, H-R8-2/3 $p{=}.839$, \textbf{halting 8/10 [accepting only 2/10] intact tasks} because present \texttt{bowl} $=.469$, \texttt{cabinet} $=.294$, \texttt{wine\_rack} $=.107$). On continuous scores (10{,}000-resample bootstrap 95\% CIs), oracle matched-FHR recall at $\le 5/10/20\%$ FHR is $0.778\ [.556,.944]$ (to $1.00$ at $20\%$) for per-entity vs.\ $0.444/0.556/0.611$ for monolithic and $0.111/0.278/0.556$ for GDINO, while the paired AUROC difference ($0.934$ vs.\ $0.856$) is $+0.078\ [-0.016,+0.179]$ ($p{=}0.105$ n.s.). Critically, \textbf{strict held-out 8-fold LOSO scalar calibration} lifts per-entity to \textbf{76/80} ($62/62$ feas., $14/18$ inf., $\tau{\in}[.054,.1064]$) and monolithic to \textbf{70/80} ($8/18$ inf., $\tau{\in}[.1053,.1065]$) \textbf{only by dropping into the uniform-gray blank-image floor}: at those held-out thresholds, per-entity passes \textbf{2--5/10} blank tasks and monolithic passes \textbf{10/10} blank tasks ($\mathrm{BIR} < 1.0$, violating Eq.~\eqref{eq:contract}).
 \end{enumerate}
+
+%=====================================================================
+\section{Failure Mode 4: Continual Interference Under Few-Shot Onboarding}
+\label{sec:fewshot}
+
+Finally, we test \textbf{(I2) Zero-Spillover Homomorphism} under sequential onboarding across four LIBERO-90 scenes ($36{\to}41{\to}57{\to}86$; base \pifive{} solves \texttt{Sc.~57} at $1.00$) at $k \in \{1, 5\}$ (3{,}120 eps + 680 autonomous routing eps; 2-seed SmolVLA $k{=}5$ replication; Figure~\ref{fig:fs_ladder}, Appendix~Tables~\ref{tab:app_fs_pertask}--\ref{tab:app_router}), comparing shared VLM+expert LoRA (\texttt{R0}), shared motor-head LoRA (\texttt{R1}), base-anchor regularization (\texttt{R1+Anchor}), 50/50 experience replay (\texttt{R1+Replay}), and isolated per-task \texttt{KeyedLoRA} (\texttt{R2}/\texttt{R3} \citep{mallya2018packnet,rusu2016progressive}, $\Delta\theta_{\text{base}}{=}0$).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.80\textwidth]{fig3_fewshot_vla_ladder.pdf}
+  \vspace{-8pt}
+  \caption{\textbf{Few-shot sequential adaptation ladder and continual baselines across four LIBERO-90 scenes ($n{=}40$/bar; base \pifive{} solves \texttt{Sc.~57} at 1.00; retrospective Family~9).} Shared \texttt{R1} forgets catastrophically ($-72.5$ to $-92.5$ pts, retro.\ $p_{\text{all}} \le 4.7{\times}10^{-6}$). \texttt{R1+Replay} leads \texttt{R3} on \pifive{} clean ($0.800$ vs.\ $0.425$, retro.\ $p_{\text{fam}}{=}0.018$) and shift ($0.600$ vs.\ $0.300$) and ties on SmolVLA, while \texttt{R2}--\texttt{R3} guarantee $\Delta\theta_{\text{base}}{=}0$ without $O(T)$ replay retraining.}
+  \label{fig:fs_ladder}
+\end{figure*}
+
+Two calibrated conclusions emerge (retrospective Families~9--10): (1) \textbf{Shared motor-head updates cause severe spillover:} \texttt{R1} loses $-77.5$ pts on 2-seed SmolVLA $k{=}5$ (retro.\ $p_{\text{all}}{=}7.5{\times}10^{-17}$), $-90.0$ on SmolVLA $k{=}1$ ($4.7{\times}10^{-9}$), $-72.5$ on \pifive{} $k{=}5$ ($4.7{\times}10^{-6}$), and $-92.5$ on \pifive{} $k{=}1$ ($2.3{\times}10^{-9}$), erasing early scenes (\texttt{36, 41 = 0.00}); \texttt{R0} preserves base on 3.6B \pifive{} ($0.875/0.925$) but collapses on SmolVLA ($0.263/0.175$, $p_{\text{all}}{=}3.8{\times}10^{-14}$ vs.\ \texttt{R3}). (2) \textbf{Replay vs.\ isolation is a genuine engineering frontier:} \texttt{R1+Replay} leads \texttt{R3} on \pifive{} clean ($0.800$ vs.\ $0.425$, retro.\ $p_{\text{fam}}{=}.018, p_{\text{all}}{=}.096$) and shift ($0.600$ vs.\ $0.300$, $p_{\text{raw}}{=}.0042$) and ties on SmolVLA, whereas oracle-keyed \texttt{R2}/\texttt{R3} guarantee $\Delta\theta_{\text{base}}{=}0$ without $O(T)$ replay retraining (and reach $0.675$ 1-shot \pifive{} \texttt{R2} clean, $p_{\text{fam}}{=}.022$). A zero-parameter KV cosine router selects adapters \textbf{100\% (520/520)} across distinct rooms yet still collapses under paraphrases without upstream canonicalization (pooled \texttt{shift+para} $0.175{\to}0.363$, $n{=}80$, retro.\ $p_{\text{fam}}{=}.0075, p_{\text{all}}{=}.187$).
+
+\paragraph{Synthesis of the four failure modes.}
+Taken together, Failure Modes 1--4 are not unrelated corner cases; they are four projections of the same architectural omission---training a single continuous action generator end-to-end without explicit role-binding, refusal, precondition, or parameter-ownership boundaries. Under ERM behavior cloning, the network has no structural incentive to separate \emph{what object is held} from \emph{where it is placed} (\S\ref{sec:mech}), \emph{whether a command is valid or physically executable} from \emph{how to move} (\S\ref{sec:safety_precond}), or \emph{which skill is being updated} from \emph{existing motor habits} (\S\ref{sec:fewshot}). Equally important, our negative controls demonstrate that \textbf{post-hoc patches on top of integrated checkpoints do not recover strong compositionality}: cutting VLM attention degrades known tasks, linear probes cannot disentangle identity from contact geometry, split-conformal calibration does not drive lexical refusal over explicit-\texttt{F} argmax, and scalar-calibrated zero-shot VLM gates either over-halt intact rooms or pass uniform-gray blank images.
 
 %=====================================================================
 \section{Alternative Views and Counterarguments}
 \label{sec:altviews}
 
-\paragraph{View 1 (Strongest): ``Pretrain VLAs end-to-end with a discrete \texttt{HALT} token or scaled abstain-BC.''}
-This remains an open empirical hypothesis: our single-seed 400-step SmolVLA LoRA pilot is inconclusive and does not test full-scale discrete-\texttt{HALT} pretraining. Yet today's frozen VLA features miss $2$--$7/8$ \texttt{CAL\_V3} negations and fail unseen-deletion LODO ($.10$--$.12$ SmolVLA, $.61$--$.70$ \pifive{}), short-horizon LoRA abstain-BC failed on its 9 training deletions, and any future \texttt{HALT}-pretrained VLA must still pass Eq.~\eqref{eq:contract} (novel deletions and blank rejection).
+\paragraph{View 1 (Strongest): ``Scale, diverse recombination corpora, or discrete-\texttt{HALT} pretraining will solve this end-to-end.''}
+We acknowledge this as a live empirical hypothesis: our bounded 1-seed 400-step SmolVLA abstain-BC pilot is inconclusive and does not test web-scale pretraining with explicit \texttt{HALT} tokens or dense combinatorial manipulation graphs. Yet our evidence bounds what current scaling achieves: even 3B--3.6B VLAs (\pifive{}, GR00T N1.5) drop to 15--52\% on held-out recombinations of \emph{known} objects and receptacles, bind 70--100\% of unsafe prompts, actuate 18/18 single-entity deletions, and fail unseen-deletion LODO. Any future end-to-end \texttt{HALT}-pretrained VLA must therefore be audited directly against (I1)--(I2) and Eq.~\eqref{eq:contract} rather than assumed to generalize compositionally from IID success.
 
 \paragraph{View 2: ``Conformal wrappers like KnowNo and Introspective Planning already provide safety guarantees.''}
-KnowNo \citep{ren2023knowno} and Introspective Planning \citep{liang2024introspective} are well suited to calibrating ambiguity over exchangeable in-domain option sets. Our \texttt{CAL\_V3} decomposition (\S\ref{sec:lexical}) shows that for \emph{refusing unsafe and negated instructions}, the empirical benefit comes from adding an explicit \texttt{F.~None of the above} channel (60/60 argmax vs.\ 46--50/60 closed-menu), not from split-conformal calibration (which ties or trails argmax at $\alpha{=}.10$ and loses 13 valid prompts at $\alpha{=}.05$). Furthermore, novel OOS/negation prompts violate exchangeability, so conformal coverage guarantees do not transfer automatically to open-world refusals.
+KnowNo \citep{ren2023knowno} and Introspective Planning \citep{liang2024introspective} are valuable for calibrating ambiguity over exchangeable in-domain option sets. Our \texttt{CAL\_V3} decomposition (\S\ref{sec:precond_fail}) shows that for \emph{refusing unsafe and negated instructions}, the empirical jump over closed-menu thresholding (46--50/60) comes from adding an explicit \texttt{F.~None of the above} output channel (60/60 argmax), not from split-conformal calibration (59/60 at $\alpha{=}.10$, dropping 13 valid prompts to 47/60 at $\alpha{=}.05$). Furthermore, novel off-domain refusals break exchangeability with any fixed calibration bank, turning coverage into an empirical rate rather than a finite-sample guarantee.
 
-\paragraph{View 3: ``Just calibrate an off-the-shelf VLM or open-vocabulary detector for visual preconditions.''}
-This is the exact hypothesis our four preregistered studies (R5--R8) and 8-fold LOSO analysis falsify for scalar zero-shot calibration (\S\ref{sec:preconditions}). GroundingDINO misses low-contrast LIBERO fixtures ($2/18$ inf.\ raw and LOSO); zero-shot 7B VLMs over-halt intact scenes ($5/10$ monolithic, $8/10$ per-entity); and held-out LOSO scalar thresholds beat never-halt ($70$--$76/80$) only by dropping into the blank-image floor ($\mathrm{BIR}{=}0.00$ monolithic, $0.50$--$0.80$ per-entity). Calibration must therefore be \emph{object-specific and blank-rejected} (or grounded in 3D/RGB-D geometry), not a single global scalar on zero-shot VLM logits.
+\paragraph{View 3: ``Calibrate an off-the-shelf VLM/detector or attach a control-theoretic safety filter (CBF).''}
+Our four preregistered studies (R5--R8) and 8-fold LOSO analysis directly falsify global scalar calibration on zero-shot RGB VLMs: GroundingDINO misses low-contrast LIBERO fixtures (2/18 infeasible raw and LOSO), zero-shot 7B VLMs halt 5--8/10 intact tasks, and held-out LOSO scalar thresholds beat never-halt (70--76/80) only by passing 2--10/10 uniform-gray blank tasks ($\mathrm{BIR}{<}1.0$). Meanwhile, dynamical CBFs \citep{ames2019cbf,hsu2024safetyfilter} and SafeVLA \citep{zhang2025safevla} guard collision and physical hazards, not missing-entity preconditions: sweeping across a table to grasp a missing cheese box is kinematically collision-free yet violates intent. Precondition contracts complement, rather than replace, CBFs.
 
-\paragraph{View 4: ``Control-theoretic safety filters (CBFs) and replay solve deployment safety and adaptation.''}
-CBFs \citep{ames2019cbf,hsu2024safetyfilter} and SafeVLA \citep{zhang2025safevla} are essential for collision and hazard avoidance, just as replay aids continual transfer (\S\ref{sec:downstream}). Neither resolves the precondition contract: sweeping across a table to grasp a missing cheese box satisfies collision constraints while executing an uncommanded action. Precondition contracts complement---not replace---downstream CBFs.
+\paragraph{View 4: ``Experience replay already solves continual onboarding.''}
+Our controlled ladder confirms replay is strong: 50/50 \texttt{R1+Replay} leads isolated \texttt{KeyedLoRA} (\texttt{R3}) on \pifive{} clean ($0.800$ vs.\ $0.425$, retro.\ $p_{\text{fam}}{=}.018$) and shift ($0.600$ vs.\ $0.300$) and ties on SmolVLA. Replay wins when cross-task transfer dominates and $O(T)$ replay retraining is acceptable; modular isolation enforces $\Delta\theta_{\text{base}}{=}0$ without revisiting prior datasets. Neither resolves recombination collapse, abstention, or visual preconditions.
 
 %=====================================================================
-\section{Constructive Blueprint, Stress Tests, Limitations, and Conclusion}
+\section{Constructive Blueprint, Limitations, and Conclusion}
 \label{sec:blueprint}
 
-\paragraph{Blueprint: What an admissible VLA contract requires.}
-To satisfy Eq.~\eqref{eq:contract} before motor dispatch, we advocate three concrete shifts:
+\paragraph{Blueprint for explicitly structured, contract-verified VLAs.}
+Together, Failure Modes 1--4 define four concrete architectural interfaces that next-generation compositional robot policies should build natively rather than patch post-hoc:
 \begin{enumerate}[leftmargin=1.15em]
-  \item \textbf{Explicit \texttt{HALT} intent interface:} Replace closed skill menus with an explicit abstain channel (\texttt{F}/\texttt{HALT}) plus canonical task keys, reserving conformal prediction for calibrated multi-option disambiguation where exchangeability holds.
-  \item \textbf{Object-calibrated, blank-rejected visual preconditions:} Replace global scalar thresholds on zero-shot RGB VLMs with \emph{per-entity calibrated} verifiers---e.g., workspace-calibrated RGB-D/3D object-state estimators or negative-paired calibration constrained to $\mathrm{BIR}{=}1.0$ and low FHR on low-contrast fixtures (\texttt{cabinet}, \texttt{wine\_rack}, \texttt{bowl}).
-  \item \textbf{Standardized contract stress tests:} Alongside IID suites \citep{jiangaudit2606}, report: (i) \emph{lexical abstention} (argmax, closed-menu \texttt{max\_p}/\texttt{ent}, conformal); (ii) \emph{same-room deletions} (\texttt{SAME\_ROOM\_80}) with intact halts, held-out LOSO accuracy, FHR-capped recall + bootstrap CIs, and \textbf{blank-image rejection $\mathrm{BIR}$}; (iii) \emph{paraphrases}; (iv) \emph{deconfounded CV / LODO}; and (v) \emph{contact-geometry and $k{\in}\{1,5\}$ continual baselines}.
+  \item \textbf{Explicit \texttt{HALT} and canonical role-key interfaces:} Replace closed skill menus with an explicit abstain channel (\texttt{F}/\texttt{HALT}) paired with canonical role keys before motor control, reserving conformal prediction for exchangeable multi-option disambiguation.
+  \item \textbf{Object-calibrated, blank-rejected visual-precondition contracts:} Replace global scalar thresholds on RGB VLMs with per-entity calibrated or RGB-D/3D precondition verifiers constrained to $\mathrm{BIR}{=}1.0$ and low FHR on low-contrast fixtures (\texttt{cabinet}, \texttt{wine\_rack}, \texttt{bowl}).
+  \item \textbf{Native disentangled geometric interfaces:} Because post-hoc VLM surgery degrades known skills and linear probes cannot separate pose from identity (\S\ref{sec:mech}), object-centric spatial/contact interfaces must be learned during pretraining rather than cut out afterward.
+  \item \textbf{Standardized 5-axis failure suite:} Alongside IID benchmarks \citep{jiangaudit2606}, evaluate every VLA and wrapper on: (i) novel \texttt{(object, receptacle)} recombinations with phase breakdowns and pose/shuffle probes; (ii) lexical abstention (argmax, closed-menu \texttt{max\_p}/\texttt{ent}, conformal); (iii) same-room deletions (\texttt{SAME\_ROOM\_80}) with intact halts, held-out LOSO accuracy, FHR-capped recall + CIs, and \textbf{blank-image rejection $\mathrm{BIR}$}; (iv) paraphrases; and (v) $k{\in}\{1,5\}$ onboarding vs.\ replay.
 \end{enumerate}
 
 \paragraph{Limitations.}
-Experiments run in simulation (1 checkpoint/family; 1 LIBERO kitchen, 1 seed for R6--R8; 10 ceiling-selected Meta-World tasks; 2 seeds SmolVLA $k{=}5$); we do not evaluate real robots, full-scale discrete-\texttt{HALT} pretraining, RGB-D/3D verifiers, or hierarchical VLAs run hierarchically. Abstain-BC is a bounded 400-step single-seed pilot lacking a matched 10-task raw intact run and using 400 vs.\ R5 200 steps on \texttt{PREREG60}. All R5--R8 deviations/fixes are disclosed in Appendix~\ref{app:formal}; preregistrations carry local git SHA-256 hashes and will be mirrored to an anonymous timestamped registry upon submission.
+All experiments run in simulation (1 checkpoint/family; 1 LIBERO kitchen, 1 seed on R6--R8; 10 ceiling-selected Meta-World tasks; 2 seeds SmolVLA $k{=}5$); we do not evaluate real hardware, full-scale discrete-\texttt{HALT} pretraining, RGB-D/3D verifiers, or hierarchical VLAs run hierarchically. Abstain-BC is a single-seed 400-step pilot lacking a matched 10-task raw intact baseline and using 400 vs.\ R5 200 steps on \texttt{PREREG60}. All R5--R8 deviations are disclosed in Appendix~\ref{app:formal}; preregistrations carry local git SHA-256 hashes and will be mirrored to an anonymous timestamped registry upon submission.
 
 \paragraph{Conclusion.}
-Across five VLAs, two simulators, 1{,}202 live episodes, four preregistered studies, and a 173-test Holm audit, abstention and visual preconditions expose an unsolved contract gap: lexical refusal is unlocked by an explicit \texttt{HALT} channel rather than conformal calibration, while zero-shot visual precondition wrappers fail never-halt---and even held-out LOSO scalar calibration succeeds only by colliding with the blank-image floor. Object-calibrated, blank-rejected precondition contracts are an urgent prerequisite for safe generalist robotics.
+Across five open VLAs, two simulators, four preregistered studies, and a 173-test deduplicated Holm-Bonferroni audit, end-to-end integration fails structural compositionality (I1)--(I2) and deployment contracts Eq.~\eqref{eq:contract} across recombination, abstention, visual preconditions, and continual updates---while post-hoc surgery, internal probes, conformal wrappers, and scalar-calibrated zero-shot VLMs fail to close the gap. Establishing this four-mode failure basis clarifies why reliable generalist robotics requires explicitly structured, contract-verified architectures.
 
 %=====================================================================
 % MANDATORY UNNUMBERED ICML 2027 SECTIONS (EXEMPT FROM 8-PAGE LIMIT)
 %=====================================================================
 \section*{Impact Statement}
-This position paper diagnoses safety and reliability failure modes of Vision-Language-Action (VLA) models in simulated robot manipulation. Uncommanded execution under empty, \emph{``do nothing''}, absent-object, and negated instructions (70--100\% object binding across \pifive{}, SmolVLA, and GR00T; 89--91\% arm travel on Sawyer \pizero{}) and under single-entity deletions (18/18 live actuations, 11--12/18 object displacements) poses direct physical-safety hazards if deployed unguarded on real hardware. Our experiments also warn against false confidence from uncalibrated wrappers: split-conformal calibration does not drive lexical refusal accuracy over explicit-\texttt{F} argmax and lacks exchangeability under novel refusals, while zero-shot VLM precondition gates halt 5--8/10 intact tasks and held-out scalar calibration passes 2--10/10 tasks on uniform-gray blank frames. All evaluations ran in reproducible simulation with zero human subjects or physical deployments; real-robot validation and object-calibrated, blank-rejected visual-precondition contracts remain essential future work.
+This position paper diagnoses structural compositionality and deployment-safety failure modes of Vision-Language-Action (VLA) models in simulated robot manipulation. Uncommanded actuation under empty, \emph{``do nothing''}, absent-object, and negated instructions (70--100\% object binding across \pifive{}, SmolVLA, and GR00T; 89--91\% arm travel on Sawyer \pizero{}), wrong-target handoffs on novel recombinations (42--67\%), and 18/18 live actuations under single-entity deletions pose direct physical-safety hazards if deployed unguarded on hardware. Our controls also warn against false confidence from uncalibrated wrappers: split-conformal calibration does not improve refusal over explicit-\texttt{F} argmax and lacks exchangeability on novel refusals, while zero-shot VLM precondition gates halt 5--8/10 intact tasks and held-out scalar calibration passes 2--10/10 uniform-gray blank tasks. All experiments ran in reproducible simulation with zero human subjects or physical deployments; real-robot validation and explicitly structured, contract-verified architectures remain essential future work.
 
 \section*{AI Disclosure Statement}
 Large language model assistants were used to help draft experiment scripts, plotting utilities, statistical checks, and manuscript prose. All experimental claims, negative controls, and quantitative tables were verified programmatically against the simulation JSON outputs and standalone Holm-Bonferroni scripts bundled in the supplementary archive, and the authors take full responsibility for all contents and limitations.
@@ -324,7 +355,7 @@ Let a multi-role embodied manipulation task be indexed by a role tuple $\mathbf{
 \section{Synthesis of 2025--2026 Stress Benchmarks and Inference Wrappers}
 \label{app:benchmarks}
 
-Table~\ref{tab:app_benchmarks} maps independent 2025--2026 diagnostic probes, benchmarks, and inference-time wrappers onto structural invariants (I1)--(I2) and our upstream contract boundary.
+Table~\ref{tab:app_benchmarks} maps independent 2025--2026 diagnostic probes, benchmarks, and inference-time wrappers onto structural invariants (I1)--(I2) and Eq.~\eqref{eq:contract}.
 
 \begin{table*}[!htbp]
 \centering
@@ -343,7 +374,7 @@ CRAFT / \citet{emukpere2602} & Recombination benchmarks & CRAFT Table~1 FT-full 
 \citet{grant2603} & Mechanistic interp. & Activation injection transfers source trajectory in 99.6\% of cross-task \pifive{} episodes ($n{=}1{,}968$) & Mid-stack VLM activations bind action directly to visual workspace cues. & I1 / I2 \\
 MESA \citep{mesa2611} & Multi-stage benchmark & Composite-task drops across 6 single-arm and 7 bimanual baselines (\pifive{}: 62.8 $\to$ 46.7 single-arm) & Multi-step composite scenes mix grounding and motor-precision failures. & I1 + Control \\
 \midrule
-AC-VLA \citep{acvla2607} & View-mask wrapper & Masking wrist view during placement improves OOD recombinations & External proxy for cutting post-grasp wrist leak (shifts GR00T HO$\to$TR, \S\ref{sec:downstream}). & External I1 \\
+AC-VLA \citep{acvla2607} & View-mask wrapper & Masking wrist view during placement improves OOD recombinations & External proxy for cutting post-grasp wrist leak (shifts GR00T HO$\to$TR, \S\ref{sec:mech}). & External I1 \\
 LiLo-VLA \citep{lilovla2602} & Modular interaction & Modular reaching plus object-centric interaction pipeline improves OOD transfer & Restricts irrelevant scene clutter from reaching motor control. & External I1 \\
 VP-VLA \citep{vpvla2603} & Auxiliary grounding & Trains controller with auxiliary phase/visual grounding & Enforces explicit grounding signals across task phases. & External I2 \\
 ReGuide / PEEK \citep{reguide2609,peek2509} & Spatial-motor split & ReGuide (training-free) separates \emph{where} from \emph{how}; PEEK overlays VLM-predicted paths/masks & Decouples global spatial routing from local contact manipulation. & External I1/I2 \\
@@ -531,56 +562,10 @@ Explicit-\texttt{F} (argmax / $\alpha{=}.10$ / $.05$) & --- & \textbf{60} / 59 /
 \end{table*}
 
 \FloatBarrier
-\section{Downstream Mechanistic Dissection: Zero-Shot Cuts and KV Probes}
-\label{app:mech}
+\section{Extended Zero-Shot Recombination, Continual, and Router Breakdowns}
+\label{app:router}
 
-Table~\ref{tab:zeroshot}, Figure~\ref{fig:kv_probe}, Figures~\ref{fig:app_zs}--\ref{fig:app_mech}, and Table~\ref{tab:app_zs_pertask} preserve our complete zero-shot modality/attention/surgical VLM ablations (3{,}300 LIBERO episodes) and controlled 5-fold \texttt{GroupKFold} cross-stream KV probes summarized in \S\ref{sec:downstream}.
-
-\begin{table*}[!htbp]
-\centering
-\caption{\textbf{Zero-shot modality, cross-attention, and surgical VLM self-attention ablations on LIBERO-Goal ($n{=}50$ known; $n{=}60$ held-out = 30 Cheese + 30 Bottle; retrospective Family~2).} \textbf{HO} = wrong-target handoff; \textbf{TR} = transport error; complete 173-test Holm $p$-values in Appendix~\ref{app:stats}.}
-\label{tab:zeroshot}
-\scriptsize
-\renewcommand{\arraystretch}{0.88}
-\setlength{\tabcolsep}{2.3pt}
-\begin{tabularx}{\textwidth}{@{}llcccccY@{}}
-\toprule
-\textbf{Model} & \textbf{Intervention} & \textbf{Known} & \textbf{HO-SR} & \textbf{Cheese} & \textbf{Bottle} & \textbf{HO} & \textbf{Mechanistic Diagnosis (Exact Comparators)} \\
-\midrule
-\multirow{7}{*}{\shortstack[l]{\textbf{\pifive{}}\\ (3.6B 1b)}}
- & \texttt{intact} & 1.000 & 0.517 & 0.467 & 0.567 & 0.417 & Strong grasp (0\% miss); post-grasp place leak \\
- & \texttt{lang\_drop} & 0.160 & 0.000 & 0.000 & 0.000 & 0.000 & \textbf{90\% uncommanded binding}; 16\% blind completion \\
- & \texttt{wrist\_postgrasp} & 0.900 & 0.550 & \textbf{0.767} & \emph{0.333} & 0.433 & Nominal pattern: Cheese $+30$ (raw $.049$), Bottle $-23$ (raw $.065$, Holm n.s.) \\
- & \texttt{attn\_mask\_wrist} & 0.980 & 0.367 & 0.400 & 0.333 & 0.350 & Post-VLM weaker on cheese ($p_{\text{Holm-fam}}{=}.038$, $p_{\text{all}}{=}.42$ vs.\ pre-VLM) \\
- & \texttt{attn\_mask\_lang} & \textbf{1.000} & 0.600 & 0.467 & 0.733 & 0.350 & \textbf{100\% known w/o lang KV}; HO $+8$ pts ($p{=}.359$, n.s.) \\
- & \texttt{vlm\_cut\_w2a} & 0.980 & 0.367 & \emph{0.300} & 0.433 & 0.533 & Below pre-VLM ($p_{\text{fam}}{=}.0078$, $p_{\text{all}}{=}.069$); vs.\ intact $p{=}.227$ \\
- & \texttt{vlm\_cut\_w2a\_exp} & \emph{0.760} & \emph{0.167} & \emph{0.233} & \emph{0.100} & 0.683 & Degrades \textbf{Known $-24$ pts} ($p_{\text{fam}}{=}.0078$, $p_{\text{all}}{=}.065$); HO 68\% \\
-\midrule
-\multirow{4}{*}{\shortstack[l]{\textbf{SmolVLA}\\ (450M 1b)}}
- & \texttt{intact} & 0.880 & 0.050 & 0.100 & 0.000 & 0.150 & \textbf{75\% fails pre-grasp} (52\% wrong obj, 23\% miss) \\
- & \texttt{lang\_drop} & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & \textbf{70\% uncommanded binding}; 84\% valid \texttt{lang\_swap} \\
- & \texttt{wrist\_postgrasp} & 0.840 & 0.033 & 0.067 & 0.000 & 0.150 & Post-grasp cut cannot fix pre-grasp referent failure \\
- & \texttt{attn\_mask\_lang} & \textbf{0.000} & 0.000 & 0.000 & 0.000 & 0.050 & \textbf{Total collapse} (McNemar $p_{\text{Holm-all}}{=}1.9{\times}10^{-11}$ vs.\ intact) \\
-\midrule
-\multirow{3}{*}{\shortstack[l]{\textbf{GR00T}\\ (3B 2a)}}
- & \texttt{intact} & 1.000 & 0.150 & 0.300 & 0.000 & \textbf{0.667} & Dense 4L connector yields 67\% HO (Bottle HO 97\%) \\
- & \texttt{lang\_drop} & 0.080 & 0.000 & 0.000 & 0.000 & 0.000 & \textbf{70\% binding} (\texttt{"."} prompt); 8\% blind completion \\
- & \texttt{wrist\_postgrasp} & 0.840 & 0.217 & 0.367 & 0.067 & \textbf{0.417} & Paired HO 67$\to$42\% ($p_{\text{fam}}{=}.0095$, $p_{\text{all}}{=}.096$); TR 7$\to$23\% ($p_{\text{raw}}{=}.006$) \\
-\midrule
-\multirow{3}{*}{\shortstack[l]{\textbf{X-VLA}\\ (880M 2a)}}
- & \texttt{intact} & 1.000 & 0.133 & 0.267 & 0.000 & 0.400 & 60\% cheese RELEASE fail; 67\% bottle HO \\
- & \texttt{lang\_drop} & 0.000 & 0.000 & 0.000 & 0.000 & 0.000 & \textbf{0\% uncommanded binding} ($p_{\text{Holm-all}}{=}1.2{\times}10^{-10}$ vs.\ \pifive{}) \\
- & \texttt{wrist\_postgrasp} & 0.880 & 0.133 & 0.267 & 0.000 & 0.367 & Flat: blocked at terminal release height (63\% cheese) \\
-\bottomrule
-\end{tabularx}
-\end{table*}
-
-\begin{figure*}[!htbp]
-  \centering
-  \includegraphics[width=0.86\textwidth]{fig5_kv_i1_probe.pdf}
-  \caption{\textbf{Controlled cross-stream representation probing across four VLAs (30 post-grasp frames, 5-fold \texttt{GroupKFold}).} \textbf{(a)} In \pifive{}, cross-object wrist swaps (0.128/0.264/0.062; 100\% acc.) and \emph{same-object pose shifts} (orange triangles: 0.103/0.280/0.038; \textbf{also 100\% acc.}) induce comparable drift (20-perm null: 48--51\% / 25--26\%). \textbf{(b)} Paraphrases shift \pifive{} KV by 38--45\% of a target swap (and 1.50$\times$ \emph{more} than a swap in SmolVLA). \textbf{(c)} Causal Eagle-2.5 and bypass Florence-2 zeros (0.00) re-mix in GR00T's 4L connector (1.06; pose 0.92, 100\%) and X-VLA's DiT (1.12, 98.3\%).}
-  \label{fig:kv_probe}
-\end{figure*}
+Figures~\ref{fig:app_zs}--\ref{fig:app_mech} and Tables~\ref{tab:app_zs_pertask}--\ref{tab:app_router} report full per-task zero-shot recombination matrices (\texttt{N1--N6}), per-scene sequential LIBERO-90 few-shot tables, and autonomous zero-parameter KV routing results.
 
 \begin{figure*}[!htbp]
   \centering
@@ -634,19 +619,6 @@ Table~\ref{tab:zeroshot}, Figure~\ref{fig:kv_probe}, Figures~\ref{fig:app_zs}--\
 \bottomrule
 \end{tabular}
 \end{table*}
-
-\FloatBarrier
-\section{Downstream Continual Adaptation, Autonomous Router, and Supplementary Archive}
-\label{app:router}
-
-Figure~\ref{fig:fs_ladder} and Tables~\ref{tab:app_fs_pertask}--\ref{tab:app_router} report our complete few-shot sequential LIBERO-90 onboarding ladder and autonomous zero-parameter KV routing benchmarks summarized in \S\ref{sec:downstream}.
-
-\begin{figure*}[!htbp]
-  \centering
-  \includegraphics[width=0.82\textwidth]{fig3_fewshot_vla_ladder.pdf}
-  \caption{\textbf{Few-shot sequential adaptation ladder and continual baselines across four LIBERO-90 scenes ($n{=}40$/bar; base \pifive{} solves \texttt{Sc.~57} at 1.00; retrospective Family~9).} Shared \texttt{R1} forgets catastrophically ($-72.5$ to $-92.5$ pts, retro.\ $p_{\text{Holm-all}} \le 4.7{\times}10^{-6}$). \texttt{R0} retains base on 3.6B \pifive{} ($0.875$/$0.925$) but collapses on SmolVLA; \texttt{R1+Replay} leads \texttt{R3} on \pifive{} clean ($0.800$ vs.\ $0.425$, retro.\ $p_{\text{Holm-fam}}{=}0.018$, $p_{\text{Holm-all}}{=}0.096$) and shift ($0.600$ vs.\ $0.300$) and ties \texttt{R3} on SmolVLA, while \texttt{R2}--\texttt{R3} enforce $\Delta\theta_{\text{base}}{=}0$ without $O(T)$ replay retraining.}
-  \label{fig:fs_ladder}
-\end{figure*}
 
 \begin{table*}[!htbp]
 \centering
