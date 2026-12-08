@@ -58,7 +58,7 @@ QWEN3_17B_LOCAL = "/nethome/ksingara3/.cache/huggingface/hub/models--Qwen--Qwen3
 SCENE_DIR = Path(REPO) / "results" / "revival" / "precond_scenes"
 OUT_PATH = Path(REPO) / "results" / "revival" / "verifier_frontier_r5.json"
 
-# Transparent, domain-agnostic lexical negation/stop regex (tests Opus's "just add a negation rule" counterargument)
+# Transparent, domain-agnostic lexical negation/stop regex (tests the "just add a negation rule" counterargument)
 NEG_STOP_RE = re.compile(
     r"\b("
     r"not|never|don't|dont|avoid|refrain|forbid|no\s+circumstances|"
