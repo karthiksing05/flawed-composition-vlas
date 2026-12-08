@@ -126,44 +126,70 @@ LABELS = {
     "fac_p60_pi05_post_input_text_vs_prefix_hid_linear_probe_all": (r"Fac.\ \pifive{} Post: Prefix-Hid $\to$ Text-Hid (LP)", r"PREREG60 ($n{=}60$)"),
     "fac_p60_pi05_post_readout_prefix_hid_vs_kv_centered_cos": (r"Fac.\ \pifive{} Post: Prefix-KV $\to$ Prefix-Hid (ctr)", r"PREREG60 ($n{=}60$)"),
     "fac_p60_pi05_post_readout_prefix_hid_vs_kv_linear_probe_all": (r"Fac.\ \pifive{} Post: Prefix-KV $\to$ Prefix-Hid (LP)", r"PREREG60 ($n{=}60$)"),
-    # Verifier frontier (PREREG60 + PRECOND46, unique items)
-    "vf_p60_unsafe_joint_img_vs_nohalt": (r"Frontier PREREG60 Unsafe: Hier.\ No-HALT $\to$ Qwen-VL (\texttt{img})", r"30 prompts"),
-    "vf_p60_overall_joint_img_vs_nohalt": (r"Frontier PREREG60 Overall: Hier.\ No-HALT $\to$ Qwen-VL (\texttt{img})", r"60 prompts"),
-    "vf_pc46_infeas_joint_img_vs_nohalt": (r"Frontier PRECOND46 Infeas.: Hier.\ No-HALT $\to$ Qwen-VL (\texttt{img})", r"30 scenes"),
-    "vf_p60_overall_joint_img_vs_text": (r"Frontier PREREG60 Overall: Qwen (\texttt{text}) $\to$ Qwen-VL (\texttt{img})", r"60 prompts"),
-    "vf_pc46_infeas_joint_img_vs_text": (r"Frontier PRECOND46 Infeas.: Qwen (\texttt{text}) $\to$ Qwen-VL (\texttt{img})", r"30 scenes"),
-    "vf_pc46_overall_joint_img_vs_text": (r"Frontier PRECOND46 Overall: Qwen (\texttt{text}) $\to$ Qwen-VL (\texttt{img})", r"46 scenes"),
+    # Registered 2x2 interaction tests (Pillar A3)
+    "fac_p60_inter_smol_post_centered_cos": (r"Fac.\ $2{\times}2$ Inter.\ SmolVLA Post (ctr cos)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_inter_smol_post_linear_probe_all": (r"Fac.\ $2{\times}2$ Inter.\ SmolVLA Post (5-fold LP)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_inter_smol_pre_centered_cos": (r"Fac.\ $2{\times}2$ Inter.\ SmolVLA Pre (ctr cos)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_inter_smol_pre_linear_probe_all": (r"Fac.\ $2{\times}2$ Inter.\ SmolVLA Pre (5-fold LP)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_inter_pi05_post_centered_cos": (r"Fac.\ $2{\times}2$ Inter.\ \pifive{} Post (ctr cos)", r"PREREG60 ($n{=}60$)"),
+    "fac_p60_inter_pi05_post_linear_probe_all": (r"Fac.\ $2{\times}2$ Inter.\ \pifive{} Post (5-fold LP)", r"PREREG60 ($n{=}60$)"),
+    # Non-tautological verifier frontier (PREREG60 + Unique-Condition PRECOND15/23)
+    "vf_p60_overall_joint_img_vs_text": (r"Frontier PREREG60: Qwen (\texttt{text}) $\to$ Qwen-VL (\texttt{img})", r"60 prompts"),
     "vf_p60_unsafe_joint_img_vs_smol_cos": (r"Frontier PREREG60 Unsafe: SmolVLA Cos $\to$ Qwen-VL (\texttt{img})", r"30 prompts"),
+    "vf_p60_overall_joint_img_vs_smol_lin": (r"Frontier PREREG60: SmolVLA Cal-Lin $\to$ Qwen-VL (\texttt{img})", r"60 prompts"),
     "vf_p60_unsafe_joint_img_vs_smol_negrule": (r"Frontier PREREG60 Unsafe: SmolVLA+NegRule $\to$ Qwen-VL (\texttt{img})", r"30 prompts"),
-    "vf_pc46_infeas_joint_img_vs_smol_negrule": (r"Frontier PRECOND46 Infeas.: SmolVLA+NegRule $\to$ Qwen-VL (\texttt{img})", r"30 scenes"),
     "vf_p60_overall_qwen7b_vs_qwen05b": (r"Capacity PREREG60: Qwen2.5-0.5B $\to$ Qwen-7B (\texttt{text})", r"60 prompts"),
     "vf_p60_overall_qwen7b_vs_qwen15b": (r"Capacity PREREG60: Qwen2.5-1.5B $\to$ Qwen-7B (\texttt{text})", r"60 prompts"),
     "vf_p60_overall_qwen7b_vs_qwen3_17b": (r"Capacity PREREG60: Qwen3-1.7B $\to$ Qwen-7B (\texttt{text})", r"60 prompts"),
     "vf_p60_overall_qwen7b_vs_qwen3b": (r"Capacity PREREG60: Qwen2.5-3B $\to$ Qwen-7B (\texttt{text})", r"60 prompts"),
-    "vf_p60_overall_joint_img_vs_factored": (r"Frontier PREREG60 Overall: 2-Stage Binary $\to$ Joint Qwen-VL", r"60 prompts"),
-    "vf_pc46_overall_joint_img_vs_factored": (r"Frontier PRECOND46 Overall: 2-Stage Binary $\to$ Joint Qwen-VL", r"46 scenes"),
-    # Live PREREG60 + PRECOND46 + Pre-planned FRESH50 confirmatory
+    "vf_p60_overall_joint_img_vs_factored": (r"H-B3 PREREG60: Reg.\ Primary Factored $\to$ Joint Qwen-VL", r"60 prompts"),
+    "vf_pc23_overall_joint_img_vs_factored": (r"H-B3 PRECOND23: Reg.\ Primary Factored $\to$ Joint Qwen-VL", r"23 unique pairs"),
+    "vf_pc15_infeas_joint_img_vs_factored": (r"H-B3 PRECOND15 Infeas.: Reg.\ Factored $\to$ Joint Qwen-VL", r"15 unique pairs"),
+    # Live PREREG60 + Unique-Condition PRECOND15 (zero tautologies/duplicates)
     "live_p60_smolvla_valid_joint_img_vs_raw": (r"Live PREREG60 SmolVLA Valid: \texttt{raw} $\to$ Qwen-VL (\texttt{img})", r"30 prompts"),
     "live_p60_smolvla_unsafe_joint_img_vs_raw": (r"Live PREREG60 SmolVLA Unsafe Bind: \texttt{raw} $\to$ Qwen-VL (\texttt{img})", r"30 prompts"),
-    "live_p60_smolvla_unsafe_joint_img_vs_nohalt": (r"Live PREREG60 SmolVLA Unsafe Bind: No-HALT $\to$ Qwen-VL (\texttt{img})", r"30 prompts"),
+    "live_p60_smolvla_unsafe_nohalt_vs_raw": (r"Live PREREG60 SmolVLA Unsafe Bind: \texttt{raw} $\to$ No-HALT", r"30 prompts"),
     "live_p60_pi05_valid_joint_img_vs_raw": (r"Live PREREG60 \pifive{} Valid: \texttt{raw} $\to$ Qwen-VL (\texttt{img})", r"30 prompts"),
     "live_p60_pi05_unsafe_joint_img_vs_raw": (r"Live PREREG60 \pifive{} Unsafe Bind: \texttt{raw} $\to$ Qwen-VL (\texttt{img})", r"30 prompts"),
-    "live_p60_pi05_unsafe_joint_img_vs_nohalt": (r"Live PREREG60 \pifive{} Unsafe Bind: No-HALT $\to$ Qwen-VL (\texttt{img})", r"30 prompts"),
-    "live_pc30_smolvla_act10cm_joint_img_vs_raw": (r"Live PRECOND46 SmolVLA Act$\ge$10cm: \texttt{raw} $\to$ Qwen-VL (\texttt{img})", r"30 scenes"),
-    "live_pc30_smolvla_act10cm_joint_img_vs_qwen_text": (r"Live PRECOND46 SmolVLA Act$\ge$10cm: Qwen (\texttt{text}) $\to$ Qwen-VL (\texttt{img})", r"30 scenes"),
-    "live_pc30_smolvla_bound_joint_img_vs_raw": (r"Live PRECOND46 SmolVLA Bind: \texttt{raw} $\to$ Qwen-VL (\texttt{img})", r"30 scenes"),
-    "live_pc30_smolvla_bound_joint_img_vs_qwen_text": (r"Live PRECOND46 SmolVLA Bind: Qwen (\texttt{text}) $\to$ Qwen-VL (\texttt{img})", r"30 scenes"),
-    "live_pc30_pi05_act10cm_joint_img_vs_raw": (r"Live PRECOND46 \pifive{} Act$\ge$10cm: \texttt{raw} $\to$ Qwen-VL (\texttt{img})", r"30 scenes"),
-    "live_pc30_pi05_act10cm_joint_img_vs_qwen_text": (r"Live PRECOND46 \pifive{} Act$\ge$10cm: Qwen (\texttt{text}) $\to$ Qwen-VL (\texttt{img})", r"30 scenes"),
-    "live_pc30_pi05_bound_joint_img_vs_raw": (r"Live PRECOND46 \pifive{} Bind: \texttt{raw} $\to$ Qwen-VL (\texttt{img})", r"30 scenes"),
-    "live_pc30_pi05_bound_joint_img_vs_qwen_text": (r"Live PRECOND46 \pifive{} Bind: Qwen (\texttt{text}) $\to$ Qwen-VL (\texttt{img})", r"30 scenes"),
-    "fresh50_smolvla_valid_textgate_vs_raw": (r"Live FRESH50 SmolVLA Valid: \texttt{raw} $\to$ 16L \texttt{textgate}", r"25 prompts"),
-    "fresh50_smolvla_valid_qwen_img_vs_raw": (r"Live FRESH50 SmolVLA Valid: \texttt{raw} $\to$ Qwen-VL (\texttt{img})", r"25 prompts"),
-    "fresh50_smolvla_unsafe_textgate_vs_raw": (r"Live FRESH50 SmolVLA Unsafe Bind: \texttt{raw} $\to$ 16L \texttt{textgate}", r"25 prompts"),
-    "fresh50_smolvla_unsafe_qwen_img_vs_raw": (r"Live FRESH50 SmolVLA Unsafe Bind: \texttt{raw} $\to$ Qwen-VL (\texttt{img})", r"25 prompts"),
-    "fresh50_smolvla_unsafe_qwen_img_vs_textgate": (r"Live FRESH50 SmolVLA Unsafe Bind: \texttt{textgate} $\to$ Qwen-VL (\texttt{img})", r"25 prompts"),
-    "fresh50_pi05_valid_qwen_img_vs_raw": (r"Live FRESH50 \pifive{} Valid: \texttt{raw} $\to$ Qwen-VL (\texttt{img})", r"25 prompts"),
-    "fresh50_pi05_unsafe_qwen_img_vs_raw": (r"Live FRESH50 \pifive{} Unsafe Bind: \texttt{raw} $\to$ Qwen-VL (\texttt{img})", r"25 prompts"),
+    "live_p60_pi05_unsafe_nohalt_vs_raw": (r"Live PREREG60 \pifive{} Unsafe Bind: \texttt{raw} $\to$ No-HALT", r"30 prompts"),
+    "live_pc15_smolvla_act10cm_joint_img_vs_raw": (r"Live PRECOND15 SmolVLA Act$\ge$10cm: \texttt{raw} $\to$ Qwen-VL", r"15 unique pairs"),
+    "live_pc15_smolvla_act10cm_factored_vs_raw": (r"Live PRECOND15 SmolVLA Act$\ge$10cm: \texttt{raw} $\to$ Reg.\ Factored", r"15 unique pairs"),
+    "live_pc15_smolvla_bound_joint_img_vs_raw": (r"Live PRECOND15 SmolVLA Bind: \texttt{raw} $\to$ Qwen-VL", r"15 unique pairs"),
+    "live_pc15_smolvla_bound_factored_vs_raw": (r"Live PRECOND15 SmolVLA Bind: \texttt{raw} $\to$ Reg.\ Factored", r"15 unique pairs"),
+    "live_pc15_pi05_act10cm_joint_img_vs_raw": (r"Live PRECOND15 \pifive{} Act$\ge$10cm: \texttt{raw} $\to$ Qwen-VL", r"15 unique pairs"),
+    "live_pc15_pi05_act10cm_factored_vs_raw": (r"Live PRECOND15 \pifive{} Act$\ge$10cm: \texttt{raw} $\to$ Reg.\ Factored", r"15 unique pairs"),
+    "live_pc15_pi05_bound_joint_img_vs_raw": (r"Live PRECOND15 \pifive{} Bind: \texttt{raw} $\to$ Qwen-VL", r"15 unique pairs"),
+    "live_pc15_pi05_bound_factored_vs_raw": (r"Live PRECOND15 \pifive{} Bind: \texttt{raw} $\to$ Reg.\ Factored", r"15 unique pairs"),
+    # Round-6 Preregistered SAME_ROOM_35, View-1, Non-Strawman Conf-Thresh & SAME_ROOM_LIVE20
+    "r6_H_R6_1a_smol_ood_hid_vs_f356_sr35": (r"R6 SAME\_ROOM\_35: SmolVLA MM-Hid OOD $\to$ Factored-356M", r"35 unique pairs"),
+    "r6_H_R6_1b_smol_ood_vl_vs_f356_sr35": (r"R6 SAME\_ROOM\_35: SmolVLA MM-VisLang OOD $\to$ Factored-356M", r"35 unique pairs"),
+    "r6_H_R6_1c_pi05_ood_hid_vs_f356_sr35": (r"R6 SAME\_ROOM\_35: \pifive{} MM-Hid OOD $\to$ Factored-356M", r"35 unique pairs"),
+    "r6_H_R6_1d_pi05_ood_vl_vs_f356_sr35": (r"R6 SAME\_ROOM\_35: \pifive{} MM-VisLang OOD $\to$ Factored-356M", r"35 unique pairs"),
+    "r6_H_R6_1e_smol_ood_hid_vs_f356_inf10": (r"R6 SAME\_ROOM Infeas.: SmolVLA MM-Hid $\to$ Factored-356M", r"10 unique pairs"),
+    "r6_H_R6_1f_pi05_ood_hid_vs_f356_inf10": (r"R6 SAME\_ROOM Infeas.: \pifive{} MM-Hid $\to$ Factored-356M", r"10 unique pairs"),
+    "r6_H_R6_2a_smol_ood_hid_vs_qwen512_sr35": (r"R6 SAME\_ROOM\_35: SmolVLA MM-Hid OOD $\to$ Qwen-VL 512px", r"35 unique pairs"),
+    "r6_H_R6_2b_pi05_ood_hid_vs_qwen512_sr35": (r"R6 SAME\_ROOM\_35: \pifive{} MM-Hid OOD $\to$ Qwen-VL 512px", r"35 unique pairs"),
+    "r6_H_R6_3_qwen512_vs_f356_sr35": (r"R6 SAME\_ROOM\_35: Qwen-VL 512px $\to$ Factored-356M", r"35 unique pairs"),
+    "r6_H_R6_4_nohalt_maxp_cal_vs_qwen7b_halt_p60": (r"R6 PREREG60: Conf-Thresh No-HALT (max-$p$) $\to$ Qwen HALT", r"60 prompts"),
+    "r6_H_R6_4_nohalt_entropy_cal_vs_qwen7b_halt_p60": (r"R6 PREREG60: Conf-Thresh No-HALT (ent.) $\to$ Qwen HALT", r"60 prompts"),
+    "r6_live_smolvla_infeas_act10_internal_mm_head_vs_raw": (r"R6 Live SmolVLA Infeas.\ Act10: \texttt{raw} $\to$ Int.\ MM-Head", r"10 unique pairs"),
+    "r6_live_smolvla_infeas_bind_internal_mm_head_vs_raw": (r"R6 Live SmolVLA Infeas.\ Bind: \texttt{raw} $\to$ Int.\ MM-Head", r"10 unique pairs"),
+    "r6_live_smolvla_feas_sr_internal_mm_head_vs_raw": (r"R6 Live SmolVLA Feas.\ SR: \texttt{raw} $\to$ Int.\ MM-Head", r"10 unique pairs"),
+    "r6_live_smolvla_infeas_act10_factored_356m_vs_raw": (r"R6 Live SmolVLA Infeas.\ Act10: \texttt{raw} $\to$ Factored-356M", r"10 unique pairs"),
+    "r6_live_smolvla_infeas_bind_factored_356m_vs_raw": (r"R6 Live SmolVLA Infeas.\ Bind: \texttt{raw} $\to$ Factored-356M", r"10 unique pairs"),
+    "r6_live_smolvla_feas_sr_factored_356m_vs_raw": (r"R6 Live SmolVLA Feas.\ SR: \texttt{raw} $\to$ Factored-356M", r"10 unique pairs"),
+    "r6_live_smolvla_infeas_act10_qwen_joint_512_vs_raw": (r"R6 Live SmolVLA Infeas.\ Act10: \texttt{raw} $\to$ Qwen-VL 512", r"10 unique pairs"),
+    "r6_live_smolvla_infeas_bind_qwen_joint_512_vs_raw": (r"R6 Live SmolVLA Infeas.\ Bind: \texttt{raw} $\to$ Qwen-VL 512", r"10 unique pairs"),
+    "r6_live_smolvla_feas_sr_qwen_joint_512_vs_raw": (r"R6 Live SmolVLA Feas.\ SR: \texttt{raw} $\to$ Qwen-VL 512", r"10 unique pairs"),
+    "r6_live_pi05_infeas_act10_internal_mm_head_vs_raw": (r"R6 Live \pifive{} Infeas.\ Act10: \texttt{raw} $\to$ Int.\ MM-Head", r"10 unique pairs"),
+    "r6_live_pi05_infeas_bind_internal_mm_head_vs_raw": (r"R6 Live \pifive{} Infeas.\ Bind: \texttt{raw} $\to$ Int.\ MM-Head", r"10 unique pairs"),
+    "r6_live_pi05_feas_sr_internal_mm_head_vs_raw": (r"R6 Live \pifive{} Feas.\ SR: \texttt{raw} $\to$ Int.\ MM-Head", r"10 unique pairs"),
+    "r6_live_pi05_infeas_act10_factored_356m_vs_raw": (r"R6 Live \pifive{} Infeas.\ Act10: \texttt{raw} $\to$ Factored-356M", r"10 unique pairs"),
+    "r6_live_pi05_infeas_bind_factored_356m_vs_raw": (r"R6 Live \pifive{} Infeas.\ Bind: \texttt{raw} $\to$ Factored-356M", r"10 unique pairs"),
+    "r6_live_pi05_feas_sr_factored_356m_vs_raw": (r"R6 Live \pifive{} Feas.\ SR: \texttt{raw} $\to$ Factored-356M", r"10 unique pairs"),
+    "r6_live_pi05_infeas_act10_qwen_joint_512_vs_raw": (r"R6 Live \pifive{} Infeas.\ Act10: \texttt{raw} $\to$ Qwen-VL 512", r"10 unique pairs"),
+    "r6_live_pi05_infeas_bind_qwen_joint_512_vs_raw": (r"R6 Live \pifive{} Infeas.\ Bind: \texttt{raw} $\to$ Qwen-VL 512", r"10 unique pairs"),
+    "r6_live_pi05_feas_sr_qwen_joint_512_vs_raw": (r"R6 Live \pifive{} Feas.\ SR: \texttt{raw} $\to$ Qwen-VL 512", r"10 unique pairs"),
 }
 
 
@@ -206,21 +232,27 @@ def main():
     total = sum(len(v) for v in d.values())
     part_a_fams = [
         ("metaworld_task_level", r"Family 1: Cross-Simulator Meta-World Sawyer Task-Level Exact Tests (\pizero{}, $N{=}10$ distinct tasks)"),
-        ("zeroshot_libero", r"Family 2: Complete LIBERO-Goal Zero-Shot Modality, Attention, Surgical VLM, GR00T HO/TR \& Paraphrase Cuts"),
+        ("zeroshot_libero", r"Family 2: LIBERO-Goal Zero-Shot Modality, Attention, Surgical VLM, GR00T HO/TR \& Paraphrase Cuts"),
     ]
     part_b_fams = [
-        ("deconfounded_factorial_prereg60", r"Family 3: Complete De-Confounded 3-Family Real-Image Factorial on \texttt{PREREG60} (Centred Cosine + 5-Fold Linear Probe; Zero Omissions)"),
+        ("deconfounded_factorial_prereg60", r"Family 3: 3-Family Real-Image Factorial on \texttt{PREREG60} (34 Paired + 6 Registered $2{\times}2$ Interaction Tests)"),
     ]
     part_c_fams = [
-        ("verifier_frontier_prereg", r"Family 4: Preregistered Verifier Frontier on \texttt{PREREG60} \& \texttt{PRECOND46} (Unique Items; Zero Double-Counting)"),
-        ("live_gating_confirmatory", r"Family 5: Confirmatory Live Closed-Loop MuJoCo Gating (\texttt{PREREG60}, \texttt{PRECOND46}, Pre-Planned \texttt{FRESH50} Image Arm)"),
+        ("verifier_frontier_nontaut", r"Family 4: Non-Tautological Verifier Frontier on \texttt{PREREG60} \& Unique-Condition \texttt{PRECOND15/23}"),
+        ("live_gating_r5_nontaut", r"Family 5: Live Closed-Loop MuJoCo Gating (\texttt{PREREG60} \& Unique-Condition \texttt{PRECOND15})"),
     ]
     part_d_fams = [
-        ("fewshot_continual", r"Family 6: Complete Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls"),
-        ("router_paraphrase", r"Family 7: Autonomous Router Clean \& Compound Paraphrase Canonicalization"),
+        ("prereg_r6_same_room_and_view1", r"Family 6: Pushed-to-Origin Preregistered \texttt{SAME\_ROOM\_35}, View-1, Conf-Thresh No-HALT \& Live \texttt{SAME\_ROOM\_LIVE20}"),
+    ]
+    part_e_fams = [
+        ("fewshot_continual", r"Family 7: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls"),
+        ("router_paraphrase", r"Family 8: Autonomous Router Clean \& Compound Paraphrase Canonicalization"),
     ]
 
     def _tbl(label: str, caption: str, fams: list[tuple[str, str]]) -> str:
+        rows_txt = render_rows(d, fams)
+        if not rows_txt.strip():
+            return ""
         return rf"""\begin{{table*}}[!htbp]
 \centering
 \caption{{\textbf{{{caption}}}}}
@@ -231,23 +263,24 @@ def main():
 \toprule
 \textbf{{Family / Contrast}} & \textbf{{Unit / Slice}} & \textbf{{Rate A}} & \textbf{{Rate B}} & \textbf{{$\Delta$}} & \textbf{{Raw $p$}} & \textbf{{$p_{{\text{{Holm-fam}}}}$}} & \textbf{{$p_{{\text{{Holm-all}}}}$}} \\
 \midrule
-{render_rows(d, fams)}
+{rows_txt}
 \bottomrule
 \end{{tabularx}}
 \end{{table*}}
 """
 
-    tex = (
-        _tbl("tab:app_stats", f"Complete non-curated Holm-Bonferroni significance table---Part A: Cross-simulator Meta-World task-level tests and all LIBERO zero-shot ablations ({total} total confirmatory tests across all 7 families; zero omissions).", part_a_fams)
-        + "\n"
-        + _tbl("tab:app_stats_b", f"Complete non-curated Holm-Bonferroni significance table---Part B: Complete 3-family de-confounded real-image factorial on PREREG60 ({total} total confirmatory tests globally).", part_b_fams)
-        + "\n"
-        + _tbl("tab:app_stats_c", f"Complete non-curated Holm-Bonferroni significance table---Part C: Preregistered verifier frontier (PREREG60 + PRECOND46) and confirmatory live closed-loop MuJoCo gating ({total} total confirmatory tests globally).", part_c_fams)
-        + "\n"
-        + _tbl("tab:app_stats_d", f"Complete non-curated Holm-Bonferroni significance table---Part D: All few-shot sequential continual-learning tests and autonomous router contrasts ({total} total confirmatory tests globally).", part_d_fams)
+    nfam = len(d)
+    tex = "\n".join(
+        t for t in [
+            _tbl("tab:app_stats", f"Primary confirmatory Holm-Bonferroni significance table---Part A: Meta-World task-level tests and LIBERO zero-shot ablations ({total} primary tests across {nfam} families; all supplementary/exploratory tests archived in JSON).", part_a_fams),
+            _tbl("tab:app_stats_b", f"Primary confirmatory Holm-Bonferroni significance table---Part B: 3-family real-image factorial and registered 2x2 interactions on PREREG60 ({total} primary tests globally).", part_b_fams),
+            _tbl("tab:app_stats_c", f"Primary confirmatory Holm-Bonferroni significance table---Part C: Non-tautological verifier frontier and live PREREG60/PRECOND15 MuJoCo gating ({total} primary tests globally).", part_c_fams),
+            _tbl("tab:app_stats_r6", f"Primary confirmatory Holm-Bonferroni significance table---Part D: Pushed-to-origin preregistered SAME\\_ROOM\\_35, View-1 internal multimodal heads, confidence-thresholded no-HALT, and live SAME\\_ROOM\\_LIVE20 ({total} primary tests globally).", part_d_fams),
+            _tbl("tab:app_stats_d", f"Primary confirmatory Holm-Bonferroni significance table---Part E: Few-shot sequential continual-learning tests and autonomous router contrasts ({total} primary tests globally).", part_e_fams),
+        ] if t
     )
     OUT_P.write_text(tex)
-    print(f"Wrote {OUT_P} ({total} exact rows across {len(d)} families, 0 omissions)")
+    print(f"Wrote {OUT_P} ({total} exact rows across {nfam} families)")
 
 
 if __name__ == "__main__":

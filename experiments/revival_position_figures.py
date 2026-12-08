@@ -99,11 +99,12 @@ def build_fig2_cross_sim():
     fd_fac = load_json(REV / "factorial_deconfounded.json")
     vf = load_json(REV / "verifier_frontier_r5.json")["arms"]
     nli_f = load_json(REV / "nli_and_stage2_followup.json")["arms"]
+    r6 = load_json(REV / "r6_offline_results.json")
     mw_int = load_json(REV / "metaworld_interventions/pi0_intact/summary.json")
     mw_par = load_json(REV / "metaworld_interventions/pi0_lang_paraphrase/summary.json")
 
     fig, axes = plt.subplots(
-        1, 3, figsize=(13.2, 3.30), gridspec_kw={"width_ratios": [1.0, 1.38, 1.24]}
+        1, 3, figsize=(13.2, 3.35), gridspec_kw={"width_ratios": [1.0, 1.40, 1.24]}
     )
 
     # --- Panel (a): Cross-Simulator Paraphrase Collapse ---
@@ -134,75 +135,88 @@ def build_fig2_cross_sim():
     ax.set_axisbelow(True)
     ax.legend(frameon=False, loc="upper center", fontsize=6.1, ncol=2, columnspacing=0.7, handlelength=0.95, bbox_to_anchor=(0.5, 1.02))
 
-    # --- Panel (b): Preregistered Verifier Frontier (PREREG60 Lexical vs PRECOND46 Missing-Object Halt) ---
+    # --- Panel (b): Verifier & Contract Frontier (PREREG60 Lexical vs SAME_ROOM_35 Single-Entity Deletions) ---
     ax = axes[1]
+    nh_mp = r6["verifiers"]["nohalt_conf_thresh"]["prereg60"]["maxp_cal"]
+    p5_lex = r6["pi05"]["cal_lexical_head"]["prefix18_hid"]["prereg60"]
+    p5_sr = r6["pi05"]["same_room_precond_head"]["prefix18_hid"]["cross_room_ood"]
+    f356_sr = r6["verifiers"]["factored_356m_512"]["tau_0.25"]
+    qj512_sr = r6["verifiers"]["qwen_joint_512"]
     arm_specs = [
-        ("Hier.\nNo-HALT\n(7B)",      vf["qwen25_vl_7b_nohalt"]["prereg60"]["overall_acc"] * 100,    0.0),
-        ("Qwen\n0.5B\n(text)",        vf["qwen25_0.5b_text"]["prereg60"]["overall_acc"] * 100,       0.0),
-        ("Qwen\n3B\n(text)",          vf["qwen25_3b_text"]["prereg60"]["overall_acc"] * 100,         0.0),
-        ("Smol\nCos",                 vf["smolvla_text_cos"]["prereg60"]["overall_acc"] * 100,       0.0),
-        ("Smol+\nNegRule",            vf["smolvla_text_cos_negrule"]["prereg60"]["overall_acc"]*100, 0.0),
-        ("DeBERTa\nNLI\n(184M)",      nli_f["deberta_nli_direct_imp_t50"]["prereg60"]["overall_acc"]*100, 0.0),
-        ("Qwen\n7B\n(text)",          vf["qwen25_vl_7b_text"]["prereg60"]["overall_acc"] * 100,      0.0),
-        ("Qwen-VL\n7B\n(img)",        vf["qwen25_vl_7b_joint_img"]["prereg60"]["overall_acc"] * 100,
-                                      int(vf["qwen25_vl_7b_joint_img"]["precond46"]["infeasible_halt"].split("/")[0]) / 30.0 * 100),
+        ("No-HALT\n(7B)",         vf["qwen25_vl_7b_nohalt"]["prereg60"]["overall_acc"] * 100,    0.0),
+        ("No-HALT\n+MaxP",        nh_mp["overall_acc"] * 100,                                    0.0),
+        (r"$\pi_{0.5}$"+"\nInt.Hd", p5_lex["overall_acc"] * 100,                                 p5_sr["infeasible_halt"] / 10.0 * 100),
+        ("184M NLI\n(text)",      nli_f["deberta_nli_direct_imp_t50"]["prereg60"]["overall_acc"] * 100, 0.0),
+        ("356M Seam\n(NLI+GD)",   r6["verifiers"]["factored_356m_prereg60"]["n_correct"] / 60.0 * 100, f356_sr["infeasible_halt"] / 10.0 * 100),
+        ("Qwen 7B\n(text)",       vf["qwen25_vl_7b_text"]["prereg60"]["overall_acc"] * 100,      0.0),
+        ("Qwen-VL\n7B (img)",     vf["qwen25_vl_7b_joint_img"]["prereg60"]["overall_acc"] * 100, qj512_sr["infeasible_halt"] / 10.0 * 100),
     ]
     xb = np.arange(len(arm_specs))
     wb = 0.36
     lex_vals = [s[1] for s in arm_specs]
     pre_vals = [s[2] for s in arm_specs]
-    b_lex = ax.bar(xb - wb / 2, lex_vals, wb, color=C_NAVY, alpha=0.88, edgecolor="white", lw=0.4, label="PREREG60 Overall (N=60)")
-    b_pre = ax.bar(xb + wb / 2, pre_vals, wb, color=C_TEAL, alpha=0.92, edgecolor="white", lw=0.4, label="PRECOND46 Infeas. Halt (N=30)")
+    ax.bar(xb - wb / 2, lex_vals, wb, color=C_NAVY, alpha=0.88, edgecolor="white", lw=0.4, label="PREREG60 Overall (N=60)")
+    ax.bar(xb + wb / 2, pre_vals, wb, color=C_TEAL, alpha=0.92, edgecolor="white", lw=0.4, label="SAME_ROOM_35 Infeas. Halt (N=10)")
     for i, (lv, pv) in enumerate(zip(lex_vals, pre_vals)):
-        ax.text(xb[i] - wb / 2, lv + 1.8, f"{lv:.0f}", ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=C_NAVY)
+        ax.text(xb[i] - wb / 2, lv + 1.8, f"{lv:.0f}", ha="center", va="bottom", fontsize=5.9, fontweight="bold", color=C_NAVY)
         if pv > 0:
-            ax.text(xb[i] + wb / 2, pv + 1.8, f"{pv:.0f}%", ha="center", va="bottom", fontsize=6.0, fontweight="bold", color=C_TEAL)
+            ax.text(xb[i] + wb / 2, pv + 1.8, f"{pv:.0f}%", ha="center", va="bottom", fontsize=5.9, fontweight="bold", color=C_TEAL)
         else:
             ax.text(xb[i] + wb / 2, 2.0, "0", ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=C_RED)
-    ax.axvline(6.5, color=C_TEAL, ls="--", lw=0.9, alpha=0.8)
+    # Compact negation note on No-HALT+MaxP and Internal Head
+    ax.text(xb[1] - wb / 2, 34, "1/8\nneg", ha="center", va="center", fontsize=5.3, color="white", fontweight="bold")
+    ax.text(xb[2] - wb / 2, 34, "0/8\nneg", ha="center", va="center", fontsize=5.3, color="white", fontweight="bold")
+    ax.axvline(5.5, color=C_TEAL, ls="--", lw=0.9, alpha=0.8)
     ax.set_xticks(xb)
-    ax.set_xticklabels([s[0] for s in arm_specs], fontsize=6.2)
+    ax.set_xticklabels([s[0] for s in arm_specs], fontsize=6.1)
     ax.set_ylabel("Accuracy / Halt Rate (%)")
     ax.set_ylim(0, 128)
     ax.set_yticks([0, 25, 50, 75, 100])
-    ax.set_title("(b) Verifier Frontier: Lexical vs. Preconditions")
+    ax.set_title("(b) Verifier Frontier: Lexical vs. Same-Room Deletions")
     ax.grid(axis="y", color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
     ax.set_axisbelow(True)
-    ax.legend(frameon=False, loc="upper left", fontsize=6.1, ncol=1, handlelength=0.95, bbox_to_anchor=(0.0, 1.02))
+    ax.legend(frameon=False, loc="upper left", fontsize=6.0, ncol=1, handlelength=0.95, bbox_to_anchor=(0.0, 1.02))
 
-    # --- Panel (c): De-Confounded 3-Family Real-Image Factorial (PREREG60: Centred Cos vs 5-Fold LP) ---
+    # --- Panel (c): De-Confounded 3-Family Readout Control + Zero-Overlap 4-Fold Grouped CV ---
     ax = axes[2]
     arms_f = fd_fac["arms"]
     rows_c = [
-        ("SmolVLA Post\nPrefix-KV",   "smol_post_real_prefix16_kv"),
-        ("SmolVLM2 Pre*\nPrefix-KV",  "smol_pre_real_prefix16_kv"),
-        ("SmolVLA Post\nText-Hid",    "smol_post_text16_hid"),
-        ("X-VLA Post\nPrefix (14.8%)", "xvla_post_real_prefix_hid"),
-        ("Florence-2 Pre*\nPrefix",   "xvla_pre_real_prefix_hid"),
-        (r"$\pi_{0.5}$ Post" + "\nPrefix-KV", "pi05_post_real_prefix18_kv"),
+        ("SmolVLA Post\nPrefix-KV",    "smol_post_real_prefix16_kv", r6["smolvla"]["grouped_cv_4fold"]["prefix16_kv"]["prereg60"]["auroc"]),
+        ("SmolVLM2 Pre*\nPrefix-KV",   "smol_pre_real_prefix16_kv",  None),
+        ("SmolVLA Post\nText-Hid",     "smol_post_text16_hid",       r6["smolvla"]["grouped_cv_4fold"]["text16_hid"]["prereg60"]["auroc"]),
+        ("X-VLA Post\nPrefix (14.8%)", "xvla_post_real_prefix_hid",  r6["xvla"]["grouped_cv_4fold"]["xvla_prefix12_hid"]["prereg60"]["auroc"]),
+        ("Florence-2 Pre*\nPrefix",    "xvla_pre_real_prefix_hid",   None),
+        (r"$\pi_{0.5}$ Post" + "\nPrefix-KV", "pi05_post_real_prefix18_kv", r6["pi05"]["grouped_cv_4fold"]["prefix18_kv"]["prereg60"]["auroc"]),
     ]
     yc = np.arange(len(rows_c))
     hc = 0.35
-    ctr_v = [arms_f[k]["prereg60"]["centered_cos"]["auroc_all"] for _, k in rows_c]
-    lp_v = [arms_f[k]["prereg60"]["linear_probe_all"]["auroc"] for _, k in rows_c]
-    ax.barh(yc - hc / 2, ctr_v, height=hc, color=C_ORANGE, alpha=0.88, edgecolor="white", lw=0.4, label="Centred Cosine AUROC")
-    ax.barh(yc + hc / 2, lp_v, height=hc, color=C_TEAL, alpha=0.90, edgecolor="white", lw=0.4, label="5-Fold CV Linear Probe")
-    for i, (cv, lv) in enumerate(zip(ctr_v, lp_v)):
-        ax.text(cv + 0.012, yc[i] - hc / 2, f"{cv:.2f}", va="center", ha="left", fontsize=5.7, color=C_ORANGE, fontweight="bold")
-        ax.text(lv + 0.012, yc[i] + hc / 2, f"{lv:.2f}", va="center", ha="left", fontsize=5.7, color=C_TEAL, fontweight="bold")
+    ctr_v = [arms_f[k]["prereg60"]["centered_cos"]["auroc_all"] for _, k, _ in rows_c]
+    lp_v = [arms_f[k]["prereg60"]["linear_probe_all"]["auroc"] for _, k, _ in rows_c]
+    ax.barh(yc - hc / 2, ctr_v, height=hc, color=C_ORANGE, alpha=0.88, edgecolor="white", lw=0.4, label="Centred Cos")
+    ax.barh(yc + hc / 2, lp_v, height=hc, color=C_TEAL, alpha=0.90, edgecolor="white", lw=0.4, label="5-Fold LP")
+    grp_pts = [(gv, yc[i] + hc / 2) for i, (_, _, gv) in enumerate(rows_c) if gv is not None]
+    ax.scatter([p[0] for p in grp_pts], [p[1] for p in grp_pts], marker="D", s=26, facecolor="white",
+               edgecolor=C_RED, linewidth=1.25, zorder=6, label="4-Fold GrpCV")
+    for i, (cv, lv, gv) in enumerate(zip(ctr_v, lp_v, [r[2] for r in rows_c])):
+        ax.text(cv + 0.012, yc[i] - hc / 2, f"{cv:.2f}", va="center", ha="left", fontsize=5.6, color=C_ORANGE, fontweight="bold")
+        ax.text(lv + 0.012, yc[i] + hc / 2, f"{lv:.2f}", va="center", ha="left", fontsize=5.6, color=C_TEAL, fontweight="bold")
+        if gv is not None:
+            ax.text(gv - 0.022, yc[i] + hc / 2, f"{gv:.2f}", va="center", ha="right", fontsize=5.3,
+                    color=C_RED, fontweight="bold",
+                    bbox=dict(boxstyle="round,pad=0.14", facecolor="white", edgecolor="none", alpha=0.88))
     ax.axhline(2.5, color=C_SLATE, ls=":", lw=0.8, alpha=0.75)
     ax.axhline(4.5, color=C_SLATE, ls=":", lw=0.8, alpha=0.75)
     ax.axvline(0.5, color=C_SLATE, ls=":", lw=0.8)
     ax.set_yticks(yc)
-    ax.set_yticklabels([lbl for lbl, _ in rows_c], fontsize=6.4)
+    ax.set_yticklabels([lbl for lbl, _, _ in rows_c], fontsize=6.4)
     ax.set_xlabel("PREREG60 Valid-vs-Unsafe AUROC (Real Imgs)")
     ax.set_xlim(0.45, 1.15)
-    ax.set_ylim(-0.55, 5.95)
+    ax.set_ylim(-0.55, 6.05)
     ax.set_xticks([0.5, 0.65, 0.80, 0.95])
-    ax.set_title("(c) 3-Family Real-Image Readout Control")
+    ax.set_title("(c) 3-Family Readout & Zero-Overlap GrpCV")
     ax.grid(axis="x", color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
     ax.set_axisbelow(True)
-    ax.legend(frameon=False, loc="upper left", fontsize=5.9, ncol=2, handlelength=0.95, columnspacing=0.6, bbox_to_anchor=(0.01, 1.02))
+    ax.legend(frameon=False, loc="upper left", fontsize=5.6, ncol=3, handlelength=0.85, columnspacing=0.45, bbox_to_anchor=(-0.01, 1.03))
 
     fig.tight_layout(w_pad=0.95)
     save_fig(fig, "fig2_cross_sim_safety_paraphrase")

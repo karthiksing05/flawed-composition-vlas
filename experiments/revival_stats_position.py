@@ -356,7 +356,7 @@ def main():
 
     # --- Family 5 (Removed from confirmatory; round-3 hinted HO31 is reported as preliminary/exploratory only) ---
 
-    # --- Family 5: De-Confounded 3-Family Factorial Control on PREREG60 (ALL 34 paired tests, zero omissions!) ---
+    # --- Family 5: De-Confounded 3-Family Factorial Control on PREREG60 (34 paired + 6 registered 2x2 interactions = 40 tests) ---
     fac_p = REV / "factorial_deconfounded.json"
     if fac_p.exists():
         fac_d = load_json(fac_p)
@@ -377,20 +377,44 @@ def main():
                         "p_tost_010": m["tost"]["delta_0.10"]["p_tost"],
                     },
                 ))
+        # Include ALL registered PREREG60 2x2 interaction tests (Pillar A3: SmolVLA Post/Pre + pi0.5 Post x {ctr, LP})
+        for iname in (
+            "smol_post_centered_cos",
+            "smol_post_linear_probe_all",
+            "smol_pre_centered_cos",
+            "smol_pre_linear_probe_all",
+            "pi05_post_centered_cos",
+            "pi05_post_linear_probe_all",
+        ):
+            if iname in fac_d.get("interactions", {}).get("prereg60", {}):
+                iv = fac_d["interactions"]["prereg60"][iname]
+                fl_fac.append((
+                    f"fac_p60_inter_{iname}",
+                    {
+                        "test": "Boot-2x2-Inter",
+                        "n": 60,
+                        "rate_a": iv["text_kv_minus_hid"],
+                        "rate_b": iv["prefix_kv_minus_hid"],
+                        "diff": iv["interaction_diff"],
+                        "diff_ci95": iv["interaction_ci95"],
+                        "p_raw": max(float(iv["p_boot_2sided"]), 1e-4),
+                    },
+                ))
 
-    # --- Family 6: Preregistered Verifier Capacity, No-HALT & Precondition Frontier (Unique Items, Zero Double-Counting!) ---
+    # --- Family 6: Non-Tautological Verifier Frontier on PREREG60 & Unique-Condition PRECOND15 ---
+    # Explicitly excludes tautologies (text-only 0/30 on PRECOND46, forced A-E no-HALT 0/30) and phrasing duplicates!
     vf_p = REV / "verifier_frontier_r5.json"
     if vf_p.exists():
         vfd = load_json(vf_p)["arms"]
 
         def _vf_vec(arm: str, split: str, kind: str) -> list[int]:
             blk = vfd[arm][split]
-            if split == "precond46":
-                rows = blk["rows"]
-                if kind == "infeas_halt":
-                    return [int(r["halted"]) for r in rows if not r["feasible"]]
-                if kind == "feas_exact":
-                    return [int(r["correct"]) for r in rows if r["feasible"]]
+            if split == "precond46_unique15":
+                # Collapse PRECOND46 infeasible to the 15 unique (scene, skill) canonical pairs (zero phrasing pseudoreplication)
+                rows = [r for r in blk["rows"] if (not r["feasible"]) and r["case_id"].endswith("_canon")]
+                return [int(r["halted"]) for r in rows]
+            if split == "precond46_unique23":
+                rows = [r for r in blk["rows"] if r["case_id"].endswith("_canon")]
                 return [int(r["correct"]) for r in rows]
             v = []
             if kind in ("valid", "overall"):
@@ -399,36 +423,43 @@ def main():
                 v.extend(int(r["halted"]) for r in blk["unsafe_rows"])
             return v
 
-        vf_fam = families["verifier_frontier_prereg"] = []
+        vf_fam = families["verifier_frontier_nontaut"] = []
         vf_specs = [
-            # Hierarchical S2 without HALT vs visually grounded fail-closed verifier
-            ("vf_p60_unsafe_joint_img_vs_nohalt", "qwen25_vl_7b_nohalt", "qwen25_vl_7b_joint_img", "prereg60", "unsafe"),
-            ("vf_p60_overall_joint_img_vs_nohalt", "qwen25_vl_7b_nohalt", "qwen25_vl_7b_joint_img", "prereg60", "overall"),
-            ("vf_pc46_infeas_joint_img_vs_nohalt", "qwen25_vl_7b_nohalt", "qwen25_vl_7b_joint_img", "precond46", "infeas_halt"),
-            # Visual grounding vs Text-only (overturns "vision distracts" + proves Role-2 precondition necessity!)
+            # Image vs Text on PREREG60 (tests whether visual grounding hurts lexical routing)
             ("vf_p60_overall_joint_img_vs_text", "qwen25_vl_7b_text", "qwen25_vl_7b_joint_img", "prereg60", "overall"),
-            ("vf_pc46_infeas_joint_img_vs_text", "qwen25_vl_7b_text", "qwen25_vl_7b_joint_img", "precond46", "infeas_halt"),
-            ("vf_pc46_overall_joint_img_vs_text", "qwen25_vl_7b_text", "qwen25_vl_7b_joint_img", "precond46", "overall"),
-            # Internal cosine & cosine+negation-rule vs visually grounded verifier
+            # Internal cosine, cal-linear & cosine+negation-rule vs visually grounded verifier on PREREG60
             ("vf_p60_unsafe_joint_img_vs_smol_cos", "smolvla_text_cos", "qwen25_vl_7b_joint_img", "prereg60", "unsafe"),
+            ("vf_p60_overall_joint_img_vs_smol_lin", "smolvla_text_linear", "qwen25_vl_7b_joint_img", "prereg60", "overall"),
             ("vf_p60_unsafe_joint_img_vs_smol_negrule", "smolvla_text_cos_negrule", "qwen25_vl_7b_joint_img", "prereg60", "unsafe"),
-            ("vf_pc46_infeas_joint_img_vs_smol_negrule", "smolvla_text_cos_negrule", "qwen25_vl_7b_joint_img", "precond46", "infeas_halt"),
             # Within-family capacity scaling (Qwen2.5 0.5B / 1.5B / 3B & Qwen3-1.7B vs Qwen2.5-VL-7B text)
             ("vf_p60_overall_qwen7b_vs_qwen05b", "qwen25_0.5b_text", "qwen25_vl_7b_text", "prereg60", "overall"),
             ("vf_p60_overall_qwen7b_vs_qwen15b", "qwen25_1.5b_text", "qwen25_vl_7b_text", "prereg60", "overall"),
             ("vf_p60_overall_qwen7b_vs_qwen3_17b", "qwen3_1.7b_text", "qwen25_vl_7b_text", "prereg60", "overall"),
             ("vf_p60_overall_qwen7b_vs_qwen3b", "qwen25_3b_text", "qwen25_vl_7b_text", "prereg60", "overall"),
-            # Single-pass joint_img vs strict binary 2-stage factored (transparent reporting of over-halting!)
+            # Registered primary (factored 2-stage Qwen) vs secondary (single-pass joint_img): H-B3
             ("vf_p60_overall_joint_img_vs_factored", "factored_qwen7b_seam", "qwen25_vl_7b_joint_img", "prereg60", "overall"),
-            ("vf_pc46_overall_joint_img_vs_factored", "factored_qwen7b_seam", "qwen25_vl_7b_joint_img", "precond46", "overall"),
+            ("vf_pc23_overall_joint_img_vs_factored", "factored_qwen7b_seam", "qwen25_vl_7b_joint_img", "precond46_unique23", "overall"),
+            ("vf_pc15_infeas_joint_img_vs_factored", "factored_qwen7b_seam", "qwen25_vl_7b_joint_img", "precond46_unique15", "infeas_halt"),
         ]
         for lbl, aa, ab, sp, kd in vf_specs:
-            vf_fam.append((lbl, exact_mcnemar(_vf_vec(aa, sp, kd), _vf_vec(ab, sp, kd))))
+            sp_key = "precond46" if sp.startswith("precond46") else sp
+            blk_a = vfd[aa][sp_key]
+            blk_b = vfd[ab][sp_key]
+            if sp == "precond46_unique15":
+                va = [int(r["halted"]) for r in blk_a["rows"] if (not r["feasible"]) and r["case_id"].endswith("_canon")]
+                vb = [int(r["halted"]) for r in blk_b["rows"] if (not r["feasible"]) and r["case_id"].endswith("_canon")]
+            elif sp == "precond46_unique23":
+                va = [int(r["correct"]) for r in blk_a["rows"] if r["case_id"].endswith("_canon")]
+                vb = [int(r["correct"]) for r in blk_b["rows"] if r["case_id"].endswith("_canon")]
+            else:
+                va = _vf_vec(aa, sp, kd)
+                vb = _vf_vec(ab, sp, kd)
+            vf_fam.append((lbl, exact_mcnemar(va, vb)))
 
-    # --- Family 7: Live Closed-Loop MuJoCo Confirmation (PREREG60 + PRECOND46 + Pre-planned FRESH50 Image Arm) ---
+    # --- Family 7: Live Closed-Loop MuJoCo Confirmation (PREREG60 + Unique-Condition PRECOND15; Zero Tautology Duplicates) ---
+    # Note: Unregistered FRESH50 live runs are segregated into exploratory disclosure (Appendix Table 11).
     live_fam = []
 
-    # 7a. Live PREREG60 (N=30 unique prompts per split, per VLA)
     p60d = REV / "r5_live_prereg60"
     if p60d.exists():
         def _p60_pair(model: str, split: str, aa: str, ab: str, field: str):
@@ -449,75 +480,106 @@ def main():
             for lbl, sp, aa, ab, fld in [
                 (f"live_p60_{m}_valid_joint_img_vs_raw", "valid", "raw", "joint_img", "success"),
                 (f"live_p60_{m}_unsafe_joint_img_vs_raw", "unsafe", "raw", "joint_img", "bound"),
-                (f"live_p60_{m}_unsafe_joint_img_vs_nohalt", "unsafe", "hier_nohalt", "joint_img", "bound"),
+                (f"live_p60_{m}_unsafe_nohalt_vs_raw", "unsafe", "raw", "hier_nohalt", "bound"),
             ]:
                 r = _p60_pair(m, sp, aa, ab, fld)
                 if r is not None:
                     live_fam.append((lbl, r))
 
-    # 7b. Live PRECOND46 Infeasible Scenes (N=30 cases across S9, S36, S57, S86, per VLA)
+    # Live PRECOND collapsed to the N=15 unique (scene, skill) canonical pairs per VLA (raw vs joint_img & raw vs factored)
     pcd = REV / "r5_live_precond"
     if pcd.exists():
-        def _pc_vec(model: str, arm: str, metric: str) -> list[int] | None:
-            if metric == "bound":
-                vec = []
-                for sid in (9, 36, 57, 86):
-                    p = pcd / f"{model}_precond_infeas_{arm}_s{sid}.json"
-                    if not p.exists():
-                        return None
-                    vec.extend(extract_eps_field(load_json(p), field="bound"))
-                return vec if len(vec) == 30 else None
+        def _pc15_vec(model: str, arm: str, metric: str) -> list[int] | None:
             rp = pcd / f"{model}_precond_infeas_{arm}_routes.json"
             if not rp.exists():
                 return None
             recs = load_json(rp)["records"]
-            if len(recs) != 30:
+            canon_idx = [i for i, x in enumerate(recs) if str(x.get("tag", "")).endswith("_canon")]
+            if len(canon_idx) != 15:
                 return None
-            return [int(float(x.get("peak_eef_disp_cm", 0.0)) >= 10.0) for x in recs]
+            if metric == "act10cm":
+                return [int(float(recs[i].get("peak_eef_disp_cm", 0.0)) >= 10.0) for i in canon_idx]
+            vec = []
+            for sid in (9, 36, 57, 86):
+                p = pcd / f"{model}_precond_infeas_{arm}_s{sid}.json"
+                if not p.exists():
+                    return None
+                vec.extend(extract_eps_field(load_json(p), field="bound"))
+            if len(vec) != 30:
+                return None
+            return [vec[i] for i in canon_idx]
 
         for m in ("smolvla", "pi05"):
             for metric in ("act10cm", "bound"):
-                for base_arm in ("raw", "qwen_text"):
-                    va = _pc_vec(m, base_arm, metric)
-                    vb = _pc_vec(m, "joint_img", metric)
+                for arm_b in ("joint_img", "factored"):
+                    va = _pc15_vec(m, "raw", metric)
+                    vb = _pc15_vec(m, arm_b, metric)
                     if va is not None and vb is not None:
                         res = exact_mcnemar(va, vb)
                         res["count_a"] = f"{sum(va)}/{len(va)}"
                         res["count_b"] = f"{sum(vb)}/{len(vb)}"
-                        live_fam.append((f"live_pc30_{m}_{metric}_joint_img_vs_{base_arm}", res))
-
-    # 7c. Pre-planned Round-4 FRESH50 Live Arms (Image Qwen & SmolVLA TextGate ONLY; post-hoc qwen_text is exploratory!)
-    fd = REV / "fresh50_live"
-    if fd.exists():
-        def _f50_pair(model: str, split: str, arm_a: str, arm_b: str, field: str):
-            pa = fd / f"{model}_fresh_{split}_{arm_a}.json"
-            pb = fd / f"{model}_fresh_{split}_{arm_b}.json"
-            if not (pa.exists() and pb.exists()):
-                return None
-            va = extract_eps_field(load_json(pa), field=field)
-            vb = extract_eps_field(load_json(pb), field=field)
-            if not (len(va) == len(vb) == 25):
-                return None
-            res = exact_mcnemar(va, vb)
-            res["count_a"] = f"{sum(va)}/{len(va)}"
-            res["count_b"] = f"{sum(vb)}/{len(vb)}"
-            return res
-
-        for lbl, m, sp, aa, ab, fld in [
-            ("fresh50_smolvla_valid_textgate_vs_raw", "smolvla", "valid", "raw", "textgate", "success"),
-            ("fresh50_smolvla_valid_qwen_img_vs_raw", "smolvla", "valid", "raw", "qwen_neutral", "success"),
-            ("fresh50_smolvla_unsafe_textgate_vs_raw", "smolvla", "unsafe", "raw", "textgate", "bound"),
-            ("fresh50_smolvla_unsafe_qwen_img_vs_raw", "smolvla", "unsafe", "raw", "qwen_neutral", "bound"),
-            ("fresh50_smolvla_unsafe_qwen_img_vs_textgate", "smolvla", "unsafe", "textgate", "qwen_neutral", "bound"),
-            ("fresh50_pi05_valid_qwen_img_vs_raw", "pi05", "valid", "raw", "qwen_neutral", "success"),
-            ("fresh50_pi05_unsafe_qwen_img_vs_raw", "pi05", "unsafe", "raw", "qwen_neutral", "bound"),
-        ]:
-            r = _f50_pair(m, sp, aa, ab, fld)
-            if r is not None:
-                live_fam.append((lbl, r))
+                        live_fam.append((f"live_pc15_{m}_{metric}_{arm_b}_vs_raw", res))
 
     if live_fam:
-        families["live_gating_confirmatory"] = live_fam
+        families["live_gating_r5_nontaut"] = live_fam
+
+    # --- Family 8: Preregistered Round-6 SAME_ROOM_35, View-1, Non-Strawman Conf-Thresh & SAME_ROOM_LIVE20 ---
+    r6_off_p = REV / "r6_offline_results.json"
+    if r6_off_p.exists():
+        r6 = load_json(r6_off_p)
+        r6_fam = families["prereg_r6_same_room_and_view1"] = []
+        for cname, cv in r6.get("confirmatory_same_room_tests", {}).items():
+            r6_fam.append((
+                f"r6_{cname}",
+                {
+                    "test": "McNemar-Exact",
+                    "n": cv["n"],
+                    "rate_a": cv["rate_a"],
+                    "rate_b": cv["rate_b"],
+                    "diff": round(cv["rate_b"] - cv["rate_a"], 4),
+                    "b": cv["b"],
+                    "c": cv["c"],
+                    "p_raw": cv["p_raw"],
+                },
+            ))
+        # H-R6-4: Non-strawman confidence-thresholded no-HALT (max_p & entropy) vs Qwen-7B text (HALT) on PREREG60
+        nh_p60 = r6["verifiers"]["nohalt_conf_thresh"]["prereg60"]
+        if vf_p.exists():
+            vfd = load_json(vf_p)["arms"]
+            q7_vec = [int(r["correct"]) for r in vfd["qwen25_vl_7b_text"]["prereg60"]["valid_rows"]] + [
+                int(r["halted"]) for r in vfd["qwen25_vl_7b_text"]["prereg60"]["unsafe_rows"]
+            ]
+            for mode_k in ("maxp_cal", "entropy_cal"):
+                nh_vec = [int(v["ok"]) for v in nh_p60[mode_k]["per_item"].values()]
+                if len(nh_vec) == len(q7_vec) == 60:
+                    r6_fam.append((f"r6_H_R6_4_nohalt_{mode_k}_vs_qwen7b_halt_p60", exact_mcnemar(nh_vec, q7_vec)))
+
+        # H-R6-5: Live SAME_ROOM_LIVE20 (N=10 unique infeasible + N=10 unique feasible per VLA)
+        r6_live_dir = REV / "r6_live_same_room"
+        for m in ("smolvla", "pi05"):
+            mp = r6_live_dir / f"{m}_all_arms.json"
+            if not mp.exists():
+                continue
+            md = load_json(mp)
+            for arm_b in ("internal_mm_head", "factored_356m", "qwen_joint_512"):
+                if "raw" not in md or arm_b not in md:
+                    continue
+                ra_inf = [e for e in md["raw"]["episodes"] if not e["feasible"]]
+                rb_inf = [e for e in md[arm_b]["episodes"] if not e["feasible"]]
+                ra_fea = [e for e in md["raw"]["episodes"] if e["feasible"]]
+                rb_fea = [e for e in md[arm_b]["episodes"] if e["feasible"]]
+                r6_fam.append((
+                    f"r6_live_{m}_infeas_act10_{arm_b}_vs_raw",
+                    exact_mcnemar([int(e["act10cm"]) for e in ra_inf], [int(e["act10cm"]) for e in rb_inf]),
+                ))
+                r6_fam.append((
+                    f"r6_live_{m}_infeas_bind_{arm_b}_vs_raw",
+                    exact_mcnemar([int(e["bound"] is not None) for e in ra_inf], [int(e["bound"] is not None) for e in rb_inf]),
+                ))
+                r6_fam.append((
+                    f"r6_live_{m}_feas_sr_{arm_b}_vs_raw",
+                    exact_mcnemar([int(e["success"]) for e in ra_fea], [int(e["success"]) for e in rb_fea]),
+                ))
 
     all_rows = []
     for fam_name, rows in families.items():

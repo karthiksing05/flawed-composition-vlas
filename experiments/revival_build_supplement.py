@@ -4,7 +4,7 @@ Bundles into paper/icml2027_position/supplement/icml2027_supplement.zip:
   - README.md (one-command reproduction instructions)
   - rollout_gallery.html (self-contained offline 16-rollout video gallery, zero external URLs)
   - REVIVAL_PROVENANCE.md (up-to-date experiment ledger, zero Slurm IDs or unrelated audit refs)
-  - prereg/revival_r5_prereg.md (git-locked preregistration with SHA-256)
+  - prereg/revival_r5_prereg.md & prereg/revival_r6_prereg.md (git-locked preregistrations with SHA-256)
   - scripts/*.py (all anonymized experiment, verifier, factorial, stats, and figure scripts + pp_atlas.py)
   - results/** (ALL verified JSON summaries + episode JSONs + GR00T track NPZs + n2_tasks.json needed so
     `python scripts/revival_stats_position.py` runs out-of-the-box from an unzipped copy and reproduces
@@ -43,6 +43,10 @@ SCRIPTS = [
     "experiments/revival_nli_fair_check.py",
     "experiments/revival_r5_live_serve.py",
     "experiments/revival_fresh50_live_serve.py",
+    "experiments/revival_r6_suite.py",
+    "experiments/revival_r6_render_same_room.py",
+    "experiments/revival_r6_view1_and_frontier.py",
+    "experiments/revival_r6_live_serve.py",
     "experiments/revival_stats_position.py",
     "experiments/revival_gen_holm_tex.py",
     "experiments/revival_position_figures.py",
@@ -59,6 +63,12 @@ TOP_JSONS = [
     "results/revival/factorial_deconfounded.json",
     "results/revival/verifier_frontier_r5.json",
     "results/revival/nli_and_stage2_followup.json",
+    "results/revival/r6_offline_results.json",
+    "results/revival/r6_part_smolvla.json",
+    "results/revival/r6_part_xvla.json",
+    "results/revival/r6_part_pi05.json",
+    "results/revival/r6_part_verifiers.json",
+    "results/revival/same_room_scenes/manifest.json",
     "results/revival/factorial_matched_control.json",
     "results/revival/neutral_router_ablation.json",
     "results/revival/gen_canon_eval.json",
@@ -77,6 +87,7 @@ GLOB_PATTERNS = [
     "results/revival/fresh50_live/*.json",
     "results/revival/r5_live_precond/*.json",
     "results/revival/r5_live_prereg60/*.json",
+    "results/revival/r6_live_same_room/*.json",
     "results/revival/qwen_live_gate/*.json",
 ]
 
@@ -84,16 +95,16 @@ README_TXT = """# ICML 2027 Position Paper Supplementary Archive (Anonymized)
 
 ## Contents
 - `rollout_gallery.html`: Self-contained offline 16-rollout dual-camera video gallery (zero external URLs).
-- `REVIVAL_PROVENANCE.md`: Complete experiment inventory and file-to-claim ledger.
-- `prereg/revival_r5_prereg.md`: Preregistration document for `PREREG60`, `PRECOND46`, and the 3-family de-confounded factorial.
-- `scripts/`: All anonymized evaluation, factorial, verifier-frontier, statistical, and figure scripts.
+- `REVIVAL_PROVENANCE.md`: Complete experiment inventory, Round-5 deviation disclosure, and file-to-claim ledger.
+- `prereg/revival_r5_prereg.md` & `prereg/revival_r6_prereg.md`: Git-locked preregistration documents for `PREREG60`, `PRECOND46`, `SAME_ROOM_35`/`LIVE20`, View-1, and calibrated no-HALT controls.
+- `scripts/`: All anonymized evaluation, factorial, verifier-frontier, same-room deletion, statistical, and figure scripts.
 - `results/`: All verified JSON summaries, per-episode logs, route logs, and GR00T phase-track arrays.
 
-## Reproducing the Complete Holm-Bonferroni Statistical Audit
+## Reproducing the Complete 162-Test Holm-Bonferroni Statistical Audit
 ```bash
 python3 scripts/revival_stats_position.py
 ```
-This recomputes every confirmatory test across all 7 families (zero omissions) directly from the bundled `results/` directory and writes `results/stats_position_holm.json`.
+This recomputes every non-tautological confirmatory test across all 8 families directly from the bundled `results/` directory and writes `results/stats_position_holm.json`.
 """
 
 
@@ -127,10 +138,11 @@ def main():
             zf.writestr("REVIVAL_PROVENANCE.md", anonymize_text(prov.read_text()))
             added.add("REVIVAL_PROVENANCE.md")
 
-        prereg = ROOT / "experiments" / "prereg" / "revival_r5_prereg.md"
-        if prereg.exists():
-            zf.writestr("prereg/revival_r5_prereg.md", anonymize_text(prereg.read_text()))
-            added.add("prereg/revival_r5_prereg.md")
+        for pname in ("revival_r5_prereg.md", "revival_r6_prereg.md"):
+            prereg = ROOT / "experiments" / "prereg" / pname
+            if prereg.exists():
+                zf.writestr(f"prereg/{pname}", anonymize_text(prereg.read_text()))
+                added.add(f"prereg/{pname}")
 
         for rel in SCRIPTS:
             p = ROOT / rel
