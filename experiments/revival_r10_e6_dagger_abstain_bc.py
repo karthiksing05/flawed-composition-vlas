@@ -350,7 +350,8 @@ def run_train_dagger(steps: int, rank: int, lr: float, batch_sz: int, seed: int)
         "r8_suite_sha256": r8_suite_sha256(),
         "r10_e6_script_sha256": script_sha256(),
         "model": "smolvla",
-        "rung": "rung0_joint_dagger_midtraj",
+        "rung": "rung0_joint",
+        "variant": "dagger_midtraj",
         "rank": rank,
         "steps": steps,
         "lr_init": lr,
@@ -379,13 +380,24 @@ def run_serve_dagger(port: int, seed: int):
     os.environ.setdefault("HF_HUB_OFFLINE", "1")
     os.environ.setdefault("OPENPI_DATA_HOME", "/coc/flash10/ksingara3/robot/openpi_cache")
 
+    import torch
+    from lifelong_ood.experts.lora import add_node
     from lifelong_ood.policy.serve import GuidedPolicy, serve, warm
     from revival_ablate_serve import load_backbone
-    from revival_fewshot_vla import load_banks
+    from revival_fewshot_vla import inject_rung_lora
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     bk = load_backbone("smolvla", device="cuda")
-    state, _, meta = load_banks(bk, "smolvla", str(ADAPTER_PATH))
+    payload = torch.load(str(ADAPTER_PATH), map_location="cpu", weights_only=False)
+    meta = payload["meta"]
+    state, banks = inject_rung_lora(bk, "smolvla", "rung0_joint")
+    for key in payload["keys"]:
+        add_node(banks, key, rank=int(meta["rank"]))
+        with torch.no_grad():
+            for i_s, wb in payload["weights"][key].items():
+                bank = banks[int(i_s)]
+                bank.A[key].weight.copy_(wb["A"].to(bank.A[key].weight.device, bank.A[key].weight.dtype))
+                bank.B[key].weight.copy_(wb["B"].to(bank.B[key].weight.device, bank.B[key].weight.dtype))
     state["on"] = frozenset({"shared"})
     hooks = AbstainBCServeHooks(state)
     pol = GuidedPolicy(bk, hooks=hooks, seed=seed)

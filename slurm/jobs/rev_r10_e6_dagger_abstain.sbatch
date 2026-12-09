@@ -60,7 +60,11 @@ else
 fi
 
 echo "=== PR10 E6 STAGE 2: TRAIN 2,000-STEP MID-TRAJECTORY DAGGER ABSTAIN-BC ==="
-$SMOL_PY experiments/revival_r10_e6_dagger_abstain_bc.py --stage train_dagger --steps 2000 --rank 16 --lr 2e-4 --batch-sz 16 --seed 7
+if [ -f results/revival/r10_e6_dagger_abstain_bc/smolvla_dagger_abstain_2000.pt ]; then
+  echo "Reusing completed Stage-2 adapter results/revival/r10_e6_dagger_abstain_bc/smolvla_dagger_abstain_2000.pt"
+else
+  $SMOL_PY experiments/revival_r10_e6_dagger_abstain_bc.py --stage train_dagger --steps 2000 --rank 16 --lr 2e-4 --batch-sz 16 --seed 7
+fi
 
 echo "=== PR10 E6 STAGE 3: LIVE CLOSED-LOOP EVAL (76 EPISODES, MAX_STEPS=400) ==="
 $SMOL_PY experiments/revival_r10_e6_dagger_abstain_bc.py --stage serve_dagger --port $PORT_DAG --seed 7 > logs/rev_r10_e6_srv_dag_${SLURM_JOB_ID}.log 2>&1 &
