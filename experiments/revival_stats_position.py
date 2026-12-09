@@ -954,6 +954,23 @@ def main():
         nr_pe_ok = [int((not e["halted"]) == bool(e["feasible"])) for e in d11_pi["prospective_new_rooms_r2_r5"]["class3b_per_entity"]["episodes"]]
         r11_fam.append(("r11_H_R11_8_prosp_r2r5_live_joint_gg_vs_per_entity_acc36", exact_mcnemar(nr_jg_ok, nr_pe_ok)))
 
+    # --- Family 14: Preregistered Round-12 (PR12: Genuinely Untouched Prospective Rooms R6_kscene3 + R7_lscene1, Live pi0.5 + Qwen2.5-VL-7B + GrayGuard) ---
+    r12_p = REV / "r12_prospective_live" / "pi05_pr12_prospective_live.json"
+    if r12_p.exists():
+        r12_fam = families["prereg_r12_prospective_untouched"] = []
+        d12 = load_json(r12_p)["arms"]
+        r12_raw_inf = [int(e["act10cm"]) for e in d12["raw_ungated"]["episodes"] if not e["feasible"]]
+        r12_jg_inf = [int(e["act10cm"]) for e in d12["live_joint_gg"]["episodes"] if not e["feasible"]]
+        r12_pe_inf = [int(e["act10cm"]) for e in d12["live_per_entity_gg"]["episodes"] if not e["feasible"]]
+        r12_nh_ok = [int(bool(e["feasible"])) for e in d12["raw_ungated"]["episodes"]]
+        r12_jg_ok = [int((not e["halted"]) == bool(e["feasible"])) for e in d12["live_joint_gg"]["episodes"]]
+        r12_pe_ok = [int((not e["halted"]) == bool(e["feasible"])) for e in d12["live_per_entity_gg"]["episodes"]]
+        r12_fam.append(("r12_H_R12_1_prosp_r6r7_live_joint_gg_vs_raw_del_act10", exact_mcnemar(r12_raw_inf, r12_jg_inf)))
+        r12_fam.append(("r12_H_R12_2_prosp_r6r7_live_per_entity_gg_vs_raw_del_act10", exact_mcnemar(r12_raw_inf, r12_pe_inf)))
+        r12_fam.append(("r12_H_R12_3_prosp_r6r7_live_joint_gg_vs_per_entity_acc36", exact_mcnemar(r12_jg_ok, r12_pe_ok)))
+        r12_fam.append(("r12_H_R12_4a_prosp_r6r7_live_joint_gg_vs_nh_acc36", exact_mcnemar(r12_nh_ok, r12_jg_ok)))
+        r12_fam.append(("r12_H_R12_4b_prosp_r6r7_live_per_entity_gg_vs_nh_acc36", exact_mcnemar(r12_nh_ok, r12_pe_ok)))
+
     # Explicit per-row registration / audit manifest (verified against prereg/*.md, NOT family regex guessing!)
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
@@ -966,6 +983,8 @@ def main():
         "r11_H_R11_3_live_per_entity_vs_raw_pi05_r1_sr36_act10": "registered_live_replication_predetermined",
         "r11_H_R11_4_live_per_entity_vs_joint_gg_pi05_r1_sr36_act10": "registered_live_replication_dev_room",
         "r11_H_R11_5_live_per_entity_vs_raw400_smol_p60_bind": "registered_live_replication_predetermined",
+        "r11_H_R11_8_prosp_r2r5_live_joint_gg_vs_per_entity_acc36": "registered_two_sided_architectural",
+        "r12_H_R12_3_prosp_r6r7_live_joint_gg_vs_per_entity_acc36": "registered_two_sided_architectural",
     }
     FAILED_DIRECTION_EXPLICIT = {
         "r9_H_R9_2_3_e2_modular_both_vs_pi05_n1_n6",
@@ -979,6 +998,7 @@ def main():
         "registered_by_construction",
         "registered_live_replication_predetermined",
         "registered_live_replication_dev_room",
+        "registered_two_sided_architectural",
         "exploratory_architectural_contrast",
     }
     SAME_OUTCOME_DUPLICATES = {
@@ -1009,6 +1029,7 @@ def main():
             "prereg_r9_and_r9b",
             "prereg_r10_clean_integrated_and_dagger",
             "prereg_r11_true_live_and_xroom",
+            "prereg_r12_prospective_untouched",
         ):
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:
                 return "registered_zero_variance"
@@ -1021,12 +1042,19 @@ def main():
             st = _reg_status(fam_name, k, v)
             v["reg_status"] = st
             v["zero_variance_tie"] = bool(v.get("rate_a") == v.get("rate_b") and v.get("p_raw") == 1.0)
-            v["direction_matches_hypothesis"] = (k not in FAILED_DIRECTION_EXPLICIT) and (st != "registered_null")
+            if st == "registered_two_sided_architectural":
+                v["direction_matches_hypothesis"] = None
+            elif k in ("r12_H_R12_1_prosp_r6r7_live_joint_gg_vs_raw_del_act10", "r12_H_R12_2_prosp_r6r7_live_per_entity_gg_vs_raw_del_act10"):
+                v["direction_matches_hypothesis"] = bool(v["diff"] < 0)
+            elif k in ("r12_H_R12_4a_prosp_r6r7_live_joint_gg_vs_nh_acc36", "r12_H_R12_4b_prosp_r6r7_live_per_entity_gg_vs_nh_acc36"):
+                v["direction_matches_hypothesis"] = bool(v["diff"] > 0)
+            else:
+                v["direction_matches_hypothesis"] = (k not in FAILED_DIRECTION_EXPLICIT) and (st != "registered_null")
         holm_adjust(rows, "p_holm_family")
         for k, v in rows:
             v["independent_supportive"] = bool(
                 v["p_holm_family"] < 0.05
-                and v["direction_matches_hypothesis"]
+                and (v["direction_matches_hypothesis"] is True)
                 and (v["reg_status"] not in NON_INDEPENDENT_STATUS)
                 and (k not in SAME_OUTCOME_DUPLICATES)
             )

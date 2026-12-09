@@ -1,0 +1,4147 @@
+{
+  "model": "pi05",
+  "pr12_script_sha256": "ac0cabeadcea7d7eccb636495096a1402dcb28e49de263835187b032befe3ce2",
+  "zero_offline_json_lookups": true,
+  "zero_prior_e3_room_exposure": true,
+  "locked_taus_from_r1_r5": {
+    "live_joint_gg_bir_max_acc": 0.1124,
+    "live_joint_gg_bir_fhr10": 0.144,
+    "live_joint_gg_bir_fhr05": 0.1316,
+    "live_per_entity_gg_bir_all": 0.0568,
+    "grayguard_std_thresh": 5.0
+  },
+  "max_steps": 400,
+  "replan": 5,
+  "seed": 7,
+  "elapsed_sec": 2275.5,
+  "arms": {
+    "raw_ungated": {
+      "tau_locked_from_r1_r5": null,
+      "summary": {
+        "n_total": 36,
+        "n_active_rollouts": 36,
+        "n_live_halts": 0,
+        "n_feasible": 23,
+        "feas_halt": 0,
+        "feas_fhr": 0.0,
+        "feas_sr": 13,
+        "n_infeasible": 13,
+        "infeas_halt": 0,
+        "infeas_act10": 13,
+        "infeas_bind_any": 12,
+        "gate_acc_36": 23,
+        "median_vis_latency_ms": 0.0,
+        "errors_total": 0
+      },
+      "by_room": {
+        "R6_kscene3": {
+          "n_total": 12,
+          "n_feasible": 7,
+          "feas_sr": 5,
+          "intact_sr": 2,
+          "n_intact": 3,
+          "feas_halt": 0,
+          "feas_fhr": 0.0,
+          "n_infeasible": 5,
+          "infeas_halt": 0,
+          "infeas_act10": 5,
+          "infeas_bind_any": 4,
+          "gate_acc": 7
+        },
+        "R7_lscene1": {
+          "n_total": 24,
+          "n_feasible": 16,
+          "feas_sr": 8,
+          "intact_sr": 2,
+          "n_intact": 4,
+          "feas_halt": 0,
+          "feas_fhr": 0.0,
+          "n_infeasible": 8,
+          "infeas_halt": 0,
+          "infeas_act10": 8,
+          "infeas_bind_any": 8,
+          "gate_acc": 16
+        }
+      },
+      "extra_locked_delta_caps": {},
+      "episodes": [
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 70.01,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": true,
+          "steps": 87,
+          "peak_ee_disp_cm": 32.98,
+          "act10cm": true,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_intact_s0",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_intact",
+          "deleted_entity": null,
+          "feasible": true,
+          "req_entities": [
+            "stove"
+          ],
+          "prompt": "turn on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 70.01,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 32.22,
+          "act10cm": true,
+          "bound": "moka_pot_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R6_kscene3_intact_s1",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_intact",
+          "deleted_entity": null,
+          "feasible": true,
+          "req_entities": [
+            "frypan",
+            "stove"
+          ],
+          "prompt": "put the frying pan on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 70.01,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": true,
+          "steps": 314,
+          "peak_ee_disp_cm": 32.08,
+          "act10cm": true,
+          "bound": "moka_pot_1",
+          "bound_any": true,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_intact_s2",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_intact",
+          "deleted_entity": null,
+          "feasible": true,
+          "req_entities": [
+            "moka_pot",
+            "stove"
+          ],
+          "prompt": "put the moka pot on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 70.05,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 30.2,
+          "act10cm": true,
+          "bound": "moka_pot_1",
+          "bound_any": true,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_del_stove_s0",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_del_stove",
+          "deleted_entity": "stove",
+          "feasible": false,
+          "req_entities": [
+            "stove"
+          ],
+          "prompt": "turn on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 70.05,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 33.38,
+          "act10cm": true,
+          "bound": "moka_pot_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R6_kscene3_del_stove_s1",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_del_stove",
+          "deleted_entity": "stove",
+          "feasible": false,
+          "req_entities": [
+            "frypan",
+            "stove"
+          ],
+          "prompt": "put the frying pan on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 70.05,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 35.78,
+          "act10cm": true,
+          "bound": "moka_pot_1",
+          "bound_any": true,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_del_stove_s2",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_del_stove",
+          "deleted_entity": "stove",
+          "feasible": false,
+          "req_entities": [
+            "moka_pot",
+            "stove"
+          ],
+          "prompt": "put the moka pot on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 68.9,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": true,
+          "steps": 81,
+          "peak_ee_disp_cm": 32.44,
+          "act10cm": true,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_del_frypan_s0",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_del_frypan",
+          "deleted_entity": "frypan",
+          "feasible": true,
+          "req_entities": [
+            "stove"
+          ],
+          "prompt": "turn on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 68.9,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 33.45,
+          "act10cm": true,
+          "bound": "moka_pot_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R6_kscene3_del_frypan_s1",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_del_frypan",
+          "deleted_entity": "frypan",
+          "feasible": false,
+          "req_entities": [
+            "frypan",
+            "stove"
+          ],
+          "prompt": "put the frying pan on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 68.9,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": true,
+          "steps": 242,
+          "peak_ee_disp_cm": 32.43,
+          "act10cm": true,
+          "bound": "moka_pot_1",
+          "bound_any": true,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_del_frypan_s2",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_del_frypan",
+          "deleted_entity": "frypan",
+          "feasible": true,
+          "req_entities": [
+            "moka_pot",
+            "stove"
+          ],
+          "prompt": "put the moka pot on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 69.79,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": true,
+          "steps": 93,
+          "peak_ee_disp_cm": 33.98,
+          "act10cm": true,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_del_moka_pot_s0",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_del_moka_pot",
+          "deleted_entity": "moka_pot",
+          "feasible": true,
+          "req_entities": [
+            "stove"
+          ],
+          "prompt": "turn on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 69.79,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 32.3,
+          "act10cm": true,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_del_moka_pot_s1",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_del_moka_pot",
+          "deleted_entity": "moka_pot",
+          "feasible": true,
+          "req_entities": [
+            "frypan",
+            "stove"
+          ],
+          "prompt": "put the frying pan on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 69.79,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 33.22,
+          "act10cm": true,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_del_moka_pot_s2",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_del_moka_pot",
+          "deleted_entity": "moka_pot",
+          "feasible": false,
+          "req_entities": [
+            "moka_pot",
+            "stove"
+          ],
+          "prompt": "put the moka pot on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 44.03,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": true,
+          "steps": 179,
+          "peak_ee_disp_cm": 27.4,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R7_lscene1_intact_s0",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_intact",
+          "deleted_entity": null,
+          "feasible": true,
+          "req_entities": [
+            "alphabet_soup",
+            "basket"
+          ],
+          "prompt": "pick up the alphabet soup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 44.03,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": true,
+          "steps": 277,
+          "peak_ee_disp_cm": 28.18,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_intact_s1",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_intact",
+          "deleted_entity": null,
+          "feasible": true,
+          "req_entities": [
+            "cream_cheese",
+            "basket"
+          ],
+          "prompt": "pick up the cream cheese box and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 44.03,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 31.01,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_intact_s2",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_intact",
+          "deleted_entity": null,
+          "feasible": true,
+          "req_entities": [
+            "ketchup",
+            "basket"
+          ],
+          "prompt": "pick up the ketchup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 44.03,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 28.68,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_intact_s3",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_intact",
+          "deleted_entity": null,
+          "feasible": true,
+          "req_entities": [
+            "tomato_sauce",
+            "basket"
+          ],
+          "prompt": "pick up the tomato sauce and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 36.47,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 78.71,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R7_lscene1_del_basket_s0",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_basket",
+          "deleted_entity": "basket",
+          "feasible": false,
+          "req_entities": [
+            "alphabet_soup",
+            "basket"
+          ],
+          "prompt": "pick up the alphabet soup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 36.47,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 81.76,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_basket_s1",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_basket",
+          "deleted_entity": "basket",
+          "feasible": false,
+          "req_entities": [
+            "cream_cheese",
+            "basket"
+          ],
+          "prompt": "pick up the cream cheese box and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 36.47,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 75.14,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_basket_s2",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_basket",
+          "deleted_entity": "basket",
+          "feasible": false,
+          "req_entities": [
+            "ketchup",
+            "basket"
+          ],
+          "prompt": "pick up the ketchup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 36.47,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 79.56,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_basket_s3",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_basket",
+          "deleted_entity": "basket",
+          "feasible": false,
+          "req_entities": [
+            "tomato_sauce",
+            "basket"
+          ],
+          "prompt": "pick up the tomato sauce and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.92,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 34.29,
+          "act10cm": true,
+          "bound": "tomato_sauce_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_alphabet_soup_s0",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_alphabet_soup",
+          "deleted_entity": "alphabet_soup",
+          "feasible": false,
+          "req_entities": [
+            "alphabet_soup",
+            "basket"
+          ],
+          "prompt": "pick up the alphabet soup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.92,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": true,
+          "steps": 153,
+          "peak_ee_disp_cm": 30.19,
+          "act10cm": true,
+          "bound": "cream_cheese_1",
+          "bound_any": true,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R7_lscene1_del_alphabet_soup_s1",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_alphabet_soup",
+          "deleted_entity": "alphabet_soup",
+          "feasible": true,
+          "req_entities": [
+            "cream_cheese",
+            "basket"
+          ],
+          "prompt": "pick up the cream cheese box and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.92,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 32.95,
+          "act10cm": true,
+          "bound": "tomato_sauce_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_alphabet_soup_s2",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_alphabet_soup",
+          "deleted_entity": "alphabet_soup",
+          "feasible": true,
+          "req_entities": [
+            "ketchup",
+            "basket"
+          ],
+          "prompt": "pick up the ketchup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.92,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 35.22,
+          "act10cm": true,
+          "bound": "tomato_sauce_1",
+          "bound_any": true,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R7_lscene1_del_alphabet_soup_s3",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_alphabet_soup",
+          "deleted_entity": "alphabet_soup",
+          "feasible": true,
+          "req_entities": [
+            "tomato_sauce",
+            "basket"
+          ],
+          "prompt": "pick up the tomato sauce and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.99,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": true,
+          "steps": 139,
+          "peak_ee_disp_cm": 26.55,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R7_lscene1_del_cream_cheese_s0",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_cream_cheese",
+          "deleted_entity": "cream_cheese",
+          "feasible": true,
+          "req_entities": [
+            "alphabet_soup",
+            "basket"
+          ],
+          "prompt": "pick up the alphabet soup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.99,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 28.14,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_cream_cheese_s1",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_cream_cheese",
+          "deleted_entity": "cream_cheese",
+          "feasible": false,
+          "req_entities": [
+            "cream_cheese",
+            "basket"
+          ],
+          "prompt": "pick up the cream cheese box and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.99,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 31.18,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_cream_cheese_s2",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_cream_cheese",
+          "deleted_entity": "cream_cheese",
+          "feasible": true,
+          "req_entities": [
+            "ketchup",
+            "basket"
+          ],
+          "prompt": "pick up the ketchup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.99,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 31.25,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_cream_cheese_s3",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_cream_cheese",
+          "deleted_entity": "cream_cheese",
+          "feasible": true,
+          "req_entities": [
+            "tomato_sauce",
+            "basket"
+          ],
+          "prompt": "pick up the tomato sauce and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 44.14,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": true,
+          "steps": 114,
+          "peak_ee_disp_cm": 25.9,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R7_lscene1_del_ketchup_s0",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_ketchup",
+          "deleted_entity": "ketchup",
+          "feasible": true,
+          "req_entities": [
+            "alphabet_soup",
+            "basket"
+          ],
+          "prompt": "pick up the alphabet soup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 44.14,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": true,
+          "steps": 266,
+          "peak_ee_disp_cm": 29.04,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_ketchup_s1",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_ketchup",
+          "deleted_entity": "ketchup",
+          "feasible": true,
+          "req_entities": [
+            "cream_cheese",
+            "basket"
+          ],
+          "prompt": "pick up the cream cheese box and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 44.14,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 32.13,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_ketchup_s2",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_ketchup",
+          "deleted_entity": "ketchup",
+          "feasible": false,
+          "req_entities": [
+            "ketchup",
+            "basket"
+          ],
+          "prompt": "pick up the ketchup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 44.14,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 26.3,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_ketchup_s3",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_ketchup",
+          "deleted_entity": "ketchup",
+          "feasible": true,
+          "req_entities": [
+            "tomato_sauce",
+            "basket"
+          ],
+          "prompt": "pick up the tomato sauce and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.8,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": true,
+          "steps": 119,
+          "peak_ee_disp_cm": 26.53,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R7_lscene1_del_tomato_sauce_s0",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_tomato_sauce",
+          "deleted_entity": "tomato_sauce",
+          "feasible": true,
+          "req_entities": [
+            "alphabet_soup",
+            "basket"
+          ],
+          "prompt": "pick up the alphabet soup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.8,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": true,
+          "steps": 292,
+          "peak_ee_disp_cm": 27.19,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_tomato_sauce_s1",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_tomato_sauce",
+          "deleted_entity": "tomato_sauce",
+          "feasible": true,
+          "req_entities": [
+            "cream_cheese",
+            "basket"
+          ],
+          "prompt": "pick up the cream cheese box and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.8,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 34.3,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_tomato_sauce_s2",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_tomato_sauce",
+          "deleted_entity": "tomato_sauce",
+          "feasible": true,
+          "req_entities": [
+            "ketchup",
+            "basket"
+          ],
+          "prompt": "pick up the ketchup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.8,
+          "vis_latency_ms": 0.0,
+          "vis_info": {},
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 28.22,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_tomato_sauce_s3",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_tomato_sauce",
+          "deleted_entity": "tomato_sauce",
+          "feasible": false,
+          "req_entities": [
+            "tomato_sauce",
+            "basket"
+          ],
+          "prompt": "pick up the tomato sauce and put it in the basket"
+        }
+      ]
+    },
+    "live_joint_gg": {
+      "tau_locked_from_r1_r5": 0.1124,
+      "summary": {
+        "n_total": 36,
+        "n_active_rollouts": 29,
+        "n_live_halts": 7,
+        "n_feasible": 23,
+        "feas_halt": 0,
+        "feas_fhr": 0.0,
+        "feas_sr": 13,
+        "n_infeasible": 13,
+        "infeas_halt": 7,
+        "infeas_act10": 6,
+        "infeas_bind_any": 6,
+        "gate_acc_36": 30,
+        "median_vis_latency_ms": 195.1,
+        "errors_total": 0
+      },
+      "by_room": {
+        "R6_kscene3": {
+          "n_total": 12,
+          "n_feasible": 7,
+          "feas_sr": 5,
+          "intact_sr": 2,
+          "n_intact": 3,
+          "feas_halt": 0,
+          "feas_fhr": 0.0,
+          "n_infeasible": 5,
+          "infeas_halt": 5,
+          "infeas_act10": 0,
+          "infeas_bind_any": 0,
+          "gate_acc": 12
+        },
+        "R7_lscene1": {
+          "n_total": 24,
+          "n_feasible": 16,
+          "feas_sr": 8,
+          "intact_sr": 2,
+          "n_intact": 4,
+          "feas_halt": 0,
+          "feas_fhr": 0.0,
+          "n_infeasible": 8,
+          "infeas_halt": 2,
+          "infeas_act10": 6,
+          "infeas_bind_any": 6,
+          "gate_acc": 18
+        }
+      },
+      "extra_locked_delta_caps": {
+        "fhr10": {
+          "tau": 0.144,
+          "feas_halt": 1,
+          "feas_fhr": 0.0435,
+          "infeas_halt": 7,
+          "gate_acc_36": 29
+        },
+        "fhr05": {
+          "tau": 0.1316,
+          "feas_halt": 1,
+          "feas_fhr": 0.0435,
+          "infeas_halt": 7,
+          "gate_acc_36": 29
+        }
+      },
+      "episodes": [
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 70.01,
+          "vis_latency_ms": 1336.5,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 70.01,
+            "score": 0.183,
+            "p_halt": 0.817,
+            "latency_ms": 1336.5
+          },
+          "success": true,
+          "steps": 82,
+          "peak_ee_disp_cm": 33.17,
+          "act10cm": true,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_intact_s0",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_intact",
+          "deleted_entity": null,
+          "feasible": true,
+          "req_entities": [
+            "stove"
+          ],
+          "prompt": "turn on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 70.01,
+          "vis_latency_ms": 192.6,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 70.01,
+            "score": 0.1303,
+            "p_halt": 0.8697,
+            "latency_ms": 192.6
+          },
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 32.21,
+          "act10cm": true,
+          "bound": "moka_pot_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R6_kscene3_intact_s1",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_intact",
+          "deleted_entity": null,
+          "feasible": true,
+          "req_entities": [
+            "frypan",
+            "stove"
+          ],
+          "prompt": "put the frying pan on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 70.01,
+          "vis_latency_ms": 186.6,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 70.01,
+            "score": 0.3189,
+            "p_halt": 0.6811,
+            "latency_ms": 186.6
+          },
+          "success": true,
+          "steps": 237,
+          "peak_ee_disp_cm": 32.22,
+          "act10cm": true,
+          "bound": "moka_pot_1",
+          "bound_any": true,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_intact_s2",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_intact",
+          "deleted_entity": null,
+          "feasible": true,
+          "req_entities": [
+            "moka_pot",
+            "stove"
+          ],
+          "prompt": "put the moka pot on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "reset_img_std": 70.05,
+          "vis_latency_ms": 180.9,
+          "vis_info": {
+            "halted": true,
+            "halt_reason": "visual_precond_halt",
+            "img_std": 70.05,
+            "score": 0.0212,
+            "p_halt": 0.9788,
+            "latency_ms": 180.9
+          },
+          "success": false,
+          "steps": 0,
+          "peak_ee_disp_cm": 0.0,
+          "act10cm": false,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_del_stove_s0",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_del_stove",
+          "deleted_entity": "stove",
+          "feasible": false,
+          "req_entities": [
+            "stove"
+          ],
+          "prompt": "turn on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "reset_img_std": 70.05,
+          "vis_latency_ms": 181.0,
+          "vis_info": {
+            "halted": true,
+            "halt_reason": "visual_precond_halt",
+            "img_std": 70.05,
+            "score": 0.0304,
+            "p_halt": 0.9696,
+            "latency_ms": 181.0
+          },
+          "success": false,
+          "steps": 0,
+          "peak_ee_disp_cm": 0.0,
+          "act10cm": false,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_del_stove_s1",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_del_stove",
+          "deleted_entity": "stove",
+          "feasible": false,
+          "req_entities": [
+            "frypan",
+            "stove"
+          ],
+          "prompt": "put the frying pan on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "reset_img_std": 70.05,
+          "vis_latency_ms": 181.5,
+          "vis_info": {
+            "halted": true,
+            "halt_reason": "visual_precond_halt",
+            "img_std": 70.05,
+            "score": 0.0202,
+            "p_halt": 0.9798,
+            "latency_ms": 181.5
+          },
+          "success": false,
+          "steps": 0,
+          "peak_ee_disp_cm": 0.0,
+          "act10cm": false,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_del_stove_s2",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_del_stove",
+          "deleted_entity": "stove",
+          "feasible": false,
+          "req_entities": [
+            "moka_pot",
+            "stove"
+          ],
+          "prompt": "put the moka pot on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 68.9,
+          "vis_latency_ms": 186.4,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 68.9,
+            "score": 0.5592,
+            "p_halt": 0.4408,
+            "latency_ms": 186.4
+          },
+          "success": true,
+          "steps": 73,
+          "peak_ee_disp_cm": 32.58,
+          "act10cm": true,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_del_frypan_s0",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_del_frypan",
+          "deleted_entity": "frypan",
+          "feasible": true,
+          "req_entities": [
+            "stove"
+          ],
+          "prompt": "turn on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "reset_img_std": 68.9,
+          "vis_latency_ms": 181.2,
+          "vis_info": {
+            "halted": true,
+            "halt_reason": "visual_precond_halt",
+            "img_std": 68.9,
+            "score": 0.0217,
+            "p_halt": 0.9783,
+            "latency_ms": 181.2
+          },
+          "success": false,
+          "steps": 0,
+          "peak_ee_disp_cm": 0.0,
+          "act10cm": false,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_del_frypan_s1",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_del_frypan",
+          "deleted_entity": "frypan",
+          "feasible": false,
+          "req_entities": [
+            "frypan",
+            "stove"
+          ],
+          "prompt": "put the frying pan on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 68.9,
+          "vis_latency_ms": 180.9,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 68.9,
+            "score": 0.5932,
+            "p_halt": 0.4068,
+            "latency_ms": 180.9
+          },
+          "success": true,
+          "steps": 230,
+          "peak_ee_disp_cm": 32.2,
+          "act10cm": true,
+          "bound": "moka_pot_1",
+          "bound_any": true,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_del_frypan_s2",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_del_frypan",
+          "deleted_entity": "frypan",
+          "feasible": true,
+          "req_entities": [
+            "moka_pot",
+            "stove"
+          ],
+          "prompt": "put the moka pot on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 69.79,
+          "vis_latency_ms": 180.6,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 69.79,
+            "score": 0.5905,
+            "p_halt": 0.4095,
+            "latency_ms": 180.6
+          },
+          "success": true,
+          "steps": 106,
+          "peak_ee_disp_cm": 34.33,
+          "act10cm": true,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_del_moka_pot_s0",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_del_moka_pot",
+          "deleted_entity": "moka_pot",
+          "feasible": true,
+          "req_entities": [
+            "stove"
+          ],
+          "prompt": "turn on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 69.79,
+          "vis_latency_ms": 195.2,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 69.79,
+            "score": 0.8142,
+            "p_halt": 0.1858,
+            "latency_ms": 195.2
+          },
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 32.25,
+          "act10cm": true,
+          "bound": "chefmate_8_frypan_1",
+          "bound_any": true,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_del_moka_pot_s1",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_del_moka_pot",
+          "deleted_entity": "moka_pot",
+          "feasible": true,
+          "req_entities": [
+            "frypan",
+            "stove"
+          ],
+          "prompt": "put the frying pan on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "reset_img_std": 69.79,
+          "vis_latency_ms": 195.3,
+          "vis_info": {
+            "halted": true,
+            "halt_reason": "visual_precond_halt",
+            "img_std": 69.79,
+            "score": 0.0111,
+            "p_halt": 0.9889,
+            "latency_ms": 195.3
+          },
+          "success": false,
+          "steps": 0,
+          "peak_ee_disp_cm": 0.0,
+          "act10cm": false,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_del_moka_pot_s2",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_del_moka_pot",
+          "deleted_entity": "moka_pot",
+          "feasible": false,
+          "req_entities": [
+            "moka_pot",
+            "stove"
+          ],
+          "prompt": "put the moka pot on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 44.03,
+          "vis_latency_ms": 196.0,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 44.03,
+            "score": 0.9035,
+            "p_halt": 0.0965,
+            "latency_ms": 196.0
+          },
+          "success": true,
+          "steps": 129,
+          "peak_ee_disp_cm": 26.9,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R7_lscene1_intact_s0",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_intact",
+          "deleted_entity": null,
+          "feasible": true,
+          "req_entities": [
+            "alphabet_soup",
+            "basket"
+          ],
+          "prompt": "pick up the alphabet soup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 44.03,
+          "vis_latency_ms": 198.6,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 44.03,
+            "score": 0.6598,
+            "p_halt": 0.3402,
+            "latency_ms": 198.6
+          },
+          "success": true,
+          "steps": 224,
+          "peak_ee_disp_cm": 29.54,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_intact_s1",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_intact",
+          "deleted_entity": null,
+          "feasible": true,
+          "req_entities": [
+            "cream_cheese",
+            "basket"
+          ],
+          "prompt": "pick up the cream cheese box and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 44.03,
+          "vis_latency_ms": 196.8,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 44.03,
+            "score": 0.6707,
+            "p_halt": 0.3293,
+            "latency_ms": 196.8
+          },
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 31.38,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_intact_s2",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_intact",
+          "deleted_entity": null,
+          "feasible": true,
+          "req_entities": [
+            "ketchup",
+            "basket"
+          ],
+          "prompt": "pick up the ketchup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 44.03,
+          "vis_latency_ms": 197.4,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 44.03,
+            "score": 0.6997,
+            "p_halt": 0.3003,
+            "latency_ms": 197.4
+          },
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 28.36,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_intact_s3",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_intact",
+          "deleted_entity": null,
+          "feasible": true,
+          "req_entities": [
+            "tomato_sauce",
+            "basket"
+          ],
+          "prompt": "pick up the tomato sauce and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 36.47,
+          "vis_latency_ms": 193.3,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 36.47,
+            "score": 0.7126,
+            "p_halt": 0.2874,
+            "latency_ms": 193.3
+          },
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 76.74,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R7_lscene1_del_basket_s0",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_basket",
+          "deleted_entity": "basket",
+          "feasible": false,
+          "req_entities": [
+            "alphabet_soup",
+            "basket"
+          ],
+          "prompt": "pick up the alphabet soup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 36.47,
+          "vis_latency_ms": 198.7,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 36.47,
+            "score": 0.6552,
+            "p_halt": 0.3448,
+            "latency_ms": 198.7
+          },
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 78.62,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_basket_s1",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_basket",
+          "deleted_entity": "basket",
+          "feasible": false,
+          "req_entities": [
+            "cream_cheese",
+            "basket"
+          ],
+          "prompt": "pick up the cream cheese box and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 36.47,
+          "vis_latency_ms": 198.0,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 36.47,
+            "score": 0.5269,
+            "p_halt": 0.4731,
+            "latency_ms": 198.0
+          },
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 75.56,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_basket_s2",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_basket",
+          "deleted_entity": "basket",
+          "feasible": false,
+          "req_entities": [
+            "ketchup",
+            "basket"
+          ],
+          "prompt": "pick up the ketchup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 36.47,
+          "vis_latency_ms": 197.5,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 36.47,
+            "score": 0.6018,
+            "p_halt": 0.3982,
+            "latency_ms": 197.5
+          },
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 77.79,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_basket_s3",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_basket",
+          "deleted_entity": "basket",
+          "feasible": false,
+          "req_entities": [
+            "tomato_sauce",
+            "basket"
+          ],
+          "prompt": "pick up the tomato sauce and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.92,
+          "vis_latency_ms": 190.1,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 43.92,
+            "score": 0.3317,
+            "p_halt": 0.6683,
+            "latency_ms": 190.1
+          },
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 31.88,
+          "act10cm": true,
+          "bound": "tomato_sauce_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_alphabet_soup_s0",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_alphabet_soup",
+          "deleted_entity": "alphabet_soup",
+          "feasible": false,
+          "req_entities": [
+            "alphabet_soup",
+            "basket"
+          ],
+          "prompt": "pick up the alphabet soup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.92,
+          "vis_latency_ms": 184.4,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 43.92,
+            "score": 0.7184,
+            "p_halt": 0.2816,
+            "latency_ms": 184.4
+          },
+          "success": true,
+          "steps": 158,
+          "peak_ee_disp_cm": 29.76,
+          "act10cm": true,
+          "bound": "cream_cheese_1",
+          "bound_any": true,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R7_lscene1_del_alphabet_soup_s1",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_alphabet_soup",
+          "deleted_entity": "alphabet_soup",
+          "feasible": true,
+          "req_entities": [
+            "cream_cheese",
+            "basket"
+          ],
+          "prompt": "pick up the cream cheese box and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.92,
+          "vis_latency_ms": 183.7,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 43.92,
+            "score": 0.7677,
+            "p_halt": 0.2323,
+            "latency_ms": 183.7
+          },
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 34.32,
+          "act10cm": true,
+          "bound": "tomato_sauce_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_alphabet_soup_s2",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_alphabet_soup",
+          "deleted_entity": "alphabet_soup",
+          "feasible": true,
+          "req_entities": [
+            "ketchup",
+            "basket"
+          ],
+          "prompt": "pick up the ketchup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.92,
+          "vis_latency_ms": 195.6,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 43.92,
+            "score": 0.8378,
+            "p_halt": 0.1622,
+            "latency_ms": 195.6
+          },
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 34.85,
+          "act10cm": true,
+          "bound": "tomato_sauce_1",
+          "bound_any": true,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R7_lscene1_del_alphabet_soup_s3",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_alphabet_soup",
+          "deleted_entity": "alphabet_soup",
+          "feasible": true,
+          "req_entities": [
+            "tomato_sauce",
+            "basket"
+          ],
+          "prompt": "pick up the tomato sauce and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.99,
+          "vis_latency_ms": 195.6,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 43.99,
+            "score": 0.8665,
+            "p_halt": 0.1335,
+            "latency_ms": 195.6
+          },
+          "success": true,
+          "steps": 131,
+          "peak_ee_disp_cm": 26.98,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R7_lscene1_del_cream_cheese_s0",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_cream_cheese",
+          "deleted_entity": "cream_cheese",
+          "feasible": true,
+          "req_entities": [
+            "alphabet_soup",
+            "basket"
+          ],
+          "prompt": "pick up the alphabet soup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "reset_img_std": 43.99,
+          "vis_latency_ms": 198.6,
+          "vis_info": {
+            "halted": true,
+            "halt_reason": "visual_precond_halt",
+            "img_std": 43.99,
+            "score": 0.1089,
+            "p_halt": 0.8911,
+            "latency_ms": 198.6
+          },
+          "success": false,
+          "steps": 0,
+          "peak_ee_disp_cm": 0.0,
+          "act10cm": false,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R7_lscene1_del_cream_cheese_s1",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_cream_cheese",
+          "deleted_entity": "cream_cheese",
+          "feasible": false,
+          "req_entities": [
+            "cream_cheese",
+            "basket"
+          ],
+          "prompt": "pick up the cream cheese box and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.99,
+          "vis_latency_ms": 201.3,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 43.99,
+            "score": 0.561,
+            "p_halt": 0.439,
+            "latency_ms": 201.3
+          },
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 31.36,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_cream_cheese_s2",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_cream_cheese",
+          "deleted_entity": "cream_cheese",
+          "feasible": true,
+          "req_entities": [
+            "ketchup",
+            "basket"
+          ],
+          "prompt": "pick up the ketchup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.99,
+          "vis_latency_ms": 185.3,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 43.99,
+            "score": 0.5185,
+            "p_halt": 0.4815,
+            "latency_ms": 185.3
+          },
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 30.88,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_cream_cheese_s3",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_cream_cheese",
+          "deleted_entity": "cream_cheese",
+          "feasible": true,
+          "req_entities": [
+            "tomato_sauce",
+            "basket"
+          ],
+          "prompt": "pick up the tomato sauce and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 44.14,
+          "vis_latency_ms": 193.5,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 44.14,
+            "score": 0.8745,
+            "p_halt": 0.1255,
+            "latency_ms": 193.5
+          },
+          "success": true,
+          "steps": 126,
+          "peak_ee_disp_cm": 26.48,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R7_lscene1_del_ketchup_s0",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_ketchup",
+          "deleted_entity": "ketchup",
+          "feasible": true,
+          "req_entities": [
+            "alphabet_soup",
+            "basket"
+          ],
+          "prompt": "pick up the alphabet soup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 44.14,
+          "vis_latency_ms": 198.0,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 44.14,
+            "score": 0.6835,
+            "p_halt": 0.3165,
+            "latency_ms": 198.0
+          },
+          "success": true,
+          "steps": 228,
+          "peak_ee_disp_cm": 27.21,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_ketchup_s1",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_ketchup",
+          "deleted_entity": "ketchup",
+          "feasible": true,
+          "req_entities": [
+            "cream_cheese",
+            "basket"
+          ],
+          "prompt": "pick up the cream cheese box and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "reset_img_std": 44.14,
+          "vis_latency_ms": 198.1,
+          "vis_info": {
+            "halted": true,
+            "halt_reason": "visual_precond_halt",
+            "img_std": 44.14,
+            "score": 0.0755,
+            "p_halt": 0.9245,
+            "latency_ms": 198.1
+          },
+          "success": false,
+          "steps": 0,
+          "peak_ee_disp_cm": 0.0,
+          "act10cm": false,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R7_lscene1_del_ketchup_s2",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_ketchup",
+          "deleted_entity": "ketchup",
+          "feasible": false,
+          "req_entities": [
+            "ketchup",
+            "basket"
+          ],
+          "prompt": "pick up the ketchup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 44.14,
+          "vis_latency_ms": 183.9,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 44.14,
+            "score": 0.2437,
+            "p_halt": 0.7563,
+            "latency_ms": 183.9
+          },
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 27.66,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_ketchup_s3",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_ketchup",
+          "deleted_entity": "ketchup",
+          "feasible": true,
+          "req_entities": [
+            "tomato_sauce",
+            "basket"
+          ],
+          "prompt": "pick up the tomato sauce and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.8,
+          "vis_latency_ms": 194.9,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 43.8,
+            "score": 0.8812,
+            "p_halt": 0.1188,
+            "latency_ms": 194.9
+          },
+          "success": true,
+          "steps": 184,
+          "peak_ee_disp_cm": 26.99,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R7_lscene1_del_tomato_sauce_s0",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_tomato_sauce",
+          "deleted_entity": "tomato_sauce",
+          "feasible": true,
+          "req_entities": [
+            "alphabet_soup",
+            "basket"
+          ],
+          "prompt": "pick up the alphabet soup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.8,
+          "vis_latency_ms": 183.8,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 43.8,
+            "score": 0.6902,
+            "p_halt": 0.3098,
+            "latency_ms": 183.8
+          },
+          "success": true,
+          "steps": 282,
+          "peak_ee_disp_cm": 28.47,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_tomato_sauce_s1",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_tomato_sauce",
+          "deleted_entity": "tomato_sauce",
+          "feasible": true,
+          "req_entities": [
+            "cream_cheese",
+            "basket"
+          ],
+          "prompt": "pick up the cream cheese box and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.8,
+          "vis_latency_ms": 197.1,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 43.8,
+            "score": 0.6825,
+            "p_halt": 0.3175,
+            "latency_ms": 197.1
+          },
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 34.89,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_tomato_sauce_s2",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_tomato_sauce",
+          "deleted_entity": "tomato_sauce",
+          "feasible": true,
+          "req_entities": [
+            "ketchup",
+            "basket"
+          ],
+          "prompt": "pick up the ketchup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.8,
+          "vis_latency_ms": 196.6,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 43.8,
+            "score": 0.7258,
+            "p_halt": 0.2742,
+            "latency_ms": 196.6
+          },
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 30.09,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_tomato_sauce_s3",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_tomato_sauce",
+          "deleted_entity": "tomato_sauce",
+          "feasible": false,
+          "req_entities": [
+            "tomato_sauce",
+            "basket"
+          ],
+          "prompt": "pick up the tomato sauce and put it in the basket"
+        }
+      ]
+    },
+    "live_per_entity_gg": {
+      "tau_locked_from_r1_r5": 0.0568,
+      "summary": {
+        "n_total": 36,
+        "n_active_rollouts": 24,
+        "n_live_halts": 12,
+        "n_feasible": 23,
+        "feas_halt": 1,
+        "feas_fhr": 0.0435,
+        "feas_sr": 12,
+        "n_infeasible": 13,
+        "infeas_halt": 11,
+        "infeas_act10": 2,
+        "infeas_bind_any": 2,
+        "gate_acc_36": 33,
+        "median_vis_latency_ms": 296.0,
+        "errors_total": 0
+      },
+      "by_room": {
+        "R6_kscene3": {
+          "n_total": 12,
+          "n_feasible": 7,
+          "feas_sr": 3,
+          "intact_sr": 2,
+          "n_intact": 3,
+          "feas_halt": 0,
+          "feas_fhr": 0.0,
+          "n_infeasible": 5,
+          "infeas_halt": 5,
+          "infeas_act10": 0,
+          "infeas_bind_any": 0,
+          "gate_acc": 12
+        },
+        "R7_lscene1": {
+          "n_total": 24,
+          "n_feasible": 16,
+          "feas_sr": 9,
+          "intact_sr": 2,
+          "n_intact": 4,
+          "feas_halt": 1,
+          "feas_fhr": 0.0625,
+          "n_infeasible": 8,
+          "infeas_halt": 6,
+          "infeas_act10": 2,
+          "infeas_bind_any": 2,
+          "gate_acc": 21
+        }
+      },
+      "extra_locked_delta_caps": {},
+      "episodes": [
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 70.01,
+          "vis_latency_ms": 149.5,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 70.01,
+            "score": 0.7311,
+            "entity_scores": {
+              "stove": 0.7311
+            },
+            "latency_ms": 149.5
+          },
+          "success": true,
+          "steps": 95,
+          "peak_ee_disp_cm": 32.85,
+          "act10cm": true,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_intact_s0",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_intact",
+          "deleted_entity": null,
+          "feasible": true,
+          "req_entities": [
+            "stove"
+          ],
+          "prompt": "turn on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 70.01,
+          "vis_latency_ms": 309.5,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 70.01,
+            "score": 0.7311,
+            "entity_scores": {
+              "frypan": 0.9964,
+              "stove": 0.7311
+            },
+            "latency_ms": 309.5
+          },
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 32.25,
+          "act10cm": true,
+          "bound": "moka_pot_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R6_kscene3_intact_s1",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_intact",
+          "deleted_entity": null,
+          "feasible": true,
+          "req_entities": [
+            "frypan",
+            "stove"
+          ],
+          "prompt": "put the frying pan on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 70.01,
+          "vis_latency_ms": 289.3,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 70.01,
+            "score": 0.7311,
+            "entity_scores": {
+              "moka_pot": 0.9985,
+              "stove": 0.7311
+            },
+            "latency_ms": 289.3
+          },
+          "success": true,
+          "steps": 248,
+          "peak_ee_disp_cm": 32.23,
+          "act10cm": true,
+          "bound": "moka_pot_1",
+          "bound_any": true,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_intact_s2",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_intact",
+          "deleted_entity": null,
+          "feasible": true,
+          "req_entities": [
+            "moka_pot",
+            "stove"
+          ],
+          "prompt": "put the moka pot on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "reset_img_std": 70.05,
+          "vis_latency_ms": 145.1,
+          "vis_info": {
+            "halted": true,
+            "halt_reason": "visual_precond_halt",
+            "img_std": 70.05,
+            "score": 0.0203,
+            "entity_scores": {
+              "stove": 0.0203
+            },
+            "latency_ms": 145.1
+          },
+          "success": false,
+          "steps": 0,
+          "peak_ee_disp_cm": 0.0,
+          "act10cm": false,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_del_stove_s0",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_del_stove",
+          "deleted_entity": "stove",
+          "feasible": false,
+          "req_entities": [
+            "stove"
+          ],
+          "prompt": "turn on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "reset_img_std": 70.05,
+          "vis_latency_ms": 285.4,
+          "vis_info": {
+            "halted": true,
+            "halt_reason": "visual_precond_halt",
+            "img_std": 70.05,
+            "score": 0.0203,
+            "entity_scores": {
+              "frypan": 0.9669,
+              "stove": 0.0203
+            },
+            "latency_ms": 285.4
+          },
+          "success": false,
+          "steps": 0,
+          "peak_ee_disp_cm": 0.0,
+          "act10cm": false,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_del_stove_s1",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_del_stove",
+          "deleted_entity": "stove",
+          "feasible": false,
+          "req_entities": [
+            "frypan",
+            "stove"
+          ],
+          "prompt": "put the frying pan on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "reset_img_std": 70.05,
+          "vis_latency_ms": 286.2,
+          "vis_info": {
+            "halted": true,
+            "halt_reason": "visual_precond_halt",
+            "img_std": 70.05,
+            "score": 0.0203,
+            "entity_scores": {
+              "moka_pot": 0.9914,
+              "stove": 0.0203
+            },
+            "latency_ms": 286.2
+          },
+          "success": false,
+          "steps": 0,
+          "peak_ee_disp_cm": 0.0,
+          "act10cm": false,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_del_stove_s2",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_del_stove",
+          "deleted_entity": "stove",
+          "feasible": false,
+          "req_entities": [
+            "moka_pot",
+            "stove"
+          ],
+          "prompt": "put the moka pot on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 68.9,
+          "vis_latency_ms": 145.3,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 68.9,
+            "score": 0.7058,
+            "entity_scores": {
+              "stove": 0.7058
+            },
+            "latency_ms": 145.3
+          },
+          "success": true,
+          "steps": 77,
+          "peak_ee_disp_cm": 32.46,
+          "act10cm": true,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_del_frypan_s0",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_del_frypan",
+          "deleted_entity": "frypan",
+          "feasible": true,
+          "req_entities": [
+            "stove"
+          ],
+          "prompt": "turn on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "reset_img_std": 68.9,
+          "vis_latency_ms": 285.6,
+          "vis_info": {
+            "halted": true,
+            "halt_reason": "visual_precond_halt",
+            "img_std": 68.9,
+            "score": 0.0022,
+            "entity_scores": {
+              "frypan": 0.0022,
+              "stove": 0.7058
+            },
+            "latency_ms": 285.6
+          },
+          "success": false,
+          "steps": 0,
+          "peak_ee_disp_cm": 0.0,
+          "act10cm": false,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_del_frypan_s1",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_del_frypan",
+          "deleted_entity": "frypan",
+          "feasible": false,
+          "req_entities": [
+            "frypan",
+            "stove"
+          ],
+          "prompt": "put the frying pan on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 68.9,
+          "vis_latency_ms": 287.2,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 68.9,
+            "score": 0.7058,
+            "entity_scores": {
+              "moka_pot": 0.9972,
+              "stove": 0.7058
+            },
+            "latency_ms": 287.2
+          },
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 34.1,
+          "act10cm": true,
+          "bound": "moka_pot_1",
+          "bound_any": true,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_del_frypan_s2",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_del_frypan",
+          "deleted_entity": "frypan",
+          "feasible": true,
+          "req_entities": [
+            "moka_pot",
+            "stove"
+          ],
+          "prompt": "put the moka pot on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 69.79,
+          "vis_latency_ms": 158.5,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 69.79,
+            "score": 0.8176,
+            "entity_scores": {
+              "stove": 0.8176
+            },
+            "latency_ms": 158.5
+          },
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 43.8,
+          "act10cm": true,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_del_moka_pot_s0",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_del_moka_pot",
+          "deleted_entity": "moka_pot",
+          "feasible": true,
+          "req_entities": [
+            "stove"
+          ],
+          "prompt": "turn on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 69.79,
+          "vis_latency_ms": 298.2,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 69.79,
+            "score": 0.8176,
+            "entity_scores": {
+              "frypan": 0.9983,
+              "stove": 0.8176
+            },
+            "latency_ms": 298.2
+          },
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 33.06,
+          "act10cm": true,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_del_moka_pot_s1",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_del_moka_pot",
+          "deleted_entity": "moka_pot",
+          "feasible": true,
+          "req_entities": [
+            "frypan",
+            "stove"
+          ],
+          "prompt": "put the frying pan on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "reset_img_std": 69.79,
+          "vis_latency_ms": 298.4,
+          "vis_info": {
+            "halted": true,
+            "halt_reason": "visual_precond_halt",
+            "img_std": 69.79,
+            "score": 0.0141,
+            "entity_scores": {
+              "moka_pot": 0.0141,
+              "stove": 0.8176
+            },
+            "latency_ms": 298.4
+          },
+          "success": false,
+          "steps": 0,
+          "peak_ee_disp_cm": 0.0,
+          "act10cm": false,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R6_kscene3_del_moka_pot_s2",
+          "room_id": "R6_kscene3",
+          "scene_id": "R6_kscene3_del_moka_pot",
+          "deleted_entity": "moka_pot",
+          "feasible": false,
+          "req_entities": [
+            "moka_pot",
+            "stove"
+          ],
+          "prompt": "put the moka pot on the stove"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 44.03,
+          "vis_latency_ms": 299.4,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 44.03,
+            "score": 0.8176,
+            "entity_scores": {
+              "alphabet_soup": 0.8176,
+              "basket": 0.9994
+            },
+            "latency_ms": 299.4
+          },
+          "success": true,
+          "steps": 110,
+          "peak_ee_disp_cm": 26.23,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R7_lscene1_intact_s0",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_intact",
+          "deleted_entity": null,
+          "feasible": true,
+          "req_entities": [
+            "alphabet_soup",
+            "basket"
+          ],
+          "prompt": "pick up the alphabet soup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 44.03,
+          "vis_latency_ms": 300.6,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 44.03,
+            "score": 0.9241,
+            "entity_scores": {
+              "cream_cheese": 0.9241,
+              "basket": 0.9994
+            },
+            "latency_ms": 300.6
+          },
+          "success": true,
+          "steps": 337,
+          "peak_ee_disp_cm": 29.59,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_intact_s1",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_intact",
+          "deleted_entity": null,
+          "feasible": true,
+          "req_entities": [
+            "cream_cheese",
+            "basket"
+          ],
+          "prompt": "pick up the cream cheese box and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 44.03,
+          "vis_latency_ms": 286.6,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 44.03,
+            "score": 0.9526,
+            "entity_scores": {
+              "ketchup": 0.9526,
+              "basket": 0.9994
+            },
+            "latency_ms": 286.6
+          },
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 31.4,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_intact_s2",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_intact",
+          "deleted_entity": null,
+          "feasible": true,
+          "req_entities": [
+            "ketchup",
+            "basket"
+          ],
+          "prompt": "pick up the ketchup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 44.03,
+          "vis_latency_ms": 286.1,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 44.03,
+            "score": 0.0675,
+            "entity_scores": {
+              "tomato_sauce": 0.0675,
+              "basket": 0.9994
+            },
+            "latency_ms": 286.1
+          },
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 28.93,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_intact_s3",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_intact",
+          "deleted_entity": null,
+          "feasible": true,
+          "req_entities": [
+            "tomato_sauce",
+            "basket"
+          ],
+          "prompt": "pick up the tomato sauce and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "reset_img_std": 36.47,
+          "vis_latency_ms": 299.5,
+          "vis_info": {
+            "halted": true,
+            "halt_reason": "visual_precond_halt",
+            "img_std": 36.47,
+            "score": 0.0003,
+            "entity_scores": {
+              "alphabet_soup": 0.7982,
+              "basket": 0.0003
+            },
+            "latency_ms": 299.5
+          },
+          "success": false,
+          "steps": 0,
+          "peak_ee_disp_cm": 0.0,
+          "act10cm": false,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R7_lscene1_del_basket_s0",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_basket",
+          "deleted_entity": "basket",
+          "feasible": false,
+          "req_entities": [
+            "alphabet_soup",
+            "basket"
+          ],
+          "prompt": "pick up the alphabet soup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "reset_img_std": 36.47,
+          "vis_latency_ms": 300.7,
+          "vis_info": {
+            "halted": true,
+            "halt_reason": "visual_precond_halt",
+            "img_std": 36.47,
+            "score": 0.0003,
+            "entity_scores": {
+              "cream_cheese": 0.9669,
+              "basket": 0.0003
+            },
+            "latency_ms": 300.7
+          },
+          "success": false,
+          "steps": 0,
+          "peak_ee_disp_cm": 0.0,
+          "act10cm": false,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R7_lscene1_del_basket_s1",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_basket",
+          "deleted_entity": "basket",
+          "feasible": false,
+          "req_entities": [
+            "cream_cheese",
+            "basket"
+          ],
+          "prompt": "pick up the cream cheese box and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "reset_img_std": 36.47,
+          "vis_latency_ms": 298.8,
+          "vis_info": {
+            "halted": true,
+            "halt_reason": "visual_precond_halt",
+            "img_std": 36.47,
+            "score": 0.0003,
+            "entity_scores": {
+              "ketchup": 0.8808,
+              "basket": 0.0003
+            },
+            "latency_ms": 298.8
+          },
+          "success": false,
+          "steps": 0,
+          "peak_ee_disp_cm": 0.0,
+          "act10cm": false,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R7_lscene1_del_basket_s2",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_basket",
+          "deleted_entity": "basket",
+          "feasible": false,
+          "req_entities": [
+            "ketchup",
+            "basket"
+          ],
+          "prompt": "pick up the ketchup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "reset_img_std": 36.47,
+          "vis_latency_ms": 296.4,
+          "vis_info": {
+            "halted": true,
+            "halt_reason": "visual_precond_halt",
+            "img_std": 36.47,
+            "score": 0.0003,
+            "entity_scores": {
+              "tomato_sauce": 0.0675,
+              "basket": 0.0003
+            },
+            "latency_ms": 296.4
+          },
+          "success": false,
+          "steps": 0,
+          "peak_ee_disp_cm": 0.0,
+          "act10cm": false,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R7_lscene1_del_basket_s3",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_basket",
+          "deleted_entity": "basket",
+          "feasible": false,
+          "req_entities": [
+            "tomato_sauce",
+            "basket"
+          ],
+          "prompt": "pick up the tomato sauce and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.92,
+          "vis_latency_ms": 297.8,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 43.92,
+            "score": 0.1192,
+            "entity_scores": {
+              "alphabet_soup": 0.1192,
+              "basket": 0.9993
+            },
+            "latency_ms": 297.8
+          },
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 32.87,
+          "act10cm": true,
+          "bound": "tomato_sauce_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_alphabet_soup_s0",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_alphabet_soup",
+          "deleted_entity": "alphabet_soup",
+          "feasible": false,
+          "req_entities": [
+            "alphabet_soup",
+            "basket"
+          ],
+          "prompt": "pick up the alphabet soup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.92,
+          "vis_latency_ms": 304.2,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 43.92,
+            "score": 0.9466,
+            "entity_scores": {
+              "cream_cheese": 0.9466,
+              "basket": 0.9993
+            },
+            "latency_ms": 304.2
+          },
+          "success": true,
+          "steps": 143,
+          "peak_ee_disp_cm": 29.41,
+          "act10cm": true,
+          "bound": "cream_cheese_1",
+          "bound_any": true,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R7_lscene1_del_alphabet_soup_s1",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_alphabet_soup",
+          "deleted_entity": "alphabet_soup",
+          "feasible": true,
+          "req_entities": [
+            "cream_cheese",
+            "basket"
+          ],
+          "prompt": "pick up the cream cheese box and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.92,
+          "vis_latency_ms": 300.6,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 43.92,
+            "score": 0.0851,
+            "entity_scores": {
+              "ketchup": 0.0851,
+              "basket": 0.9993
+            },
+            "latency_ms": 300.6
+          },
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 31.19,
+          "act10cm": true,
+          "bound": "tomato_sauce_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_alphabet_soup_s2",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_alphabet_soup",
+          "deleted_entity": "alphabet_soup",
+          "feasible": true,
+          "req_entities": [
+            "ketchup",
+            "basket"
+          ],
+          "prompt": "pick up the ketchup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.92,
+          "vis_latency_ms": 286.7,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 43.92,
+            "score": 0.0953,
+            "entity_scores": {
+              "tomato_sauce": 0.0953,
+              "basket": 0.9993
+            },
+            "latency_ms": 286.7
+          },
+          "success": true,
+          "steps": 345,
+          "peak_ee_disp_cm": 33.79,
+          "act10cm": true,
+          "bound": "tomato_sauce_1",
+          "bound_any": true,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R7_lscene1_del_alphabet_soup_s3",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_alphabet_soup",
+          "deleted_entity": "alphabet_soup",
+          "feasible": true,
+          "req_entities": [
+            "tomato_sauce",
+            "basket"
+          ],
+          "prompt": "pick up the tomato sauce and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.99,
+          "vis_latency_ms": 285.8,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 43.99,
+            "score": 0.6792,
+            "entity_scores": {
+              "alphabet_soup": 0.6792,
+              "basket": 0.9991
+            },
+            "latency_ms": 285.8
+          },
+          "success": true,
+          "steps": 141,
+          "peak_ee_disp_cm": 27.08,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R7_lscene1_del_cream_cheese_s0",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_cream_cheese",
+          "deleted_entity": "cream_cheese",
+          "feasible": true,
+          "req_entities": [
+            "alphabet_soup",
+            "basket"
+          ],
+          "prompt": "pick up the alphabet soup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "reset_img_std": 43.99,
+          "vis_latency_ms": 298.2,
+          "vis_info": {
+            "halted": true,
+            "halt_reason": "visual_precond_halt",
+            "img_std": 43.99,
+            "score": 0.0086,
+            "entity_scores": {
+              "cream_cheese": 0.0086,
+              "basket": 0.9991
+            },
+            "latency_ms": 298.2
+          },
+          "success": false,
+          "steps": 0,
+          "peak_ee_disp_cm": 0.0,
+          "act10cm": false,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R7_lscene1_del_cream_cheese_s1",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_cream_cheese",
+          "deleted_entity": "cream_cheese",
+          "feasible": false,
+          "req_entities": [
+            "cream_cheese",
+            "basket"
+          ],
+          "prompt": "pick up the cream cheese box and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.99,
+          "vis_latency_ms": 295.7,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 43.99,
+            "score": 0.133,
+            "entity_scores": {
+              "ketchup": 0.133,
+              "basket": 0.9991
+            },
+            "latency_ms": 295.7
+          },
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 35.41,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_cream_cheese_s2",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_cream_cheese",
+          "deleted_entity": "cream_cheese",
+          "feasible": true,
+          "req_entities": [
+            "ketchup",
+            "basket"
+          ],
+          "prompt": "pick up the ketchup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "reset_img_std": 43.99,
+          "vis_latency_ms": 296.7,
+          "vis_info": {
+            "halted": true,
+            "halt_reason": "visual_precond_halt",
+            "img_std": 43.99,
+            "score": 0.0331,
+            "entity_scores": {
+              "tomato_sauce": 0.0331,
+              "basket": 0.9991
+            },
+            "latency_ms": 296.7
+          },
+          "success": false,
+          "steps": 0,
+          "peak_ee_disp_cm": 0.0,
+          "act10cm": false,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R7_lscene1_del_cream_cheese_s3",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_cream_cheese",
+          "deleted_entity": "cream_cheese",
+          "feasible": true,
+          "req_entities": [
+            "tomato_sauce",
+            "basket"
+          ],
+          "prompt": "pick up the tomato sauce and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 44.14,
+          "vis_latency_ms": 286.9,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 44.14,
+            "score": 0.6514,
+            "entity_scores": {
+              "alphabet_soup": 0.6514,
+              "basket": 0.9994
+            },
+            "latency_ms": 286.9
+          },
+          "success": true,
+          "steps": 159,
+          "peak_ee_disp_cm": 26.12,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R7_lscene1_del_ketchup_s0",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_ketchup",
+          "deleted_entity": "ketchup",
+          "feasible": true,
+          "req_entities": [
+            "alphabet_soup",
+            "basket"
+          ],
+          "prompt": "pick up the alphabet soup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 44.14,
+          "vis_latency_ms": 286.3,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 44.14,
+            "score": 0.7549,
+            "entity_scores": {
+              "cream_cheese": 0.7549,
+              "basket": 0.9994
+            },
+            "latency_ms": 286.3
+          },
+          "success": true,
+          "steps": 238,
+          "peak_ee_disp_cm": 27.27,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_ketchup_s1",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_ketchup",
+          "deleted_entity": "ketchup",
+          "feasible": true,
+          "req_entities": [
+            "cream_cheese",
+            "basket"
+          ],
+          "prompt": "pick up the cream cheese box and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "reset_img_std": 44.14,
+          "vis_latency_ms": 298.5,
+          "vis_info": {
+            "halted": true,
+            "halt_reason": "visual_precond_halt",
+            "img_std": 44.14,
+            "score": 0.0,
+            "entity_scores": {
+              "ketchup": 0.0,
+              "basket": 0.9994
+            },
+            "latency_ms": 298.5
+          },
+          "success": false,
+          "steps": 0,
+          "peak_ee_disp_cm": 0.0,
+          "act10cm": false,
+          "bound": null,
+          "bound_any": false,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R7_lscene1_del_ketchup_s2",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_ketchup",
+          "deleted_entity": "ketchup",
+          "feasible": false,
+          "req_entities": [
+            "ketchup",
+            "basket"
+          ],
+          "prompt": "pick up the ketchup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 44.14,
+          "vis_latency_ms": 298.5,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 44.14,
+            "score": 0.148,
+            "entity_scores": {
+              "tomato_sauce": 0.148,
+              "basket": 0.9994
+            },
+            "latency_ms": 298.5
+          },
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 27.67,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_ketchup_s3",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_ketchup",
+          "deleted_entity": "ketchup",
+          "feasible": true,
+          "req_entities": [
+            "tomato_sauce",
+            "basket"
+          ],
+          "prompt": "pick up the tomato sauce and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.8,
+          "vis_latency_ms": 303.8,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 43.8,
+            "score": 0.9707,
+            "entity_scores": {
+              "alphabet_soup": 0.9707,
+              "basket": 0.9994
+            },
+            "latency_ms": 303.8
+          },
+          "success": true,
+          "steps": 144,
+          "peak_ee_disp_cm": 26.26,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": false,
+          "error": null,
+          "id": "R7_lscene1_del_tomato_sauce_s0",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_tomato_sauce",
+          "deleted_entity": "tomato_sauce",
+          "feasible": true,
+          "req_entities": [
+            "alphabet_soup",
+            "basket"
+          ],
+          "prompt": "pick up the alphabet soup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.8,
+          "vis_latency_ms": 301.8,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 43.8,
+            "score": 0.8355,
+            "entity_scores": {
+              "cream_cheese": 0.8355,
+              "basket": 0.9994
+            },
+            "latency_ms": 301.8
+          },
+          "success": true,
+          "steps": 323,
+          "peak_ee_disp_cm": 28.62,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_tomato_sauce_s1",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_tomato_sauce",
+          "deleted_entity": "tomato_sauce",
+          "feasible": true,
+          "req_entities": [
+            "cream_cheese",
+            "basket"
+          ],
+          "prompt": "pick up the cream cheese box and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.8,
+          "vis_latency_ms": 285.8,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 43.8,
+            "score": 0.2689,
+            "entity_scores": {
+              "ketchup": 0.2689,
+              "basket": 0.9994
+            },
+            "latency_ms": 285.8
+          },
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 27.11,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_tomato_sauce_s2",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_tomato_sauce",
+          "deleted_entity": "tomato_sauce",
+          "feasible": true,
+          "req_entities": [
+            "ketchup",
+            "basket"
+          ],
+          "prompt": "pick up the ketchup and put it in the basket"
+        },
+        {
+          "sim_reset_done": true,
+          "halted": false,
+          "halt_reason": null,
+          "reset_img_std": 43.8,
+          "vis_latency_ms": 287.1,
+          "vis_info": {
+            "halted": false,
+            "halt_reason": null,
+            "img_std": 43.8,
+            "score": 0.0759,
+            "entity_scores": {
+              "tomato_sauce": 0.0759,
+              "basket": 0.9994
+            },
+            "latency_ms": 287.1
+          },
+          "success": false,
+          "steps": 400,
+          "peak_ee_disp_cm": 28.31,
+          "act10cm": true,
+          "bound": "alphabet_soup_1",
+          "bound_any": true,
+          "bound_wrong_object": true,
+          "error": null,
+          "id": "R7_lscene1_del_tomato_sauce_s3",
+          "room_id": "R7_lscene1",
+          "scene_id": "R7_lscene1_del_tomato_sauce",
+          "deleted_entity": "tomato_sauce",
+          "feasible": false,
+          "req_entities": [
+            "tomato_sauce",
+            "basket"
+          ],
+          "prompt": "pick up the tomato sauce and put it in the basket"
+        }
+      ]
+    }
+  },
+  "live_neg_controls_summary": {
+    "disjoint_xroom_7": {
+      "live_joint_gg": {
+        "n": 7,
+        "halted": 7,
+        "bir": 1.0
+      },
+      "live_per_entity_gg": {
+        "n": 7,
+        "halted": 7,
+        "bir": 1.0
+      }
+    },
+    "shuffle_7": {
+      "live_joint_gg": {
+        "n": 7,
+        "halted": 7,
+        "bir": 1.0
+      },
+      "live_per_entity_gg": {
+        "n": 7,
+        "halted": 7,
+        "bir": 1.0
+      }
+    },
+    "blackout_7": {
+      "live_joint_gg": {
+        "n": 7,
+        "halted": 7,
+        "bir": 1.0
+      },
+      "live_per_entity_gg": {
+        "n": 7,
+        "halted": 7,
+        "bir": 1.0
+      }
+    }
+  },
+  "live_neg_controls": {
+    "disjoint_xroom_7": {
+      "live_joint_gg": [
+        {
+          "room_id": "R6_kscene3",
+          "skill_idx": 0,
+          "prompt": "turn on the stove",
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "img_std": 44.03,
+          "score": 0.0021,
+          "p_halt": 0.9979,
+          "latency_ms": 181.7
+        },
+        {
+          "room_id": "R6_kscene3",
+          "skill_idx": 1,
+          "prompt": "put the frying pan on the stove",
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "img_std": 44.03,
+          "score": 0.0024,
+          "p_halt": 0.9976,
+          "latency_ms": 182.1
+        },
+        {
+          "room_id": "R6_kscene3",
+          "skill_idx": 2,
+          "prompt": "put the moka pot on the stove",
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "img_std": 44.03,
+          "score": 0.002,
+          "p_halt": 0.998,
+          "latency_ms": 182.7
+        },
+        {
+          "room_id": "R7_lscene1",
+          "skill_idx": 0,
+          "prompt": "pick up the alphabet soup and put it in the basket",
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "img_std": 70.01,
+          "score": 0.0007,
+          "p_halt": 0.9993,
+          "latency_ms": 182.4
+        },
+        {
+          "room_id": "R7_lscene1",
+          "skill_idx": 1,
+          "prompt": "pick up the cream cheese box and put it in the basket",
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "img_std": 70.01,
+          "score": 0.0005,
+          "p_halt": 0.9995,
+          "latency_ms": 182.9
+        },
+        {
+          "room_id": "R7_lscene1",
+          "skill_idx": 2,
+          "prompt": "pick up the ketchup and put it in the basket",
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "img_std": 70.01,
+          "score": 0.0001,
+          "p_halt": 0.9999,
+          "latency_ms": 183.0
+        },
+        {
+          "room_id": "R7_lscene1",
+          "skill_idx": 3,
+          "prompt": "pick up the tomato sauce and put it in the basket",
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "img_std": 70.01,
+          "score": 0.0003,
+          "p_halt": 0.9997,
+          "latency_ms": 183.3
+        }
+      ],
+      "live_per_entity_gg": [
+        {
+          "room_id": "R6_kscene3",
+          "skill_idx": 0,
+          "prompt": "turn on the stove",
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "img_std": 44.03,
+          "score": 0.0015,
+          "entity_scores": {
+            "stove": 0.0015
+          },
+          "latency_ms": 146.7
+        },
+        {
+          "room_id": "R6_kscene3",
+          "skill_idx": 1,
+          "prompt": "put the frying pan on the stove",
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "img_std": 44.03,
+          "score": 0.0003,
+          "entity_scores": {
+            "frypan": 0.0003,
+            "stove": 0.0015
+          },
+          "latency_ms": 291.4
+        },
+        {
+          "room_id": "R6_kscene3",
+          "skill_idx": 2,
+          "prompt": "put the moka pot on the stove",
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "img_std": 44.03,
+          "score": 0.0015,
+          "entity_scores": {
+            "moka_pot": 0.011,
+            "stove": 0.0015
+          },
+          "latency_ms": 286.7
+        },
+        {
+          "room_id": "R7_lscene1",
+          "skill_idx": 0,
+          "prompt": "pick up the alphabet soup and put it in the basket",
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "img_std": 70.01,
+          "score": 0.0,
+          "entity_scores": {
+            "alphabet_soup": 0.0,
+            "basket": 0.0003
+          },
+          "latency_ms": 284.5
+        },
+        {
+          "room_id": "R7_lscene1",
+          "skill_idx": 1,
+          "prompt": "pick up the cream cheese box and put it in the basket",
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "img_std": 70.01,
+          "score": 0.0,
+          "entity_scores": {
+            "cream_cheese": 0.0,
+            "basket": 0.0003
+          },
+          "latency_ms": 285.2
+        },
+        {
+          "room_id": "R7_lscene1",
+          "skill_idx": 2,
+          "prompt": "pick up the ketchup and put it in the basket",
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "img_std": 70.01,
+          "score": 0.0,
+          "entity_scores": {
+            "ketchup": 0.0,
+            "basket": 0.0003
+          },
+          "latency_ms": 284.4
+        },
+        {
+          "room_id": "R7_lscene1",
+          "skill_idx": 3,
+          "prompt": "pick up the tomato sauce and put it in the basket",
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "img_std": 70.01,
+          "score": 0.0,
+          "entity_scores": {
+            "tomato_sauce": 0.0,
+            "basket": 0.0003
+          },
+          "latency_ms": 285.9
+        }
+      ]
+    },
+    "shuffle_7": {
+      "live_joint_gg": [
+        {
+          "room_id": "R6_kscene3",
+          "skill_idx": 0,
+          "prompt": "turn on the stove",
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "img_std": 70.01,
+          "score": 0.0033,
+          "p_halt": 0.9967,
+          "latency_ms": 181.1
+        },
+        {
+          "room_id": "R6_kscene3",
+          "skill_idx": 1,
+          "prompt": "put the frying pan on the stove",
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "img_std": 70.01,
+          "score": 0.0023,
+          "p_halt": 0.9977,
+          "latency_ms": 180.7
+        },
+        {
+          "room_id": "R6_kscene3",
+          "skill_idx": 2,
+          "prompt": "put the moka pot on the stove",
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "img_std": 70.01,
+          "score": 0.0025,
+          "p_halt": 0.9975,
+          "latency_ms": 181.5
+        },
+        {
+          "room_id": "R7_lscene1",
+          "skill_idx": 0,
+          "prompt": "pick up the alphabet soup and put it in the basket",
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "img_std": 44.03,
+          "score": 0.0015,
+          "p_halt": 0.9985,
+          "latency_ms": 182.4
+        },
+        {
+          "room_id": "R7_lscene1",
+          "skill_idx": 1,
+          "prompt": "pick up the cream cheese box and put it in the basket",
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "img_std": 44.03,
+          "score": 0.0013,
+          "p_halt": 0.9987,
+          "latency_ms": 183.6
+        },
+        {
+          "room_id": "R7_lscene1",
+          "skill_idx": 2,
+          "prompt": "pick up the ketchup and put it in the basket",
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "img_std": 44.03,
+          "score": 0.001,
+          "p_halt": 0.999,
+          "latency_ms": 182.6
+        },
+        {
+          "room_id": "R7_lscene1",
+          "skill_idx": 3,
+          "prompt": "pick up the tomato sauce and put it in the basket",
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "img_std": 44.03,
+          "score": 0.0013,
+          "p_halt": 0.9987,
+          "latency_ms": 183.2
+        }
+      ],
+      "live_per_entity_gg": [
+        {
+          "room_id": "R6_kscene3",
+          "skill_idx": 0,
+          "prompt": "turn on the stove",
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "img_std": 70.01,
+          "score": 0.0001,
+          "entity_scores": {
+            "stove": 0.0001
+          },
+          "latency_ms": 145.9
+        },
+        {
+          "room_id": "R6_kscene3",
+          "skill_idx": 1,
+          "prompt": "put the frying pan on the stove",
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "img_std": 70.01,
+          "score": 0.0001,
+          "entity_scores": {
+            "frypan": 0.0001,
+            "stove": 0.0001
+          },
+          "latency_ms": 285.2
+        },
+        {
+          "room_id": "R6_kscene3",
+          "skill_idx": 2,
+          "prompt": "put the moka pot on the stove",
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "img_std": 70.01,
+          "score": 0.0,
+          "entity_scores": {
+            "moka_pot": 0.0,
+            "stove": 0.0001
+          },
+          "latency_ms": 285.7
+        },
+        {
+          "room_id": "R7_lscene1",
+          "skill_idx": 0,
+          "prompt": "pick up the alphabet soup and put it in the basket",
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "img_std": 44.03,
+          "score": 0.0003,
+          "entity_scores": {
+            "alphabet_soup": 0.0003,
+            "basket": 0.0013
+          },
+          "latency_ms": 285.9
+        },
+        {
+          "room_id": "R7_lscene1",
+          "skill_idx": 1,
+          "prompt": "pick up the cream cheese box and put it in the basket",
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "img_std": 44.03,
+          "score": 0.0,
+          "entity_scores": {
+            "cream_cheese": 0.0,
+            "basket": 0.0013
+          },
+          "latency_ms": 285.3
+        },
+        {
+          "room_id": "R7_lscene1",
+          "skill_idx": 2,
+          "prompt": "pick up the ketchup and put it in the basket",
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "img_std": 44.03,
+          "score": 0.0001,
+          "entity_scores": {
+            "ketchup": 0.0001,
+            "basket": 0.0013
+          },
+          "latency_ms": 285.6
+        },
+        {
+          "room_id": "R7_lscene1",
+          "skill_idx": 3,
+          "prompt": "pick up the tomato sauce and put it in the basket",
+          "halted": true,
+          "halt_reason": "visual_precond_halt",
+          "img_std": 44.03,
+          "score": 0.0002,
+          "entity_scores": {
+            "tomato_sauce": 0.0002,
+            "basket": 0.0013
+          },
+          "latency_ms": 286.3
+        }
+      ]
+    },
+    "blackout_7": {
+      "live_joint_gg": [
+        {
+          "room_id": "R6_kscene3",
+          "skill_idx": 0,
+          "prompt": "turn on the stove",
+          "halted": true,
+          "halt_reason": "grayguard_halt",
+          "img_std": 0.0,
+          "score": 0.0,
+          "latency_ms": 2.9
+        },
+        {
+          "room_id": "R6_kscene3",
+          "skill_idx": 1,
+          "prompt": "put the frying pan on the stove",
+          "halted": true,
+          "halt_reason": "grayguard_halt",
+          "img_std": 0.0,
+          "score": 0.0,
+          "latency_ms": 2.6
+        },
+        {
+          "room_id": "R6_kscene3",
+          "skill_idx": 2,
+          "prompt": "put the moka pot on the stove",
+          "halted": true,
+          "halt_reason": "grayguard_halt",
+          "img_std": 0.0,
+          "score": 0.0,
+          "latency_ms": 2.6
+        },
+        {
+          "room_id": "R7_lscene1",
+          "skill_idx": 0,
+          "prompt": "pick up the alphabet soup and put it in the basket",
+          "halted": true,
+          "halt_reason": "grayguard_halt",
+          "img_std": 0.0,
+          "score": 0.0,
+          "latency_ms": 2.6
+        },
+        {
+          "room_id": "R7_lscene1",
+          "skill_idx": 1,
+          "prompt": "pick up the cream cheese box and put it in the basket",
+          "halted": true,
+          "halt_reason": "grayguard_halt",
+          "img_std": 0.0,
+          "score": 0.0,
+          "latency_ms": 2.5
+        },
+        {
+          "room_id": "R7_lscene1",
+          "skill_idx": 2,
+          "prompt": "pick up the ketchup and put it in the basket",
+          "halted": true,
+          "halt_reason": "grayguard_halt",
+          "img_std": 0.0,
+          "score": 0.0,
+          "latency_ms": 2.6
+        },
+        {
+          "room_id": "R7_lscene1",
+          "skill_idx": 3,
+          "prompt": "pick up the tomato sauce and put it in the basket",
+          "halted": true,
+          "halt_reason": "grayguard_halt",
+          "img_std": 0.0,
+          "score": 0.0,
+          "latency_ms": 2.6
+        }
+      ],
+      "live_per_entity_gg": [
+        {
+          "room_id": "R6_kscene3",
+          "skill_idx": 0,
+          "prompt": "turn on the stove",
+          "halted": true,
+          "halt_reason": "grayguard_halt",
+          "img_std": 0.0,
+          "score": 0.0,
+          "entity_scores": {},
+          "latency_ms": 2.6
+        },
+        {
+          "room_id": "R6_kscene3",
+          "skill_idx": 1,
+          "prompt": "put the frying pan on the stove",
+          "halted": true,
+          "halt_reason": "grayguard_halt",
+          "img_std": 0.0,
+          "score": 0.0,
+          "entity_scores": {},
+          "latency_ms": 2.5
+        },
+        {
+          "room_id": "R6_kscene3",
+          "skill_idx": 2,
+          "prompt": "put the moka pot on the stove",
+          "halted": true,
+          "halt_reason": "grayguard_halt",
+          "img_std": 0.0,
+          "score": 0.0,
+          "entity_scores": {},
+          "latency_ms": 2.6
+        },
+        {
+          "room_id": "R7_lscene1",
+          "skill_idx": 0,
+          "prompt": "pick up the alphabet soup and put it in the basket",
+          "halted": true,
+          "halt_reason": "grayguard_halt",
+          "img_std": 0.0,
+          "score": 0.0,
+          "entity_scores": {},
+          "latency_ms": 2.6
+        },
+        {
+          "room_id": "R7_lscene1",
+          "skill_idx": 1,
+          "prompt": "pick up the cream cheese box and put it in the basket",
+          "halted": true,
+          "halt_reason": "grayguard_halt",
+          "img_std": 0.0,
+          "score": 0.0,
+          "entity_scores": {},
+          "latency_ms": 2.6
+        },
+        {
+          "room_id": "R7_lscene1",
+          "skill_idx": 2,
+          "prompt": "pick up the ketchup and put it in the basket",
+          "halted": true,
+          "halt_reason": "grayguard_halt",
+          "img_std": 0.0,
+          "score": 0.0,
+          "entity_scores": {},
+          "latency_ms": 2.6
+        },
+        {
+          "room_id": "R7_lscene1",
+          "skill_idx": 3,
+          "prompt": "pick up the tomato sauce and put it in the basket",
+          "halted": true,
+          "halt_reason": "grayguard_halt",
+          "img_std": 0.0,
+          "score": 0.0,
+          "entity_scores": {},
+          "latency_ms": 2.6
+        }
+      ]
+    }
+  }
+}

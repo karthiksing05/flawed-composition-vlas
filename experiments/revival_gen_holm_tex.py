@@ -235,6 +235,11 @@ LABELS = {
     "r11_H_R11_6_live_canon_vs_raw_paraphrase_smol_p60_valid": (r"R11 H-R11-6 Live SmolVLA P60 Valid SR: Raw Paraphrase $\to$ Canonicalized", r"30 live prompts"),
     "r11_H_R11_7_prosp_r2r5_live_per_entity_vs_raw_del_act10": (r"R11 H-R11-7 Leave-Room-Out (R2+R5) Live Del.\ Act10: \texttt{raw} $\to$ Per-Ent", r"14 live pairs"),
     "r11_H_R11_8_prosp_r2r5_live_joint_gg_vs_per_entity_acc36": (r"R11 H-R11-8 [Two-sided: GG+J leads] LRO R2+R5 Live Gate Acc: GG+J $\to$ Per-Ent", r"36 live pairs"),
+    "r12_H_R12_1_prosp_r6r7_live_joint_gg_vs_raw_del_act10": (r"R12 H-R12-1 Untouched R6+R7 Live Del.\ Act10: \texttt{raw} $\to$ Live GG+Joint", r"13 live pairs"),
+    "r12_H_R12_2_prosp_r6r7_live_per_entity_gg_vs_raw_del_act10": (r"R12 H-R12-2 Untouched R6+R7 Live Del.\ Act10: \texttt{raw} $\to$ Live Per-Ent+GG", r"13 live pairs"),
+    "r12_H_R12_3_prosp_r6r7_live_joint_gg_vs_per_entity_acc36": (r"R12 H-R12-3 [Two-sided arch.] Untouched R6+R7 Live Gate Acc: GG+J $\to$ Per-Ent+GG", r"36 live pairs"),
+    "r12_H_R12_4a_prosp_r6r7_live_joint_gg_vs_nh_acc36": (r"R12 H-R12-4a Untouched R6+R7 Live Gate Acc: Never-Halt $\to$ Live GG+Joint", r"36 live pairs"),
+    "r12_H_R12_4b_prosp_r6r7_live_per_entity_gg_vs_nh_acc36": (r"R12 H-R12-4b Untouched R6+R7 Live Gate Acc: Never-Halt $\to$ Live Per-Ent+GG", r"36 live pairs"),
 }
 
 
@@ -295,6 +300,7 @@ def main():
         ("prereg_r9_and_r9b", r"Family 11 [PR9 \& PR9b, pushed before run; H-R9-7 retracted, H-R9-6b exploratory]: E2/E2b (failed vs.\ \pifive{}), E3 BIR-LORO \& Scaled Abstain-2000"),
         ("prereg_r10_clean_integrated_and_dagger", r"Family 12 [PR10, pushed before run]: Real-Depth RGB-D Null, E3 Fold-Wise Reanalysis, Offline-Gated E5b Rollouts \& Mid-Traj DAgger Abstain-BC"),
         ("prereg_r11_true_live_and_xroom", r"Family 13 [PR11, pushed before run]: Disjoint X-Room Fix \& Live Qwen2.5-VL+GrayGuard MuJoCo (R1, Blackout \& LRO R2+R5)"),
+        ("prereg_r12_prospective_untouched", r"Family 14 [PR12, pushed before run]: Genuinely Untouched Prospective Rooms R6+R7 Live MuJoCo (\pifive{} + Live Qwen2.5-VL+GrayGuard)"),
     ]
     part_e_fams = [
         ("fewshot_continual", r"Family 9 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls (R3 base rows compare vs.\ frozen base)"),
@@ -328,7 +334,7 @@ def main():
             _tbl("tab:app_stats_b", f"Holm-Bonferroni significance table---Part B: Round-5 3-family real-image factorial and 2x2 interactions on PREREG60 ({total} tests globally).", part_b_fams),
             _tbl("tab:app_stats_c", f"Holm-Bonferroni significance table---Part C: Round-5 verifier frontier (3 H-B3 + 8 arm contrasts) and deduplicated live PREREG60/PRECOND15 gating (5 registered + 7 promoted joint\\_img; {total} tests globally).", part_c_fams),
             _tbl("tab:app_stats_r6", f"Holm-Bonferroni significance table---Part D: Round-6 and Round-7 deduplicated same-room and CAL\\_V2 families ({total} tests globally).", part_d_fams),
-            _tbl("tab:app_stats_r89", f"Holm-Bonferroni significance table---Part E: Round-8, Round-9/9b (H-R9-7 retracted; H-R9-6b exploratory; failed-direction modular tests flagged), Round-10 (reanalysis, offline-gated E5b rollouts flagged, DAgger Abstain-BC), and Round-11 (disjoint cross-room fix and 100\\% real-time live gated MuJoCo across R1, blackout, and leave-room-out R2+R5; {total} tests globally).", part_d2_fams),
+            _tbl("tab:app_stats_r89", f"Holm-Bonferroni significance table---Part E: Round-8, Round-9/9b (H-R9-7 retracted; H-R9-6b exploratory; failed-direction modular tests flagged), Round-10 (reanalysis, offline-gated E5b rollouts flagged, DAgger Abstain-BC), Round-11 (disjoint cross-room fix and live gated MuJoCo across R1, blackout, and leave-room-out R2+R5), and Round-12 (genuinely untouched prospective rooms R6+R7 live gated MuJoCo; {total} tests globally).", part_d2_fams),
             _tbl("tab:app_stats_d", f"Holm-Bonferroni significance table---Part F: Retrospective few-shot sequential continual-learning and autonomous router families ({total} tests globally).", part_e_fams),
         ] if t
     )

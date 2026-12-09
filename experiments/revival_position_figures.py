@@ -18,6 +18,7 @@ Unified muted palette & full-width proportions designed to eliminate wasted page
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import matplotlib
@@ -29,7 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 REV = ROOT / "results" / "revival"
 OUT_DIR = ROOT / "paper" / "icml2027_position" / "figures"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
-ART_DIR = Path("/nethome/ksingara3/.gemini/antigravity/brain/1148b00c-2e67-45c5-b336-0dc6bf6b4fd6")
+PREVIEW_DIR = Path(os.environ["FIG_PREVIEW_DIR"]) if os.environ.get("FIG_PREVIEW_DIR") else None
 
 # Cohesive, restrained ICML / Nature-inspired palette
 C_NAVY   = "#1E3A5F"   # Deep slate navy (primary baseline / intact / base retention)
@@ -70,11 +71,15 @@ def load_json(p: Path):
 
 def save_fig(fig, stem: str):
     pdf_p = OUT_DIR / f"{stem}.pdf"
-    png_p = ART_DIR / f"{stem}.png"
     fig.savefig(pdf_p, dpi=300, bbox_inches="tight", pad_inches=0.04)
-    fig.savefig(png_p, dpi=220, bbox_inches="tight", pad_inches=0.04)
+    if PREVIEW_DIR is not None:
+        PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
+        png_p = PREVIEW_DIR / f"{stem}.png"
+        fig.savefig(png_p, dpi=220, bbox_inches="tight", pad_inches=0.04)
+        print(f"Saved {pdf_p} and {png_p}")
+    else:
+        print(f"Saved {pdf_p}")
     plt.close(fig)
-    print(f"Saved {pdf_p} and {png_p}")
 
 
 def _extract_eps_rate(p: Path, field: str) -> float | None:
