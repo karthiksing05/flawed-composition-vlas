@@ -173,48 +173,57 @@ def build_fig2_cross_sim():
     ax.grid(axis="y", color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
     ax.set_axisbelow(True)
 
-    # --- Panel (c): PR10/E5a Leak-Free Fold-Wise BIR-LORO & Cross-Room Refusal (N=156) ---
+    # --- Panel (c): Multi-Room Grounding-vs-Calibration Trade-Off (E5a + PR11-B, N=156) ---
     ax = axes[2]
     e5a = load_json(REV / "r10_e5a_multiroom_clean.json")["arms"]
+    xrm = load_json(REV / "r11_e5a_xroom_fixed.json")["arm_evals"]
     c_specs = [
         ("GDINO\nRGB",
-         e5a["gdino_512_rgb"]["modes"]["unconstrained_max_acc"]["all_156"]["overall_acc"] * 100,
          e5a["gdino_512_rgb"]["modes"]["foldwise_bir_max_acc"]["all_156"]["overall_acc"] * 100,
-         e5a["gdino_512_rgb"]["modes"]["foldwise_bir_max_acc"]["oos_bir_cross_room"] * 100),
+         e5a["gdino_512_rgb"]["modes"]["foldwise_bir_max_acc"]["new_rooms_76"]["overall_acc"] * 100,
+         e5a["gdino_512_rgb"]["modes"]["foldwise_bir_fhr10"]["all_156"]["overall_acc"] * 100,
+         None),
         ("GDINO\nRGB-D*",
-         e5a["gdino_512_rgbd_real_neg"]["modes"]["unconstrained_max_acc"]["all_156"]["overall_acc"] * 100,
          e5a["gdino_512_rgbd_real_neg"]["modes"]["foldwise_bir_max_acc"]["all_156"]["overall_acc"] * 100,
-         e5a["gdino_512_rgbd_real_neg"]["modes"]["foldwise_bir_max_acc"]["oos_bir_cross_room"] * 100),
+         e5a["gdino_512_rgbd_real_neg"]["modes"]["foldwise_bir_max_acc"]["new_rooms_76"]["overall_acc"] * 100,
+         e5a["gdino_512_rgbd_real_neg"]["modes"]["foldwise_bir_fhr10"]["all_156"]["overall_acc"] * 100,
+         None),
         ("Qwen\nJoint+GG",
-         e5a["qwen_joint_512_grayguard"]["modes"]["unconstrained_max_acc"]["all_156"]["overall_acc"] * 100,
          e5a["qwen_joint_512_grayguard"]["modes"]["foldwise_bir_max_acc"]["all_156"]["overall_acc"] * 100,
-         e5a["qwen_joint_512_grayguard"]["modes"]["foldwise_bir_max_acc"]["oos_bir_cross_room"] * 100),
+         e5a["qwen_joint_512_grayguard"]["modes"]["foldwise_bir_max_acc"]["new_rooms_76"]["overall_acc"] * 100,
+         e5a["qwen_joint_512_grayguard"]["modes"]["foldwise_bir_fhr10"]["all_156"]["overall_acc"] * 100,
+         xrm["qwen_joint_512_grayguard"]["foldwise_bir_max_acc"]["oos_cross_room_reject"]),
         ("Qwen\nPer-Ent",
-         e5a["qwen_per_entity_512"]["modes"]["unconstrained_max_acc"]["all_156"]["overall_acc"] * 100,
          e5a["qwen_per_entity_512"]["modes"]["foldwise_bir_max_acc"]["all_156"]["overall_acc"] * 100,
-         e5a["qwen_per_entity_512"]["modes"]["foldwise_bir_max_acc"]["oos_bir_cross_room"] * 100),
+         e5a["qwen_per_entity_512"]["modes"]["foldwise_bir_max_acc"]["new_rooms_76"]["overall_acc"] * 100,
+         e5a["qwen_per_entity_512"]["modes"]["foldwise_bir_fhr10"]["all_156"]["overall_acc"] * 100,
+         xrm["qwen_per_entity_512"]["foldwise_bir_max_acc"]["oos_cross_room_reject"]),
     ]
     xc = np.arange(len(c_specs))
-    wc = 0.26
-    ax.bar(xc - wc, [s[1] for s in c_specs], wc, color=C_ORANGE, alpha=0.84, edgecolor="white", lw=0.4, label="LORO (uncon.)")
-    ax.bar(xc,      [s[2] for s in c_specs], wc, color=C_TEAL, alpha=0.94, edgecolor="white", lw=0.4, label="Fold-wise BIR")
-    ax.bar(xc + wc, [s[3] for s in c_specs], wc, color=C_PURPLE, alpha=0.88, edgecolor="white", lw=0.4, label="Cross-room BIR")
-    ax.axhline(110 / 156 * 100, color=C_NAVY, ls="--", lw=1.05, zorder=4, label="Never-halt (110/156)")
-    for i, (_, uv, bv, xv) in enumerate(c_specs):
-        ax.text(xc[i], bv + 1.8, f"{int(round(bv * 1.56))}", ha="center", va="bottom", fontsize=5.7, fontweight="bold",
-                color=(C_TEAL if bv > 70.5 else C_RED))
-        x_pass = int(round((1.0 - xv / 100.0) * 26))
-        ax.text(xc[i] + wc, xv + 1.8, f"{26-x_pass}/26", ha="center", va="bottom", fontsize=5.1, fontweight="bold",
-                color=(C_RED if x_pass > 5 else C_PURPLE))
+    wc = 0.25
+    ax.bar(xc - wc, [s[1] for s in c_specs], wc, color=C_TEAL, alpha=0.92, edgecolor="white", lw=0.4, label="All 156 (max-acc)")
+    ax.bar(xc,      [s[2] for s in c_specs], wc, color=C_NAVY, alpha=0.90, edgecolor="white", lw=0.4, label="New 76 (R2–R5)")
+    ax.bar(xc + wc, [s[3] for s in c_specs], wc, color=C_ORANGE, alpha=0.88, edgecolor="white", lw=0.4, label=r"$\delta{=}.10$-capped (156)")
+    ax.axhline(110 / 156 * 100, color=C_SLATE, ls="--", lw=1.0, zorder=4, label="Never-halt (70.5%)")
+    for i, (_, v156, v76, vf10, xr) in enumerate(c_specs):
+        ax.text(xc[i] - wc, v156 + 1.5, f"{int(round(v156 * 1.56))}", ha="center", va="bottom", fontsize=5.2, fontweight="bold",
+                color=(C_TEAL if v156 > 70.5 else C_RED))
+        ax.text(xc[i], v76 + 1.5, f"{int(round(v76 * 0.76))}", ha="center", va="bottom", fontsize=5.2, fontweight="bold",
+                color=(C_NAVY if v76 > 63.2 else C_RED))
+        ax.text(xc[i] + wc, vf10 + 1.5, f"{int(round(vf10 * 1.56))}", ha="center", va="bottom", fontsize=5.2, fontweight="bold",
+                color=(C_ORANGE if vf10 > 70.5 else C_RED))
+        if xr is not None:
+            ax.text(xc[i], 6.0, f"x-rm {xr}/26", ha="center", va="bottom", fontsize=5.0, fontweight="bold", color="white",
+                    bbox=dict(boxstyle="round,pad=0.14", fc=C_PURPLE, ec="none", alpha=0.88))
     ax.set_xticks(xc)
     ax.set_xticklabels([s[0] for s in c_specs], fontsize=5.9)
-    ax.set_ylabel("Acc. / OOS Reject (%)")
-    ax.set_ylim(0, 130)
+    ax.set_ylabel("Accuracy (%)")
+    ax.set_ylim(0, 132)
     ax.set_yticks([0, 25, 50, 75, 100])
-    ax.set_title("(c) 5-Room Fold-Wise BIR & Cross-Room (N=156)")
+    ax.set_title("(c) 5-Room Contract Trade-Off (E5a + PR11-B)")
     ax.grid(axis="y", color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
     ax.set_axisbelow(True)
-    ax.legend(frameon=False, loc="upper left", fontsize=5.1, ncol=2, columnspacing=0.5, handlelength=0.85, bbox_to_anchor=(0.0, 1.02))
+    ax.legend(frameon=False, loc="upper left", fontsize=4.9, ncol=2, columnspacing=0.45, handlelength=0.85, bbox_to_anchor=(0.0, 1.02))
 
     fig.tight_layout(w_pad=0.95)
     save_fig(fig, "fig2_cross_sim_safety_paraphrase")

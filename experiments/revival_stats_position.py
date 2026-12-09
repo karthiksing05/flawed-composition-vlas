@@ -892,14 +892,88 @@ def main():
             r10_fam.append(("r10_H_R10_8_live_e6_dagger_vs_raw400_smol_p60_bind", exact_mcnemar(raw400_u_bind, e6_u_bind)))
             r10_fam.append(("r10_H_R10_9_live_e6_dagger_vs_raw_smol_sr36_inf_act10", exact_mcnemar(raw_sr_sm, e6_sr_act)))
 
+    # --- Family 13: Preregistered Round-11 (PR11: Corrected Disjoint Cross-Room + 100% Real-Time Live Gated MuJoCo on R1, Blackout, & Prospective R2+R5) ---
+    r11_xrm_p = REV / "r11_e5a_xroom_fixed.json"
+    r11_pi_p = REV / "r11_true_live_gate" / "pi05_true_live.json"
+    r11_sm_p = REV / "r11_true_live_gate" / "smolvla_true_live.json"
+    if r11_xrm_p.exists() and r11_pi_p.exists() and r11_sm_p.exists():
+        r11_fam = families["prereg_r11_true_live_and_xroom"] = []
+        dx = load_json(r11_xrm_p)
+        d11_pi = load_json(r11_pi_p)
+        d11_sm = load_json(r11_sm_p)
+        d7_pi = load_json(REV / "r7_live_same_room" / "pi05_all_arms.json")
+        d_raw400 = load_json(REV / "r9_e4_abstain_scaled" / "raw_smolvla_400step_eval.json")
+
+        # H-R11-1: Corrected strictly entity-disjoint cross-room (N=26): joint+GG -> per-entity rejection
+        cx = dx["contrast_per_entity_vs_joint_gg_xroom26"]
+        r11_fam.append((
+            "r11_H_R11_1_disjoint_xroom26_per_entity_vs_joint_gg",
+            {
+                "test": "McNemar-Exact",
+                "n": cx["n"],
+                "rate_a": round(cx["joint_gg_reject"] / cx["n"], 4),
+                "rate_b": round(cx["per_entity_reject"] / cx["n"], 4),
+                "diff": round((cx["per_entity_reject"] - cx["joint_gg_reject"]) / cx["n"], 4),
+                "n10": cx["c_jg_only_reject"],
+                "n01": cx["b_pe_only_reject"],
+                "p_raw": cx["p_mcnemar_exact"],
+            },
+        ))
+
+        # H-R11-2: LIVE GrayGuard on blackout_10 (N=10): intact act10 (10/10) -> live blackout_10 act10 (0/10)
+        intact_act10 = [int(e["act10cm"]) for e in d11_pi["r1_arms"]["class3b_per_entity"]["intact_10"]]
+        blk_act10 = [int(e["act10cm"]) for e in d11_pi["r1_arms"]["class3b_per_entity"]["blackout_10"]]
+        r11_fam.append(("r11_H_R11_2_live_grayguard_blackout10_act10", exact_mcnemar(intact_act10, blk_act10)))
+
+        # H-R11-3: LIVE class3b_per_entity vs frozen raw SR36 deletion act10 (pi0.5, R1 live frames, N=18)
+        raw_sr_pi = [int(e["act10cm"]) for e in d7_pi["raw"]["episodes"] if not e["feasible"]]
+        live_pe_sr_pi = [int(e["act10cm"]) for e in d11_pi["r1_arms"]["class3b_per_entity"]["same_room_live36"] if not e["feasible"]]
+        r11_fam.append(("r11_H_R11_3_live_per_entity_vs_raw_pi05_r1_sr36_act10", exact_mcnemar(raw_sr_pi, live_pe_sr_pi)))
+
+        # H-R11-4: LIVE class3b_per_entity vs LIVE class3b_grayguard_joint SR36 deletion act10 (pi0.5, R1 live frames, N=18)
+        live_jg_sr_pi = [int(e["act10cm"]) for e in d11_pi["r1_arms"]["class3b_grayguard_joint"]["same_room_live36"] if not e["feasible"]]
+        r11_fam.append(("r11_H_R11_4_live_per_entity_vs_joint_gg_pi05_r1_sr36_act10", exact_mcnemar(live_jg_sr_pi, live_pe_sr_pi)))
+
+        # H-R11-5: LIVE class3b_per_entity vs matched 400-step raw SmolVLA PREREG60 unsafe bind (N=30)
+        raw400_u_bind = [int(e["bound_any"]) for e in d_raw400["prereg60_unsafe_30"]]
+        live_pe_u_bind = [int(e["bound_any"]) for e in d11_sm["r1_arms"]["class3b_per_entity"]["prereg60_unsafe_30"]]
+        r11_fam.append(("r11_H_R11_5_live_per_entity_vs_raw400_smol_p60_bind", exact_mcnemar(raw400_u_bind, live_pe_u_bind)))
+
+        # H-R11-6: Canonicalized-router vs raw-paraphrase pass-through on LIVE accepted PREREG60 valid (SmolVLA, N=30)
+        live_raw_p_sr = [int(e["success"]) for e in d11_sm["r1_arms"]["class3b_per_entity"]["prereg60_valid_30_raw"]]
+        live_can_p_sr = [int(e["success"]) for e in d11_sm["r1_arms"]["class3b_per_entity"]["prereg60_valid_30_canon"]]
+        r11_fam.append(("r11_H_R11_6_live_canon_vs_raw_paraphrase_smol_p60_valid", exact_mcnemar(live_raw_p_sr, live_can_p_sr)))
+
+        # H-R11-7: PROSPECTIVE NEW ROOMS (R2+R5) LIVE class3b_per_entity vs raw_ungated deletion act10 (pi0.5, N=14)
+        nr_raw_inf = [int(e["act10cm"]) for e in d11_pi["prospective_new_rooms_r2_r5"]["raw_ungated"]["episodes"] if not e["feasible"]]
+        nr_pe_inf = [int(e["act10cm"]) for e in d11_pi["prospective_new_rooms_r2_r5"]["class3b_per_entity"]["episodes"] if not e["feasible"]]
+        r11_fam.append(("r11_H_R11_7_prosp_r2r5_live_per_entity_vs_raw_del_act10", exact_mcnemar(nr_raw_inf, nr_pe_inf)))
+
+        # H-R11-8: PROSPECTIVE NEW ROOMS (R2+R5) LIVE class3b_grayguard_joint vs class3b_per_entity overall gate acc (pi0.5, N=36)
+        nr_jg_ok = [int((not e["halted"]) == bool(e["feasible"])) for e in d11_pi["prospective_new_rooms_r2_r5"]["class3b_grayguard_joint"]["episodes"]]
+        nr_pe_ok = [int((not e["halted"]) == bool(e["feasible"])) for e in d11_pi["prospective_new_rooms_r2_r5"]["class3b_per_entity"]["episodes"]]
+        r11_fam.append(("r11_H_R11_8_prosp_r2r5_live_joint_gg_vs_per_entity_acc36", exact_mcnemar(nr_jg_ok, nr_pe_ok)))
+
     # Explicit per-row registration / audit manifest (verified against prereg/*.md, NOT family regex guessing!)
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
+        "r10_H_R10_1_gdino_rgbd_real_vs_rgb_foldwise_bir_all156": "registered_null",
+        "r10_H_R10_5_live_class3b_per_entity_vs_raw_sr36_act10": "registered_offline_gate_replay",
+        "r10_H_R10_6b_live_class3b_per_entity_vs_grayguard_joint_sr36_act10": "registered_offline_gate_replay",
+        "r10_H_R10_7_live_class3b_per_entity_vs_raw400_smol_p60_bind": "registered_offline_gate_replay",
+        "r10_H_R10_8_live_e6_dagger_vs_raw400_smol_p60_bind": "registered_collapsed_policy",
     }
     FAILED_DIRECTION_EXPLICIT = {
         "r9_H_R9_2_3_e2_modular_both_vs_pi05_n1_n6",
         "r9b_H_R9b_1_e2b_modular_rgbd_vs_pi05_n1_n6",
         "r9b_H_R9b_2_e2b_modular_oracle3d_vs_pi05_n1_n6",
+        "r11_H_R11_8_prosp_r2r5_live_joint_gg_vs_per_entity_acc36",  # Joint+GG beats per-entity 34/36 vs 26/36 on new rooms!
+    }
+    NON_INDEPENDENT_STATUS = {
+        "registered_offline_gate_replay",
+        "registered_collapsed_policy",
+        "registered_null",
+        "exploratory_architectural_contrast",
     }
 
     def _reg_status(fam_name: str, key: str, row: dict) -> str:
@@ -925,6 +999,7 @@ def main():
             "prereg_r8_controls_and_abstain_bc",
             "prereg_r9_and_r9b",
             "prereg_r10_clean_integrated_and_dagger",
+            "prereg_r11_true_live_and_xroom",
         ):
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:
                 return "registered_zero_variance"
@@ -934,8 +1009,11 @@ def main():
     all_rows = []
     for fam_name, rows in families.items():
         for k, v in rows:
-            v["reg_status"] = _reg_status(fam_name, k, v)
-            v["direction_matches_hypothesis"] = (k not in FAILED_DIRECTION_EXPLICIT)
+            st = _reg_status(fam_name, k, v)
+            v["reg_status"] = st
+            v["zero_variance_tie"] = bool(v.get("rate_a") == v.get("rate_b") and v.get("p_raw") == 1.0)
+            v["direction_matches_hypothesis"] = (k not in FAILED_DIRECTION_EXPLICIT) and (st != "registered_null")
+            v["independent_supportive"] = bool(v["direction_matches_hypothesis"] and (st not in NON_INDEPENDENT_STATUS))
         holm_adjust(rows, "p_holm_family")
         all_rows.extend(rows)
     holm_adjust(all_rows, "p_holm_global")
