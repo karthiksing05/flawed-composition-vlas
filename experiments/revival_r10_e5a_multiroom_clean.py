@@ -291,15 +291,15 @@ def main():
         # Real-scene scores (std >= 38 >> 5.0 so GrayGuard never alters real scenes)
         if arm_name == "qwen_joint_512":
             sc_items = np.array([float(raw_sc["qwen_joint_512_item_pfeas"][x["id"]]) for x in items], dtype=np.float64)
-            blk = {x["id"]: (0.0 if gray_guard else float(raw_sc["qwen_joint_512_neg"]["blank"][x["id"]])) for x in intact_items}
-            shf = {x["id"]: float(raw_sc["qwen_joint_512_neg"]["shuffle"][x["id"]]) for x in intact_items}
+            blk = {x["id"]: (0.0 if gray_guard else float(v)) for x, v in zip(intact_items, raw_sc["qwen_joint_512_neg_blank"])}
+            shf = {x["id"]: float(v) for x, v in zip(intact_items, raw_sc["qwen_joint_512_neg_shuffle"])}
             xrm = {x["id"]: float(q_joint_xroom[x["id"]]) for x in intact_items}
         else:
             ent_map = raw_sc[arm_name]
             sc_items = np.array([float(min(ent_map[x["scene_id"]][e] for e in x["req_entities"])) for x in items], dtype=np.float64)
             if arm_name == "qwen_per_entity_512":
-                neg_src_b = raw_sc["qwen_per_entity_512_neg"]["blank"]
-                neg_src_s = raw_sc["qwen_per_entity_512_neg"]["shuffle"]
+                neg_src_b = raw_sc["qwen_per_entity_neg"]["blank"]
+                neg_src_s = raw_sc["qwen_per_entity_neg"]["shuffle"]
                 xrm_src = q_ent_xroom
             elif arm_name == "gdino_512":
                 neg_src_b = raw_sc["gdino_512_neg"]["blank"]
