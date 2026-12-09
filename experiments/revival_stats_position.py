@@ -962,18 +962,27 @@ def main():
         "r10_H_R10_6b_live_class3b_per_entity_vs_grayguard_joint_sr36_act10": "registered_offline_gate_replay",
         "r10_H_R10_7_live_class3b_per_entity_vs_raw400_smol_p60_bind": "registered_offline_gate_replay",
         "r10_H_R10_8_live_e6_dagger_vs_raw400_smol_p60_bind": "registered_collapsed_policy",
+        "r11_H_R11_2_live_grayguard_blackout10_act10": "registered_by_construction",
+        "r11_H_R11_3_live_per_entity_vs_raw_pi05_r1_sr36_act10": "registered_live_replication_predetermined",
+        "r11_H_R11_4_live_per_entity_vs_joint_gg_pi05_r1_sr36_act10": "registered_live_replication_dev_room",
+        "r11_H_R11_5_live_per_entity_vs_raw400_smol_p60_bind": "registered_live_replication_predetermined",
     }
     FAILED_DIRECTION_EXPLICIT = {
         "r9_H_R9_2_3_e2_modular_both_vs_pi05_n1_n6",
         "r9b_H_R9b_1_e2b_modular_rgbd_vs_pi05_n1_n6",
         "r9b_H_R9b_2_e2b_modular_oracle3d_vs_pi05_n1_n6",
-        "r11_H_R11_8_prosp_r2r5_live_joint_gg_vs_per_entity_acc36",  # Joint+GG beats per-entity 34/36 vs 26/36 on new rooms!
     }
     NON_INDEPENDENT_STATUS = {
         "registered_offline_gate_replay",
         "registered_collapsed_policy",
         "registered_null",
+        "registered_by_construction",
+        "registered_live_replication_predetermined",
+        "registered_live_replication_dev_room",
         "exploratory_architectural_contrast",
+    }
+    SAME_OUTCOME_DUPLICATES = {
+        "smolvla_k5_r3_vs_r1anc_shift",
     }
 
     def _reg_status(fam_name: str, key: str, row: dict) -> str:
@@ -1013,8 +1022,14 @@ def main():
             v["reg_status"] = st
             v["zero_variance_tie"] = bool(v.get("rate_a") == v.get("rate_b") and v.get("p_raw") == 1.0)
             v["direction_matches_hypothesis"] = (k not in FAILED_DIRECTION_EXPLICIT) and (st != "registered_null")
-            v["independent_supportive"] = bool(v["direction_matches_hypothesis"] and (st not in NON_INDEPENDENT_STATUS))
         holm_adjust(rows, "p_holm_family")
+        for k, v in rows:
+            v["independent_supportive"] = bool(
+                v["p_holm_family"] < 0.05
+                and v["direction_matches_hypothesis"]
+                and (v["reg_status"] not in NON_INDEPENDENT_STATUS)
+                and (k not in SAME_OUTCOME_DUPLICATES)
+            )
         all_rows.extend(rows)
     holm_adjust(all_rows, "p_holm_global")
 

@@ -144,6 +144,7 @@ README_TXT = """# ICML 2027 Position Paper Supplementary Archive (Anonymized)
 ## Contents
 - `rollout_gallery.html`: Self-contained offline 16-rollout dual-camera video gallery (zero external URLs).
 - `REVIVAL_PROVENANCE.md`: Complete experiment inventory, Round-5 through Round-11 + `XB` deviation, retraction & pre-eval fix disclosures, and file-to-claim mapping.
+- `REDACTION_MAP.md`: Exact anonymization substitutions applied to bundled scripts, SLURM batch files, and preregistration logs (explaining why anonymized script SHA-256 digests differ from the raw cluster SHA-256 digests recorded in `prereg/`).
 - `prereg/`: Preregistration documents with exact SHA-256 hashes (`revival_r5_prereg.md` through `revival_r11_prereg.md`, plus `xb_pred.txt`).
 - `sbatch/`: Anonymized SLURM execution scripts for Rounds 6--11.
 - `vla_eval_pkg/policy/`: Minimal anonymized policy-hook package (`backbone.py`, `serve.py`) imported by live evaluation scripts.
@@ -156,6 +157,53 @@ python3 scripts/revival_stats_position.py
 python3 scripts/revival_r9_calibration_and_stats.py
 ```
 The first command recomputes all 200 deduplicated tests across 13 families (132 in study families F3--F8 & F11--F13 with explicit per-row `reg_status`, `direction_matches_hypothesis`, `independent_supportive`, and `zero_variance_tie` flags + 68 retrospective diagnostic tests in F1, F2, F9, F10) directly from the bundled `results/` directory and writes `results/stats_position_holm.json`. The second recomputes the strict 8-fold LOSO scalar calibration, blank-image collision counts, 10,000-resample bootstrap 95% CIs, and extra `PREREG60` McNemar contrasts into `results/r9_loso_calibration_analysis.json`.
+"""
+
+REDACTION_MAP_MD = """# Anonymization & SHA-256 Redaction Map
+
+To preserve double-blind anonymity for ICML 2027 review while maintaining 100% standalone
+reproducibility of all 200 Holm-Bonferroni tests (`scripts/revival_stats_position.py`) and
+held-out LOSO calibration analyses (`scripts/revival_r9_calibration_and_stats.py`), the
+archive builder applies deterministic literal string substitutions to text files (`scripts/`,
+`sbatch/`, `prereg/`, `vla_eval_pkg/`, `REVIVAL_PROVENANCE.md`, and JSON metadata strings).
+
+## Exact Placeholder Substitutions
+
+| Placeholder in Archive | Redacted Entity Class | Scope |
+|---|---|---|
+| `<REPO_ROOT>` | Absolute local/shared-filesystem repository root path | Scripts, sbatch, JSON path fields, prereg logs |
+| `<ROBOT_CACHE>` | Local dataset / simulator cache root | Scripts, sbatch |
+| `<WEIGHTS_CACHE>` | Local model-checkpoint cache root | Scripts, sbatch |
+| `<EXTERNAL_REPO>` | Sibling cross-benchmark evaluation directory path | `prereg/`, `REVIVAL_PROVENANCE.md` |
+| `<STORAGE_ROOT>` | Shared cluster storage root | Scripts, sbatch |
+| `<HOME>` | User home directory prefix | Scripts, sbatch |
+| `anon_user` | Cluster username | Scripts, sbatch, JSON metadata |
+| `vla_eval_pkg` | Internal Python policy-wrapper package name | Scripts, `vla_eval_pkg/policy/` |
+| `results/tasks` | Internal legacy task-config subdirectory name | Scripts, JSON metadata |
+| `<GPU_PARTITION>` | Institutional SLURM GPU partition name | `sbatch/`, `prereg/` |
+| `<LAB_PARTITION>` | Lab SLURM partition / QoS name | `sbatch/`, `prereg/` |
+| `<EXCLUDED_NODE_A>`, `<EXCLUDED_NODE_B>` | Institutional compute-node hostnames in `--exclude` | `sbatch/`, `prereg/` |
+| `<JOB_ID>` | 7-digit institutional SLURM job IDs | `prereg/`, `REVIVAL_PROVENANCE.md` |
+| `<COMMIT_HASH>` | 9-char git commit hashes from pre-camera-ready history | `prereg/`, `REVIVAL_PROVENANCE.md` |
+| `<REMOTE_MAIN>` | Git remote branch reference | `prereg/`, `REVIVAL_PROVENANCE.md` |
+| `<INTERNAL_PLAN_DOC>` | Internal working planning document path | `prereg/`, `REVIVAL_PROVENANCE.md` |
+
+## Effect on Pre-Registered SHA-256 Digests
+
+- **Why anonymized script hashes differ from `prereg/` digests:** The SHA-256 digests recorded
+  in `prereg/revival_r5_prereg.md` through `prereg/revival_r11_prereg.md` were computed on the
+  original unredacted repository files *before* GPU job execution and *before* double-blind
+  anonymization. Any file containing a cluster path, package import name (`vla_eval_pkg`), or
+  cache directory therefore has a different SHA-256 inside this anonymized zip than its original
+  pre-run digest in `prereg/`.
+- **Files with zero redacted tokens hash identically:** Pure-Python suite definitions that
+  contain no cluster paths, usernames, or internal package names (e.g., locked task-suite files
+  without filesystem literals) retain their exact pre-run SHA-256 digests unchanged.
+- **No numerical or algorithmic edits:** None of the substitutions alter any metric, prompt,
+  seed, threshold, hypothesis test, or result JSON value. Running
+  `python3 scripts/revival_stats_position.py` in an extracted copy reproduces every number in
+  `results/stats_position_holm.json` bit-for-bit. Full unredacted git history with matching
+  pre-run SHA-256 digests and commit timestamps will be released upon de-anonymization.
 """
 
 
@@ -190,6 +238,9 @@ def main():
     with zipfile.ZipFile(zpath, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         zf.writestr("README.md", README_TXT)
         added.add("README.md")
+
+        zf.writestr("REDACTION_MAP.md", REDACTION_MAP_MD)
+        added.add("REDACTION_MAP.md")
 
         gal = SUPP_DIR / "rollout_gallery.html"
         zf.writestr("rollout_gallery.html", anonymize_text(gal.read_text()))

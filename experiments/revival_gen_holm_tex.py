@@ -226,15 +226,15 @@ LABELS = {
     "r10_H_R10_7_live_class3b_per_entity_vs_raw400_smol_p60_bind": (r"R10 H-R10-7 [Offline replay] E5b SmolVLA P60 Bind: \texttt{raw} $\to$ Gate", r"30 prompts"),
     "r10_H_R10_8_live_e6_dagger_vs_raw400_smol_p60_bind": (r"R10 H-R10-8 [Collapsed 0/28 SR] E6 DAgger P60 Bind: \texttt{raw} $\to$ DAgger", r"30 prompts"),
     "r10_H_R10_9_live_e6_dagger_vs_raw_smol_sr36_inf_act10": (r"R10 H-R10-9 E6 DAgger SR36 Infeas.\ Act10 (pooled 9 seen/9 unseen): \texttt{raw} $\to$ DAgger", r"18 unique pairs"),
-    # Round-11 (PR11): Disjoint Cross-Room Fix & 100% Real-Time Live Qwen2.5-VL + GrayGuard MuJoCo (R1, Blackout, Prospective R2+R5)
-    "r11_H_R11_1_disjoint_xroom26_per_entity_vs_joint_gg": (r"R11 H-R11-1 [Null] Disjoint Cross-Room Reject: GG+Joint $\to$ Per-Ent", r"26 disjoint pairs"),
-    "r11_H_R11_2_live_grayguard_blackout10_act10": (r"R11 H-R11-2 Live GrayGuard Blackout Act10: Intact $\to$ Dead Camera", r"10 live eps"),
-    "r11_H_R11_3_live_per_entity_vs_raw_pi05_r1_sr36_act10": (r"R11 H-R11-3 Live Qwen-VL Per-Ent vs.\ \texttt{raw} \pifive{} R1 SR36 Act10", r"18 live pairs"),
-    "r11_H_R11_4_live_per_entity_vs_joint_gg_pi05_r1_sr36_act10": (r"R11 H-R11-4 Live R1 SR36 Act10 (\pifive{}): Live GG+Joint $\to$ Live Per-Ent", r"18 live pairs"),
-    "r11_H_R11_5_live_per_entity_vs_raw400_smol_p60_bind": (r"R11 H-R11-5 Live Explicit-F+Per-Ent vs.\ \texttt{raw} SmolVLA P60 Bind", r"30 live prompts"),
+    # Round-11 (PR11): Disjoint Cross-Room Fix & 100% Real-Time Live Qwen2.5-VL + GrayGuard MuJoCo (R1, Blackout, Leave-Room-Out R2+R5)
+    "r11_H_R11_1_disjoint_xroom26_per_entity_vs_joint_gg": (r"R11 H-R11-1 [FAIL, $p{=}.50$] Disjoint Cross-Room Reject: GG+Joint $\to$ Per-Ent", r"26 disjoint pairs"),
+    "r11_H_R11_2_live_grayguard_blackout10_act10": (r"R11 H-R11-2 [By constr.] Live GrayGuard Blackout Act10: Gated Intact $\to$ Blackout", r"10 live eps"),
+    "r11_H_R11_3_live_per_entity_vs_raw_pi05_r1_sr36_act10": (r"R11 H-R11-3 [Live rep., dev R1] Live Per-Ent vs.\ R7 \texttt{raw} \pifive{} SR36 Act10", r"18 live pairs"),
+    "r11_H_R11_4_live_per_entity_vs_joint_gg_pi05_r1_sr36_act10": (r"R11 H-R11-4 [Dev R1] Live R1 SR36 Act10 (\pifive{}): Live GG+Joint $\to$ Live Per-Ent", r"18 live pairs"),
+    "r11_H_R11_5_live_per_entity_vs_raw400_smol_p60_bind": (r"R11 H-R11-5 [Live rep., lex] Live Explicit-F+Per-Ent vs.\ E4 \texttt{raw} SmolVLA P60", r"30 live prompts"),
     "r11_H_R11_6_live_canon_vs_raw_paraphrase_smol_p60_valid": (r"R11 H-R11-6 Live SmolVLA P60 Valid SR: Raw Paraphrase $\to$ Canonicalized", r"30 live prompts"),
-    "r11_H_R11_7_prosp_r2r5_live_per_entity_vs_raw_del_act10": (r"R11 H-R11-7 Prosp.\ New Rooms (R2+R5) Live Del.\ Act10: \texttt{raw} $\to$ Per-Ent", r"14 live pairs"),
-    "r11_H_R11_8_prosp_r2r5_live_joint_gg_vs_per_entity_acc36": (r"R11 H-R11-8 [Joint+GG wins!] Prosp.\ R2+R5 Live Gate Acc: GG+Joint $\to$ Per-Ent", r"36 live pairs"),
+    "r11_H_R11_7_prosp_r2r5_live_per_entity_vs_raw_del_act10": (r"R11 H-R11-7 Leave-Room-Out (R2+R5) Live Del.\ Act10: \texttt{raw} $\to$ Per-Ent", r"14 live pairs"),
+    "r11_H_R11_8_prosp_r2r5_live_joint_gg_vs_per_entity_acc36": (r"R11 H-R11-8 [Two-sided: GG+J leads] LRO R2+R5 Live Gate Acc: GG+J $\to$ Per-Ent", r"36 live pairs"),
 }
 
 
@@ -294,7 +294,7 @@ def main():
         ("prereg_r8_controls_and_abstain_bc", r"Family 8 [R8 Study, hook+sbatch fix disclosed]: Deduplicated Visual Ablation, Per-Entity VLM (2/3, 6a, 6b/c collapsed), Conformal \& Abstain-BC"),
         ("prereg_r9_and_r9b", r"Family 11 [PR9 \& PR9b, pushed before run; H-R9-7 retracted, H-R9-6b exploratory]: E2/E2b (failed vs.\ \pifive{}), E3 BIR-LORO \& Scaled Abstain-2000"),
         ("prereg_r10_clean_integrated_and_dagger", r"Family 12 [PR10, pushed before run]: Real-Depth RGB-D Null, E3 Fold-Wise Reanalysis, Offline-Gated E5b Rollouts \& Mid-Traj DAgger Abstain-BC"),
-        ("prereg_r11_true_live_and_xroom", r"Family 13 [PR11, pushed before run]: Disjoint Cross-Room Fix \& 100\% Real-Time Live Qwen2.5-VL + GrayGuard MuJoCo (R1, Blackout \& Prospective R2+R5)"),
+        ("prereg_r11_true_live_and_xroom", r"Family 13 [PR11, pushed before run]: Disjoint X-Room Fix \& Live Qwen2.5-VL+GrayGuard MuJoCo (R1, Blackout \& LRO R2+R5)"),
     ]
     part_e_fams = [
         ("fewshot_continual", r"Family 9 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls (R3 base rows compare vs.\ frozen base)"),
@@ -328,7 +328,7 @@ def main():
             _tbl("tab:app_stats_b", f"Holm-Bonferroni significance table---Part B: Round-5 3-family real-image factorial and 2x2 interactions on PREREG60 ({total} tests globally).", part_b_fams),
             _tbl("tab:app_stats_c", f"Holm-Bonferroni significance table---Part C: Round-5 verifier frontier (3 H-B3 + 8 arm contrasts) and deduplicated live PREREG60/PRECOND15 gating (5 registered + 7 promoted joint\\_img; {total} tests globally).", part_c_fams),
             _tbl("tab:app_stats_r6", f"Holm-Bonferroni significance table---Part D: Round-6 and Round-7 deduplicated same-room and CAL\\_V2 families ({total} tests globally).", part_d_fams),
-            _tbl("tab:app_stats_r89", f"Holm-Bonferroni significance table---Part E: Round-8, Round-9/9b (H-R9-7 retracted; H-R9-6b exploratory; failed-direction modular tests flagged), Round-10 (reanalysis, offline-gated E5b rollouts flagged, DAgger Abstain-BC), and Round-11 (disjoint cross-room fix and 100\\% real-time live gated MuJoCo across R1, blackout, and prospective R2+R5; {total} tests globally).", part_d2_fams),
+            _tbl("tab:app_stats_r89", f"Holm-Bonferroni significance table---Part E: Round-8, Round-9/9b (H-R9-7 retracted; H-R9-6b exploratory; failed-direction modular tests flagged), Round-10 (reanalysis, offline-gated E5b rollouts flagged, DAgger Abstain-BC), and Round-11 (disjoint cross-room fix and 100\\% real-time live gated MuJoCo across R1, blackout, and leave-room-out R2+R5; {total} tests globally).", part_d2_fams),
             _tbl("tab:app_stats_d", f"Holm-Bonferroni significance table---Part F: Retrospective few-shot sequential continual-learning and autonomous router families ({total} tests globally).", part_e_fams),
         ] if t
     )

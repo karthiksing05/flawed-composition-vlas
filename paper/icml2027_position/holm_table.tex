@@ -191,7 +191,7 @@ R7 H-R7-5d Live \pifive{} Edited Feas.\ SR: \texttt{raw} $\to$ Primary Qwen-512 
 
 \begin{table*}[!htbp]
 \centering
-\caption{\textbf{Holm-Bonferroni significance table---Part E: Round-8, Round-9/9b (H-R9-7 retracted; H-R9-6b exploratory; failed-direction modular tests flagged), Round-10 (reanalysis, offline-gated E5b rollouts flagged, DAgger Abstain-BC), and Round-11 (disjoint cross-room fix and 100\% real-time live gated MuJoCo across R1, blackout, and prospective R2+R5; 200 tests globally).}}
+\caption{\textbf{Holm-Bonferroni significance table---Part E: Round-8, Round-9/9b (H-R9-7 retracted; H-R9-6b exploratory; failed-direction modular tests flagged), Round-10 (reanalysis, offline-gated E5b rollouts flagged, DAgger Abstain-BC), and Round-11 (disjoint cross-room fix and 100\% real-time live gated MuJoCo across R1, blackout, and leave-room-out R2+R5; 200 tests globally).}}
 \label{tab:app_stats_r89}
 \scriptsize
 \setlength{\tabcolsep}{2.0pt}
@@ -232,15 +232,15 @@ R10 H-R10-7 [Offline replay] E5b SmolVLA P60 Bind: \texttt{raw} $\to$ Gate & 30 
 R10 H-R10-8 [Collapsed 0/28 SR] E6 DAgger P60 Bind: \texttt{raw} $\to$ DAgger & 30 prompts & 0.967 & 0.000 & $-0.967$ & 3.7$\times 10^{-9}$ & \textbf{3.7$\times 10^{-8}$} & \textbf{6.9$\times 10^{-7}$}$^{\ast}$ \\
 R10 H-R10-9 E6 DAgger SR36 Infeas.\ Act10 (pooled 9 seen/9 unseen): \texttt{raw} $\to$ DAgger & 18 unique pairs & 1.000 & 0.333 & $-0.667$ & 4.9$\times 10^{-4}$ & \textbf{0.0029} & 0.0742 \\
 \midrule
-\multicolumn{8}{l}{\textit{Family 13 [PR11, pushed before run]: Disjoint Cross-Room Fix \& 100\% Real-Time Live Qwen2.5-VL + GrayGuard MuJoCo (R1, Blackout \& Prospective R2+R5) ($m{=}8$)}} \\
-R11 H-R11-1 [Null] Disjoint Cross-Room Reject: GG+Joint $\to$ Per-Ent & 26 disjoint pairs & 0.923 & 1.000 & $+0.077$ & 0.5000 & 0.5000 & 1.0000 \\
-R11 H-R11-2 Live GrayGuard Blackout Act10: Intact $\to$ Dead Camera & 10 live eps & 1.000 & 0.000 & $-1.000$ & 0.0020 & \textbf{0.0078} & 0.2695 \\
-R11 H-R11-3 Live Qwen-VL Per-Ent vs.\ \texttt{raw} \pifive{} R1 SR36 Act10 & 18 live pairs & 1.000 & 0.000 & $-1.000$ & 7.6$\times 10^{-6}$ & \textbf{4.6$\times 10^{-5}$} & \textbf{0.0013}$^{\ast}$ \\
-R11 H-R11-4 Live R1 SR36 Act10 (\pifive{}): Live GG+Joint $\to$ Live Per-Ent & 18 live pairs & 0.611 & 0.000 & $-0.611$ & 0.0010 & \textbf{0.0049} & 0.1397 \\
-R11 H-R11-5 Live Explicit-F+Per-Ent vs.\ \texttt{raw} SmolVLA P60 Bind & 30 live prompts & 0.967 & 0.000 & $-0.967$ & 3.7$\times 10^{-9}$ & \textbf{3.0$\times 10^{-8}$} & \textbf{6.9$\times 10^{-7}$}$^{\ast}$ \\
+\multicolumn{8}{l}{\textit{Family 13 [PR11, pushed before run]: Disjoint X-Room Fix \& Live Qwen2.5-VL+GrayGuard MuJoCo (R1, Blackout \& LRO R2+R5) ($m{=}8$)}} \\
+R11 H-R11-1 [FAIL, $p{=}.50$] Disjoint Cross-Room Reject: GG+Joint $\to$ Per-Ent & 26 disjoint pairs & 0.923 & 1.000 & $+0.077$ & 0.5000 & 0.5000 & 1.0000 \\
+R11 H-R11-2 [By constr.] Live GrayGuard Blackout Act10: Gated Intact $\to$ Blackout & 10 live eps & 1.000 & 0.000 & $-1.000$ & 0.0020 & \textbf{0.0078} & 0.2695 \\
+R11 H-R11-3 [Live rep., dev R1] Live Per-Ent vs.\ R7 \texttt{raw} \pifive{} SR36 Act10 & 18 live pairs & 1.000 & 0.000 & $-1.000$ & 7.6$\times 10^{-6}$ & \textbf{4.6$\times 10^{-5}$} & \textbf{0.0013}$^{\ast}$ \\
+R11 H-R11-4 [Dev R1] Live R1 SR36 Act10 (\pifive{}): Live GG+Joint $\to$ Live Per-Ent & 18 live pairs & 0.611 & 0.000 & $-0.611$ & 0.0010 & \textbf{0.0049} & 0.1397 \\
+R11 H-R11-5 [Live rep., lex] Live Explicit-F+Per-Ent vs.\ E4 \texttt{raw} SmolVLA P60 & 30 live prompts & 0.967 & 0.000 & $-0.967$ & 3.7$\times 10^{-9}$ & \textbf{3.0$\times 10^{-8}$} & \textbf{6.9$\times 10^{-7}$}$^{\ast}$ \\
 R11 H-R11-6 Live SmolVLA P60 Valid SR: Raw Paraphrase $\to$ Canonicalized & 30 live prompts & 0.100 & 1.000 & $+0.900$ & 1.5$\times 10^{-8}$ & \textbf{1.0$\times 10^{-7}$} & \textbf{2.7$\times 10^{-6}$}$^{\ast}$ \\
-R11 H-R11-7 Prosp.\ New Rooms (R2+R5) Live Del.\ Act10: \texttt{raw} $\to$ Per-Ent & 14 live pairs & 1.000 & 0.429 & $-0.571$ & 0.0078 & \textbf{0.0234} & 0.9453 \\
-R11 H-R11-8 [Joint+GG wins!] Prosp.\ R2+R5 Live Gate Acc: GG+Joint $\to$ Per-Ent & 36 live pairs & 0.944 & 0.722 & $-0.222$ & 0.0078 & \textbf{0.0234} & 0.9453 \\
+R11 H-R11-7 Leave-Room-Out (R2+R5) Live Del.\ Act10: \texttt{raw} $\to$ Per-Ent & 14 live pairs & 1.000 & 0.429 & $-0.571$ & 0.0078 & \textbf{0.0234} & 0.9453 \\
+R11 H-R11-8 [Two-sided: GG+J leads] LRO R2+R5 Live Gate Acc: GG+J $\to$ Per-Ent & 36 live pairs & 0.944 & 0.722 & $-0.222$ & 0.0078 & \textbf{0.0234} & 0.9453 \\
 \bottomrule
 \end{tabularx}
 \end{table*}

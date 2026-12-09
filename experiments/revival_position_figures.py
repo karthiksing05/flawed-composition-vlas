@@ -193,11 +193,11 @@ def build_fig2_cross_sim():
          e5a["qwen_joint_512_grayguard"]["modes"]["foldwise_bir_max_acc"]["new_rooms_76"]["overall_acc"] * 100,
          e5a["qwen_joint_512_grayguard"]["modes"]["foldwise_bir_fhr10"]["all_156"]["overall_acc"] * 100,
          xrm["qwen_joint_512_grayguard"]["foldwise_bir_max_acc"]["oos_cross_room_reject"]),
-        ("Qwen\nPer-Ent",
-         e5a["qwen_per_entity_512"]["modes"]["foldwise_bir_max_acc"]["all_156"]["overall_acc"] * 100,
-         e5a["qwen_per_entity_512"]["modes"]["foldwise_bir_max_acc"]["new_rooms_76"]["overall_acc"] * 100,
-         e5a["qwen_per_entity_512"]["modes"]["foldwise_bir_fhr10"]["all_156"]["overall_acc"] * 100,
-         xrm["qwen_per_entity_512"]["foldwise_bir_max_acc"]["oos_cross_room_reject"]),
+        ("Qwen\nPer-Ent+GG",
+         e5a["qwen_per_entity_512_grayguard"]["modes"]["foldwise_bir_max_acc"]["all_156"]["overall_acc"] * 100,
+         e5a["qwen_per_entity_512_grayguard"]["modes"]["foldwise_bir_max_acc"]["new_rooms_76"]["overall_acc"] * 100,
+         e5a["qwen_per_entity_512_grayguard"]["modes"]["foldwise_bir_fhr10"]["all_156"]["overall_acc"] * 100,
+         xrm["qwen_per_entity_512_grayguard"]["foldwise_bir_max_acc"]["oos_cross_room_reject"]),
     ]
     xc = np.arange(len(c_specs))
     wc = 0.25
