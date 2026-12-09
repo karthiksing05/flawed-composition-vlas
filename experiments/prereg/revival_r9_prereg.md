@@ -54,3 +54,20 @@ All 8 tests enter a dedicated `PR9` confirmatory Holm family and the global Holm
 | `H_R9_6` | `E3` | **[PRIMARY E3 CONTRACT]** Out-of-room BIR-constrained LORO `qwen_per_entity_512` (global scalar $\tau$) vs. never-halt (`110/156`) with $\mathrm{BIR}_{\text{blank}} = \mathrm{BIR}_{\text{shuffle}} = 1.0$ | `MULTI_ROOM_156` (`n = 156`) | Two-sided McNemar vs. never-halt ($p < 0.05$ AND `acc > 110/156` AND $\mathrm{FHR} \le 0.10$); candidly report failure if not met |
 | `H_R9_7` | `E3` | Out-of-room BIR-constrained LORO `gdino_512_rgbd` vs. `gdino_512` overall accuracy on `MULTI_ROOM_156` | `MULTI_ROOM_156` (`n = 156`) | `gdino_512_rgbd > gdino_512` (two-sided McNemar) |
 | `H_R9_8` | `E4` | Live matched 400-step `SmolVLA` `raw` vs. `abstain_bc_2000` unsafe binding (`bound_any`) on `PREREG60` unsafe (`n = 30`) AND `SAME_ROOM_LIVE36` infeasible `act10cm` (`n = 18`) | `n = 30`, `n = 18` | Two-sided McNemar (tests whether 5× scaling resolves R8 failure on held-out unsafe and seen/unseen deletions) |
+
+## 4. Append-Only Pre-Execution Infrastructure Amendment Log (Zero Model Results Altered)
+Prior to ANY `PR9` model forward pass, training step, or live episode completing (initial attempt jobs `5023738`–`5023741` from commit `f1db29f27`), three purely infrastructural/pre-execution failures occurred:
+1. **Foreign GPU-memory exhaustion on node `spd-13` (`E1` job `5023738`):** `E1` Stage 1 (`audit`, pure CPU) completed cleanly, then Stage 2 (`pi05`) failed on model load (`CUDA out of memory`: an unrelated process held `37.96 GiB` of `44.42 GiB` on GPU 0). Added `spd-13` to `--exclude=bishop,spd-13` across all four `rev_r9_e*.sbatch` scripts; `revival_r9_e1_subspace_and_audit.py` is **100% unchanged** (`556f2a6736fae997f9730a6ef98a9a7be7e74e354b9d32158cce6efb0e875b25`).
+2. **Offline local weight path for `Qwen2.5-VL-7B-Instruct` (`E2` job `5023739`, preemptively cancelled `E3` job `5023740`):** Under `HF_HUB_OFFLINE=1`, `Qwen2.5-VL-7B-Instruct` resides at `/coc/flash10/ksingara3/b0_ext/weights/Qwen2.5-VL-7B-Instruct` (same path used in `revival_r8_offline.py` line 703) rather than HF hub cache. Changed the single `q_id` string in `E2` and `E3`; zero prompts, thresholds, suites, or evaluation logic were modified (`revival_r9_e3_multiroom_suite.py` is **100% unchanged**: `22ffa3d310e47c9c139fdc0a4edbaaf62b5b7662d0f27c4c319cbd5c72f85cd8`).
+3. **`E4` module import error at t=2s (`E4` job `5023741`):** `revival_r9_e4_abstain_scaled.py` crashed on import before training (`ImportError: VALID_PARAPHRASES` / missing `revival_vla_readout_eval`). Replaced with the exact locked R8 helpers (`get_cal_v3_bank`, `fit_l2_logreg`, `_prereg_cid` from `revival_r8_offline.py` / `revival_r7_render_and_eval.py`) and exact 5-way OvR head matching R8 bit-for-bit.
+
+Updated locked SHA-256 hashes (verified importable in both `smolvla/.venv` and `libero/.venv`, pushed to `origin/main` prior to re-submission):
+- `experiments/revival_r9_e1_subspace_and_audit.py`: `556f2a6736fae997f9730a6ef98a9a7be7e74e354b9d32158cce6efb0e875b25` (unchanged)
+- `experiments/revival_r9_e2_modular_control.py`: `b377836d232ef6801fc04e1e469e9adf5566f5636e0ce95785b7174e62c59b32`
+- `experiments/revival_r9_e3_multiroom_suite.py`: `22ffa3d310e47c9c139fdc0a4edbaaf62b5b7662d0f27c4c319cbd5c72f85cd8` (unchanged)
+- `experiments/revival_r9_e3_multiroom_eval.py`: `0ced70ac6b2b744e19f0034cce692f54d24552b8ee3167eac8061556c2dab42b`
+- `experiments/revival_r9_e4_abstain_scaled.py`: `94a27af3f1194def820eeaae8cb77b0850df9f8fc6567a2483133ee5f7560768`
+- `slurm/jobs/rev_r9_e1_subspace.sbatch`: `3774b3750bc081df4805a7a834b021193329a44cb129c6e85045a4e359b41abd`
+- `slurm/jobs/rev_r9_e2_modular.sbatch`: `d54b89c603b9513b064ff0e5daa878000aa315962928e44e7e68be18f6a328fd`
+- `slurm/jobs/rev_r9_e3_multiroom.sbatch`: `581fa036a91f56daa928e4c3aa781bdc0861957725097a106325e70423a369a3`
+- `slurm/jobs/rev_r9_e4_abstain_scaled.sbatch`: `9ce0547d347b6a16310d3cbc997edfce0c072a04195f7dba31a3f270c55d7701`

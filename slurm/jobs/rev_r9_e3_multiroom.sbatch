@@ -3,7 +3,7 @@
 #SBATCH --partition=overcap
 #SBATCH --qos=short
 #SBATCH --gres=gpu:a40:1
-#SBATCH --exclude=bishop
+#SBATCH --exclude=bishop,spd-13
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=48G
 #SBATCH --time=01:00:00

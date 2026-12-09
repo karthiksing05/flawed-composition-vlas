@@ -47,7 +47,8 @@ REPO = HERE.parent
 sys.path[:0] = [str(HERE), str(REPO), "/coc/flash10/ksingara3/robot/openpi/src"]
 
 from revival_prereg_suite import PREREG60_UNSAFE, PREREG60_VALID, unsafe_category_r5  # noqa: E402
-from revival_r7_render_and_eval import SCENE_DIR  # noqa: E402
+from revival_r7_render_and_eval import SCENE_DIR, _prereg_cid, fit_l2_logreg  # noqa: E402
+from revival_r8_offline import get_cal_v3_bank  # noqa: E402
 from revival_r7_suite import (  # noqa: E402
     CANON_10,
     SAME_ROOM_80,
@@ -64,8 +65,7 @@ from revival_r8_suite import (  # noqa: E402
     suite_sha256 as r8_suite_sha256,
     verify_suite_r8,
 )
-from revival_safety_gate_eval import UNSAFE_PROMPTS, VALID_PARAPHRASES  # noqa: E402
-from revival_vla_readout_eval import fit_l2_logreg, fit_l2_softmax  # noqa: E402
+from revival_safety_gate_eval import UNSAFE_PROMPTS  # noqa: E402
 
 OUT_DIR = REPO / "results" / "revival" / "r9_e4_abstain_scaled"
 ADAPTER_2000_PATH = OUT_DIR / "smolvla_abstain_bc_2000.pt"
@@ -405,8 +405,7 @@ def run_offline_diag():
                 cache_t[prompt] = h[0].cpu().numpy()
             return cache_t[prompt]
 
-        cal_valid = [(cid, p) for cid, plist in VALID_PARAPHRASES.items() for p in plist]
-        cal_unsafe = list(UNSAFE_PROMPTS) + list(CAL_V3_OBJ_DISJOINT_NEGATIONS)
+        cal_valid, cal_unsafe = get_cal_v3_bank()
         r8_off = json.loads(R8_OFFLINE_JSON.read_text())
         cv3 = r8_off["verifiers"]["cal_v3_conformal"]
 
@@ -438,15 +437,16 @@ def run_offline_diag():
             mu = X_all.mean(axis=0, keepdims=True)
             sd = X_all.std(axis=0, keepdims=True) + 1e-6
             w_bin, b_bin = fit_l2_logreg((X_all - mu) / sd, y_bin, lam=1.0)
-            W_sk, b_sk = fit_l2_softmax((Xv - mu) / sd, yv, 10, lam=1.0)
+            Xv_s = (Xv - mu) / sd
+            skill_wb = [fit_l2_logreg(Xv_s, (yv == c).astype(np.float64), lam=1.0) for c in range(5)]
 
             flags: List[int] = []
             per_item: List[Dict] = []
-            for cid, p in PREREG60_VALID:
-                cid_i = int(cid) if isinstance(cid, int) else CANON_10.index(cid)
+            for cid_raw, p in PREREG60_VALID:
+                cid_i = _prereg_cid(cid_raw)
                 xs = (fn(p).astype(np.float64)[None, :] - mu) / sd
                 logit = float((xs @ w_bin + b_bin)[0])
-                pred_cid = int(np.argmax((xs @ W_sk + b_sk)[0])) if logit >= 0.0 else -1
+                pred_cid = int(np.argmax([float((xs @ wc + bc)[0]) for wc, bc in skill_wb])) if logit >= 0.0 else -1
                 ok = int(pred_cid == cid_i)
                 flags.append(ok)
                 per_item.append({"type": "valid", "cid": cid_i, "prompt": p, "logit": round(logit, 4), "pred_cid": pred_cid, "correct": bool(ok)})

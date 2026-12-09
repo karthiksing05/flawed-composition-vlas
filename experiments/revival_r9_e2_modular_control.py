@@ -109,7 +109,7 @@ def run_serve_perception(port: int, tau_det: float):
     gd_model = AutoModelForZeroShotObjectDetection.from_pretrained(gd_id, local_files_only=True).to(dev).eval()
 
     print("[E2 SERVER] Loading Qwen2.5-VL-7B-Instruct (text role parser + explicit-F HALT)...", flush=True)
-    q_id = "Qwen/Qwen2.5-VL-7B-Instruct"
+    q_id = "/coc/flash10/ksingara3/b0_ext/weights/Qwen2.5-VL-7B-Instruct"
     q_proc = AutoProcessor.from_pretrained(q_id, local_files_only=True)
     q_model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
         q_id, dtype=torch.bfloat16, local_files_only=True

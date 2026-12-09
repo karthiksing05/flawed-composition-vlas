@@ -444,7 +444,7 @@ def run_eval_stage():
     # Part 2: Qwen2.5-VL-7B (Per-Entity YES/NO AND Monolithic Joint 512px)
     # ------------------------------------------------------------------
     print("[E3 2/2] Scoring Qwen2.5-VL-7B (per-entity & monolithic joint 512px) across 27 scenes + blank/shuffle...", flush=True)
-    q_id = "Qwen/Qwen2.5-VL-7B-Instruct"
+    q_id = "/coc/flash10/ksingara3/b0_ext/weights/Qwen2.5-VL-7B-Instruct"
     q_proc = AutoProcessor.from_pretrained(q_id, local_files_only=True)
     q_model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
         q_id, dtype=torch.bfloat16, local_files_only=True
