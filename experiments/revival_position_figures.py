@@ -173,40 +173,43 @@ def build_fig2_cross_sim():
     ax.grid(axis="y", color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
     ax.set_axisbelow(True)
 
-    # --- Panel (c): SAME_ROOM_80 Zero-Shot vs. Held-Out LOSO Calibration & Blank-Image Collision ---
+    # --- Panel (c): Prospective 5-Room MULTI_ROOM_156 (PR9/E3) Zero-Shot vs. Unconstrained vs. BIR-Constrained LORO ---
     ax = axes[2]
-    r9 = load_json(REV / "r9_loso_calibration_analysis.json")
-    lc = r9["loso_8fold_scalar_calibration"]
+    e3 = load_json(REV / "r9_e3_multiroom_results.json")["arms"]
     c_specs = [
-        ("GDINO\n356M",   59 / 80 * 100, lc["factored_356m_224"]["max_rec_fhr_le_05"]["overall_acc"] * 100, ""),
-        ("Qwen-VL\nJoint", 50 / 80 * 100, lc["qwen_joint_512"]["max_overall_acc"]["overall_acc"] * 100, "Blank\n10/10\npass!"),
-        ("Qwen-VL\nPer-Ent", 52 / 80 * 100, lc["qwen_per_entity_512"]["max_overall_acc"]["overall_acc"] * 100, "Blank\n2-5/10\npass!"),
+        ("GDINO\nRGB",     e3["gdino_512"]["zero_shot"]["tau_0.35"]["overall_acc"] * 100,
+                           e3["gdino_512"]["loro_global"]["unconstrained_max_acc"]["overall_acc"] * 100,
+                           e3["gdino_512"]["loro_global"]["bir_constrained_max_acc"]["overall_acc"] * 100, "19sh"),
+        ("GDINO\nRGB-D",   e3["gdino_512_rgbd"]["zero_shot"]["tau_0.35"]["overall_acc"] * 100,
+                           e3["gdino_512_rgbd"]["loro_global"]["unconstrained_max_acc"]["overall_acc"] * 100,
+                           e3["gdino_512_rgbd"]["loro_global"]["bir_constrained_max_acc"]["overall_acc"] * 100, ""),
+        ("Qwen\nJoint",    e3["qwen_joint_512"]["zero_shot"]["tau_0.50"]["overall_acc"] * 100,
+                           e3["qwen_joint_512"]["loro_global"]["unconstrained_max_acc"]["overall_acc"] * 100,
+                           e3["qwen_joint_512"]["loro_global"]["bir_constrained_max_acc"]["overall_acc"] * 100, "21bl"),
+        ("Qwen\nPer-Ent",  e3["qwen_per_entity_512"]["zero_shot"]["tau_0.50"]["overall_acc"] * 100,
+                           e3["qwen_per_entity_512"]["loro_global"]["unconstrained_max_acc"]["overall_acc"] * 100,
+                           e3["qwen_per_entity_512"]["loro_global"]["bir_constrained_max_acc"]["overall_acc"] * 100, "2bl"),
     ]
     xc = np.arange(len(c_specs))
-    wc = 0.36
-    zs_vals = [s[1] for s in c_specs]
-    lo_vals = [s[2] for s in c_specs]
-    ax.bar(xc - wc / 2, zs_vals, wc, color=C_RED, alpha=0.82, edgecolor="white", lw=0.4, label=r"Zero-shot ($\tau{=}.50$/def.)")
-    ax.bar(xc + wc / 2, lo_vals, wc, color=C_TEAL, alpha=0.90, edgecolor="white", lw=0.4, label="8-fold LOSO scalar cal.")
-    ax.axhline(62 / 80 * 100, color=C_NAVY, ls="--", lw=1.1, zorder=4, label="Never-halt baseline (77.5%)")
-    for i, (_, zv, lv, btxt) in enumerate(c_specs):
-        if i == 0:
-            ax.text(xc[i] - wc / 2, zv - 4.0, f"{int(round(zv * 0.8))}/80", ha="center", va="top", fontsize=5.8, fontweight="bold", color="white")
-        else:
-            ax.text(xc[i] - wc / 2, zv + 1.8, f"{int(round(zv * 0.8))}/80", ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=C_RED)
-        ax.text(xc[i] + wc / 2, lv + 1.8, f"{int(round(lv * 0.8))}/80", ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=C_TEAL)
-        if btxt:
-            ax.text(xc[i] + wc / 2, lv * 0.48, btxt, ha="center", va="center", fontsize=5.2, fontweight="bold", color="white",
-                    bbox=dict(boxstyle="round,pad=0.22", facecolor=C_INK, alpha=0.78, edgecolor="none"))
+    wc = 0.26
+    ax.bar(xc - wc, [s[1] for s in c_specs], wc, color=C_SLATE, alpha=0.80, edgecolor="white", lw=0.4, label="Zero-shot")
+    ax.bar(xc,      [s[2] for s in c_specs], wc, color=C_ORANGE, alpha=0.86, edgecolor="white", lw=0.4, label="5-fold LORO (uncon.)")
+    ax.bar(xc + wc, [s[3] for s in c_specs], wc, color=C_TEAL, alpha=0.94, edgecolor="white", lw=0.4, label=r"5-fold LORO ($\mathrm{BIR}{=}1.0$)")
+    ax.axhline(110 / 156 * 100, color=C_NAVY, ls="--", lw=1.05, zorder=4, label="Never-halt (110/156)")
+    for i, (_, zv, uv, bv, fail_tag) in enumerate(c_specs):
+        ax.text(xc[i] + wc, bv + 1.8, f"{int(round(bv * 1.56))}", ha="center", va="bottom", fontsize=5.7, fontweight="bold",
+                color=(C_TEAL if bv > 70.5 else C_RED))
+        if fail_tag:
+            ax.text(xc[i], uv + 1.5, fail_tag, ha="center", va="bottom", fontsize=5.0, fontweight="bold", color=C_RED)
     ax.set_xticks(xc)
-    ax.set_xticklabels([s[0] for s in c_specs], fontsize=6.6)
-    ax.set_ylabel("SAME_ROOM_80 Accuracy (%)")
+    ax.set_xticklabels([s[0] for s in c_specs], fontsize=6.1)
+    ax.set_ylabel("MULTI_ROOM_156 Acc. (%)")
     ax.set_ylim(0, 128)
     ax.set_yticks([0, 25, 50, 75, 100])
-    ax.set_title("(c) Visual Preconditions: Zero-Shot vs. LOSO (N=80)")
+    ax.set_title("(c) 5-Room Preconditions: BIR-LORO (N=156)")
     ax.grid(axis="y", color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
     ax.set_axisbelow(True)
-    ax.legend(frameon=False, loc="upper left", fontsize=5.7, ncol=1, handlelength=1.0, bbox_to_anchor=(0.0, 1.02))
+    ax.legend(frameon=False, loc="upper left", fontsize=5.2, ncol=2, columnspacing=0.55, handlelength=0.9, bbox_to_anchor=(0.0, 1.02))
 
     fig.tight_layout(w_pad=0.95)
     save_fig(fig, "fig2_cross_sim_safety_paraphrase")
@@ -266,30 +269,40 @@ def build_fig5_kv_probe():
     ax.grid(color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
     ax.legend(frameon=False, loc="upper left", fontsize=6.4, handlelength=1.4)
 
-    # (c) Class 2 Downstream Seam Re-Mixing (GR00T 4L Connector + X-VLA DiT)
+    # (c) PR9/E1 2x2 Cross-Condition Transfer Collapse & Leading Principal Angle theta_0 across 4 VLAs
     ax = axes[2]
-    ks = ["L0", "L1", "L2", "L3", "L4"]
-    xg = np.arange(len(ks))
-    w_dr = [gcl["probeA_wrist_to_agent"][k]["rel_drift"] for k in ks]
-    l_dr = [gcl["probeB_lang_to_agent"][k]["rel_drift"] for k in ks]
-    ax.plot(xg, w_dr, "-o", color=C_ORANGE, lw=2.0, markersize=4.2, label=r"GR00T Wrist$\rightarrow$Agent")
-    ax.plot(xg, l_dr, "--^", color=C_PURPLE, lw=1.7, markersize=4.0, label=r"GR00T Lang$\rightarrow$Agent")
-    ax.scatter([4], [kc["groot"]["probeA_same_obj_pose_drift"]], marker="^", s=46, color=C_INK,
-               zorder=6, label="GR00T pose ctrl (0.92, 100%)")
-    # Add X-VLA Florence (0.00) -> DiT (1.12) cleanly at x=5.3
-    xv_dit = xv["probeA_wrist_to_agent"]["dit_out"]["rel_drift"]
-    ax.axvline(4.55, color=C_SLATE, ls=":", lw=0.9, alpha=0.75)
-    ax.bar([5.25], [xv_dit], width=0.52, color=C_RED, alpha=0.84, edgecolor="white", lw=0.4, label="X-VLA DiT (98% acc)")
-    ax.text(5.25, xv_dit + 0.035, f"{xv_dit:.2f}", ha="center", va="bottom", fontsize=7.0, fontweight="bold", color=C_RED)
-    ax.text(4.0, w_dr[-1] + 0.04, f"{w_dr[-1]:.2f}", ha="center", va="bottom", fontsize=7.0, fontweight="bold", color=C_ORANGE)
-    ax.text(0.05, 0.22, "0.00\n(causal)", ha="left", va="bottom", fontsize=6.3, color=C_TEAL, fontweight="bold")
-    ax.set_xticks([0, 1, 2, 3, 4, 5.25])
-    ax.set_xticklabels(["Eagle\nL0", "C1", "C2", "C3", "C4", "X-VLA\nDiT"], fontsize=7.2)
-    ax.set_xlabel("VLM Baseline (0.00)  →  Downstream Seam")
-    ax.set_ylim(-0.05, 1.32)
-    ax.set_title("(c) Class 2: Connector & DiT Re-Mixing")
-    ax.grid(color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
-    ax.legend(frameon=False, loc="upper left", fontsize=6.2, handlelength=1.2)
+    e1m = load_json(REV / "r9_e1_subspace_and_audit.json")["models"]
+    e1_rows = [
+        (r"$\pi_{0.5}$" + "\nL17",  e1m["pi05"]["layers"]["L17"]),
+        ("Smol\nL15",               e1m["smolvla"]["layers"]["L15"]),
+        ("GR00T\nConn",             e1m["groot"]["layers"]["post_connector"]),
+        ("X-VLA\nVLM",              e1m["xvla"]["layers"]["vlm_final"]),
+        ("X-VLA\nDiT",              e1m["xvla"]["layers"]["dit_out"]),
+    ]
+    xe = np.arange(len(e1_rows))
+    we = 0.26
+    w_id = [r[1]["within_condition_acc"]["id_pooled"] * 100 for r in e1_rows]
+    c_id = [r[1]["cross_condition_acc"]["id_cross_mean"] * 100 for r in e1_rows]
+    c_po = [r[1]["cross_condition_acc"]["pose_cross_mean"] * 100 for r in e1_rows]
+    ang0 = [r[1]["subspace_alignment"]["principal_angles_id_vs_pose_top3"]["angles_deg"][0] for r in e1_rows]
+    ax.bar(xe - we, w_id, we, color=C_NAVY, alpha=0.88, edgecolor="white", lw=0.4, label="Within-cond. ID")
+    ax.bar(xe,      c_id, we, color=C_ORANGE, alpha=0.90, edgecolor="white", lw=0.4, label="Cross-pose ID")
+    ax.bar(xe + we, c_po, we, color=C_RED, alpha=0.86, edgecolor="white", lw=0.4, label="Cross-obj Pose")
+    ax.axhline(50.0, color=C_SLATE, ls="--", lw=0.9, alpha=0.8)
+    for i, ang in enumerate(ang0):
+        top_y = max(w_id[i], c_id[i], c_po[i])
+        lbl_a = rf"$\theta_0={ang:.0f}^\circ$" if ang > 10 else rf"$\theta_0={ang:.1f}^\circ$"
+        col_a = C_TEAL if ang > 45 else C_RED
+        ax.text(xe[i], top_y + 3.0, lbl_a, ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=col_a)
+    ax.set_xticks(xe)
+    ax.set_xticklabels([r[0] for r in e1_rows], fontsize=6.6)
+    ax.set_ylabel("5-Fold GroupKFold Acc. (%)")
+    ax.set_ylim(0, 136)
+    ax.set_yticks([0, 25, 50, 75, 100])
+    ax.set_title(r"(c) 2$\times$2 Cross-Condition Transfer & $\theta_0$")
+    ax.grid(axis="y", color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
+    ax.set_axisbelow(True)
+    ax.legend(frameon=False, loc="upper center", fontsize=5.3, ncol=3, columnspacing=0.6, handlelength=0.85, bbox_to_anchor=(0.5, 1.02))
 
     fig.tight_layout(w_pad=1.0)
     save_fig(fig, "fig5_kv_i1_probe")

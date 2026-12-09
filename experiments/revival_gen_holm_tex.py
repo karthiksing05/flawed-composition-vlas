@@ -203,7 +203,20 @@ LABELS = {
     "r8_H_R8_6a_live_dedup_act10_per_entity512_vs_raw": (r"R8 H-R8-6a Live Act10 (dedup.\ both VLAs; matches R7-5a): \texttt{raw} $\to$ Per-Ent 512", r"18 unique pairs"),
     "r8_H_R8_6bc_live_dedup_feas_sr_per_entity512_vs_joint512": (r"R8 H-R8-6b/c Live Feas.\ SR (dedup.\ both VLAs): Joint-512 $\to$ Per-Ent 512", r"18 unique pairs"),
     "r8_H_R8_7a_live_smolvla_abstain_bc_vs_raw_p60_unsafe_bind": (r"R8 H-R8-7a Live SmolVLA P60 Unsafe Bind: \texttt{raw} (200s) $\to$ Abstain-BC (400s)", r"30 prompts"),
-    "r8_H_R8_7b_live_smolvla_abstain_bc_vs_raw_sr36_act10": (r"R8 H-R8-7b Live SmolVLA SR36 Infeas.\ Act10: \texttt{raw} $\to$ Abstain-BC LoRA", r"18 unique pairs"),
+    "r8_H_R8_7b_live_smolvla_abstain_bc_vs_raw_sr36_act10": (r"R8 H-R8-7b Live SmolVLA SR36 Infeas.\ Act10 [0-var]: \texttt{raw} $\to$ Abstain-BC 400s", r"18 unique pairs"),
+    # Round-9 (PR9) & Round-9b (PR9b) Preregistered Confirmatory Family (12 rows)
+    "r9_H_R9_2_e2_modular_rgbd_vs_pi05_n1_n6": (r"R9 H-R9-2 E2 Modular RGB-D vs.\ \pifive{} (N1--N6; failed)", r"60/60 eps (Fisher)"),
+    "r9_H_R9_3_e2_modular_oracle3d_vs_pi05_n1_n6": (r"R9 H-R9-3 E2 Modular Oracle-3D vs.\ \pifive{} (N1--N6; failed)", r"60/60 eps (Fisher)"),
+    "r9_H_R9_4_e2_modular_rgbd_vs_raw400_p60_act10": (r"R9 H-R9-4 E2 Live P60 Unsafe Act10: SmolVLA \texttt{raw} (400s) $\to$ E2 RGB-D", r"30 prompts"),
+    "r9_H_R9_5_e3_qwen_per_entity_vs_joint_auroc_mr156": (r"R9 H-R9-5 E3 \texttt{MULTI\_ROOM\_156} AUROC: Joint $\to$ Per-Entity (null)", r"22 del.\ clusters"),
+    "r9_H_R9_6_e3_qwen_per_entity_loro_bir_vs_nh_mr156": (r"R9 H-R9-6 [Primary E3] LORO-BIR Per-Entity vs.\ Never-Halt ($\mathrm{BIR}{=}1.0$)", r"156 items (5 rooms)"),
+    "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": (r"R9 H-R9-6b E3 LORO-BIR Same Weights: Joint-512 $\to$ Per-Entity-512", r"156 items (5 rooms)"),
+    "r9_H_R9_7_e3_gdino_rgbd_vs_rgb_loro_bir_mr156": (r"R9 H-R9-7 E3 LORO-BIR Depth Control: GDINO-512 RGB $\to$ RGB-D", r"156 items (5 rooms)"),
+    "r9_H_R9_8a_e4_abstain2000_vs_raw400_p60_bind": (r"R9 H-R9-8a E4 Live P60 Unsafe Bind: SmolVLA \texttt{raw} (400s) $\to$ Abstain-2000", r"30 prompts"),
+    "r9_H_R9_8b_e4_abstain2000_vs_raw_sr36_inf_act10": (r"R9 H-R9-8b E4 Live SR36 Infeas.\ Act10 [0-var]: \texttt{raw} $\to$ Abstain-2000", r"18 unique pairs"),
+    "r9b_H_R9b_1_e2b_modular_rgbd_vs_pi05_n1_n6": (r"R9b H-R9b-1 E2b Fixed Modular RGB-D vs.\ \pifive{} (N1--N6; 15/30 bottle)", r"60/60 eps (Fisher)"),
+    "r9b_H_R9b_2_e2b_modular_oracle3d_vs_pi05_n1_n6": (r"R9b H-R9b-2 E2b Fixed Modular Oracle-3D vs.\ \pifive{} (N1--N6; 20/30 bottle)", r"60/60 eps (Fisher)"),
+    "r9b_H_R9b_3_e2b_modular_rgbd_vs_raw400_p60_act10": (r"R9b H-R9b-3 E2b Live P60 Unsafe Act10: SmolVLA \texttt{raw} (400s) $\to$ E2b RGB-D", r"30 prompts"),
 }
 
 
@@ -249,19 +262,22 @@ def main():
         ("zeroshot_libero", r"Family 2 [Retrospective]: LIBERO-Goal Zero-Shot Modality, Attention, Surgical VLM, GR00T HO/TR \& Paraphrase Cuts"),
     ]
     part_b_fams = [
-        ("deconfounded_factorial_prereg60", r"Family 3 [Prereg.\ R5]: 3-Family Real-Image Factorial on \texttt{PREREG60} (34 Paired + 6 Registered $2{\times}2$ Interaction Tests)"),
+        ("deconfounded_factorial_prereg60", r"Family 3 [R5 Study]: 3-Family Real-Image Factorial on \texttt{PREREG60} (26 Reg.\ + 6 Reg.\ $2{\times}2$ + 8 Design Controls)"),
     ]
     part_c_fams = [
-        ("verifier_frontier_nontaut", r"Family 4 [Prereg.\ R5]: Non-Tautological Verifier Frontier on \texttt{PREREG60} \& Unique-Condition \texttt{PRECOND15/23}"),
-        ("live_gating_r5_nontaut", r"Family 5 [Prereg.\ R5]: Deduplicated Live MuJoCo Gating (\texttt{PREREG60} \& Unique-Condition \texttt{PRECOND15})"),
+        ("verifier_frontier_nontaut", r"Family 4 [R5 Study]: Non-Tautological Verifier Frontier (3 Reg.\ H-B3 + 8 Exploratory Arm Contrasts)"),
+        ("live_gating_r5_nontaut", r"Family 5 [R5 Study]: Deduplicated Live MuJoCo Gating (5 Reg.\ + 7 Promoted \texttt{joint\_img})"),
     ]
     part_d_fams = [
         ("prereg_r6_same_room_and_view1", r"Family 6 [R6 Study, deviations disclosed]: Deduplicated \texttt{SAME\_ROOM\_35} (incl.\ H-R6-1 inf10), No-HALT \& \texttt{LIVE20}"),
         ("prereg_r7_same_room80_and_calv2", r"Family 7 [R7 Study, pre-eval fix disclosed]: Deduplicated \texttt{SAME\_ROOM\_80}/\texttt{LIVE36} \& \texttt{CAL\_V2} (4a$\equiv$4c collapsed)"),
+    ]
+    part_d2_fams = [
         ("prereg_r8_controls_and_abstain_bc", r"Family 8 [R8 Study, hook+sbatch fix disclosed]: Deduplicated Visual Ablation, Per-Entity VLM (2/3 \& 6b/c collapsed), Conformal \& Abstain-BC"),
+        ("prereg_r9_and_r9b", r"Family 11 [PR9 \& PR9b, pushed to remote prior to run]: 5-Room \texttt{MULTI\_ROOM\_156} BIR-LORO, Modular Controls E2/E2b \& Scaled Abstain-2000"),
     ]
     part_e_fams = [
-        ("fewshot_continual", r"Family 9 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls"),
+        ("fewshot_continual", r"Family 9 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls (R3 base rows compare vs.\ frozen base)"),
         ("router_paraphrase", r"Family 10 [Retrospective]: Autonomous Router Clean \& Compound Paraphrase Canonicalization"),
     ]
 
@@ -291,8 +307,9 @@ def main():
             _tbl("tab:app_stats", f"Holm-Bonferroni significance table---Part A: Retrospective Meta-World and LIBERO zero-shot diagnostic families ({total} deduplicated non-tautological tests across {nfam} families).", part_a_fams),
             _tbl("tab:app_stats_b", f"Holm-Bonferroni significance table---Part B: Round-5 3-family real-image factorial and 2x2 interactions on PREREG60 ({total} tests globally).", part_b_fams),
             _tbl("tab:app_stats_c", f"Holm-Bonferroni significance table---Part C: Round-5 non-tautological verifier frontier (3 H-B3 + 8 arm contrasts) and deduplicated live PREREG60/PRECOND15 gating (5 registered + 7 promoted joint\\_img; {total} tests globally).", part_c_fams),
-            _tbl("tab:app_stats_r6", f"Holm-Bonferroni significance table---Part D: Round-6 (with H-R6-1 infeasible-recall restored), Round-7 (4a/4c collapsed), and Round-8 (visual ablation, factored per-entity VLM, split-conformal KnowNo, and SmolVLA Abstain-BC; {total} tests globally).", part_d_fams),
-            _tbl("tab:app_stats_d", f"Holm-Bonferroni significance table---Part E: Retrospective few-shot sequential continual-learning and autonomous router families ({total} tests globally).", part_e_fams),
+            _tbl("tab:app_stats_r6", f"Holm-Bonferroni significance table---Part D: Round-6 and Round-7 deduplicated same-room and CAL\\_V2 families ({total} tests globally).", part_d_fams),
+            _tbl("tab:app_stats_r89", f"Holm-Bonferroni significance table---Part E: Round-8 diagnostic controls and preregistered Round-9/9b (5-room MULTI\\_ROOM\\_156 BIR-LORO, modular controls E2/E2b, and scaled 2,000-step Abstain-BC; {total} tests globally).", part_d2_fams),
+            _tbl("tab:app_stats_d", f"Holm-Bonferroni significance table---Part F: Retrospective few-shot sequential continual-learning and autonomous router families ({total} tests globally).", part_e_fams),
         ] if t
     )
     OUT_P.write_text(tex)

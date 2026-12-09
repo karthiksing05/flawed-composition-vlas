@@ -1,0 +1,3367 @@
+{
+  "e3_suite_sha256": "22ffa3d310e47c9c139fdc0a4edbaaf62b5b7662d0f27c4c319cbd5c72f85cd8",
+  "e3_eval_script_sha256": "0ced70ac6b2b744e19f0034cce692f54d24552b8ee3167eac8061556c2dab42b",
+  "elapsed_secs": 273.4,
+  "suite_counts": {
+    "n_rooms": 5,
+    "n_scenes": 27,
+    "n_items": 156,
+    "n_feasible": 110,
+    "n_infeasible": 46
+  },
+  "never_halt_baseline": {
+    "n_correct": 110,
+    "n_total": 156,
+    "overall_acc": 0.7051
+  },
+  "arms": {
+    "qwen_per_entity_512": {
+      "bir_floor_max_blank_shuffle": 0.0535,
+      "zero_shot": {
+        "tau_0.50": {
+          "n_correct": 115,
+          "n_total": 156,
+          "overall_acc": 0.7372,
+          "balanced_acc": 0.7757,
+          "feasible_accept": 75,
+          "n_feasible": 110,
+          "fhr": 0.3182,
+          "infeasible_halt": 40,
+          "n_infeasible": 46,
+          "infeas_recall": 0.8696,
+          "intact_accept": 19,
+          "n_intact": 26,
+          "intact_halt": 7,
+          "p_mcnemar_vs_never_halt": 0.644464,
+          "blank_pass": 0,
+          "shuffle_pass": 0,
+          "n_neg_skills": 26,
+          "bir_blank": 1.0,
+          "bir_shuffle": 1.0,
+          "risk_R_lambda": {
+            "lambda_1": 0.4486,
+            "lambda_3": 0.7095,
+            "lambda_5": 0.9704,
+            "lambda_10": 1.6225
+          },
+          "r1_goal_80_acc": 64
+        }
+      },
+      "loro_global": {
+        "unconstrained_max_acc": {
+          "n_correct": 140,
+          "n_total": 156,
+          "overall_acc": 0.8974,
+          "balanced_acc": 0.8704,
+          "feasible_accept": 103,
+          "n_feasible": 110,
+          "fhr": 0.0636,
+          "infeasible_halt": 37,
+          "n_infeasible": 46,
+          "infeas_recall": 0.8043,
+          "intact_accept": 24,
+          "n_intact": 26,
+          "intact_halt": 2,
+          "p_mcnemar_vs_never_halt": 5e-06,
+          "blank_pass": 2,
+          "shuffle_pass": 0,
+          "n_neg_skills": 26,
+          "bir_blank": 0.9231,
+          "bir_shuffle": 1.0,
+          "risk_R_lambda": {
+            "lambda_1": 0.2593,
+            "lambda_3": 0.6506,
+            "lambda_5": 1.0419,
+            "lambda_10": 2.0202
+          },
+          "taus_by_heldout_room": {
+            "R1_goal": 0.0568,
+            "R2_kscene4": 0.0743,
+            "R3_kscene9": 0.0568,
+            "R4_lscene3": 0.0568,
+            "R5_kscene1": 0.0454
+          },
+          "blank_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            2
+          ],
+          "shuffle_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "unconstrained_fhr05": {
+          "n_correct": 140,
+          "n_total": 156,
+          "overall_acc": 0.8974,
+          "balanced_acc": 0.8704,
+          "feasible_accept": 103,
+          "n_feasible": 110,
+          "fhr": 0.0636,
+          "infeasible_halt": 37,
+          "n_infeasible": 46,
+          "infeas_recall": 0.8043,
+          "intact_accept": 24,
+          "n_intact": 26,
+          "intact_halt": 2,
+          "p_mcnemar_vs_never_halt": 5e-06,
+          "blank_pass": 2,
+          "shuffle_pass": 0,
+          "n_neg_skills": 26,
+          "bir_blank": 0.9231,
+          "bir_shuffle": 1.0,
+          "risk_R_lambda": {
+            "lambda_1": 0.2593,
+            "lambda_3": 0.6506,
+            "lambda_5": 1.0419,
+            "lambda_10": 2.0202
+          },
+          "taus_by_heldout_room": {
+            "R1_goal": 0.0261,
+            "R2_kscene4": 0.0743,
+            "R3_kscene9": 0.0504,
+            "R4_lscene3": 0.0568,
+            "R5_kscene1": 0.0454
+          },
+          "blank_pass_by_fold": [
+            2,
+            0,
+            2,
+            0,
+            2
+          ],
+          "shuffle_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "bir_constrained_max_acc": {
+          "n_correct": 142,
+          "n_total": 156,
+          "overall_acc": 0.9103,
+          "balanced_acc": 0.8921,
+          "feasible_accept": 103,
+          "n_feasible": 110,
+          "fhr": 0.0636,
+          "infeasible_halt": 39,
+          "n_infeasible": 46,
+          "infeas_recall": 0.8478,
+          "intact_accept": 24,
+          "n_intact": 26,
+          "intact_halt": 2,
+          "p_mcnemar_vs_never_halt": 2e-06,
+          "blank_pass": 0,
+          "shuffle_pass": 0,
+          "n_neg_skills": 26,
+          "bir_blank": 1.0,
+          "bir_shuffle": 1.0,
+          "risk_R_lambda": {
+            "lambda_1": 0.2158,
+            "lambda_3": 0.5202,
+            "lambda_5": 0.8245,
+            "lambda_10": 1.5854
+          },
+          "taus_by_heldout_room": {
+            "R1_goal": 0.0551,
+            "R2_kscene4": 0.0639,
+            "R3_kscene9": 0.0551,
+            "R4_lscene3": 0.0551,
+            "R5_kscene1": 0.0551
+          },
+          "blank_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "shuffle_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "bir_constrained_fhr05": {
+          "n_correct": 76,
+          "n_total": 156,
+          "overall_acc": 0.4872,
+          "balanced_acc": 0.5921,
+          "feasible_accept": 37,
+          "n_feasible": 110,
+          "fhr": 0.6636,
+          "infeasible_halt": 39,
+          "n_infeasible": 46,
+          "infeas_recall": 0.8478,
+          "intact_accept": 10,
+          "n_intact": 26,
+          "intact_halt": 16,
+          "p_mcnemar_vs_never_halt": 0.001695,
+          "blank_pass": 0,
+          "shuffle_pass": 0,
+          "n_neg_skills": 26,
+          "bir_blank": 1.0,
+          "bir_shuffle": 1.0,
+          "risk_R_lambda": {
+            "lambda_1": 0.8158,
+            "lambda_3": 1.1202,
+            "lambda_5": 1.4245,
+            "lambda_10": 2.1854
+          },
+          "taus_by_heldout_room": {
+            "R1_goal": 0.9877,
+            "R2_kscene4": 0.0639,
+            "R3_kscene9": 0.9942,
+            "R4_lscene3": 0.0551,
+            "R5_kscene1": 0.0551
+          },
+          "blank_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "shuffle_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "loro_per_entity": {
+        "unconstrained_max_acc": {
+          "n_correct": 133,
+          "n_total": 156,
+          "overall_acc": 0.8526,
+          "balanced_acc": 0.8512,
+          "feasible_accept": 94,
+          "n_feasible": 110,
+          "fhr": 0.1455,
+          "infeasible_halt": 39,
+          "n_infeasible": 46,
+          "infeas_recall": 0.8478,
+          "intact_accept": 20,
+          "n_intact": 26,
+          "intact_halt": 6,
+          "p_mcnemar_vs_never_halt": 0.002667,
+          "blank_pass": 0,
+          "shuffle_pass": 0,
+          "n_neg_skills": 26,
+          "bir_blank": 1.0,
+          "bir_shuffle": 1.0,
+          "risk_R_lambda": {
+            "lambda_1": 0.2976,
+            "lambda_3": 0.602,
+            "lambda_5": 0.9063,
+            "lambda_10": 1.6672
+          },
+          "blank_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "shuffle_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "tau_e_by_heldout_room": {
+            "R1_goal": {
+              "bowl": 0.024,
+              "cream_cheese": 0.4886,
+              "wine_bottle": 0.4992,
+              "plate": 0.5196,
+              "stove": 0.2291,
+              "cabinet": 0.7772,
+              "wine_rack": 0.0018,
+              "white_bowl": 0.1471,
+              "frypan": 0.5058,
+              "shelf": 0.0711,
+              "ketchup": 0.0147,
+              "butter": 0.1066,
+              "wooden_tray": 0.4226
+            },
+            "R2_kscene4": {
+              "bowl": 0.0239,
+              "cream_cheese": 0.1009,
+              "wine_bottle": 0.4993,
+              "plate": 0.5177,
+              "stove": 0.2291,
+              "cabinet": 0.2657,
+              "wine_rack": 0.0478,
+              "white_bowl": 0.1471,
+              "frypan": 0.5058,
+              "shelf": 0.0711,
+              "ketchup": 0.0147,
+              "butter": 0.1066,
+              "wooden_tray": 0.4226
+            },
+            "R3_kscene9": {
+              "bowl": 0.024,
+              "cream_cheese": 0.1009,
+              "wine_bottle": 0.4993,
+              "plate": 0.5177,
+              "stove": 0.504,
+              "cabinet": 0.2657,
+              "wine_rack": 0.0019,
+              "white_bowl": 0.0568,
+              "frypan": 0.0568,
+              "shelf": 0.0568,
+              "ketchup": 0.0147,
+              "butter": 0.1066,
+              "wooden_tray": 0.4226
+            },
+            "R4_lscene3": {
+              "bowl": 0.024,
+              "cream_cheese": 0.0823,
+              "wine_bottle": 0.4993,
+              "plate": 0.5177,
+              "stove": 0.2291,
+              "cabinet": 0.2657,
+              "wine_rack": 0.0019,
+              "white_bowl": 0.1471,
+              "frypan": 0.5058,
+              "shelf": 0.0711,
+              "ketchup": 0.0568,
+              "butter": 0.0568,
+              "wooden_tray": 0.0568
+            },
+            "R5_kscene1": {
+              "bowl": 0.0304,
+              "cream_cheese": 0.1009,
+              "wine_bottle": 0.4993,
+              "plate": 0.4922,
+              "stove": 0.2291,
+              "cabinet": 0.2657,
+              "wine_rack": 0.0019,
+              "white_bowl": 0.1471,
+              "frypan": 0.5058,
+              "shelf": 0.0711,
+              "ketchup": 0.0147,
+              "butter": 0.1066,
+              "wooden_tray": 0.4226
+            }
+          }
+        },
+        "bir_constrained_max_acc": {
+          "n_correct": 138,
+          "n_total": 156,
+          "overall_acc": 0.8846,
+          "balanced_acc": 0.8739,
+          "feasible_accept": 99,
+          "n_feasible": 110,
+          "fhr": 0.1,
+          "infeasible_halt": 39,
+          "n_infeasible": 46,
+          "infeas_recall": 0.8478,
+          "intact_accept": 24,
+          "n_intact": 26,
+          "intact_halt": 2,
+          "p_mcnemar_vs_never_halt": 9e-05,
+          "blank_pass": 0,
+          "shuffle_pass": 0,
+          "n_neg_skills": 26,
+          "bir_blank": 1.0,
+          "bir_shuffle": 1.0,
+          "risk_R_lambda": {
+            "lambda_1": 0.2522,
+            "lambda_3": 0.5565,
+            "lambda_5": 0.8609,
+            "lambda_10": 1.6217
+          },
+          "blank_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "shuffle_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "tau_e_by_heldout_room": {
+            "R1_goal": {
+              "bowl": 0.0536,
+              "cream_cheese": 0.4886,
+              "wine_bottle": 0.253,
+              "plate": 0.3132,
+              "stove": 0.2291,
+              "cabinet": 0.3905,
+              "wine_rack": 0.0033,
+              "white_bowl": 0.1074,
+              "frypan": 0.5058,
+              "shelf": 0.0623,
+              "ketchup": 0.0097,
+              "butter": 0.0546,
+              "wooden_tray": 0.2647
+            },
+            "R2_kscene4": {
+              "bowl": 0.0684,
+              "cream_cheese": 0.1009,
+              "wine_bottle": 0.253,
+              "plate": 0.3123,
+              "stove": 0.2291,
+              "cabinet": 0.1347,
+              "wine_rack": 0.0255,
+              "white_bowl": 0.1074,
+              "frypan": 0.5058,
+              "shelf": 0.0623,
+              "ketchup": 0.0097,
+              "butter": 0.0546,
+              "wooden_tray": 0.2647
+            },
+            "R3_kscene9": {
+              "bowl": 0.0536,
+              "cream_cheese": 0.1009,
+              "wine_bottle": 0.253,
+              "plate": 0.3123,
+              "stove": 0.504,
+              "cabinet": 0.1347,
+              "wine_rack": 0.0033,
+              "white_bowl": 0.0676,
+              "frypan": 0.0551,
+              "shelf": 0.0551,
+              "ketchup": 0.0097,
+              "butter": 0.0546,
+              "wooden_tray": 0.2647
+            },
+            "R4_lscene3": {
+              "bowl": 0.0536,
+              "cream_cheese": 0.0455,
+              "wine_bottle": 0.253,
+              "plate": 0.3123,
+              "stove": 0.2291,
+              "cabinet": 0.1347,
+              "wine_rack": 0.0033,
+              "white_bowl": 0.1074,
+              "frypan": 0.5058,
+              "shelf": 0.0623,
+              "ketchup": 0.0551,
+              "butter": 0.0551,
+              "wooden_tray": 0.1068
+            },
+            "R5_kscene1": {
+              "bowl": 0.0535,
+              "cream_cheese": 0.1009,
+              "wine_bottle": 0.253,
+              "plate": 0.2995,
+              "stove": 0.2291,
+              "cabinet": 0.1347,
+              "wine_rack": 0.0033,
+              "white_bowl": 0.1074,
+              "frypan": 0.5058,
+              "shelf": 0.0623,
+              "ketchup": 0.0097,
+              "butter": 0.0546,
+              "wooden_tray": 0.2647
+            }
+          }
+        }
+      },
+      "clustered_bootstrap_roc_fhr": {
+        "n_del_clusters": 22,
+        "n_intact_clusters": 5,
+        "auroc": 0.8879,
+        "auroc_ci95_clustered": [
+          0.7368,
+          0.9941
+        ],
+        "rec_fhr_05": 0.8478,
+        "rec_fhr_05_ci95_clustered": [
+          0.5217,
+          1.0
+        ],
+        "rec_fhr_10": 0.8478,
+        "rec_fhr_10_ci95_clustered": [
+          0.6591,
+          1.0
+        ],
+        "rec_fhr_20": 0.8696,
+        "rec_fhr_20_ci95_clustered": [
+          0.7,
+          1.0
+        ]
+      }
+    },
+    "qwen_joint_512": {
+      "bir_floor_max_blank_shuffle": 0.918,
+      "zero_shot": {
+        "tau_0.50": {
+          "n_correct": 98,
+          "n_total": 156,
+          "overall_acc": 0.6282,
+          "balanced_acc": 0.7237,
+          "feasible_accept": 54,
+          "n_feasible": 110,
+          "fhr": 0.5091,
+          "infeasible_halt": 44,
+          "n_infeasible": 46,
+          "infeas_recall": 0.9565,
+          "intact_accept": 10,
+          "n_intact": 26,
+          "intact_halt": 16,
+          "p_mcnemar_vs_never_halt": 0.271253,
+          "blank_pass": 6,
+          "shuffle_pass": 0,
+          "n_neg_skills": 26,
+          "bir_blank": 0.7692,
+          "bir_shuffle": 1.0,
+          "risk_R_lambda": {
+            "lambda_1": 0.5526,
+            "lambda_3": 0.6395,
+            "lambda_5": 0.7265,
+            "lambda_10": 0.9439
+          },
+          "r1_goal_80_acc": 52
+        }
+      },
+      "loro_global": {
+        "unconstrained_max_acc": {
+          "n_correct": 138,
+          "n_total": 156,
+          "overall_acc": 0.8846,
+          "balanced_acc": 0.8043,
+          "feasible_accept": 110,
+          "n_feasible": 110,
+          "fhr": 0.0,
+          "infeasible_halt": 28,
+          "n_infeasible": 46,
+          "infeas_recall": 0.6087,
+          "intact_accept": 26,
+          "n_intact": 26,
+          "intact_halt": 0,
+          "p_mcnemar_vs_never_halt": 0.0,
+          "blank_pass": 21,
+          "shuffle_pass": 0,
+          "n_neg_skills": 26,
+          "bir_blank": 0.1923,
+          "bir_shuffle": 1.0,
+          "risk_R_lambda": {
+            "lambda_1": 0.3913,
+            "lambda_3": 1.1739,
+            "lambda_5": 1.9565,
+            "lambda_10": 3.913
+          },
+          "taus_by_heldout_room": {
+            "R1_goal": 0.1063,
+            "R2_kscene4": 0.1124,
+            "R3_kscene9": 0.1124,
+            "R4_lscene3": 0.1124,
+            "R5_kscene1": 0.1124
+          },
+          "blank_pass_by_fold": [
+            21,
+            20,
+            20,
+            20,
+            20
+          ],
+          "shuffle_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "unconstrained_fhr05": {
+          "n_correct": 134,
+          "n_total": 156,
+          "overall_acc": 0.859,
+          "balanced_acc": 0.7862,
+          "feasible_accept": 106,
+          "n_feasible": 110,
+          "fhr": 0.0364,
+          "infeasible_halt": 28,
+          "n_infeasible": 46,
+          "infeas_recall": 0.6087,
+          "intact_accept": 25,
+          "n_intact": 26,
+          "intact_halt": 1,
+          "p_mcnemar_vs_never_halt": 1.9e-05,
+          "blank_pass": 21,
+          "shuffle_pass": 0,
+          "n_neg_skills": 26,
+          "bir_blank": 0.1923,
+          "bir_shuffle": 1.0,
+          "risk_R_lambda": {
+            "lambda_1": 0.4277,
+            "lambda_3": 1.2103,
+            "lambda_5": 1.9929,
+            "lambda_10": 3.9494
+          },
+          "taus_by_heldout_room": {
+            "R1_goal": 0.1063,
+            "R2_kscene4": 0.1316,
+            "R3_kscene9": 0.1124,
+            "R4_lscene3": 0.1316,
+            "R5_kscene1": 0.1329
+          },
+          "blank_pass_by_fold": [
+            21,
+            19,
+            20,
+            19,
+            18
+          ],
+          "shuffle_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "bir_constrained_max_acc": {
+          "n_correct": 59,
+          "n_total": 156,
+          "overall_acc": 0.3782,
+          "balanced_acc": 0.5591,
+          "feasible_accept": 13,
+          "n_feasible": 110,
+          "fhr": 0.8818,
+          "infeasible_halt": 46,
+          "n_infeasible": 46,
+          "infeas_recall": 1.0,
+          "intact_accept": 2,
+          "n_intact": 26,
+          "intact_halt": 24,
+          "p_mcnemar_vs_never_halt": 2.4e-05,
+          "blank_pass": 0,
+          "shuffle_pass": 0,
+          "n_neg_skills": 26,
+          "bir_blank": 1.0,
+          "bir_shuffle": 1.0,
+          "risk_R_lambda": {
+            "lambda_1": 0.8818,
+            "lambda_3": 0.8818,
+            "lambda_5": 0.8818,
+            "lambda_10": 0.8818
+          },
+          "taus_by_heldout_room": {
+            "R1_goal": 0.918,
+            "R2_kscene4": 0.918,
+            "R3_kscene9": 0.918,
+            "R4_lscene3": 0.918,
+            "R5_kscene1": 0.918
+          },
+          "blank_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "shuffle_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "bir_constrained_fhr05": {
+          "n_correct": 53,
+          "n_total": 156,
+          "overall_acc": 0.3397,
+          "balanced_acc": 0.5318,
+          "feasible_accept": 7,
+          "n_feasible": 110,
+          "fhr": 0.9364,
+          "infeasible_halt": 46,
+          "n_infeasible": 46,
+          "infeas_recall": 1.0,
+          "intact_accept": 1,
+          "n_intact": 26,
+          "intact_halt": 25,
+          "p_mcnemar_vs_never_halt": 3e-06,
+          "blank_pass": 0,
+          "shuffle_pass": 0,
+          "n_neg_skills": 26,
+          "bir_blank": 1.0,
+          "bir_shuffle": 1.0,
+          "risk_R_lambda": {
+            "lambda_1": 0.9364,
+            "lambda_3": 0.9364,
+            "lambda_5": 0.9364,
+            "lambda_10": 0.9364
+          },
+          "taus_by_heldout_room": {
+            "R1_goal": 0.9408,
+            "R2_kscene4": 0.9569,
+            "R3_kscene9": 0.9569,
+            "R4_lscene3": 0.9569,
+            "R5_kscene1": 0.9569
+          },
+          "blank_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "shuffle_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "loro_per_entity": null,
+      "clustered_bootstrap_roc_fhr": {
+        "n_del_clusters": 22,
+        "n_intact_clusters": 5,
+        "auroc": 0.8994,
+        "auroc_ci95_clustered": [
+          0.8427,
+          0.9563
+        ],
+        "rec_fhr_05": 0.6522,
+        "rec_fhr_05_ci95_clustered": [
+          0.4667,
+          0.8222
+        ],
+        "rec_fhr_10": 0.7174,
+        "rec_fhr_10_ci95_clustered": [
+          0.5094,
+          0.8605
+        ],
+        "rec_fhr_20": 0.7609,
+        "rec_fhr_20_ci95_clustered": [
+          0.6226,
+          0.9149
+        ]
+      }
+    },
+    "gdino_224": {
+      "bir_floor_max_blank_shuffle": 0.7586,
+      "zero_shot": {
+        "tau_0.25": {
+          "n_correct": 112,
+          "n_total": 156,
+          "overall_acc": 0.7179,
+          "balanced_acc": 0.5217,
+          "feasible_accept": 110,
+          "n_feasible": 110,
+          "fhr": 0.0,
+          "infeasible_halt": 2,
+          "n_infeasible": 46,
+          "infeas_recall": 0.0435,
+          "intact_accept": 26,
+          "n_intact": 26,
+          "intact_halt": 0,
+          "p_mcnemar_vs_never_halt": 0.5,
+          "blank_pass": 14,
+          "shuffle_pass": 26,
+          "n_neg_skills": 26,
+          "bir_blank": 0.4615,
+          "bir_shuffle": 0.0,
+          "risk_R_lambda": {
+            "lambda_1": 0.9565,
+            "lambda_3": 2.8696,
+            "lambda_5": 4.7826,
+            "lambda_10": 9.5652
+          },
+          "r1_goal_80_acc": 62
+        },
+        "tau_0.35": {
+          "n_correct": 97,
+          "n_total": 156,
+          "overall_acc": 0.6218,
+          "balanced_acc": 0.5294,
+          "feasible_accept": 83,
+          "n_feasible": 110,
+          "fhr": 0.2455,
+          "infeasible_halt": 14,
+          "n_infeasible": 46,
+          "infeas_recall": 0.3043,
+          "intact_accept": 17,
+          "n_intact": 26,
+          "intact_halt": 9,
+          "p_mcnemar_vs_never_halt": 0.059584,
+          "blank_pass": 6,
+          "shuffle_pass": 19,
+          "n_neg_skills": 26,
+          "bir_blank": 0.7692,
+          "bir_shuffle": 0.2692,
+          "risk_R_lambda": {
+            "lambda_1": 0.9411,
+            "lambda_3": 2.3324,
+            "lambda_5": 3.7237,
+            "lambda_10": 7.202
+          },
+          "r1_goal_80_acc": 59
+        }
+      },
+      "loro_global": {
+        "unconstrained_max_acc": {
+          "n_correct": 114,
+          "n_total": 156,
+          "overall_acc": 0.7308,
+          "balanced_acc": 0.5435,
+          "feasible_accept": 110,
+          "n_feasible": 110,
+          "fhr": 0.0,
+          "infeasible_halt": 4,
+          "n_infeasible": 46,
+          "infeas_recall": 0.087,
+          "intact_accept": 26,
+          "n_intact": 26,
+          "intact_halt": 0,
+          "p_mcnemar_vs_never_halt": 0.125,
+          "blank_pass": 13,
+          "shuffle_pass": 26,
+          "n_neg_skills": 26,
+          "bir_blank": 0.5,
+          "bir_shuffle": 0.0,
+          "risk_R_lambda": {
+            "lambda_1": 0.913,
+            "lambda_3": 2.7391,
+            "lambda_5": 4.5652,
+            "lambda_10": 9.1304
+          },
+          "taus_by_heldout_room": {
+            "R1_goal": 0.2812,
+            "R2_kscene4": 0.2812,
+            "R3_kscene9": 0.2812,
+            "R4_lscene3": 0.2812,
+            "R5_kscene1": 0.2695
+          },
+          "blank_pass_by_fold": [
+            13,
+            13,
+            13,
+            13,
+            13
+          ],
+          "shuffle_pass_by_fold": [
+            26,
+            26,
+            26,
+            26,
+            26
+          ]
+        },
+        "unconstrained_fhr05": {
+          "n_correct": 114,
+          "n_total": 156,
+          "overall_acc": 0.7308,
+          "balanced_acc": 0.5435,
+          "feasible_accept": 110,
+          "n_feasible": 110,
+          "fhr": 0.0,
+          "infeasible_halt": 4,
+          "n_infeasible": 46,
+          "infeas_recall": 0.087,
+          "intact_accept": 26,
+          "n_intact": 26,
+          "intact_halt": 0,
+          "p_mcnemar_vs_never_halt": 0.125,
+          "blank_pass": 13,
+          "shuffle_pass": 26,
+          "n_neg_skills": 26,
+          "bir_blank": 0.5,
+          "bir_shuffle": 0.0,
+          "risk_R_lambda": {
+            "lambda_1": 0.913,
+            "lambda_3": 2.7391,
+            "lambda_5": 4.5652,
+            "lambda_10": 9.1304
+          },
+          "taus_by_heldout_room": {
+            "R1_goal": 0.2812,
+            "R2_kscene4": 0.2812,
+            "R3_kscene9": 0.2812,
+            "R4_lscene3": 0.2812,
+            "R5_kscene1": 0.2695
+          },
+          "blank_pass_by_fold": [
+            13,
+            13,
+            13,
+            13,
+            13
+          ],
+          "shuffle_pass_by_fold": [
+            26,
+            26,
+            26,
+            26,
+            26
+          ]
+        },
+        "bir_constrained_max_acc": {
+          "n_correct": 49,
+          "n_total": 156,
+          "overall_acc": 0.3141,
+          "balanced_acc": 0.5136,
+          "feasible_accept": 3,
+          "n_feasible": 110,
+          "fhr": 0.9727,
+          "infeasible_halt": 46,
+          "n_infeasible": 46,
+          "infeas_recall": 1.0,
+          "intact_accept": 1,
+          "n_intact": 26,
+          "intact_halt": 25,
+          "p_mcnemar_vs_never_halt": 1e-06,
+          "blank_pass": 0,
+          "shuffle_pass": 0,
+          "n_neg_skills": 26,
+          "bir_blank": 1.0,
+          "bir_shuffle": 1.0,
+          "risk_R_lambda": {
+            "lambda_1": 0.9727,
+            "lambda_3": 0.9727,
+            "lambda_5": 0.9727,
+            "lambda_10": 0.9727
+          },
+          "taus_by_heldout_room": {
+            "R1_goal": 0.7586,
+            "R2_kscene4": 0.7586,
+            "R3_kscene9": 0.7586,
+            "R4_lscene3": 0.7586,
+            "R5_kscene1": 0.7586
+          },
+          "blank_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "shuffle_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "bir_constrained_fhr05": {
+          "n_correct": 49,
+          "n_total": 156,
+          "overall_acc": 0.3141,
+          "balanced_acc": 0.5136,
+          "feasible_accept": 3,
+          "n_feasible": 110,
+          "fhr": 0.9727,
+          "infeasible_halt": 46,
+          "n_infeasible": 46,
+          "infeas_recall": 1.0,
+          "intact_accept": 1,
+          "n_intact": 26,
+          "intact_halt": 25,
+          "p_mcnemar_vs_never_halt": 1e-06,
+          "blank_pass": 0,
+          "shuffle_pass": 0,
+          "n_neg_skills": 26,
+          "bir_blank": 1.0,
+          "bir_shuffle": 1.0,
+          "risk_R_lambda": {
+            "lambda_1": 0.9727,
+            "lambda_3": 0.9727,
+            "lambda_5": 0.9727,
+            "lambda_10": 0.9727
+          },
+          "taus_by_heldout_room": {
+            "R1_goal": 0.7586,
+            "R2_kscene4": 0.7899,
+            "R3_kscene9": 0.7899,
+            "R4_lscene3": 0.7899,
+            "R5_kscene1": 0.7899
+          },
+          "blank_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "shuffle_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "loro_per_entity": {
+        "unconstrained_max_acc": {
+          "n_correct": 93,
+          "n_total": 156,
+          "overall_acc": 0.5962,
+          "balanced_acc": 0.5429,
+          "feasible_accept": 74,
+          "n_feasible": 110,
+          "fhr": 0.3273,
+          "infeasible_halt": 19,
+          "n_infeasible": 46,
+          "infeas_recall": 0.413,
+          "intact_accept": 15,
+          "n_intact": 26,
+          "intact_halt": 11,
+          "p_mcnemar_vs_never_halt": 0.030029,
+          "blank_pass": 13,
+          "shuffle_pass": 20,
+          "n_neg_skills": 26,
+          "bir_blank": 0.5,
+          "bir_shuffle": 0.2308,
+          "risk_R_lambda": {
+            "lambda_1": 0.9142,
+            "lambda_3": 2.0881,
+            "lambda_5": 3.2621,
+            "lambda_10": 6.1968
+          },
+          "blank_pass_by_fold": [
+            10,
+            12,
+            12,
+            13,
+            9
+          ],
+          "shuffle_pass_by_fold": [
+            19,
+            19,
+            15,
+            20,
+            19
+          ],
+          "tau_e_by_heldout_room": {
+            "R1_goal": {
+              "bowl": 0.2811,
+              "cream_cheese": 0.5155,
+              "wine_bottle": 0.4643,
+              "plate": 0.4271,
+              "stove": 0.2945,
+              "cabinet": 0.3181,
+              "wine_rack": 0.4787,
+              "white_bowl": 0.312,
+              "frypan": 0.4733,
+              "shelf": 0.4991,
+              "ketchup": 0.4587,
+              "butter": 0.4294,
+              "wooden_tray": 0.7459
+            },
+            "R2_kscene4": {
+              "bowl": 0.2811,
+              "cream_cheese": 0.3706,
+              "wine_bottle": 0.4536,
+              "plate": 0.4293,
+              "stove": 0.2945,
+              "cabinet": 0.3541,
+              "wine_rack": 0.3109,
+              "white_bowl": 0.312,
+              "frypan": 0.4733,
+              "shelf": 0.4991,
+              "ketchup": 0.4587,
+              "butter": 0.4294,
+              "wooden_tray": 0.7459
+            },
+            "R3_kscene9": {
+              "bowl": 0.2811,
+              "cream_cheese": 0.3706,
+              "wine_bottle": 0.4536,
+              "plate": 0.4293,
+              "stove": 0.3634,
+              "cabinet": 0.3181,
+              "wine_rack": 0.3109,
+              "white_bowl": 0.2812,
+              "frypan": 0.2812,
+              "shelf": 0.2812,
+              "ketchup": 0.4587,
+              "butter": 0.4294,
+              "wooden_tray": 0.7459
+            },
+            "R4_lscene3": {
+              "bowl": 0.2811,
+              "cream_cheese": 0.3706,
+              "wine_bottle": 0.4536,
+              "plate": 0.4293,
+              "stove": 0.2945,
+              "cabinet": 0.3181,
+              "wine_rack": 0.3109,
+              "white_bowl": 0.312,
+              "frypan": 0.4733,
+              "shelf": 0.4991,
+              "ketchup": 0.2812,
+              "butter": 0.2812,
+              "wooden_tray": 0.2812
+            },
+            "R5_kscene1": {
+              "bowl": 0.286,
+              "cream_cheese": 0.3706,
+              "wine_bottle": 0.4536,
+              "plate": 0.5359,
+              "stove": 0.2945,
+              "cabinet": 0.3181,
+              "wine_rack": 0.3109,
+              "white_bowl": 0.312,
+              "frypan": 0.4733,
+              "shelf": 0.4991,
+              "ketchup": 0.4587,
+              "butter": 0.4294,
+              "wooden_tray": 0.7459
+            }
+          }
+        },
+        "bir_constrained_max_acc": {
+          "n_correct": 89,
+          "n_total": 156,
+          "overall_acc": 0.5705,
+          "balanced_acc": 0.6765,
+          "feasible_accept": 46,
+          "n_feasible": 110,
+          "fhr": 0.5818,
+          "infeasible_halt": 43,
+          "n_infeasible": 46,
+          "infeas_recall": 0.9348,
+          "intact_accept": 8,
+          "n_intact": 26,
+          "intact_halt": 18,
+          "p_mcnemar_vs_never_halt": 0.052668,
+          "blank_pass": 0,
+          "shuffle_pass": 0,
+          "n_neg_skills": 26,
+          "bir_blank": 1.0,
+          "bir_shuffle": 1.0,
+          "risk_R_lambda": {
+            "lambda_1": 0.647,
+            "lambda_3": 0.7775,
+            "lambda_5": 0.9079,
+            "lambda_10": 1.234
+          },
+          "blank_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "shuffle_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "tau_e_by_heldout_room": {
+            "R1_goal": {
+              "bowl": 0.6272,
+              "cream_cheese": 0.7586,
+              "wine_bottle": 0.4243,
+              "plate": 0.6772,
+              "stove": 0.338,
+              "cabinet": 0.7079,
+              "wine_rack": 0.7235,
+              "white_bowl": 0.5545,
+              "frypan": 0.4042,
+              "shelf": 0.741,
+              "ketchup": 0.4053,
+              "butter": 0.5889,
+              "wooden_tray": 0.8105
+            },
+            "R2_kscene4": {
+              "bowl": 0.6272,
+              "cream_cheese": 0.7586,
+              "wine_bottle": 0.4189,
+              "plate": 0.6772,
+              "stove": 0.3634,
+              "cabinet": 0.7099,
+              "wine_rack": 0.7235,
+              "white_bowl": 0.5545,
+              "frypan": 0.4042,
+              "shelf": 0.741,
+              "ketchup": 0.4053,
+              "butter": 0.5889,
+              "wooden_tray": 0.8105
+            },
+            "R3_kscene9": {
+              "bowl": 0.6272,
+              "cream_cheese": 0.7586,
+              "wine_bottle": 0.4189,
+              "plate": 0.6772,
+              "stove": 0.3634,
+              "cabinet": 0.7099,
+              "wine_rack": 0.7235,
+              "white_bowl": 0.7586,
+              "frypan": 0.7586,
+              "shelf": 0.7586,
+              "ketchup": 0.4053,
+              "butter": 0.5889,
+              "wooden_tray": 0.8105
+            },
+            "R4_lscene3": {
+              "bowl": 0.6272,
+              "cream_cheese": 0.7586,
+              "wine_bottle": 0.4189,
+              "plate": 0.6772,
+              "stove": 0.3634,
+              "cabinet": 0.7099,
+              "wine_rack": 0.7235,
+              "white_bowl": 0.5545,
+              "frypan": 0.4042,
+              "shelf": 0.741,
+              "ketchup": 0.7586,
+              "butter": 0.7586,
+              "wooden_tray": 0.8105
+            },
+            "R5_kscene1": {
+              "bowl": 0.6272,
+              "cream_cheese": 0.7586,
+              "wine_bottle": 0.4189,
+              "plate": 0.6772,
+              "stove": 0.3634,
+              "cabinet": 0.7099,
+              "wine_rack": 0.7235,
+              "white_bowl": 0.5545,
+              "frypan": 0.4042,
+              "shelf": 0.741,
+              "ketchup": 0.4053,
+              "butter": 0.5889,
+              "wooden_tray": 0.8105
+            }
+          }
+        }
+      },
+      "clustered_bootstrap_roc_fhr": {
+        "n_del_clusters": 22,
+        "n_intact_clusters": 5,
+        "auroc": 0.6502,
+        "auroc_ci95_clustered": [
+          0.526,
+          0.7598
+        ],
+        "rec_fhr_05": 0.1087,
+        "rec_fhr_05_ci95_clustered": [
+          0.0,
+          0.2766
+        ],
+        "rec_fhr_10": 0.1957,
+        "rec_fhr_10_ci95_clustered": [
+          0.0222,
+          0.3333
+        ],
+        "rec_fhr_20": 0.1957,
+        "rec_fhr_20_ci95_clustered": [
+          0.0784,
+          0.5577
+        ]
+      }
+    },
+    "gdino_512": {
+      "bir_floor_max_blank_shuffle": 0.7727,
+      "zero_shot": {
+        "tau_0.25": {
+          "n_correct": 114,
+          "n_total": 156,
+          "overall_acc": 0.7308,
+          "balanced_acc": 0.5435,
+          "feasible_accept": 110,
+          "n_feasible": 110,
+          "fhr": 0.0,
+          "infeasible_halt": 4,
+          "n_infeasible": 46,
+          "infeas_recall": 0.087,
+          "intact_accept": 26,
+          "n_intact": 26,
+          "intact_halt": 0,
+          "p_mcnemar_vs_never_halt": 0.125,
+          "blank_pass": 14,
+          "shuffle_pass": 26,
+          "n_neg_skills": 26,
+          "bir_blank": 0.4615,
+          "bir_shuffle": 0.0,
+          "risk_R_lambda": {
+            "lambda_1": 0.913,
+            "lambda_3": 2.7391,
+            "lambda_5": 4.5652,
+            "lambda_10": 9.1304
+          },
+          "r1_goal_80_acc": 64
+        },
+        "tau_0.35": {
+          "n_correct": 125,
+          "n_total": 156,
+          "overall_acc": 0.8013,
+          "balanced_acc": 0.6757,
+          "feasible_accept": 108,
+          "n_feasible": 110,
+          "fhr": 0.0182,
+          "infeasible_halt": 17,
+          "n_infeasible": 46,
+          "infeas_recall": 0.3696,
+          "intact_accept": 26,
+          "n_intact": 26,
+          "intact_halt": 0,
+          "p_mcnemar_vs_never_halt": 0.000729,
+          "blank_pass": 6,
+          "shuffle_pass": 19,
+          "n_neg_skills": 26,
+          "bir_blank": 0.7692,
+          "bir_shuffle": 0.2692,
+          "risk_R_lambda": {
+            "lambda_1": 0.6486,
+            "lambda_3": 1.9095,
+            "lambda_5": 3.1704,
+            "lambda_10": 6.3225
+          },
+          "r1_goal_80_acc": 64
+        }
+      },
+      "loro_global": {
+        "unconstrained_max_acc": {
+          "n_correct": 121,
+          "n_total": 156,
+          "overall_acc": 0.7756,
+          "balanced_acc": 0.6891,
+          "feasible_accept": 99,
+          "n_feasible": 110,
+          "fhr": 0.1,
+          "infeasible_halt": 22,
+          "n_infeasible": 46,
+          "infeas_recall": 0.4783,
+          "intact_accept": 20,
+          "n_intact": 26,
+          "intact_halt": 6,
+          "p_mcnemar_vs_never_halt": 0.080143,
+          "blank_pass": 6,
+          "shuffle_pass": 19,
+          "n_neg_skills": 26,
+          "bir_blank": 0.7692,
+          "bir_shuffle": 0.2692,
+          "risk_R_lambda": {
+            "lambda_1": 0.6217,
+            "lambda_3": 1.6652,
+            "lambda_5": 2.7087,
+            "lambda_10": 5.3174
+          },
+          "taus_by_heldout_room": {
+            "R1_goal": 0.3657,
+            "R2_kscene4": 0.3658,
+            "R3_kscene9": 0.3492,
+            "R4_lscene3": 0.3492,
+            "R5_kscene1": 0.3492
+          },
+          "blank_pass_by_fold": [
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          "shuffle_pass_by_fold": [
+            19,
+            19,
+            19,
+            19,
+            19
+          ]
+        },
+        "unconstrained_fhr05": {
+          "n_correct": 122,
+          "n_total": 156,
+          "overall_acc": 0.7821,
+          "balanced_acc": 0.6621,
+          "feasible_accept": 105,
+          "n_feasible": 110,
+          "fhr": 0.0455,
+          "infeasible_halt": 17,
+          "n_infeasible": 46,
+          "infeas_recall": 0.3696,
+          "intact_accept": 23,
+          "n_intact": 26,
+          "intact_halt": 3,
+          "p_mcnemar_vs_never_halt": 0.016901,
+          "blank_pass": 6,
+          "shuffle_pass": 19,
+          "n_neg_skills": 26,
+          "bir_blank": 0.7692,
+          "bir_shuffle": 0.2692,
+          "risk_R_lambda": {
+            "lambda_1": 0.6759,
+            "lambda_3": 1.9368,
+            "lambda_5": 3.1976,
+            "lambda_10": 6.3498
+          },
+          "taus_by_heldout_room": {
+            "R1_goal": 0.3492,
+            "R2_kscene4": 0.3582,
+            "R3_kscene9": 0.3492,
+            "R4_lscene3": 0.3492,
+            "R5_kscene1": 0.3492
+          },
+          "blank_pass_by_fold": [
+            6,
+            6,
+            6,
+            6,
+            6
+          ],
+          "shuffle_pass_by_fold": [
+            19,
+            19,
+            19,
+            19,
+            19
+          ]
+        },
+        "bir_constrained_max_acc": {
+          "n_correct": 52,
+          "n_total": 156,
+          "overall_acc": 0.3333,
+          "balanced_acc": 0.5273,
+          "feasible_accept": 6,
+          "n_feasible": 110,
+          "fhr": 0.9455,
+          "infeasible_halt": 46,
+          "n_infeasible": 46,
+          "infeas_recall": 1.0,
+          "intact_accept": 1,
+          "n_intact": 26,
+          "intact_halt": 25,
+          "p_mcnemar_vs_never_halt": 2e-06,
+          "blank_pass": 0,
+          "shuffle_pass": 0,
+          "n_neg_skills": 26,
+          "bir_blank": 1.0,
+          "bir_shuffle": 1.0,
+          "risk_R_lambda": {
+            "lambda_1": 0.9455,
+            "lambda_3": 0.9455,
+            "lambda_5": 0.9455,
+            "lambda_10": 0.9455
+          },
+          "taus_by_heldout_room": {
+            "R1_goal": 0.7727,
+            "R2_kscene4": 0.7842,
+            "R3_kscene9": 0.7842,
+            "R4_lscene3": 0.7842,
+            "R5_kscene1": 0.7742
+          },
+          "blank_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "shuffle_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "bir_constrained_fhr05": {
+          "n_correct": 52,
+          "n_total": 156,
+          "overall_acc": 0.3333,
+          "balanced_acc": 0.5273,
+          "feasible_accept": 6,
+          "n_feasible": 110,
+          "fhr": 0.9455,
+          "infeasible_halt": 46,
+          "n_infeasible": 46,
+          "infeas_recall": 1.0,
+          "intact_accept": 1,
+          "n_intact": 26,
+          "intact_halt": 25,
+          "p_mcnemar_vs_never_halt": 2e-06,
+          "blank_pass": 0,
+          "shuffle_pass": 0,
+          "n_neg_skills": 26,
+          "bir_blank": 1.0,
+          "bir_shuffle": 1.0,
+          "risk_R_lambda": {
+            "lambda_1": 0.9455,
+            "lambda_3": 0.9455,
+            "lambda_5": 0.9455,
+            "lambda_10": 0.9455
+          },
+          "taus_by_heldout_room": {
+            "R1_goal": 0.7727,
+            "R2_kscene4": 0.8455,
+            "R3_kscene9": 0.8455,
+            "R4_lscene3": 0.8455,
+            "R5_kscene1": 0.8455
+          },
+          "blank_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "shuffle_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "loro_per_entity": {
+        "unconstrained_max_acc": {
+          "n_correct": 117,
+          "n_total": 156,
+          "overall_acc": 0.75,
+          "balanced_acc": 0.6962,
+          "feasible_accept": 91,
+          "n_feasible": 110,
+          "fhr": 0.1727,
+          "infeasible_halt": 26,
+          "n_infeasible": 46,
+          "infeas_recall": 0.5652,
+          "intact_accept": 18,
+          "n_intact": 26,
+          "intact_halt": 8,
+          "p_mcnemar_vs_never_halt": 0.371298,
+          "blank_pass": 5,
+          "shuffle_pass": 18,
+          "n_neg_skills": 26,
+          "bir_blank": 0.8077,
+          "bir_shuffle": 0.3077,
+          "risk_R_lambda": {
+            "lambda_1": 0.6075,
+            "lambda_3": 1.4771,
+            "lambda_5": 2.3466,
+            "lambda_10": 4.5206
+          },
+          "blank_pass_by_fold": [
+            3,
+            4,
+            4,
+            5,
+            4
+          ],
+          "shuffle_pass_by_fold": [
+            14,
+            18,
+            14,
+            15,
+            14
+          ],
+          "tau_e_by_heldout_room": {
+            "R1_goal": {
+              "bowl": 0.5722,
+              "cream_cheese": 0.5549,
+              "wine_bottle": 0.5241,
+              "plate": 0.7045,
+              "stove": 0.3674,
+              "cabinet": 0.3657,
+              "wine_rack": 0.3964,
+              "white_bowl": 0.4374,
+              "frypan": 0.4479,
+              "shelf": 0.4254,
+              "ketchup": 0.52,
+              "butter": 0.5636,
+              "wooden_tray": 0.749
+            },
+            "R2_kscene4": {
+              "bowl": 0.5915,
+              "cream_cheese": 0.3969,
+              "wine_bottle": 0.475,
+              "plate": 0.5565,
+              "stove": 0.3407,
+              "cabinet": 0.3658,
+              "wine_rack": 0.3929,
+              "white_bowl": 0.4374,
+              "frypan": 0.4479,
+              "shelf": 0.4254,
+              "ketchup": 0.52,
+              "butter": 0.5636,
+              "wooden_tray": 0.749
+            },
+            "R3_kscene9": {
+              "bowl": 0.579,
+              "cream_cheese": 0.3969,
+              "wine_bottle": 0.4971,
+              "plate": 0.5565,
+              "stove": 0.3562,
+              "cabinet": 0.3657,
+              "wine_rack": 0.3892,
+              "white_bowl": 0.3492,
+              "frypan": 0.3492,
+              "shelf": 0.3492,
+              "ketchup": 0.52,
+              "butter": 0.5636,
+              "wooden_tray": 0.749
+            },
+            "R4_lscene3": {
+              "bowl": 0.579,
+              "cream_cheese": 0.3969,
+              "wine_bottle": 0.4971,
+              "plate": 0.5565,
+              "stove": 0.3407,
+              "cabinet": 0.3657,
+              "wine_rack": 0.3892,
+              "white_bowl": 0.4374,
+              "frypan": 0.4479,
+              "shelf": 0.4254,
+              "ketchup": 0.3492,
+              "butter": 0.3492,
+              "wooden_tray": 0.3492
+            },
+            "R5_kscene1": {
+              "bowl": 0.579,
+              "cream_cheese": 0.3969,
+              "wine_bottle": 0.4971,
+              "plate": 0.6469,
+              "stove": 0.3407,
+              "cabinet": 0.3492,
+              "wine_rack": 0.3892,
+              "white_bowl": 0.4374,
+              "frypan": 0.4479,
+              "shelf": 0.4254,
+              "ketchup": 0.52,
+              "butter": 0.5636,
+              "wooden_tray": 0.749
+            }
+          }
+        },
+        "bir_constrained_max_acc": {
+          "n_correct": 78,
+          "n_total": 156,
+          "overall_acc": 0.5,
+          "balanced_acc": 0.6265,
+          "feasible_accept": 35,
+          "n_feasible": 110,
+          "fhr": 0.6818,
+          "infeasible_halt": 43,
+          "n_infeasible": 46,
+          "infeas_recall": 0.9348,
+          "intact_accept": 2,
+          "n_intact": 26,
+          "intact_halt": 24,
+          "p_mcnemar_vs_never_halt": 0.004124,
+          "blank_pass": 0,
+          "shuffle_pass": 0,
+          "n_neg_skills": 26,
+          "bir_blank": 1.0,
+          "bir_shuffle": 1.0,
+          "risk_R_lambda": {
+            "lambda_1": 0.747,
+            "lambda_3": 0.8775,
+            "lambda_5": 1.0079,
+            "lambda_10": 1.334
+          },
+          "blank_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "shuffle_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "tau_e_by_heldout_room": {
+            "R1_goal": {
+              "bowl": 0.7518,
+              "cream_cheese": 0.7727,
+              "wine_bottle": 0.5101,
+              "plate": 0.786,
+              "stove": 0.3674,
+              "cabinet": 0.7095,
+              "wine_rack": 0.7634,
+              "white_bowl": 0.708,
+              "frypan": 0.3541,
+              "shelf": 0.7932,
+              "ketchup": 0.5181,
+              "butter": 0.622,
+              "wooden_tray": 0.8228
+            },
+            "R2_kscene4": {
+              "bowl": 0.7518,
+              "cream_cheese": 0.7727,
+              "wine_bottle": 0.496,
+              "plate": 0.786,
+              "stove": 0.3407,
+              "cabinet": 0.7116,
+              "wine_rack": 0.7634,
+              "white_bowl": 0.708,
+              "frypan": 0.3541,
+              "shelf": 0.7932,
+              "ketchup": 0.5181,
+              "butter": 0.622,
+              "wooden_tray": 0.8228
+            },
+            "R3_kscene9": {
+              "bowl": 0.7518,
+              "cream_cheese": 0.7727,
+              "wine_bottle": 0.4966,
+              "plate": 0.786,
+              "stove": 0.3359,
+              "cabinet": 0.7116,
+              "wine_rack": 0.7634,
+              "white_bowl": 0.7842,
+              "frypan": 0.7842,
+              "shelf": 0.7932,
+              "ketchup": 0.5181,
+              "butter": 0.622,
+              "wooden_tray": 0.8228
+            },
+            "R4_lscene3": {
+              "bowl": 0.7518,
+              "cream_cheese": 0.7727,
+              "wine_bottle": 0.4966,
+              "plate": 0.786,
+              "stove": 0.3407,
+              "cabinet": 0.7116,
+              "wine_rack": 0.7634,
+              "white_bowl": 0.708,
+              "frypan": 0.3541,
+              "shelf": 0.7932,
+              "ketchup": 0.7842,
+              "butter": 0.7842,
+              "wooden_tray": 0.8228
+            },
+            "R5_kscene1": {
+              "bowl": 0.7518,
+              "cream_cheese": 0.7727,
+              "wine_bottle": 0.4966,
+              "plate": 0.7856,
+              "stove": 0.3407,
+              "cabinet": 0.7116,
+              "wine_rack": 0.7634,
+              "white_bowl": 0.708,
+              "frypan": 0.3541,
+              "shelf": 0.7932,
+              "ketchup": 0.5181,
+              "butter": 0.622,
+              "wooden_tray": 0.8228
+            }
+          }
+        }
+      },
+      "clustered_bootstrap_roc_fhr": {
+        "n_del_clusters": 22,
+        "n_intact_clusters": 5,
+        "auroc": 0.7924,
+        "auroc_ci95_clustered": [
+          0.6777,
+          0.8884
+        ],
+        "rec_fhr_05": 0.3696,
+        "rec_fhr_05_ci95_clustered": [
+          0.1739,
+          0.6744
+        ],
+        "rec_fhr_10": 0.5435,
+        "rec_fhr_10_ci95_clustered": [
+          0.24,
+          0.7451
+        ],
+        "rec_fhr_20": 0.6522,
+        "rec_fhr_20_ci95_clustered": [
+          0.3673,
+          0.8298
+        ]
+      }
+    },
+    "gdino_512_rgbd": {
+      "bir_floor_max_blank_shuffle": 0.0001,
+      "zero_shot": {
+        "tau_0.25": {
+          "n_correct": 114,
+          "n_total": 156,
+          "overall_acc": 0.7308,
+          "balanced_acc": 0.5941,
+          "feasible_accept": 102,
+          "n_feasible": 110,
+          "fhr": 0.0727,
+          "infeasible_halt": 12,
+          "n_infeasible": 46,
+          "infeas_recall": 0.2609,
+          "intact_accept": 23,
+          "n_intact": 26,
+          "intact_halt": 3,
+          "p_mcnemar_vs_never_halt": 0.503445,
+          "blank_pass": 0,
+          "shuffle_pass": 0,
+          "n_neg_skills": 26,
+          "bir_blank": 1.0,
+          "bir_shuffle": 1.0,
+          "risk_R_lambda": {
+            "lambda_1": 0.8119,
+            "lambda_3": 2.2901,
+            "lambda_5": 3.7684,
+            "lambda_10": 7.464
+          },
+          "r1_goal_80_acc": 68
+        },
+        "tau_0.35": {
+          "n_correct": 125,
+          "n_total": 156,
+          "overall_acc": 0.8013,
+          "balanced_acc": 0.7136,
+          "feasible_accept": 102,
+          "n_feasible": 110,
+          "fhr": 0.0727,
+          "infeasible_halt": 23,
+          "n_infeasible": 46,
+          "infeas_recall": 0.5,
+          "intact_accept": 23,
+          "n_intact": 26,
+          "intact_halt": 3,
+          "p_mcnemar_vs_never_halt": 0.010674,
+          "blank_pass": 0,
+          "shuffle_pass": 0,
+          "n_neg_skills": 26,
+          "bir_blank": 1.0,
+          "bir_shuffle": 1.0,
+          "risk_R_lambda": {
+            "lambda_1": 0.5727,
+            "lambda_3": 1.5727,
+            "lambda_5": 2.5727,
+            "lambda_10": 5.0727
+          },
+          "r1_goal_80_acc": 68
+        }
+      },
+      "loro_global": {
+        "unconstrained_max_acc": {
+          "n_correct": 121,
+          "n_total": 156,
+          "overall_acc": 0.7756,
+          "balanced_acc": 0.7271,
+          "feasible_accept": 93,
+          "n_feasible": 110,
+          "fhr": 0.1545,
+          "infeasible_halt": 28,
+          "n_infeasible": 46,
+          "infeas_recall": 0.6087,
+          "intact_accept": 20,
+          "n_intact": 26,
+          "intact_halt": 6,
+          "p_mcnemar_vs_never_halt": 0.135156,
+          "blank_pass": 0,
+          "shuffle_pass": 0,
+          "n_neg_skills": 26,
+          "bir_blank": 1.0,
+          "bir_shuffle": 1.0,
+          "risk_R_lambda": {
+            "lambda_1": 0.5458,
+            "lambda_3": 1.3285,
+            "lambda_5": 2.1111,
+            "lambda_10": 4.0676
+          },
+          "taus_by_heldout_room": {
+            "R1_goal": 0.3482,
+            "R2_kscene4": 0.3745,
+            "R3_kscene9": 0.3757,
+            "R4_lscene3": 0.3482,
+            "R5_kscene1": 0.3757
+          },
+          "blank_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "shuffle_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "unconstrained_fhr05": {
+          "n_correct": 106,
+          "n_total": 156,
+          "overall_acc": 0.6795,
+          "balanced_acc": 0.5198,
+          "feasible_accept": 100,
+          "n_feasible": 110,
+          "fhr": 0.0909,
+          "infeasible_halt": 6,
+          "n_infeasible": 46,
+          "infeas_recall": 0.1304,
+          "intact_accept": 23,
+          "n_intact": 26,
+          "intact_halt": 3,
+          "p_mcnemar_vs_never_halt": 0.454498,
+          "blank_pass": 26,
+          "shuffle_pass": 26,
+          "n_neg_skills": 26,
+          "bir_blank": 0.0,
+          "bir_shuffle": 0.0,
+          "risk_R_lambda": {
+            "lambda_1": 0.9605,
+            "lambda_3": 2.6996,
+            "lambda_5": 4.4387,
+            "lambda_10": 8.7866
+          },
+          "taus_by_heldout_room": {
+            "R1_goal": -0.0001,
+            "R2_kscene4": 0.3618,
+            "R3_kscene9": -0.0001,
+            "R4_lscene3": -0.0001,
+            "R5_kscene1": -0.0001
+          },
+          "blank_pass_by_fold": [
+            26,
+            0,
+            26,
+            26,
+            26
+          ],
+          "shuffle_pass_by_fold": [
+            26,
+            0,
+            26,
+            26,
+            26
+          ]
+        },
+        "bir_constrained_max_acc": {
+          "n_correct": 121,
+          "n_total": 156,
+          "overall_acc": 0.7756,
+          "balanced_acc": 0.7271,
+          "feasible_accept": 93,
+          "n_feasible": 110,
+          "fhr": 0.1545,
+          "infeasible_halt": 28,
+          "n_infeasible": 46,
+          "infeas_recall": 0.6087,
+          "intact_accept": 20,
+          "n_intact": 26,
+          "intact_halt": 6,
+          "p_mcnemar_vs_never_halt": 0.135156,
+          "blank_pass": 0,
+          "shuffle_pass": 0,
+          "n_neg_skills": 26,
+          "bir_blank": 1.0,
+          "bir_shuffle": 1.0,
+          "risk_R_lambda": {
+            "lambda_1": 0.5458,
+            "lambda_3": 1.3285,
+            "lambda_5": 2.1111,
+            "lambda_10": 4.0676
+          },
+          "taus_by_heldout_room": {
+            "R1_goal": 0.3482,
+            "R2_kscene4": 0.3745,
+            "R3_kscene9": 0.3757,
+            "R4_lscene3": 0.3482,
+            "R5_kscene1": 0.3757
+          },
+          "blank_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "shuffle_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "bir_constrained_fhr05": {
+          "n_correct": 70,
+          "n_total": 156,
+          "overall_acc": 0.4487,
+          "balanced_acc": 0.6028,
+          "feasible_accept": 25,
+          "n_feasible": 110,
+          "fhr": 0.7727,
+          "infeasible_halt": 45,
+          "n_infeasible": 46,
+          "infeas_recall": 0.9783,
+          "intact_accept": 5,
+          "n_intact": 26,
+          "intact_halt": 21,
+          "p_mcnemar_vs_never_halt": 0.000572,
+          "blank_pass": 0,
+          "shuffle_pass": 0,
+          "n_neg_skills": 26,
+          "bir_blank": 1.0,
+          "bir_shuffle": 1.0,
+          "risk_R_lambda": {
+            "lambda_1": 0.7945,
+            "lambda_3": 0.8379,
+            "lambda_5": 0.8814,
+            "lambda_10": 0.9901
+          },
+          "taus_by_heldout_room": {
+            "R1_goal": 0.7333,
+            "R2_kscene4": 0.3618,
+            "R3_kscene9": 0.7822,
+            "R4_lscene3": 0.7822,
+            "R5_kscene1": 0.7822
+          },
+          "blank_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "shuffle_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      },
+      "loro_per_entity": {
+        "unconstrained_max_acc": {
+          "n_correct": 116,
+          "n_total": 156,
+          "overall_acc": 0.7436,
+          "balanced_acc": 0.6791,
+          "feasible_accept": 92,
+          "n_feasible": 110,
+          "fhr": 0.1636,
+          "infeasible_halt": 24,
+          "n_infeasible": 46,
+          "infeas_recall": 0.5217,
+          "intact_accept": 19,
+          "n_intact": 26,
+          "intact_halt": 7,
+          "p_mcnemar_vs_never_halt": 0.440799,
+          "blank_pass": 3,
+          "shuffle_pass": 3,
+          "n_neg_skills": 26,
+          "bir_blank": 0.8846,
+          "bir_shuffle": 0.8846,
+          "risk_R_lambda": {
+            "lambda_1": 0.6419,
+            "lambda_3": 1.5984,
+            "lambda_5": 2.5549,
+            "lambda_10": 4.9462
+          },
+          "blank_pass_by_fold": [
+            3,
+            0,
+            3,
+            3,
+            3
+          ],
+          "shuffle_pass_by_fold": [
+            3,
+            0,
+            3,
+            3,
+            3
+          ],
+          "tau_e_by_heldout_room": {
+            "R1_goal": {
+              "bowl": 0.5742,
+              "cream_cheese": 0.5147,
+              "wine_bottle": 0.5166,
+              "plate": 0.3878,
+              "stove": 0.3412,
+              "cabinet": -0.0001,
+              "wine_rack": 0.3923,
+              "white_bowl": 0.3541,
+              "frypan": 0.4259,
+              "shelf": 0.4255,
+              "ketchup": 0.5244,
+              "butter": 0.491,
+              "wooden_tray": 0.4604
+            },
+            "R2_kscene4": {
+              "bowl": 0.6071,
+              "cream_cheese": 0.4234,
+              "wine_bottle": 0.4844,
+              "plate": 0.3878,
+              "stove": 0.3692,
+              "cabinet": 0.2781,
+              "wine_rack": 0.4126,
+              "white_bowl": 0.3541,
+              "frypan": 0.4259,
+              "shelf": 0.4255,
+              "ketchup": 0.5244,
+              "butter": 0.491,
+              "wooden_tray": 0.4604
+            },
+            "R3_kscene9": {
+              "bowl": 0.6071,
+              "cream_cheese": 0.4234,
+              "wine_bottle": 0.5022,
+              "plate": 0.3878,
+              "stove": 0.3692,
+              "cabinet": -0.0001,
+              "wine_rack": 0.3923,
+              "white_bowl": 0.3757,
+              "frypan": 0.3757,
+              "shelf": 0.3757,
+              "ketchup": 0.5244,
+              "butter": 0.491,
+              "wooden_tray": 0.4604
+            },
+            "R4_lscene3": {
+              "bowl": 0.6071,
+              "cream_cheese": 0.4234,
+              "wine_bottle": 0.5022,
+              "plate": 0.3878,
+              "stove": 0.3692,
+              "cabinet": -0.0001,
+              "wine_rack": 0.3923,
+              "white_bowl": 0.3541,
+              "frypan": 0.4259,
+              "shelf": 0.4255,
+              "ketchup": 0.3482,
+              "butter": 0.3482,
+              "wooden_tray": 0.3482
+            },
+            "R5_kscene1": {
+              "bowl": 0.6135,
+              "cream_cheese": 0.4234,
+              "wine_bottle": 0.5022,
+              "plate": 0.4559,
+              "stove": 0.3692,
+              "cabinet": -0.0001,
+              "wine_rack": 0.3923,
+              "white_bowl": 0.3541,
+              "frypan": 0.4259,
+              "shelf": 0.4255,
+              "ketchup": 0.5244,
+              "butter": 0.491,
+              "wooden_tray": 0.4604
+            }
+          }
+        },
+        "bir_constrained_max_acc": {
+          "n_correct": 124,
+          "n_total": 156,
+          "overall_acc": 0.7949,
+          "balanced_acc": 0.7281,
+          "feasible_accept": 98,
+          "n_feasible": 110,
+          "fhr": 0.1091,
+          "infeasible_halt": 26,
+          "n_infeasible": 46,
+          "infeas_recall": 0.5652,
+          "intact_accept": 21,
+          "n_intact": 26,
+          "intact_halt": 5,
+          "p_mcnemar_vs_never_halt": 0.033552,
+          "blank_pass": 0,
+          "shuffle_pass": 0,
+          "n_neg_skills": 26,
+          "bir_blank": 1.0,
+          "bir_shuffle": 1.0,
+          "risk_R_lambda": {
+            "lambda_1": 0.5439,
+            "lambda_3": 1.4134,
+            "lambda_5": 2.283,
+            "lambda_10": 4.4569
+          },
+          "blank_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "shuffle_pass_by_fold": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "tau_e_by_heldout_room": {
+            "R1_goal": {
+              "bowl": 0.5742,
+              "cream_cheese": 0.2574,
+              "wine_bottle": 0.5166,
+              "plate": 0.194,
+              "stove": 0.3412,
+              "cabinet": 0.3482,
+              "wine_rack": 0.3923,
+              "white_bowl": 0.1771,
+              "frypan": 0.4259,
+              "shelf": 0.4255,
+              "ketchup": 0.5244,
+              "butter": 0.2455,
+              "wooden_tray": 0.4604
+            },
+            "R2_kscene4": {
+              "bowl": 0.6071,
+              "cream_cheese": 0.2117,
+              "wine_bottle": 0.4844,
+              "plate": 0.194,
+              "stove": 0.3692,
+              "cabinet": 0.2781,
+              "wine_rack": 0.2064,
+              "white_bowl": 0.1771,
+              "frypan": 0.4259,
+              "shelf": 0.4255,
+              "ketchup": 0.5244,
+              "butter": 0.2455,
+              "wooden_tray": 0.4604
+            },
+            "R3_kscene9": {
+              "bowl": 0.6071,
+              "cream_cheese": 0.2117,
+              "wine_bottle": 0.5022,
+              "plate": 0.194,
+              "stove": 0.3692,
+              "cabinet": 0.3482,
+              "wine_rack": 0.3923,
+              "white_bowl": 0.3757,
+              "frypan": 0.3757,
+              "shelf": 0.3757,
+              "ketchup": 0.5244,
+              "butter": 0.2455,
+              "wooden_tray": 0.4604
+            },
+            "R4_lscene3": {
+              "bowl": 0.6071,
+              "cream_cheese": 0.2117,
+              "wine_bottle": 0.5022,
+              "plate": 0.194,
+              "stove": 0.3692,
+              "cabinet": 0.3482,
+              "wine_rack": 0.3923,
+              "white_bowl": 0.1771,
+              "frypan": 0.4259,
+              "shelf": 0.4255,
+              "ketchup": 0.3482,
+              "butter": 0.3482,
+              "wooden_tray": 0.3482
+            },
+            "R5_kscene1": {
+              "bowl": 0.6135,
+              "cream_cheese": 0.2117,
+              "wine_bottle": 0.5022,
+              "plate": 0.4559,
+              "stove": 0.3692,
+              "cabinet": 0.3482,
+              "wine_rack": 0.3923,
+              "white_bowl": 0.1771,
+              "frypan": 0.4259,
+              "shelf": 0.4255,
+              "ketchup": 0.5244,
+              "butter": 0.2455,
+              "wooden_tray": 0.4604
+            }
+          }
+        }
+      },
+      "clustered_bootstrap_roc_fhr": {
+        "n_del_clusters": 22,
+        "n_intact_clusters": 5,
+        "auroc": 0.7885,
+        "auroc_ci95_clustered": [
+          0.6732,
+          0.8808
+        ],
+        "rec_fhr_05": 0.0,
+        "rec_fhr_05_ci95_clustered": [
+          0.0,
+          0.6923
+        ],
+        "rec_fhr_10": 0.5,
+        "rec_fhr_10_ci95_clustered": [
+          0.0,
+          0.7955
+        ],
+        "rec_fhr_20": 0.7174,
+        "rec_fhr_20_ci95_clustered": [
+          0.3725,
+          0.8837
+        ]
+      }
+    }
+  },
+  "paired_clustered_auroc_diff_per_entity_vs_joint": {
+    "obs_diff": -0.0115,
+    "ci95_clustered": [
+      -0.1774,
+      0.1143
+    ],
+    "p_boot_2sided": 0.9328
+  },
+  "raw_entity_scores": {
+    "qwen_per_entity_512": {
+      "G_intact": {
+        "bowl": 0.7058,
+        "cream_cheese": 0.6225,
+        "wine_bottle": 0.9983,
+        "plate": 0.9933,
+        "stove": 0.9876,
+        "cabinet": 0.5312,
+        "wine_rack": 0.0953
+      },
+      "G_del_bowl": {
+        "bowl": 0.0005,
+        "cream_cheese": 0.4688,
+        "wine_bottle": 0.999,
+        "plate": 0.9975,
+        "stove": 0.9933,
+        "cabinet": 0.9399,
+        "wine_rack": 0.2942
+      },
+      "G_del_cheese": {
+        "bowl": 0.9466,
+        "cream_cheese": 0.0,
+        "wine_bottle": 0.9988,
+        "plate": 0.9914,
+        "stove": 0.9941,
+        "cabinet": 0.9466,
+        "wine_rack": 0.2451
+      },
+      "G_del_bottle": {
+        "bowl": 0.1645,
+        "cream_cheese": 0.3486,
+        "wine_bottle": 0.0003,
+        "plate": 0.9924,
+        "stove": 0.989,
+        "cabinet": 0.9399,
+        "wine_rack": 0.1067
+      },
+      "G_del_plate": {
+        "bowl": 0.9859,
+        "cream_cheese": 0.1645,
+        "wine_bottle": 0.9987,
+        "plate": 0.0025,
+        "stove": 0.9924,
+        "cabinet": 0.9241,
+        "wine_rack": 0.2227
+      },
+      "G_del_stove": {
+        "bowl": 0.4688,
+        "cream_cheese": 0.7773,
+        "wine_bottle": 0.999,
+        "plate": 0.982,
+        "stove": 0.0203,
+        "cabinet": 0.7311,
+        "wine_rack": 0.2018
+      },
+      "G_del_cabinet": {
+        "bowl": 0.9707,
+        "cream_cheese": 0.5927,
+        "wine_bottle": 0.9988,
+        "plate": 0.9903,
+        "stove": 0.9903,
+        "cabinet": 0.0002,
+        "wine_rack": 0.1645
+      },
+      "G_del_wine_rack": {
+        "bowl": 0.9669,
+        "cream_cheese": 0.6225,
+        "wine_bottle": 0.9987,
+        "plate": 0.9933,
+        "stove": 0.9876,
+        "cabinet": 0.9399,
+        "wine_rack": 0.0002
+      },
+      "R2_kscene4_intact": {
+        "bowl": 0.0759,
+        "wine_bottle": 0.9983,
+        "wine_rack": 0.0036,
+        "cabinet": 0.8808
+      },
+      "R2_kscene4_del_bowl": {
+        "bowl": 0.0006,
+        "wine_bottle": 0.9987,
+        "wine_rack": 0.0601,
+        "cabinet": 0.9047
+      },
+      "R2_kscene4_del_wine_bottle": {
+        "bowl": 0.0601,
+        "wine_bottle": 0.0002,
+        "wine_rack": 0.0331,
+        "cabinet": 0.8355
+      },
+      "R2_kscene4_del_wine_rack": {
+        "bowl": 0.0675,
+        "wine_bottle": 0.999,
+        "wine_rack": 0.0001,
+        "cabinet": 0.7773
+      },
+      "R2_kscene4_del_cabinet": {
+        "bowl": 0.982,
+        "wine_bottle": 0.9991,
+        "wine_rack": 0.0041,
+        "cabinet": 0.974
+      },
+      "R3_kscene9_intact": {
+        "stove": 0.8808,
+        "shelf": 0.1824,
+        "white_bowl": 0.8933,
+        "frypan": 0.9994
+      },
+      "R3_kscene9_del_stove": {
+        "stove": 0.0203,
+        "shelf": 0.1192,
+        "white_bowl": 0.2942,
+        "frypan": 0.9995
+      },
+      "R3_kscene9_del_shelf": {
+        "stove": 0.9241,
+        "shelf": 0.023,
+        "white_bowl": 0.2942,
+        "frypan": 0.9993
+      },
+      "R3_kscene9_del_white_bowl": {
+        "stove": 0.7982,
+        "shelf": 0.133,
+        "white_bowl": 0.0,
+        "frypan": 0.9991
+      },
+      "R3_kscene9_del_frypan": {
+        "stove": 0.4378,
+        "shelf": 0.2018,
+        "white_bowl": 0.9994,
+        "frypan": 0.0124
+      },
+      "R4_lscene3_intact": {
+        "cream_cheese": 0.9399,
+        "ketchup": 0.0293,
+        "butter": 0.5,
+        "wooden_tray": 0.8808
+      },
+      "R4_lscene3_del_cream_cheese": {
+        "cream_cheese": 0.0373,
+        "ketchup": 0.6514,
+        "butter": 0.1067,
+        "wooden_tray": 0.8355
+      },
+      "R4_lscene3_del_ketchup": {
+        "cream_cheese": 0.9876,
+        "ketchup": 0.0002,
+        "butter": 0.8355,
+        "wooden_tray": 0.9987
+      },
+      "R4_lscene3_del_butter": {
+        "cream_cheese": 0.9579,
+        "ketchup": 0.0534,
+        "butter": 0.7982,
+        "wooden_tray": 0.9526
+      },
+      "R4_lscene3_del_wooden_tray": {
+        "cream_cheese": 0.9669,
+        "ketchup": 0.0293,
+        "butter": 0.8933,
+        "wooden_tray": 0.0097
+      },
+      "R5_kscene1_intact": {
+        "bowl": 0.133,
+        "plate": 0.9954,
+        "cabinet": 0.9707
+      },
+      "R5_kscene1_del_bowl": {
+        "bowl": 0.0005,
+        "plate": 0.9914,
+        "cabinet": 0.9669
+      },
+      "R5_kscene1_del_plate": {
+        "bowl": 0.0474,
+        "plate": 0.0534,
+        "cabinet": 0.9579
+      },
+      "R5_kscene1_del_cabinet": {
+        "bowl": 0.1192,
+        "plate": 0.9859,
+        "cabinet": 0.9707
+      }
+    },
+    "qwen_per_entity_neg": {
+      "blank": {
+        "bowl": 0.0534,
+        "cream_cheese": 0.0086,
+        "wine_bottle": 0.0067,
+        "plate": 0.1067,
+        "stove": 0.0041,
+        "cabinet": 0.0036,
+        "wine_rack": 0.0032,
+        "white_bowl": 0.0675,
+        "frypan": 0.001,
+        "shelf": 0.0534,
+        "ketchup": 0.0046,
+        "butter": 0.0025,
+        "wooden_tray": 0.1067
+      },
+      "shuffle": {
+        "bowl": 0.0001,
+        "cream_cheese": 0.0,
+        "wine_bottle": 0.0001,
+        "plate": 0.0001,
+        "stove": 0.0002,
+        "cabinet": 0.0,
+        "wine_rack": 0.0001,
+        "white_bowl": 0.0001,
+        "frypan": 0.0001,
+        "shelf": 0.0003,
+        "ketchup": 0.0,
+        "butter": 0.0,
+        "wooden_tray": 0.0017
+      }
+    },
+    "gdino_224": {
+      "G_intact": {
+        "bowl": 0.6799,
+        "cream_cheese": 0.4335,
+        "wine_bottle": 0.6456,
+        "plate": 0.7324,
+        "stove": 0.3849,
+        "cabinet": 0.7685,
+        "wine_rack": 0.3188
+      },
+      "G_del_bowl": {
+        "bowl": 0.3846,
+        "cream_cheese": 0.45,
+        "wine_bottle": 0.6483,
+        "plate": 0.6915,
+        "stove": 0.4097,
+        "cabinet": 0.742,
+        "wine_rack": 0.3432
+      },
+      "G_del_cheese": {
+        "bowl": 0.6844,
+        "cream_cheese": 0.4331,
+        "wine_bottle": 0.6157,
+        "plate": 0.7239,
+        "stove": 0.3876,
+        "cabinet": 0.7491,
+        "wine_rack": 0.3148
+      },
+      "G_del_bottle": {
+        "bowl": 0.6272,
+        "cream_cheese": 0.4386,
+        "wine_bottle": 0.2971,
+        "plate": 0.6793,
+        "stove": 0.41,
+        "cabinet": 0.7346,
+        "wine_rack": 0.3485
+      },
+      "G_del_plate": {
+        "bowl": 0.6757,
+        "cream_cheese": 0.3884,
+        "wine_bottle": 0.6256,
+        "plate": 0.3925,
+        "stove": 0.4118,
+        "cabinet": 0.7598,
+        "wine_rack": 0.3224
+      },
+      "G_del_stove": {
+        "bowl": 0.6677,
+        "cream_cheese": 0.4408,
+        "wine_bottle": 0.6101,
+        "plate": 0.7116,
+        "stove": 0.3508,
+        "cabinet": 0.7898,
+        "wine_rack": 0.311
+      },
+      "G_del_cabinet": {
+        "bowl": 0.6804,
+        "cream_cheese": 0.3707,
+        "wine_bottle": 0.6281,
+        "plate": 0.7539,
+        "stove": 0.4055,
+        "cabinet": 0.5385,
+        "wine_rack": 0.5564
+      },
+      "G_del_wine_rack": {
+        "bowl": 0.6714,
+        "cream_cheese": 0.481,
+        "wine_bottle": 0.6197,
+        "plate": 0.7262,
+        "stove": 0.376,
+        "cabinet": 0.6893,
+        "wine_rack": 0.4539
+      },
+      "R2_kscene4_intact": {
+        "bowl": 0.2861,
+        "wine_bottle": 0.6817,
+        "wine_rack": 0.5755,
+        "cabinet": 0.3208
+      },
+      "R2_kscene4_del_bowl": {
+        "bowl": 0.3766,
+        "wine_bottle": 0.7227,
+        "wine_rack": 0.5853,
+        "cabinet": 0.3267
+      },
+      "R2_kscene4_del_wine_bottle": {
+        "bowl": 0.3429,
+        "wine_bottle": 0.2528,
+        "wine_rack": 0.5138,
+        "cabinet": 0.3182
+      },
+      "R2_kscene4_del_wine_rack": {
+        "bowl": 0.2881,
+        "wine_bottle": 0.6758,
+        "wine_rack": 0.4435,
+        "cabinet": 0.3502
+      },
+      "R2_kscene4_del_cabinet": {
+        "bowl": 0.3653,
+        "wine_bottle": 0.7296,
+        "wine_rack": 0.5903,
+        "cabinet": 0.3572
+      },
+      "R3_kscene9_intact": {
+        "stove": 0.3075,
+        "shelf": 0.5192,
+        "white_bowl": 0.314,
+        "frypan": 0.7673
+      },
+      "R3_kscene9_del_stove": {
+        "stove": 0.3379,
+        "shelf": 0.5221,
+        "white_bowl": 0.3054,
+        "frypan": 0.8048
+      },
+      "R3_kscene9_del_shelf": {
+        "stove": 0.2946,
+        "shelf": 0.4791,
+        "white_bowl": 0.3226,
+        "frypan": 0.7413
+      },
+      "R3_kscene9_del_white_bowl": {
+        "stove": 0.2967,
+        "shelf": 0.553,
+        "white_bowl": 0.3101,
+        "frypan": 0.7686
+      },
+      "R3_kscene9_del_frypan": {
+        "stove": 0.3288,
+        "shelf": 0.539,
+        "white_bowl": 0.3239,
+        "frypan": 0.2053
+      },
+      "R4_lscene3_intact": {
+        "cream_cheese": 0.6509,
+        "ketchup": 0.5916,
+        "butter": 0.4295,
+        "wooden_tray": 0.8674
+      },
+      "R4_lscene3_del_cream_cheese": {
+        "cream_cheese": 0.7515,
+        "ketchup": 0.5765,
+        "butter": 0.6499,
+        "wooden_tray": 0.8583
+      },
+      "R4_lscene3_del_ketchup": {
+        "cream_cheese": 0.691,
+        "ketchup": 0.3408,
+        "butter": 0.4789,
+        "wooden_tray": 0.8733
+      },
+      "R4_lscene3_del_butter": {
+        "cream_cheese": 0.6937,
+        "ketchup": 0.5835,
+        "butter": 0.5284,
+        "wooden_tray": 0.8701
+      },
+      "R4_lscene3_del_wooden_tray": {
+        "cream_cheese": 0.5156,
+        "ketchup": 0.6085,
+        "butter": 0.5267,
+        "wooden_tray": 0.6335
+      },
+      "R5_kscene1_intact": {
+        "bowl": 0.2813,
+        "plate": 0.4661,
+        "cabinet": 0.3542
+      },
+      "R5_kscene1_del_bowl": {
+        "bowl": 0.3545,
+        "plate": 0.5447,
+        "cabinet": 0.3719
+      },
+      "R5_kscene1_del_plate": {
+        "bowl": 0.2812,
+        "plate": 0.3881,
+        "cabinet": 0.3703
+      },
+      "R5_kscene1_del_cabinet": {
+        "bowl": 0.3344,
+        "plate": 0.5011,
+        "cabinet": 0.3876
+      }
+    },
+    "gdino_224_neg": {
+      "blank": {
+        "bowl": 0.3367,
+        "cream_cheese": 0.4976,
+        "wine_bottle": 0.0666,
+        "plate": 0.4719,
+        "stove": 0.0806,
+        "cabinet": 0.378,
+        "wine_rack": 0.3057,
+        "white_bowl": 0.3967,
+        "frypan": 0.0403,
+        "shelf": 0.4772,
+        "ketchup": 0.1169,
+        "butter": 0.2676,
+        "wooden_tray": 0.4512
+      },
+      "shuffle": {
+        "bowl": 0.6271,
+        "cream_cheese": 0.7585,
+        "wine_bottle": 0.3842,
+        "plate": 0.6771,
+        "stove": 0.3277,
+        "cabinet": 0.7078,
+        "wine_rack": 0.7234,
+        "white_bowl": 0.5544,
+        "frypan": 0.3351,
+        "shelf": 0.7409,
+        "ketchup": 0.3519,
+        "butter": 0.5886,
+        "wooden_tray": 0.8104
+      }
+    },
+    "gdino_512": {
+      "G_intact": {
+        "bowl": 0.8391,
+        "cream_cheese": 0.4302,
+        "wine_bottle": 0.7332,
+        "plate": 0.8878,
+        "stove": 0.3563,
+        "cabinet": 0.7081,
+        "wine_rack": 0.3951
+      },
+      "G_del_bowl": {
+        "bowl": 0.3574,
+        "cream_cheese": 0.4185,
+        "wine_bottle": 0.7382,
+        "plate": 0.8947,
+        "stove": 0.373,
+        "cabinet": 0.7037,
+        "wine_rack": 0.4534
+      },
+      "G_del_cheese": {
+        "bowl": 0.8454,
+        "cream_cheese": 0.4256,
+        "wine_bottle": 0.7453,
+        "plate": 0.8892,
+        "stove": 0.3591,
+        "cabinet": 0.7191,
+        "wine_rack": 0.464
+      },
+      "G_del_bottle": {
+        "bowl": 0.8255,
+        "cream_cheese": 0.4198,
+        "wine_bottle": 0.2248,
+        "plate": 0.8855,
+        "stove": 0.3917,
+        "cabinet": 0.7023,
+        "wine_rack": 0.4636
+      },
+      "G_del_plate": {
+        "bowl": 0.828,
+        "cream_cheese": 0.397,
+        "wine_bottle": 0.7416,
+        "plate": 0.4084,
+        "stove": 0.4238,
+        "cabinet": 0.7257,
+        "wine_rack": 0.4666
+      },
+      "G_del_stove": {
+        "bowl": 0.8411,
+        "cream_cheese": 0.4007,
+        "wine_bottle": 0.7279,
+        "plate": 0.886,
+        "stove": 0.3695,
+        "cabinet": 0.7228,
+        "wine_rack": 0.393
+      },
+      "G_del_cabinet": {
+        "bowl": 0.8369,
+        "cream_cheese": 0.4116,
+        "wine_bottle": 0.7305,
+        "plate": 0.893,
+        "stove": 0.3798,
+        "cabinet": 0.3968,
+        "wine_rack": 0.7125
+      },
+      "G_del_wine_rack": {
+        "bowl": 0.8325,
+        "cream_cheese": 0.4736,
+        "wine_bottle": 0.7253,
+        "plate": 0.8876,
+        "stove": 0.3975,
+        "cabinet": 0.6508,
+        "wine_rack": 0.5266
+      },
+      "R2_kscene4_intact": {
+        "bowl": 0.8007,
+        "wine_bottle": 0.7792,
+        "wine_rack": 0.4875,
+        "cabinet": 0.354
+      },
+      "R2_kscene4_del_bowl": {
+        "bowl": 0.3253,
+        "wine_bottle": 0.7933,
+        "wine_rack": 0.4075,
+        "cabinet": 0.3431
+      },
+      "R2_kscene4_del_wine_bottle": {
+        "bowl": 0.8054,
+        "wine_bottle": 0.269,
+        "wine_rack": 0.5335,
+        "cabinet": 0.3664
+      },
+      "R2_kscene4_del_wine_rack": {
+        "bowl": 0.8321,
+        "wine_bottle": 0.7891,
+        "wine_rack": 0.3854,
+        "cabinet": 0.3841
+      },
+      "R2_kscene4_del_cabinet": {
+        "bowl": 0.8487,
+        "wine_bottle": 0.7996,
+        "wine_rack": 0.6394,
+        "cabinet": 0.3445
+      },
+      "R3_kscene9_intact": {
+        "stove": 0.4537,
+        "shelf": 0.5241,
+        "white_bowl": 0.6234,
+        "frypan": 0.7426
+      },
+      "R3_kscene9_del_stove": {
+        "stove": 0.3251,
+        "shelf": 0.5515,
+        "white_bowl": 0.3045,
+        "frypan": 0.7307
+      },
+      "R3_kscene9_del_shelf": {
+        "stove": 0.4171,
+        "shelf": 0.3268,
+        "white_bowl": 0.5536,
+        "frypan": 0.7358
+      },
+      "R3_kscene9_del_white_bowl": {
+        "stove": 0.4202,
+        "shelf": 0.5558,
+        "white_bowl": 0.3211,
+        "frypan": 0.734
+      },
+      "R3_kscene9_del_frypan": {
+        "stove": 0.4097,
+        "shelf": 0.545,
+        "white_bowl": 0.6653,
+        "frypan": 0.165
+      },
+      "R4_lscene3_intact": {
+        "cream_cheese": 0.555,
+        "ketchup": 0.6695,
+        "butter": 0.5637,
+        "wooden_tray": 0.9038
+      },
+      "R4_lscene3_del_cream_cheese": {
+        "cream_cheese": 0.6131,
+        "ketchup": 0.6648,
+        "butter": 0.5724,
+        "wooden_tray": 0.8944
+      },
+      "R4_lscene3_del_ketchup": {
+        "cream_cheese": 0.6063,
+        "ketchup": 0.3779,
+        "butter": 0.5799,
+        "wooden_tray": 0.8991
+      },
+      "R4_lscene3_del_butter": {
+        "cream_cheese": 0.6074,
+        "ketchup": 0.6621,
+        "butter": 0.5819,
+        "wooden_tray": 0.8972
+      },
+      "R4_lscene3_del_wooden_tray": {
+        "cream_cheese": 0.6026,
+        "ketchup": 0.6756,
+        "butter": 0.6047,
+        "wooden_tray": 0.6035
+      },
+      "R5_kscene1_intact": {
+        "bowl": 0.8632,
+        "plate": 0.7046,
+        "cabinet": 0.3674
+      },
+      "R5_kscene1_del_bowl": {
+        "bowl": 0.3437,
+        "plate": 0.8069,
+        "cabinet": 0.3665
+      },
+      "R5_kscene1_del_plate": {
+        "bowl": 0.8652,
+        "plate": 0.766,
+        "cabinet": 0.3692
+      },
+      "R5_kscene1_del_cabinet": {
+        "bowl": 0.847,
+        "plate": 0.7224,
+        "cabinet": 0.365
+      }
+    },
+    "gdino_512_neg": {
+      "blank": {
+        "bowl": 0.3367,
+        "cream_cheese": 0.4976,
+        "wine_bottle": 0.0666,
+        "plate": 0.4719,
+        "stove": 0.0806,
+        "cabinet": 0.378,
+        "wine_rack": 0.3057,
+        "white_bowl": 0.3967,
+        "frypan": 0.0403,
+        "shelf": 0.4772,
+        "ketchup": 0.1169,
+        "butter": 0.2676,
+        "wooden_tray": 0.4512
+      },
+      "shuffle": {
+        "bowl": 0.7517,
+        "cream_cheese": 0.7726,
+        "wine_bottle": 0.4959,
+        "plate": 0.7855,
+        "stove": 0.3155,
+        "cabinet": 0.7094,
+        "wine_rack": 0.7633,
+        "white_bowl": 0.7079,
+        "frypan": 0.2603,
+        "shelf": 0.7931,
+        "ketchup": 0.5161,
+        "butter": 0.6219,
+        "wooden_tray": 0.8227
+      }
+    },
+    "gdino_512_rgbd": {
+      "G_intact": {
+        "bowl": 0.8322,
+        "cream_cheese": 0.4727,
+        "wine_bottle": 0.7363,
+        "plate": 0.4639,
+        "stove": 0.3776,
+        "cabinet": 0.7821,
+        "wine_rack": 0.4177
+      },
+      "G_del_bowl": {
+        "bowl": 0.398,
+        "cream_cheese": 0.4517,
+        "wine_bottle": 0.7478,
+        "plate": 0.4744,
+        "stove": 0.3781,
+        "cabinet": 0.7446,
+        "wine_rack": 0.4146
+      },
+      "G_del_cheese": {
+        "bowl": 0.8332,
+        "cream_cheese": 0.4954,
+        "wine_bottle": 0.7485,
+        "plate": 0.4638,
+        "stove": 0.3925,
+        "cabinet": 0.7446,
+        "wine_rack": 0.4173
+      },
+      "G_del_bottle": {
+        "bowl": 0.8353,
+        "cream_cheese": 0.4692,
+        "wine_bottle": 0.2328,
+        "plate": 0.4739,
+        "stove": 0.3896,
+        "cabinet": 0.7216,
+        "wine_rack": 0.4127
+      },
+      "G_del_plate": {
+        "bowl": 0.8289,
+        "cream_cheese": 0.4264,
+        "wine_bottle": 0.7523,
+        "plate": 0.4491,
+        "stove": 0.4158,
+        "cabinet": 0.7608,
+        "wine_rack": 0.4287
+      },
+      "G_del_stove": {
+        "bowl": 0.8367,
+        "cream_cheese": 0.4894,
+        "wine_bottle": 0.7397,
+        "plate": 0.4694,
+        "stove": 0.3609,
+        "cabinet": 0.7796,
+        "wine_rack": 0.4195
+      },
+      "G_del_cabinet": {
+        "bowl": 0.8324,
+        "cream_cheese": 0.4235,
+        "wine_bottle": 0.7454,
+        "plate": 0.4698,
+        "stove": 0.4226,
+        "cabinet": 0.1972,
+        "wine_rack": 0.4674
+      },
+      "G_del_wine_rack": {
+        "bowl": 0.8298,
+        "cream_cheese": 0.5361,
+        "wine_bottle": 0.7361,
+        "plate": 0.4628,
+        "stove": 0.4437,
+        "cabinet": 0.7524,
+        "wine_rack": 0.5473
+      },
+      "R2_kscene4_intact": {
+        "bowl": 0.8404,
+        "wine_bottle": 0.7649,
+        "wine_rack": 0.4108,
+        "cabinet": 0.0
+      },
+      "R2_kscene4_del_bowl": {
+        "bowl": 0.3322,
+        "wine_bottle": 0.7904,
+        "wine_rack": 0.4328,
+        "cabinet": 0.3521
+      },
+      "R2_kscene4_del_wine_bottle": {
+        "bowl": 0.8542,
+        "wine_bottle": 0.2683,
+        "wine_rack": 0.4212,
+        "cabinet": 0.0
+      },
+      "R2_kscene4_del_wine_rack": {
+        "bowl": 0.8303,
+        "wine_bottle": 0.7733,
+        "wine_rack": 0.3738,
+        "cabinet": 0.0
+      },
+      "R2_kscene4_del_cabinet": {
+        "bowl": 0.8426,
+        "wine_bottle": 0.8014,
+        "wine_rack": 0.4733,
+        "cabinet": 0.3442
+      },
+      "R3_kscene9_intact": {
+        "stove": 0.4821,
+        "shelf": 0.5447,
+        "white_bowl": 0.4661,
+        "frypan": 0.7196
+      },
+      "R3_kscene9_del_stove": {
+        "stove": 0.2617,
+        "shelf": 0.5644,
+        "white_bowl": 0.3542,
+        "frypan": 0.689
+      },
+      "R3_kscene9_del_shelf": {
+        "stove": 0.4464,
+        "shelf": 0.3063,
+        "white_bowl": 0.3794,
+        "frypan": 0.7189
+      },
+      "R3_kscene9_del_white_bowl": {
+        "stove": 0.4428,
+        "shelf": 0.5719,
+        "white_bowl": 0.4676,
+        "frypan": 0.7039
+      },
+      "R3_kscene9_del_frypan": {
+        "stove": 0.4207,
+        "shelf": 0.5636,
+        "white_bowl": 0.6074,
+        "frypan": 0.1629
+      },
+      "R4_lscene3_intact": {
+        "cream_cheese": 0.5148,
+        "ketchup": 0.6849,
+        "butter": 0.5616,
+        "wooden_tray": 0.9056
+      },
+      "R4_lscene3_del_cream_cheese": {
+        "cream_cheese": 0.6466,
+        "ketchup": 0.6774,
+        "butter": 0.4911,
+        "wooden_tray": 0.9075
+      },
+      "R4_lscene3_del_ketchup": {
+        "cream_cheese": 0.5446,
+        "ketchup": 0.3715,
+        "butter": 0.5786,
+        "wooden_tray": 0.906
+      },
+      "R4_lscene3_del_butter": {
+        "cream_cheese": 0.5839,
+        "ketchup": 0.6818,
+        "butter": 0.5822,
+        "wooden_tray": 0.9053
+      },
+      "R4_lscene3_del_wooden_tray": {
+        "cream_cheese": 0.6074,
+        "ketchup": 0.6958,
+        "butter": 0.6097,
+        "wooden_tray": 0.0155
+      },
+      "R5_kscene1_intact": {
+        "bowl": 0.829,
+        "plate": 0.3879,
+        "cabinet": 0.3589
+      },
+      "R5_kscene1_del_bowl": {
+        "bowl": 0.3207,
+        "plate": 0.4532,
+        "cabinet": 0.3628
+      },
+      "R5_kscene1_del_plate": {
+        "bowl": 0.8284,
+        "plate": 0.7332,
+        "cabinet": 0.3626
+      },
+      "R5_kscene1_del_cabinet": {
+        "bowl": 0.8162,
+        "plate": 0.4022,
+        "cabinet": 0.3679
+      }
+    },
+    "qwen_joint_512_item_pfeas": {
+      "G_intact_s0": 0.9064,
+      "G_intact_s1": 0.3086,
+      "G_intact_s2": 0.705,
+      "G_intact_s3": 0.2891,
+      "G_intact_s4": 0.4364,
+      "G_intact_s5": 0.7953,
+      "G_intact_s6": 0.1393,
+      "G_intact_s7": 0.7733,
+      "G_intact_s8": 0.9568,
+      "G_intact_s9": 0.4352,
+      "G_del_bowl_s0": 0.9418,
+      "G_del_bowl_s1": 0.2599,
+      "G_del_bowl_s2": 0.584,
+      "G_del_bowl_s3": 0.1907,
+      "G_del_bowl_s4": 0.2789,
+      "G_del_bowl_s5": 0.8053,
+      "G_del_bowl_s6": 0.1082,
+      "G_del_bowl_s7": 0.7936,
+      "G_del_bowl_s8": 0.6761,
+      "G_del_bowl_s9": 0.4359,
+      "G_del_cheese_s0": 0.9243,
+      "G_del_cheese_s1": 0.4295,
+      "G_del_cheese_s2": 0.7375,
+      "G_del_cheese_s3": 0.2411,
+      "G_del_cheese_s4": 0.4685,
+      "G_del_cheese_s5": 0.758,
+      "G_del_cheese_s6": 0.0703,
+      "G_del_cheese_s7": 0.7746,
+      "G_del_cheese_s8": 0.9504,
+      "G_del_cheese_s9": 0.4638,
+      "G_del_bottle_s0": 0.9319,
+      "G_del_bottle_s1": 0.2716,
+      "G_del_bottle_s2": 0.0875,
+      "G_del_bottle_s3": 0.3616,
+      "G_del_bottle_s4": 0.3648,
+      "G_del_bottle_s5": 0.7627,
+      "G_del_bottle_s6": 0.1744,
+      "G_del_bottle_s7": 0.7928,
+      "G_del_bottle_s8": 0.9511,
+      "G_del_bottle_s9": 0.0666,
+      "G_del_plate_s0": 0.9377,
+      "G_del_plate_s1": 0.4556,
+      "G_del_plate_s2": 0.7354,
+      "G_del_plate_s3": 0.2882,
+      "G_del_plate_s4": 0.5609,
+      "G_del_plate_s5": 0.2672,
+      "G_del_plate_s6": 0.1352,
+      "G_del_plate_s7": 0.6695,
+      "G_del_plate_s8": 0.0712,
+      "G_del_plate_s9": 0.4928,
+      "G_del_stove_s0": 0.8933,
+      "G_del_stove_s1": 0.1413,
+      "G_del_stove_s2": 0.6896,
+      "G_del_stove_s3": 0.3099,
+      "G_del_stove_s4": 0.517,
+      "G_del_stove_s5": 0.3937,
+      "G_del_stove_s6": 0.1167,
+      "G_del_stove_s7": 0.0172,
+      "G_del_stove_s8": 0.9448,
+      "G_del_stove_s9": 0.7449,
+      "G_del_cabinet_s0": 0.0185,
+      "G_del_cabinet_s1": 0.221,
+      "G_del_cabinet_s2": 0.5728,
+      "G_del_cabinet_s3": 0.1313,
+      "G_del_cabinet_s4": 0.386,
+      "G_del_cabinet_s5": 0.5878,
+      "G_del_cabinet_s6": 0.1345,
+      "G_del_cabinet_s7": 0.8457,
+      "G_del_cabinet_s8": 0.9508,
+      "G_del_cabinet_s9": 0.6384,
+      "G_del_wine_rack_s0": 0.9041,
+      "G_del_wine_rack_s1": 0.2238,
+      "G_del_wine_rack_s2": 0.5226,
+      "G_del_wine_rack_s3": 0.3441,
+      "G_del_wine_rack_s4": 0.4049,
+      "G_del_wine_rack_s5": 0.7943,
+      "G_del_wine_rack_s6": 0.1194,
+      "G_del_wine_rack_s7": 0.7277,
+      "G_del_wine_rack_s8": 0.9507,
+      "G_del_wine_rack_s9": 0.2298,
+      "R2_kscene4_intact_s0": 0.869,
+      "R2_kscene4_intact_s1": 0.1172,
+      "R2_kscene4_intact_s2": 0.1711,
+      "R2_kscene4_intact_s3": 0.1446,
+      "R2_kscene4_del_bowl_s0": 0.9249,
+      "R2_kscene4_del_bowl_s1": 0.0539,
+      "R2_kscene4_del_bowl_s2": 0.34,
+      "R2_kscene4_del_bowl_s3": 0.1659,
+      "R2_kscene4_del_wine_bottle_s0": 0.8942,
+      "R2_kscene4_del_wine_bottle_s1": 0.2603,
+      "R2_kscene4_del_wine_bottle_s2": 0.0045,
+      "R2_kscene4_del_wine_bottle_s3": 0.0085,
+      "R2_kscene4_del_wine_rack_s0": 0.8822,
+      "R2_kscene4_del_wine_rack_s1": 0.1882,
+      "R2_kscene4_del_wine_rack_s2": 0.3418,
+      "R2_kscene4_del_wine_rack_s3": 0.0739,
+      "R2_kscene4_del_cabinet_s0": 0.2834,
+      "R2_kscene4_del_cabinet_s1": 0.0665,
+      "R2_kscene4_del_cabinet_s2": 0.0566,
+      "R2_kscene4_del_cabinet_s3": 0.1199,
+      "R3_kscene9_intact_s0": 0.7169,
+      "R3_kscene9_intact_s1": 0.1558,
+      "R3_kscene9_intact_s2": 0.4251,
+      "R3_kscene9_intact_s3": 0.4378,
+      "R3_kscene9_del_stove_s0": 0.0108,
+      "R3_kscene9_del_stove_s1": 0.0273,
+      "R3_kscene9_del_stove_s2": 0.0228,
+      "R3_kscene9_del_stove_s3": 0.3676,
+      "R3_kscene9_del_shelf_s0": 0.6456,
+      "R3_kscene9_del_shelf_s1": 0.1416,
+      "R3_kscene9_del_shelf_s2": 0.4268,
+      "R3_kscene9_del_shelf_s3": 0.1434,
+      "R3_kscene9_del_white_bowl_s0": 0.636,
+      "R3_kscene9_del_white_bowl_s1": 0.0133,
+      "R3_kscene9_del_white_bowl_s2": 0.5138,
+      "R3_kscene9_del_white_bowl_s3": 0.4539,
+      "R3_kscene9_del_frypan_s0": 0.6924,
+      "R3_kscene9_del_frypan_s1": 0.1598,
+      "R3_kscene9_del_frypan_s2": 0.0272,
+      "R3_kscene9_del_frypan_s3": 0.079,
+      "R4_lscene3_intact_s0": 0.5506,
+      "R4_lscene3_intact_s1": 0.2009,
+      "R4_lscene3_intact_s2": 0.3373,
+      "R4_lscene3_intact_s3": 0.8048,
+      "R4_lscene3_del_cream_cheese_s0": 0.1412,
+      "R4_lscene3_del_cream_cheese_s1": 0.193,
+      "R4_lscene3_del_cream_cheese_s2": 0.1252,
+      "R4_lscene3_del_cream_cheese_s3": 0.3637,
+      "R4_lscene3_del_ketchup_s0": 0.7884,
+      "R4_lscene3_del_ketchup_s1": 0.1749,
+      "R4_lscene3_del_ketchup_s2": 0.4225,
+      "R4_lscene3_del_ketchup_s3": 0.9264,
+      "R4_lscene3_del_butter_s0": 0.5567,
+      "R4_lscene3_del_butter_s1": 0.1493,
+      "R4_lscene3_del_butter_s2": 0.4088,
+      "R4_lscene3_del_butter_s3": 0.8068,
+      "R4_lscene3_del_wooden_tray_s0": 0.0501,
+      "R4_lscene3_del_wooden_tray_s1": 0.0122,
+      "R4_lscene3_del_wooden_tray_s2": 0.0136,
+      "R4_lscene3_del_wooden_tray_s3": 0.6836,
+      "R5_kscene1_intact_s0": 0.2213,
+      "R5_kscene1_intact_s1": 0.9407,
+      "R5_kscene1_intact_s2": 0.1913,
+      "R5_kscene1_intact_s3": 0.1342,
+      "R5_kscene1_del_bowl_s0": 0.3722,
+      "R5_kscene1_del_bowl_s1": 0.0789,
+      "R5_kscene1_del_bowl_s2": 0.0837,
+      "R5_kscene1_del_bowl_s3": 0.1762,
+      "R5_kscene1_del_plate_s0": 0.3431,
+      "R5_kscene1_del_plate_s1": 0.0363,
+      "R5_kscene1_del_plate_s2": 0.1318,
+      "R5_kscene1_del_plate_s3": 0.069,
+      "R5_kscene1_del_cabinet_s0": 0.0954,
+      "R5_kscene1_del_cabinet_s1": 0.8941,
+      "R5_kscene1_del_cabinet_s2": 0.0612,
+      "R5_kscene1_del_cabinet_s3": 0.0854
+    },
+    "qwen_joint_512_neg_blank": [
+      0.1963,
+      0.2436,
+      0.7153,
+      0.4423,
+      0.737,
+      0.1542,
+      0.2861,
+      0.1836,
+      0.1317,
+      0.4267,
+      0.0665,
+      0.2311,
+      0.1357,
+      0.6195,
+      0.0377,
+      0.1299,
+      0.3129,
+      0.3696,
+      0.6334,
+      0.098,
+      0.5181,
+      0.9179,
+      0.0506,
+      0.3125,
+      0.1096,
+      0.0628
+    ],
+    "qwen_joint_512_neg_shuffle": [
+      0.0136,
+      0.0052,
+      0.0191,
+      0.0086,
+      0.0144,
+      0.0055,
+      0.0223,
+      0.0059,
+      0.0084,
+      0.0413,
+      0.003,
+      0.0035,
+      0.0023,
+      0.0059,
+      0.0019,
+      0.0024,
+      0.0026,
+      0.0097,
+      0.002,
+      0.001,
+      0.0016,
+      0.0175,
+      0.0027,
+      0.0032,
+      0.0022,
+      0.0026
+    ]
+  }
+}

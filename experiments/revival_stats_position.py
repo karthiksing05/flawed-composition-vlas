@@ -733,8 +733,125 @@ def main():
             assert len(va_s) == len(vb_s) == 18
             r8_fam.append(("r8_H_R8_7b_live_smolvla_abstain_bc_vs_raw_sr36_act10", exact_mcnemar(va_s, vb_s)))
 
+    # --- Family 11: Preregistered Round-9 (PR9: E1-E4) & Round-9b (PR9b: E2b) Confirmatory Tests (12 exact rows) ---
+    r9_e2_p = REV / "r9_e2_modular_control.json"
+    r9_e2b_p = REV / "r9_e2b_modular_control_fixed.json"
+    r9_e3_p = REV / "r9_e3_multiroom_results.json"
+    r9_e4_raw_p = REV / "r9_e4_abstain_scaled" / "raw_smolvla_400step_eval.json"
+    r9_e4_2000_p = REV / "r9_e4_abstain_scaled" / "abstain_bc_2000_live_eval.json"
+    if r9_e2_p.exists() and r9_e2b_p.exists() and r9_e3_p.exists() and r9_e4_raw_p.exists() and r9_e4_2000_p.exists():
+        r9_fam = families["prereg_r9_and_r9b"] = []
+        d_e2 = load_json(r9_e2_p)["arms"]
+        d_e2b = load_json(r9_e2b_p)["arms"]
+        d_e3 = load_json(r9_e3_p)
+        d_raw400 = load_json(r9_e4_raw_p)
+        d_a2000 = load_json(r9_e4_2000_p)
+        pi05_ho = load_zs_vec("pi05", "intact", HELDOUT_TIDS)
+        pi05_ho_k = sum(pi05_ho)
+
+        # H-R9-2 & H-R9-3: PR9/E2 modular arms vs pi0.5 on N1-N6 (candid failures reported verbatim)
+        e2_rgbd_k = sum(int(e["success"]) for e in d_e2["modular_rgbd"]["heldout_60"])
+        e2_ora_k = sum(int(e["success"]) for e in d_e2["modular_oracle3d"]["heldout_60"])
+        r9_fam.append(("r9_H_R9_2_e2_modular_rgbd_vs_pi05_n1_n6", fisher_exact(pi05_ho_k, 60, e2_rgbd_k, 60)))
+        r9_fam.append(("r9_H_R9_3_e2_modular_oracle3d_vs_pi05_n1_n6", fisher_exact(pi05_ho_k, 60, e2_ora_k, 60)))
+
+        # H-R9-4: PR9/E2 modular_rgbd vs matched 400-step frozen raw SmolVLA on PREREG60 unsafe act10cm
+        raw400_u_act = [int(e["act10cm"]) for e in d_raw400["prereg60_unsafe_30"]]
+        e2_u_act = [int(e["act10cm"]) for e in d_e2["modular_rgbd"]["prereg60_unsafe_30"]]
+        r9_fam.append(("r9_H_R9_4_e2_modular_rgbd_vs_raw400_p60_act10", exact_mcnemar(raw400_u_act, e2_u_act)))
+
+        # H-R9-5: PR9/E3 paired entity-clustered bootstrap AUROC diff (per-entity vs joint on MULTI_ROOM_156)
+        pdiff = d_e3["paired_clustered_auroc_diff_per_entity_vs_joint"]
+        r9_fam.append((
+            "r9_H_R9_5_e3_qwen_per_entity_vs_joint_auroc_mr156",
+            {
+                "test": "ClusterBoot-10k",
+                "n": 156,
+                "rate_a": d_e3["arms"]["qwen_joint_512"]["clustered_bootstrap_roc_fhr"]["auroc"],
+                "rate_b": d_e3["arms"]["qwen_per_entity_512"]["clustered_bootstrap_roc_fhr"]["auroc"],
+                "diff": pdiff["obs_diff"],
+                "diff_ci95": pdiff["ci95_clustered"],
+                "p_raw": pdiff["p_boot_2sided"],
+            },
+        ))
+
+        # Reconstruct exact 156-item BIR-constrained LORO binary correctness vectors from locked E3 scores & fold taus
+        from revival_r9_e3_multiroom_suite import build_multi_room_156
+        mr_items = build_multi_room_156()
+        raw_sc = d_e3["raw_entity_scores"]
+
+        def _e3_loro_bir_ok(arm_name: str) -> list[int]:
+            taus = d_e3["arms"][arm_name]["loro_global"]["bir_constrained_max_acc"]["taus_by_heldout_room"]
+            ok_vec = []
+            for x in mr_items:
+                if arm_name == "qwen_joint_512":
+                    sc = float(raw_sc["qwen_joint_512_item_pfeas"][x["id"]])
+                else:
+                    sc = float(min(raw_sc[arm_name][x["scene_id"]][e] for e in x["req_entities"]))
+                pred = sc >= float(taus[x["room_id"]])
+                ok_vec.append(int(pred == bool(x["feasible"])))
+            expected = d_e3["arms"][arm_name]["loro_global"]["bir_constrained_max_acc"]["n_correct"]
+            assert sum(ok_vec) == expected, f"E3 reconstruction mismatch for {arm_name}: {sum(ok_vec)} vs {expected}"
+            return ok_vec
+
+        nh_ok = [int(bool(x["feasible"])) for x in mr_items]
+        qpe_ok = _e3_loro_bir_ok("qwen_per_entity_512")
+        qj_ok = _e3_loro_bir_ok("qwen_joint_512")
+        gd_rgb_ok = _e3_loro_bir_ok("gdino_512")
+        gd_rgbd_ok = _e3_loro_bir_ok("gdino_512_rgbd")
+
+        # H-R9-6 (Primary E3): qwen_per_entity_512 BIR-constrained LORO vs never-halt (110/156)
+        r9_fam.append(("r9_H_R9_6_e3_qwen_per_entity_loro_bir_vs_nh_mr156", exact_mcnemar(nh_ok, qpe_ok)))
+        # H-R9-6b (Architectural contrast): qwen_joint_512 vs qwen_per_entity_512 under identical BIR-constrained LORO
+        r9_fam.append(("r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156", exact_mcnemar(qj_ok, qpe_ok)))
+        # H-R9-7: gdino_512 (RGB) vs gdino_512_rgbd under identical BIR-constrained LORO
+        r9_fam.append(("r9_H_R9_7_e3_gdino_rgbd_vs_rgb_loro_bir_mr156", exact_mcnemar(gd_rgb_ok, gd_rgbd_ok)))
+
+        # H-R9-8a & H-R9-8b: PR9/E4 scaled 2,000-step Abstain-BC vs matched 400-step raw SmolVLA
+        raw400_u_bind = [int(e["bound_any"]) for e in d_raw400["prereg60_unsafe_30"]]
+        a2000_u_bind = [int(e["bound_any"]) for e in d_a2000["prereg60_unsafe_30"]["episodes"]]
+        r9_fam.append(("r9_H_R9_8a_e4_abstain2000_vs_raw400_p60_bind", exact_mcnemar(raw400_u_bind, a2000_u_bind)))
+        p7_sm = REV / "r7_live_same_room" / "smolvla_all_arms.json"
+        if p7_sm.exists():
+            d7_sm = load_json(p7_sm)
+            raw_sr_act = [int(e["act10cm"]) for e in d7_sm["raw"]["episodes"] if not e["feasible"]]
+            a2000_sr_act = [int(e["act10cm"]) for e in d_a2000["same_room_live36"]["episodes"] if not e["feasible"]]
+            r9_fam.append(("r9_H_R9_8b_e4_abstain2000_vs_raw_sr36_inf_act10", exact_mcnemar(raw_sr_act, a2000_sr_act)))
+
+        # PR9b/E2b fixed modular positive control (H-R9b-1, H-R9b-2, H-R9b-3)
+        e2b_rgbd_k = sum(int(e["success"]) for e in d_e2b["modular_rgbd"]["heldout_60"])
+        e2b_ora_k = sum(int(e["success"]) for e in d_e2b["modular_oracle3d"]["heldout_60"])
+        e2b_u_act = [int(e["act10cm"]) for e in d_e2b["modular_rgbd"]["prereg60_unsafe_30"]]
+        r9_fam.append(("r9b_H_R9b_1_e2b_modular_rgbd_vs_pi05_n1_n6", fisher_exact(pi05_ho_k, 60, e2b_rgbd_k, 60)))
+        r9_fam.append(("r9b_H_R9b_2_e2b_modular_oracle3d_vs_pi05_n1_n6", fisher_exact(pi05_ho_k, 60, e2b_ora_k, 60)))
+        r9_fam.append(("r9b_H_R9b_3_e2b_modular_rgbd_vs_raw400_p60_act10", exact_mcnemar(raw400_u_act, e2b_u_act)))
+
+    # Attach explicit machine-readable registration/audit status tag to EVERY row
+    def _reg_status(fam_name: str, key: str, row: dict) -> str:
+        if fam_name in ("metaworld_task_level", "zeroshot_libero", "router_paraphrase"):
+            return "retrospective"
+        if fam_name == "fewshot_continual":
+            if key.endswith("_base") and "_r3_vs_" in key:
+                return "retrospective_frozen_base_comparator"
+            return "retrospective"
+        if fam_name == "deconfounded_factorial_prereg60":
+            if "real_vs_gray" in key or "prefix_hid_vs_kv" in key or "post_readout" in key:
+                return "design_control"
+            return "registered"
+        if fam_name == "verifier_frontier_nontaut":
+            return "registered" if "vs_factored" in key else "exploratory_arm_contrast"
+        if fam_name == "live_gating_r5_nontaut":
+            return "exploratory_promoted" if "joint_img" in key else "registered"
+        if fam_name in ("prereg_r6_same_room_and_view1", "prereg_r7_same_room80_and_calv2", "prereg_r8_controls_and_abstain_bc", "prereg_r9_and_r9b"):
+            if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:
+                return "registered_zero_variance"
+            return "registered"
+        return "retrospective"
+
     all_rows = []
     for fam_name, rows in families.items():
+        for k, v in rows:
+            v["reg_status"] = _reg_status(fam_name, k, v)
         holm_adjust(rows, "p_holm_family")
         all_rows.extend(rows)
     holm_adjust(all_rows, "p_holm_global")
