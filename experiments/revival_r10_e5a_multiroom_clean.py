@@ -115,8 +115,8 @@ def _slice_summary(
 
 
 def _cross_room_intact_sid(room_id: str) -> str:
-    # Pair every kitchen room (R1/R2/R3/R5) with R4_study intact, and R4_study with G_intact (different physical arena!)
-    return "G_intact" if room_id == "R4_study" else "R4_intact"
+    # Pair every kitchen room (R1/R2/R3/R5) with R4_lscene3 intact (living room), and R4_lscene3 with G_intact (different physical arena!)
+    return "G_intact" if room_id == "R4_lscene3" else "R4_lscene3_intact"
 
 
 def main():
@@ -203,7 +203,7 @@ def main():
         # Cross-room entity scores for GDINO-512 & GDINO-512+RGB-D on G_intact and R4_intact
         gd_512_xroom_ent: Dict[str, Dict[str, float]] = {}
         gd_rgbd_xroom_ent: Dict[str, Dict[str, float]] = {}
-        for ref_sid in ("G_intact", "R4_intact"):
+        for ref_sid in ("G_intact", "R4_lscene3_intact"):
             im512 = Image.open(man["scenes"][ref_sid]["png_512"]).convert("RGB")
             imcu = Image.open(man["scenes"][ref_sid]["png_cu512"]).convert("RGB")
             dd = np.load(man["scenes"][ref_sid]["depth_npz"])
@@ -262,7 +262,7 @@ def main():
             return float(1.0 - probs[-1])
 
         q_ent_xroom: Dict[str, Dict[str, float]] = {}
-        for ref_sid in ("G_intact", "R4_intact"):
+        for ref_sid in ("G_intact", "R4_lscene3_intact"):
             im512 = Image.open(man["scenes"][ref_sid]["png_512"]).convert("RGB")
             q_ent_xroom[ref_sid] = {e: round(qwen_entity_pyes(im512, e), 4) for e in ENTITY_QUERIES_13}
 

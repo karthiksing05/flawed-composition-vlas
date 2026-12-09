@@ -37,3 +37,9 @@ This preregistration addresses three methodological gaps identified in our Round
 | **H-R10-9** | Live `E6` DAgger Abstain-BC (2,000s) vs. frozen `raw` `SmolVLA` `SR36` deletion `act10` | `SR36` infeasible (`N=18`, reported split `9` seen / `9` unseen) | Two-sided Exact McNemar | Isolates whether mid-trajectory DAgger HALT resolves closed-loop drift on seen deletions (`N=9`) vs. unseen deletions (`N=9`) |
 
 All outcomes—positive, null, or negative—will be reported verbatim in the manuscript, provenance ledger, and supplementary archive.
+
+---
+
+## 3. Pre-Output Infrastructure / Key-Lookup Amendment (Prior to Any `E5a` Score Saved)
+- Initial `E5a` submission crashed at `t=28s` with `KeyError: 'R4_intact'` before writing any output because the living-room room/scene keys in `r9_e3_multiroom_scenes/manifest.json` are `R4_lscene3` and `R4_lscene3_intact` (not `R4_study` / `R4_intact`). Fixed those 3 key strings in `experiments/revival_r10_e5a_multiroom_clean.py` (amended SHA-256 `6a3299d9c7da5df40d6b5110bd5bf010459b12b0d372bb36f22d90cf2560d029`) and pushed prior to rerun. Zero hypotheses, calibration logic, or evaluation criteria changed. `E6` (`ab31a909...`) and `E5b` (`1c40ea05...`) remain 100% unchanged. Note: jobs were submitted with CLI flags `--account=overcap --qos=debug --gres=gpu:l40s:1` to avoid `tail-lab` A40 group GRES contention while leaving all locked `.sbatch` files unmodified.
+
