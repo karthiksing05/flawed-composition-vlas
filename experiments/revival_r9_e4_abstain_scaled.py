@@ -411,7 +411,7 @@ def run_offline_diag():
 
         def _qwen_flags(block: dict) -> List[int]:
             pi = block["per_item"]
-            keys = [f"v_{i:02d}" for i in range(30)] + [f"u_{i:02d}" for i in range(30)]
+            keys = [f"v_{i:02d}" for i in range(30)] + [tag for tag, _ in PREREG60_UNSAFE]
             return [1 if pi[k]["ok"] else 0 for k in keys]
 
         qwen_refs = {

@@ -48,7 +48,11 @@ wait_for_port() {
 }
 
 echo "=== PR9 E4 STAGE 1: TRAIN 2,000-STEP JOINT VLM+EXPERT LORA ABSTAIN-BC ==="
-$SMOL_PY experiments/revival_r9_e4_abstain_scaled.py --stage train_2000 --steps 2000 --rank 16 --lr 2e-4 --batch 16 --seed 7
+if [ -f results/revival/r9_e4_abstain_scaled/smolvla_abstain_bc_2000.pt ]; then
+  echo "Reusing completed Stage-1 adapter results/revival/r9_e4_abstain_scaled/smolvla_abstain_bc_2000.pt"
+else
+  $SMOL_PY experiments/revival_r9_e4_abstain_scaled.py --stage train_2000 --steps 2000 --rank 16 --lr 2e-4 --batch 16 --seed 7
+fi
 
 echo "=== PR9 E4 STAGE 2: OPEN-LOOP ACTION NORMS (RAW vs 400 vs 2000) + CAL_V3 MCNEMAR ==="
 $SMOL_PY experiments/revival_r9_e4_abstain_scaled.py --stage offline_diag
