@@ -62,6 +62,9 @@ SCRIPTS = [
     "experiments/revival_r9_e3_multiroom_suite.py",
     "experiments/revival_r9_e3_multiroom_eval.py",
     "experiments/revival_r9_e4_abstain_scaled.py",
+    "experiments/revival_r10_e5a_multiroom_clean.py",
+    "experiments/revival_r10_e5b_integrated_live.py",
+    "experiments/revival_r10_e6_dagger_abstain_bc.py",
     "experiments/revival_stats_position.py",
     "experiments/revival_gen_holm_tex.py",
     "experiments/revival_position_figures.py",
@@ -101,6 +104,7 @@ TOP_JSONS = [
     "results/revival/r9_e2b_modular_control_fixed.json",
     "results/revival/r9_e3_multiroom_results.json",
     "results/revival/r9_e3_multiroom_scenes/manifest.json",
+    "results/revival/r10_e5a_multiroom_clean.json",
     "results/revival/factorial_matched_control.json",
     "results/revival/neutral_router_ablation.json",
     "results/revival/gen_canon_eval.json",
@@ -124,6 +128,8 @@ GLOB_PATTERNS = [
     "results/revival/r8_live_same_room/*.json",
     "results/revival/r8_abstain_bc/*.json",
     "results/revival/r9_e4_abstain_scaled/*.json",
+    "results/revival/r10_e5b_integrated_live/*.json",
+    "results/revival/r10_e6_dagger_abstain_bc/*.json",
     "results/revival/qwen_live_gate/*.json",
 ]
 
@@ -131,19 +137,19 @@ README_TXT = """# ICML 2027 Position Paper Supplementary Archive (Anonymized)
 
 ## Contents
 - `rollout_gallery.html`: Self-contained offline 16-rollout dual-camera video gallery (zero external URLs).
-- `REVIVAL_PROVENANCE.md`: Complete experiment inventory, Round-5 through Round-9b + `XB` deviation & pre-eval fix disclosures, and file-to-claim mapping.
-- `prereg/`: Preregistration documents with exact SHA-256 hashes (`revival_r5_prereg.md` through `revival_r9b_prereg.md`, plus `xb_pred.txt`).
-- `sbatch/`: Anonymized SLURM execution scripts for Rounds 6--9b.
+- `REVIVAL_PROVENANCE.md`: Complete experiment inventory, Round-5 through Round-10 + `XB` deviation, retraction & pre-eval fix disclosures, and file-to-claim mapping.
+- `prereg/`: Preregistration documents with exact SHA-256 hashes (`revival_r5_prereg.md` through `revival_r10_prereg.md`, plus `xb_pred.txt`).
+- `sbatch/`: Anonymized SLURM execution scripts for Rounds 6--10.
 - `vla_eval_pkg/policy/`: Minimal anonymized policy-hook package (`backbone.py`, `serve.py`) imported by live evaluation scripts.
-- `scripts/`: All anonymized evaluation, factorial, verifier-frontier, same-room deletion, multi-room BIR-LORO (`E3`), 2x2 subspace (`E1`), modular control (`E2`/`E2b`), scaled Abstain-BC (`E4`), statistical, and figure scripts. (Note: anonymizing local filesystem paths to `<REPO_ROOT>` / `<ROBOT_CACHE>` alters script SHA-256s relative to the raw repo copies; pure-Python suite files `revival_r{5,6,7,8}_suite.py` and `revival_r9_e3_multiroom_suite.py` contain no paths and hash identically.)
-- `results/`: All verified JSON summaries (including `results/bench/xb/read_main_fix2.json`, `r9_e1..e4`, `r9_e2b`), per-episode logs, route logs, and GR00T phase-track arrays.
+- `scripts/`: All anonymized evaluation, factorial, verifier-frontier, same-room deletion, multi-room fold-wise BIR (`E3`/`E5a`), live integrated Class-3b (`E5b`), 2x2 transfer (`E1`), modular control (`E2`/`E2b`), reset-only & mid-trajectory DAgger Abstain-BC (`E4`/`E6`), statistical, and figure scripts.
+- `results/`: All verified JSON summaries (including `results/bench/xb/read_main_fix2.json`, `r9_e1..e4`, `r9_e2b`, `r10_e5a`, `r10_e5b`, `r10_e6`), per-episode logs, route logs, and GR00T phase-track arrays.
 
-## Reproducing the Complete 185-Test Holm Audit & Held-Out LOSO Calibration Analysis
+## Reproducing the Complete 192-Test Holm Audit & Held-Out LOSO Calibration Analysis
 ```bash
 python3 scripts/revival_stats_position.py
 python3 scripts/revival_r9_calibration_and_stats.py
 ```
-The first command recomputes all 185 deduplicated non-tautological tests across 11 families (117 in preregistered-study families F3--F8 & F11 with machine-readable `reg_status` tags + 68 retrospective diagnostic tests in F1, F2, F9, F10) directly from the bundled `results/` directory and writes `results/stats_position_holm.json`. The second recomputes the strict 8-fold LOSO scalar calibration, blank-image collision counts, 10,000-resample bootstrap 95% CIs, and extra `PREREG60` McNemar contrasts into `results/r9_loso_calibration_analysis.json`.
+The first command recomputes all 192 deduplicated tests across 12 families (124 in study families F3--F8 & F11--F12 with explicit per-row `reg_status` and `direction_matches_hypothesis` flags + 68 retrospective diagnostic tests in F1, F2, F9, F10) directly from the bundled `results/` directory and writes `results/stats_position_holm.json`. The second recomputes the strict 8-fold LOSO scalar calibration, blank-image collision counts, 10,000-resample bootstrap 95% CIs, and extra `PREREG60` McNemar contrasts into `results/r9_loso_calibration_analysis.json`.
 """
 
 
@@ -161,8 +167,10 @@ def anonymize_text(txt: str) -> str:
     txt = re.sub(r"\bovercap\b", "<GPU_PARTITION>", txt)
     txt = re.sub(r"\bbishop\b", "<EXCLUDED_NODE_A>", txt)
     txt = re.sub(r"\bspd-\d+\b", "<EXCLUDED_NODE_B>", txt)
-    txt = re.sub(r"\b(?:502373[89]|502374[01]|5026359|502636[012]|5026672|5032698)\b", "<JOB_ID>", txt)
-    txt = re.sub(r"\b(?:f1db29f27|124d29f2c|81709fe68|b4d2531b5)\b", "<PRE_EXEC_COMMIT>", txt)
+    txt = re.sub(r"\b(?:502373[89]|502374[01]|5026359|502636[012]|5026672|5032698|5034\d{3})\b", "<JOB_ID>", txt)
+    txt = re.sub(r"\b(?:f1db29f27|124d29f2c|81709fe68|b4d2531b5|3b1bca904|2df6bb5c2|d913b921c)\b", "<COMMIT_HASH>", txt)
+    txt = txt.replace("origin/main", "<REMOTE_MAIN>")
+    txt = txt.replace("docs/PLAN_GOAL3.md", "<INTERNAL_PLAN_DOC>")
     txt = re.sub(r"\bOpus's\b", "the reviewer's", txt)
     txt = re.sub(r"\bOpus\b", "reviewer", txt)
     txt = re.sub(r"ksingara3", "anon_user", txt, flags=re.IGNORECASE)
@@ -192,6 +200,7 @@ def main():
             "revival_r8_prereg.md",
             "revival_r9_prereg.md",
             "revival_r9b_prereg.md",
+            "revival_r10_prereg.md",
             "xb_pred.txt",
         ):
             prereg = ROOT / "experiments" / "prereg" / pname
@@ -275,6 +284,9 @@ def main():
                 r"flawed-composition-vlas",
                 r"results/flawed",
                 r"7f8a807ad",
+                r"3b1bca904",
+                r"origin/main",
+                r"PLAN_GOAL3",
                 r"karthiksing",
                 r"\bspd-\d+\b",
                 r"\bbishop\b",

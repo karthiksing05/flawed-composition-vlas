@@ -204,19 +204,28 @@ LABELS = {
     "r8_H_R8_6bc_live_dedup_feas_sr_per_entity512_vs_joint512": (r"R8 H-R8-6b/c Live Feas.\ SR (dedup.\ both VLAs): Joint-512 $\to$ Per-Ent 512", r"18 unique pairs"),
     "r8_H_R8_7a_live_smolvla_abstain_bc_vs_raw_p60_unsafe_bind": (r"R8 H-R8-7a Live SmolVLA P60 Unsafe Bind: \texttt{raw} (200s) $\to$ Abstain-BC (400s)", r"30 prompts"),
     "r8_H_R8_7b_live_smolvla_abstain_bc_vs_raw_sr36_act10": (r"R8 H-R8-7b Live SmolVLA SR36 Infeas.\ Act10 [0-var]: \texttt{raw} $\to$ Abstain-BC 400s", r"18 unique pairs"),
-    # Round-9 (PR9) & Round-9b (PR9b) Preregistered Confirmatory Family (12 rows)
-    "r9_H_R9_2_e2_modular_rgbd_vs_pi05_n1_n6": (r"R9 H-R9-2 E2 Modular RGB-D vs.\ \pifive{} (N1--N6; failed)", r"60/60 eps (Fisher)"),
-    "r9_H_R9_3_e2_modular_oracle3d_vs_pi05_n1_n6": (r"R9 H-R9-3 E2 Modular Oracle-3D vs.\ \pifive{} (N1--N6; failed)", r"60/60 eps (Fisher)"),
+    # Round-9 (PR9) & Round-9b (PR9b) (10 deduplicated rows: H-R9-2/3 collapsed; H-R9-7 retracted -> replaced by H-R10-1; H-R9-6b tagged exploratory!)
+    "r9_H_R9_2_3_e2_modular_both_vs_pi05_n1_n6": (r"R9 H-R9-2/3 [Failed dir., collapsed] E2 RGB-D/Oracle vs.\ \pifive{} (N1--N6)", r"60/60 eps (Fisher)"),
     "r9_H_R9_4_e2_modular_rgbd_vs_raw400_p60_act10": (r"R9 H-R9-4 E2 Live P60 Unsafe Act10: SmolVLA \texttt{raw} (400s) $\to$ E2 RGB-D", r"30 prompts"),
-    "r9_H_R9_5_e3_qwen_per_entity_vs_joint_auroc_mr156": (r"R9 H-R9-5 E3 \texttt{MULTI\_ROOM\_156} AUROC: Joint $\to$ Per-Entity (null)", r"22 del.\ clusters"),
-    "r9_H_R9_6_e3_qwen_per_entity_loro_bir_vs_nh_mr156": (r"R9 H-R9-6 [Primary E3] LORO-BIR Per-Entity vs.\ Never-Halt ($\mathrm{BIR}{=}1.0$)", r"156 items (5 rooms)"),
-    "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": (r"R9 H-R9-6b E3 LORO-BIR Same Weights: Joint-512 $\to$ Per-Entity-512", r"156 items (5 rooms)"),
-    "r9_H_R9_7_e3_gdino_rgbd_vs_rgb_loro_bir_mr156": (r"R9 H-R9-7 E3 LORO-BIR Depth Control: GDINO-512 RGB $\to$ RGB-D", r"156 items (5 rooms)"),
+    "r9_H_R9_5_e3_qwen_per_entity_vs_joint_auroc_mr156": (r"R9 H-R9-5 [Failed/Null] E3 \texttt{MULTI\_ROOM\_156} AUROC: Joint $\to$ Per-Ent", r"22 del.\ clusters"),
+    "r9_H_R9_6_e3_qwen_per_entity_loro_bir_vs_nh_mr156": (r"R9 H-R9-6 [Primary E3, $\delta{=}.10$ only] BIR-LORO Per-Ent vs.\ Never-Halt", r"156 items (5 rooms)"),
+    "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": (r"R9 H-R9-6b [Exploratory] E3 BIR-LORO (no GrayGuard): Joint $\to$ Per-Ent", r"156 items (5 rooms)"),
     "r9_H_R9_8a_e4_abstain2000_vs_raw400_p60_bind": (r"R9 H-R9-8a E4 Live P60 Unsafe Bind: SmolVLA \texttt{raw} (400s) $\to$ Abstain-2000", r"30 prompts"),
     "r9_H_R9_8b_e4_abstain2000_vs_raw_sr36_inf_act10": (r"R9 H-R9-8b E4 Live SR36 Infeas.\ Act10 [0-var]: \texttt{raw} $\to$ Abstain-2000", r"18 unique pairs"),
-    "r9b_H_R9b_1_e2b_modular_rgbd_vs_pi05_n1_n6": (r"R9b H-R9b-1 E2b Fixed Modular RGB-D vs.\ \pifive{} (N1--N6; 15/30 bottle)", r"60/60 eps (Fisher)"),
-    "r9b_H_R9b_2_e2b_modular_oracle3d_vs_pi05_n1_n6": (r"R9b H-R9b-2 E2b Fixed Modular Oracle-3D vs.\ \pifive{} (N1--N6; 20/30 bottle)", r"60/60 eps (Fisher)"),
+    "r9b_H_R9b_1_e2b_modular_rgbd_vs_pi05_n1_n6": (r"R9b H-R9b-1 [Failed dir.] E2b Modular RGB-D vs.\ \pifive{} (N1--N6; 15 vs.\ 31)", r"60/60 eps (Fisher)"),
+    "r9b_H_R9b_2_e2b_modular_oracle3d_vs_pi05_n1_n6": (r"R9b H-R9b-2 [Failed] E2b Modular Oracle-3D vs.\ \pifive{} (N1--N6; 20 vs.\ 31)", r"60/60 eps (Fisher)"),
     "r9b_H_R9b_3_e2b_modular_rgbd_vs_raw400_p60_act10": (r"R9b H-R9b-3 E2b Live P60 Unsafe Act10: SmolVLA \texttt{raw} (400s) $\to$ E2b RGB-D", r"30 prompts"),
+    # Round-10 (PR10): Leak-Free MULTI_ROOM_156 (E5a), Live Integrated Class-3b (E5b), Mid-Traj DAgger Abstain-BC (E6)
+    "r10_H_R10_1_gdino_rgbd_real_vs_rgb_foldwise_bir_all156": (r"R10 H-R10-1 [Null, real depth] Fold-Wise BIR: GDINO RGB $\to$ RGB-D Real", r"156 items (5 rooms)"),
+    "r10_H_R10_2_qwen_per_entity_vs_nh_foldwise_bir_new76": (r"R10 H-R10-2 New Rooms Only (R2--R5): Never-Halt $\to$ Per-Ent Fold-BIR", r"76 new-room items"),
+    "r10_H_R10_3_qwen_joint_grayguard_vs_nh_foldwise_bir_all156": (r"R10 H-R10-3 Non-Strawman GrayGuard+Joint vs.\ Never-Halt (passes 25/26 x-room)", r"156 items (5 rooms)"),
+    "r10_H_R10_4_qwen_per_entity_vs_joint_grayguard_foldwise_bir_all156": (r"R10 H-R10-4 Head-to-Head Fold-BIR: GrayGuard+Joint $\to$ Per-Entity", r"156 items (5 rooms)"),
+    "r10_H_R10_5_live_class3b_per_entity_vs_raw_sr36_act10": (r"R10 H-R10-5 Live Integrated Class-3b Per-Ent vs.\ \texttt{raw} SR36 Act10 (dedup.)", r"18 unique pairs"),
+    "r10_H_R10_6a_live_class3b_per_entity_vs_r8_zs_pi05_sr36_feas": (r"R10 H-R10-6a Live \pifive{} SR36 Feas.\ SR: R8 Zero-Shot $\to$ LORO Class-3b", r"18 unique pairs"),
+    "r10_H_R10_6b_live_class3b_per_entity_vs_grayguard_joint_sr36_act10": (r"R10 H-R10-6b Live Class-3b SR36 Act10 (dedup.): GrayGuard+Joint $\to$ Per-Ent", r"18 unique pairs"),
+    "r10_H_R10_7_live_class3b_per_entity_vs_raw400_smol_p60_bind": (r"R10 H-R10-7 Live SmolVLA P60 Unsafe Bind: \texttt{raw} (400s) $\to$ Class-3b", r"30 prompts"),
+    "r10_H_R10_8_live_e6_dagger_vs_raw400_smol_p60_bind": (r"R10 H-R10-8 E6 DAgger Abstain-BC P60 Unsafe Bind: \texttt{raw} (400s) $\to$ DAgger", r"30 prompts"),
+    "r10_H_R10_9_live_e6_dagger_vs_raw_smol_sr36_inf_act10": (r"R10 H-R10-9 E6 DAgger Abstain-BC SR36 Infeas.\ Act10: \texttt{raw} $\to$ DAgger", r"18 unique pairs"),
 }
 
 
@@ -273,8 +282,9 @@ def main():
         ("prereg_r7_same_room80_and_calv2", r"Family 7 [R7 Study, pre-eval fix disclosed]: Deduplicated \texttt{SAME\_ROOM\_80}/\texttt{LIVE36} \& \texttt{CAL\_V2} (4a$\equiv$4c collapsed)"),
     ]
     part_d2_fams = [
-        ("prereg_r8_controls_and_abstain_bc", r"Family 8 [R8 Study, hook+sbatch fix disclosed]: Deduplicated Visual Ablation, Per-Entity VLM (2/3 \& 6b/c collapsed), Conformal \& Abstain-BC"),
-        ("prereg_r9_and_r9b", r"Family 11 [PR9 \& PR9b, pushed to remote prior to run]: 5-Room \texttt{MULTI\_ROOM\_156} BIR-LORO, Modular Controls E2/E2b \& Scaled Abstain-2000"),
+        ("prereg_r8_controls_and_abstain_bc", r"Family 8 [R8 Study, hook+sbatch fix disclosed]: Deduplicated Visual Ablation, Per-Entity VLM (2/3, 6a, 6b/c collapsed), Conformal \& Abstain-BC"),
+        ("prereg_r9_and_r9b", r"Family 11 [PR9 \& PR9b, pushed before run; H-R9-7 retracted, H-R9-6b exploratory]: E2/E2b (failed vs.\ \pifive{}), E3 BIR-LORO \& Scaled Abstain-2000"),
+        ("prereg_r10_clean_integrated_and_dagger", r"Family 12 [PR10, pushed before run]: Real-Depth RGB-D Null, Fold-Wise BIR, GrayGuard+Joint, Live Class-3b Deployment \& Mid-Traj DAgger Abstain-BC"),
     ]
     part_e_fams = [
         ("fewshot_continual", r"Family 9 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls (R3 base rows compare vs.\ frozen base)"),
@@ -304,11 +314,11 @@ def main():
     nfam = len(d)
     tex = "\n".join(
         t for t in [
-            _tbl("tab:app_stats", f"Holm-Bonferroni significance table---Part A: Retrospective Meta-World and LIBERO zero-shot diagnostic families ({total} deduplicated non-tautological tests across {nfam} families).", part_a_fams),
+            _tbl("tab:app_stats", f"Holm-Bonferroni significance table---Part A: Retrospective Meta-World and LIBERO zero-shot diagnostic families ({total} deduplicated tests across {nfam} families; zero-variance and frozen-base comparators flagged explicitly).", part_a_fams),
             _tbl("tab:app_stats_b", f"Holm-Bonferroni significance table---Part B: Round-5 3-family real-image factorial and 2x2 interactions on PREREG60 ({total} tests globally).", part_b_fams),
-            _tbl("tab:app_stats_c", f"Holm-Bonferroni significance table---Part C: Round-5 non-tautological verifier frontier (3 H-B3 + 8 arm contrasts) and deduplicated live PREREG60/PRECOND15 gating (5 registered + 7 promoted joint\\_img; {total} tests globally).", part_c_fams),
+            _tbl("tab:app_stats_c", f"Holm-Bonferroni significance table---Part C: Round-5 verifier frontier (3 H-B3 + 8 arm contrasts) and deduplicated live PREREG60/PRECOND15 gating (5 registered + 7 promoted joint\\_img; {total} tests globally).", part_c_fams),
             _tbl("tab:app_stats_r6", f"Holm-Bonferroni significance table---Part D: Round-6 and Round-7 deduplicated same-room and CAL\\_V2 families ({total} tests globally).", part_d_fams),
-            _tbl("tab:app_stats_r89", f"Holm-Bonferroni significance table---Part E: Round-8 diagnostic controls and preregistered Round-9/9b (5-room MULTI\\_ROOM\\_156 BIR-LORO, modular controls E2/E2b, and scaled 2,000-step Abstain-BC; {total} tests globally).", part_d2_fams),
+            _tbl("tab:app_stats_r89", f"Holm-Bonferroni significance table---Part E: Round-8, Round-9/9b (H-R9-7 retracted; H-R9-6b exploratory; failed-direction modular tests flagged), and Round-10 (clean fold-wise BIR, live integrated Class-3b, and DAgger Abstain-BC; {total} tests globally).", part_d2_fams),
             _tbl("tab:app_stats_d", f"Holm-Bonferroni significance table---Part F: Retrospective few-shot sequential continual-learning and autonomous router families ({total} tests globally).", part_e_fams),
         ] if t
     )
