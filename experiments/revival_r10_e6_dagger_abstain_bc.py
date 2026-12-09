@@ -369,7 +369,7 @@ def run_train_dagger(steps: int, rank: int, lr: float, batch_sz: int, seed: int)
         "loss_checkpoints": loss_checkpoints,
         "elapsed_sec": round(time.time() - t0, 1),
     }
-    save_banks(str(ADAPTER_PATH), banks, meta)
+    save_banks(banks, ["shared"], str(ADAPTER_PATH), meta)
     TRAIN_JSON.write_text(json.dumps(meta, indent=2))
     logging.info(f"[R10 E6 DAGGER TRAIN DONE in {meta['elapsed_sec']}s] Saved {ADAPTER_PATH}")
 

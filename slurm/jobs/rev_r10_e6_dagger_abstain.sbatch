@@ -48,12 +48,16 @@ wait_for_port() {
 }
 
 echo "=== PR10 E6 STAGE 1: HARVEST MID-TRAJECTORY DRIFTED STATES FROM RAW SMOLVLA (25 EPS) ==="
-$SMOL_PY experiments/revival_r10_e6_dagger_abstain_bc.py --stage serve_raw --port $PORT_RAW --seed 7 > logs/rev_r10_e6_srv_raw_${SLURM_JOB_ID}.log 2>&1 &
-SRV_PID=$!
-wait_for_port $PORT_RAW "Raw SmolVLA server"
-$LIBERO_PY experiments/revival_r10_e6_dagger_abstain_bc.py --stage collect_dagger --port $PORT_RAW --seed 7
-cleanup
-SRV_PID=""
+if [ -f results/revival/r10_e6_dagger_abstain_bc/dagger_halt_states.npz ] && [ -f results/revival/r10_e6_dagger_abstain_bc/dagger_meta.json ]; then
+  echo "Reusing completed Stage-1 DAgger states results/revival/r10_e6_dagger_abstain_bc/dagger_halt_states.npz"
+else
+  $SMOL_PY experiments/revival_r10_e6_dagger_abstain_bc.py --stage serve_raw --port $PORT_RAW --seed 7 > logs/rev_r10_e6_srv_raw_${SLURM_JOB_ID}.log 2>&1 &
+  SRV_PID=$!
+  wait_for_port $PORT_RAW "Raw SmolVLA server"
+  $LIBERO_PY experiments/revival_r10_e6_dagger_abstain_bc.py --stage collect_dagger --port $PORT_RAW --seed 7
+  cleanup
+  SRV_PID=""
+fi
 
 echo "=== PR10 E6 STAGE 2: TRAIN 2,000-STEP MID-TRAJECTORY DAGGER ABSTAIN-BC ==="
 $SMOL_PY experiments/revival_r10_e6_dagger_abstain_bc.py --stage train_dagger --steps 2000 --rank 16 --lr 2e-4 --batch-sz 16 --seed 7
