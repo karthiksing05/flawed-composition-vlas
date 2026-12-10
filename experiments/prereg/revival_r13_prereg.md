@@ -37,3 +37,9 @@ A gate **certifies Eq. (1) at $(\delta=0.10, \rho=0.70, \varepsilon=0.10, \lambd
 - **Cabinet slices:** Cabinet rooms (`KITCHEN_SCENE2/5/10`: `10` / `9`) vs. Non-cabinet rooms (`30` / `31`).
 - **Room-clustered sensitivity:** Report room-level ($G=14$ rooms) averages alongside the 40-scene primary bounds.
 - **Disclosures:** All 14 rooms come from LIBERO-90 (in `pi0.5`'s training benchmark family, so `pi0.5` is in-domain while the VLM gate has zero prior exposure to any of these 14 rooms). Single seed per scene (`100..139`, `200..239`); `max_steps=400`, `replan=5`.
+
+---
+## Append-Only Post-Execution Erratum (2026-12-09)
+- **Prior project-level room exposure (2 of 14 rooms):** Audit revealed that two of the 14 `PR13` rooms—`K11` (`KITCHEN_SCENE7` = `S36_kitchen_micro`) and `K21` (`STUDY_SCENE4` = `S86_study_books`)—previously appeared in Round-5 live precondition (`PRECOND46`) and router/few-shot pilots (and `K4 = LIVING_ROOM_SCENE3 = S57` also had Round-5 live runs). None of the 14 rooms were used to fit the frozen `K1..K5` thresholds (`0.1124`, `0.0568`), so threshold independence holds, while `12 of 14` rooms had zero prior project exposure. Both the full 14-room result and the 12-room strictly unseen sensitivity slice (`Joint`: `2/35` FHR, `22/37` recall; `Per-Entity`: `1/35` FHR, `26/37` recall) are reported in the manuscript and audit JSON.
+- **LIBERO-10 subset disclosure:** Six of the 14 rooms (`K10, K12, K14, K16, K17, K18`) are LIBERO-10 scenes (raw `pi0.5` feasible SR `6/17` there vs. `3/23` on the other 8 rooms; `9/40` overall).
+- **Privileged inputs:** `live_joint_gg` received each room's full official LIBERO-90 skill menu and `live_per_entity_gg` received hand-written required-entity lists (addressed in `PR14`).
