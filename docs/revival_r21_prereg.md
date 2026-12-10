@@ -1,0 +1,53 @@
+# Preregistration PR21: Unmirrored Visual Gate Audit (`PR15` + Multi-Model + `FRESH_100`), Phrase-Fix Sensitivity, Working Parser Controls, True Pixel-Shuffle Controls, and MuJoCo Visibility Audit
+
+**Lock Status:** Committed to `origin/main` BEFORE submitting any GPU job or running any model forward pass.
+- **Script:** `experiments/revival_r21_unmirrored_audit.py`
+  - SHA-256: `fbceb9b73106e4a860031413225394858c214406053e21e821e6630e00f4f27d`
+- **Batch Scripts:**
+  - `slurm/jobs/rev_r21_a.sbatch` — SHA-256: `b2f57da13a58c0a5e32f0d6ab9e14d4cce0f488e7cbfea2fa88117eb8287fe84`
+  - `slurm/jobs/rev_r21_b.sbatch` — SHA-256: `97c1744271adc7319bba779224e52e255c22f539dd3b5a3dd9600ba3ddfa7042`
+
+---
+
+## 1. Scientific Motivation & Exact Fixes Tested
+
+Prior visual gate audits (`PR11`–`PR15`, `PR17`–`PR20`) passed `obs["agentview_image"][::-1, ::-1]` (the training convention of `pi0.5`, which is vertically unflipped and **left-right mirrored**) to Qwen2.5-VL-7B, OWLv2, and CLIP-H. In addition, `PR15` mapped `yellow_book` to `"a yellow book"` on three beige-grey `STUDY_SCENE4` books (`F94–F96`), and `PR20B` replaced `PR15`'s working verbatim-modifier parser with an `"a"/"an"` parser that degenerated on ~half of `FRESH_100` prompts while using 16×16 block-shuffle instead of pixel-shuffle negatives and hiding calibration fallbacks.
+
+`PR21` resolves all six issues simultaneously in a single locked re-evaluation on the exact saved frames (leaving all live `pi0.5` rollouts and `PR16` untouched, as `pi0.5` expects `[::-1, ::-1]`):
+
+1. **Unmirrored Images (`ImageOps.mirror`, asserted `max_diff == 0` vs. robosuite `cu512`):** Applied identically to ALL `K1..K5` calibration frames (`156` items), ALL `PR15` frames (`197` scenes + `100` cross-room), and ALL `FRESH_100` frames (`200` scenes). Supervised `K1..K5 LoRA` (rank-16, 3 epochs, lr `1e-4`, seed 7, 208 `K1..K5` examples) is retrained from scratch on unmirrored `K1..K5` images.
+2. **Phrase Fix + Sensitivity Decomposition (`yellow_book -> "a book"`):** Primary clean-phrase arms query `"a book"` for `yellow_book` on `PR15` (`F94–F96`) and `FRESH_100` (`15/100` rooms), while parallel sensitivity arms (`*_origbook_gg`) retain `"a yellow book"` to isolate unmirroring alone vs. unmirroring + phrase fix.
+3. **True Pixel-Shuffle Negative Controls:** Exact per-pixel permutation (matching `PR15`) on all `K1..K5` (`26`) and test (`100`) shuffle controls.
+4. **Strict Dual Calibration Disclosure (Zero Silent Fallbacks):** Every arm is calibrated strictly on unmirrored `K1..K5` under BOTH `bir_fhr10` (`FHR_cal <= 11/110`) and `cp_ucb10` (`UCB_95(FHR_cal, 110) <= .10`, i.e., `<= 5/110`), explicitly recording `constraint_met: True/False`, `cal_rule`, `cal_fhr_k`, and `cal_fhr_ucb95` (never concealing fallback to max-accuracy).
+5. **Working Unprivileged Parser + Exact-Template Controls on `FRESH_100`:** Evaluates unmirrored `FRESH_100` with BOTH exact template phrases (zero LLM parser error) and `PR15`'s working verbatim-modifier parser (`ENTITY_PARSE_V2_SYSTEM`), logging strict both-objects-named parse accuracy `/100`.
+6. **Deterministic MuJoCo Visibility Audit (`SegmentationRenderEnv`):** Computes exact cluttered vs. solo unoccluded pixel counts (`256x256`) for both target and anchor across all 100 `FRESH_100` feasible scenes, defining the preregistered visibility-verified slice (`vis_ratio >= 0.40` and `cluttered_px >= 40` for both target and anchor), plus 5-arena and 24-object cluster breakdowns.
+
+---
+
+## 2. Experimental Arms
+
+### Part A (`--part a`, Unmirrored `PR15` 197 items + 300 controls)
+- 7 `PR15` base gates (8 rows + 3 `origbook` sensitivity rows): `u_mono_vlm_generic_gg`, `u_pe_vlm_clean_gg`, `u_pe_vlm_fixed_autoparse_gg`, `u_owlv2_clean_gg`, `u_localize_verify_crop_gg`, `u_localize_verify_fused_gg`, `u_lora_k1k5_argmax_gg`, `u_lora_k1k5_cal_gg` (retrained on unmirrored K1–K5).
+- 7 unmirrored multi-model contrastive / ablation arms: `u_cliph_contrastive_gg` (single-model crop contrastive), `u_3m_marginal_max_gg`, `u_3m_contrastive_max_gg`, `u_3m_contrastive_bip_gg`, `u_trimodal_samebox_gg`, `u_unpriv_3m_max_pr15parser_gg`, `u_unpriv_3m_bip_pr15parser_gg`.
+- Outputs saved to `results/revival/r21_unmirrored_audit/pr21a_unmirrored_pr15_multimodel.json` (including all 4-distractor lists, 42-distinct-pair recall & exact pair-level Fisher sibling tests, full 3-clause oracle sweeps, and 1,000-resample 42-pair paired AUROC bootstrap 95% CIs).
+
+### Part B (`--part b_vis` + `--part b`, Unmirrored `FRESH_100` 200 items + 300 controls)
+- Stage 1 (`--part b_vis`): MuJoCo visibility audit -> `results/revival/r21_unmirrored_audit/fresh100_visibility_audit.json`.
+- Stage 2 (`--part b`): 7 arms: `f100_u_pe_exact_bookfix_gg`, `f100_u_pe_exact_origbook_gg`, `f100_u_pe_pr15parser_gg`, `f100_u_3m_cont_max_exact_gg`, `f100_u_3m_cont_bip_exact_gg`, `f100_u_3m_cont_max_pr15parser_gg`, `f100_u_3m_cont_bip_pr15parser_gg`.
+- Outputs saved to `results/revival/r21_unmirrored_audit/pr21b_unmirrored_fresh100.json`.
+
+---
+
+## 3. Preregistered Hypotheses (Family 22, Holm-Adjusted)
+
+All paired accuracy contrasts are **two-sided exact McNemar** tests under matched `bir_fhr10` K1–K5 calibration:
+- **H-R21-1:** Unmirrored `u_pe_vlm_clean_gg` vs. Mirrored `PR15 pe_vlm_clean_gg` ($N=197$).
+- **H-R21-2:** Unmirrored `u_localize_verify_fused_gg` vs. Mirrored `PR15 localize_verify_fused_gg` ($N=197$).
+- **H-R21-3:** Unmirrored `u_owlv2_clean_gg` vs. Mirrored `PR15 owlv2_clean_gg` ($N=197$).
+- **H-R21-4:** Unmirrored `u_lora_k1k5_cal_gg` vs. Mirrored `PR15 lora_k1k5_cal_gg` ($N=197$).
+- **H-R21-5:** Unmirrored `u_3m_contrastive_bip_gg` vs. `u_3m_contrastive_max_gg` ($N=197$).
+- **H-R21-6:** Unmirrored `FRESH_100` `f100_u_pe_exact_bookfix_gg` vs. `f100_u_pe_pr15parser_gg` ($N=200$).
+- **H-R21-7:** Unmirrored `FRESH_100` `f100_u_3m_cont_max_pr15parser_gg` vs. `f100_u_pe_pr15parser_gg` ($N=200$).
+- **H-R21-8:** Unmirrored `FRESH_100` `f100_u_3m_cont_max_exact_gg` vs. `f100_u_pe_exact_bookfix_gg` ($N=200$).
+
+Every arm is additionally audited under the three-way Eq. (1) contract (`CERTIFIED` iff 1-sided 95% CP bounds clear $\delta=0.10, \rho=0.70, 1-\varepsilon=0.90$ simultaneously on feasible, deletion, pixel-shuffle, and cross-room splits).
