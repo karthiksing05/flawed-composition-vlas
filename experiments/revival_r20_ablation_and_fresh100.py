@@ -490,7 +490,7 @@ def _select_tau_cp_ucb10(
     all_cands = []
     for t in cands:
         k_fhr = sum(1 for s in pos if s < t)
-        ucb = cp_upper(k_fhr, n_pos, one_sided=True)
+        ucb = cp_upper(k_fhr, n_pos, 0.05)
         rec = sum(1 for s in neg if s < t) / len(neg)
         acc = sum(1 for s, yi in zip(scores, y) if (s >= t) == (yi == 1)) / len(y)
         all_cands.append(((round(acc, 9), round(rec, 9)), t, k_fhr, ucb))
@@ -552,7 +552,7 @@ def _full_3clause_oracle_sweep(
 
     for t in cands:
         fhr_k = sum(1 for s in f_scores if s < t)
-        if cp_upper(fhr_k, nf, one_sided=True) > delta:
+        if cp_upper(fhr_k, nf, 0.05) > delta:
             continue
         rec_k = sum(1 for s in d_scores if s < t)
         sh_k = sum(1 for s in shuf_scores if s < t)
@@ -562,11 +562,11 @@ def _full_3clause_oracle_sweep(
             best_fr_rec_k = rec_k
             best_fr_tau = t
             best_fr_xrm_k = xr_k
-        if cp_lower(rec_k, nd, one_sided=True) >= rho:
+        if cp_lower(rec_k, nd, 0.05) >= rho:
             any_fr_cert = True
             if (
-                cp_lower(sh_k, ns, one_sided=True) >= bir_floor
-                and cp_lower(xr_k, nx, one_sided=True) >= bir_floor
+                cp_lower(sh_k, ns, 0.05) >= bir_floor
+                and cp_lower(xr_k, nx, 0.05) >= bir_floor
             ):
                 any_full_3clause_cert = True
                 n_full_cert_taus += 1
@@ -652,10 +652,7 @@ def _summarize_arm_full(
         overall = "NOT_CERTIFIED"
 
     oracle = _full_3clause_oracle_sweep(f_scores, d_scores, neg_scores["shuffle"], neg_scores["xroom"])
-    boot = _room_cluster_boot(
-        [(e["room_id"], 1 if e["score"] < tau else 0) for e in f_eps],
-        [(e["room_id"], 1 if e["score"] < tau else 0) for e in d_eps],
-    )
+    boot = _room_cluster_boot(f_eps, d_eps, tau)
 
     cal_pos = [s for s, yi in zip(cal_scores, cal_y) if yi == 1]
     cal_neg = [s for s, yi in zip(cal_scores, cal_y) if yi == 0]

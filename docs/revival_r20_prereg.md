@@ -43,3 +43,9 @@ In the same pass, the script also recomputes exact full-3-clause Eq. (1) oracle 
 - **Reason:** Stage 1 rendered all 200 `FRESH_100` 512px frames cleanly (exit `0` on rendering), then Stage 2 raised `ValueError: too many values to unpack (expected 2)` on line 741 (`e3_items, _ = build_multi_room_156()`) before any model loaded or any score existed.
 - **Fix (2 lines):** Changed `e3_items, _ = build_multi_room_156()` to `e3_items = build_multi_room_156()` and `e3_intact = [x for x in e3_items if x["deleted_entity"] is None]` (asserting `len == 156, 26`), matching `PR17`. No hypothesis, metric, prompt, suite, or threshold rule changed.
 - **Amended script SHA-256:** `fbdbec8e6415fd672e10c98be1420a24b890c49635ff7adc8f68bfe362b46cee`
+
+## Pre-Output Amendment #2 (Zero Output / Zero Scores Printed or Saved)
+- **Reason:** After completing all forward passes cleanly in 53m23s (`7995/7995`), summary aggregation threw `TypeError: cp_upper() got an unexpected keyword argument 'one_sided'` before any score, metric, or JSON output was printed or saved.
+- **Fix (6 lines):** Updated `cp_upper(..., one_sided=True)` / `cp_lower(..., one_sided=True)` to match `revival_r13_prospective_40scenes.py`'s signature `cp_upper(..., 0.05)` / `cp_lower(..., 0.05)`, updated `_room_cluster_boot(...)` to pass `(f_eps, d_eps, tau)`, and updated sbatch partition/QoS to `overcap`/`debug` (`gpu:a40:1`). Unit-tested all post-Phase-C summary/sweep functions on synthetic data and prior JSONs before submission. No hypothesis, metric, prompt, suite, or threshold rule changed.
+- **Amended script SHA-256:** `25f7c9496f5388078f83a40336d2e020a4a71c34b069878cd456b2b2f6bafe57`
+- **Amended sbatch SHA-256:** `64d7a5ce826ce9cbd05415534805b2a61769015d876249eff6246f98fbe9c619`

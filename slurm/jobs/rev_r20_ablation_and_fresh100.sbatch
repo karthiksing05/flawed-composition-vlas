@@ -1,7 +1,8 @@
 #!/bin/bash
 #SBATCH --job-name=rev_pr20_abl_f100
-#SBATCH --partition=tail-lab
-#SBATCH --qos=short
+#SBATCH --partition=overcap
+#SBATCH --account=overcap
+#SBATCH --qos=debug
 #SBATCH --gres=gpu:a40:1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
