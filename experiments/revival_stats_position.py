@@ -1204,6 +1204,44 @@ def main():
             },
         ))
 
+    # --- Family 22: Preregistered Round-21 (PR21: Unmirrored PR15/Multi-Model & FRESH_100 Visibility/Parser Audit) ---
+    r21a_p = REV / "r21_unmirrored_audit" / "pr21a_unmirrored_pr15_multimodel.json"
+    r21b_p = REV / "r21_unmirrored_audit" / "pr21b_unmirrored_fresh100.json"
+    if r21a_p.exists() and r21b_p.exists():
+        r21_fam = families["prereg_r21_unmirrored_audit"] = []
+        d21a = load_json(r21a_p)
+        d21b = load_json(r21b_p)
+        for src_d, ck, rk in (
+            (d21a, "H_R21_1_unmirrored_vs_mirrored_pe_clean", "r21_H_R21_1_unmirrored_vs_mirrored_pe_clean_acc197"),
+            (d21a, "H_R21_2_unmirrored_vs_mirrored_locver_fused", "r21_H_R21_2_unmirrored_vs_mirrored_locver_fused_acc197"),
+            (d21a, "H_R21_3_unmirrored_vs_mirrored_owlv2_clean", "r21_H_R21_3_unmirrored_vs_mirrored_owlv2_clean_acc197"),
+            (d21a, "H_R21_4_unmirrored_vs_mirrored_lora_cal", "r21_H_R21_4_unmirrored_vs_mirrored_lora_cal_acc197"),
+            (d21a, "H_R21_5_unmirrored_3m_cont_bip_vs_max", "r21_H_R21_5_unmirrored_3m_cont_bip_vs_max_acc197"),
+            (d21b, "H_R21_6_f100_pe_exact_vs_pr15parser", "r21_H_R21_6_f100_pe_exact_vs_pr15parser_acc200"),
+            (d21b, "H_R21_7_f100_3m_max_pr15parser_vs_pe_pr15parser", "r21_H_R21_7_f100_3m_max_pr15parser_vs_pe_pr15parser_acc200"),
+            (d21b, "H_R21_8_f100_3m_max_exact_vs_pe_exact", "r21_H_R21_8_f100_3m_max_exact_vs_pe_exact_acc200"),
+        ):
+            cv = src_d["paired_contrasts_bir_fhr10"][ck]
+            n = int(cv["n"])
+            b_cnt, c_cnt = int(cv["b"]), int(cv["c"])
+            m_disc = b_cnt + c_cnt
+            p_ex = min(1.0, 2.0 * sum(math.comb(m_disc, k) for k in range(min(b_cnt, c_cnt) + 1)) / (2 ** m_disc)) if m_disc > 0 else 1.0
+            ra = round(int(cv["acc_b"]) / n, 4)
+            rb = round(int(cv["acc_a"]) / n, 4)
+            r21_fam.append((
+                rk,
+                {
+                    "test": "McNemar-Exact",
+                    "n": n,
+                    "rate_a": ra,
+                    "rate_b": rb,
+                    "diff": round(rb - ra, 4),
+                    "n10": c_cnt,
+                    "n01": b_cnt,
+                    "p_raw": p_ex,
+                },
+            ))
+
     # Explicit per-row registration / audit manifest (verified against prereg/*.md, NOT family regex guessing!)
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
@@ -1246,6 +1284,14 @@ def main():
         "r20_H_R20_3_cont_max_vs_marg_max_acc197": "registered_two_sided_architectural",
         "r20_H_R20_4_trimodal_bip_vs_trimodal_max_acc197": "registered_two_sided_architectural",
         "r20_H_R20_6_fresh100_unpriv_3m_bip_vs_pe_acc200": "registered_two_sided_architectural",
+        "r21_H_R21_1_unmirrored_vs_mirrored_pe_clean_acc197": "registered_two_sided_architectural",
+        "r21_H_R21_2_unmirrored_vs_mirrored_locver_fused_acc197": "registered_two_sided_architectural",
+        "r21_H_R21_3_unmirrored_vs_mirrored_owlv2_clean_acc197": "registered_two_sided_architectural",
+        "r21_H_R21_4_unmirrored_vs_mirrored_lora_cal_acc197": "registered_two_sided_architectural",
+        "r21_H_R21_5_unmirrored_3m_cont_bip_vs_max_acc197": "registered_two_sided_architectural",
+        "r21_H_R21_6_f100_pe_exact_vs_pr15parser_acc200": "registered_two_sided_architectural",
+        "r21_H_R21_7_f100_3m_max_pr15parser_vs_pe_pr15parser_acc200": "registered_two_sided_architectural",
+        "r21_H_R21_8_f100_3m_max_exact_vs_pe_exact_acc200": "registered_two_sided_architectural",
     }
     FAILED_DIRECTION_EXPLICIT = {
         "r9_H_R9_2_3_e2_modular_both_vs_pi05_n1_n6",
@@ -1301,6 +1347,7 @@ def main():
             "prereg_r18_live_esb_new_arenas",
             "prereg_r19_scene_exhaustive_esb",
             "prereg_r20_ablation_and_fresh100",
+            "prereg_r21_unmirrored_audit",
         ):
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:
                 return "registered_zero_variance"

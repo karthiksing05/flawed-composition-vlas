@@ -281,6 +281,15 @@ LABELS = {
     "r20_H_R20_3_cont_max_vs_marg_max_acc197": (r"R20 H-R20-3 [Two-sided] 3M-Marg \texttt{max\_b} $\to$ 3M-Cont \texttt{max\_b}", r"PR15 ($n{=}197$)"),
     "r20_H_R20_4_trimodal_bip_vs_trimodal_max_acc197": (r"R20 H-R20-4 [Two-sided] Tri-Modal \texttt{max\_b} $\to$ 1-to-1 Bip.", r"PR15 ($n{=}197$)"),
     "r20_H_R20_6_fresh100_unpriv_3m_bip_vs_pe_acc200": (r"R20 H-R20-6 [Two-sided] Unpriv.\ Per-Ent $\to$ Unpriv.\ 3M-Bip", r"FRESH\_100 ($n{=}200$)"),
+    # PR21 Unmirrored Audit (PR15/Multi-Model & FRESH_100 Visibility/Parser)
+    "r21_H_R21_1_unmirrored_vs_mirrored_pe_clean_acc197": (r"R21 H-R21-1 [Two-sided] Per-Ent Clean: Mirrored $\to$ Unmirrored", r"PR15 ($n{=}197$)"),
+    "r21_H_R21_2_unmirrored_vs_mirrored_locver_fused_acc197": (r"R21 H-R21-2 [Two-sided] Loc-Ver Fused: Mirrored $\to$ Unmirrored", r"PR15 ($n{=}197$)"),
+    "r21_H_R21_3_unmirrored_vs_mirrored_owlv2_clean_acc197": (r"R21 H-R21-3 [Two-sided] OWLv2 Clean: Mirrored $\to$ Unmirrored", r"PR15 ($n{=}197$)"),
+    "r21_H_R21_4_unmirrored_vs_mirrored_lora_cal_acc197": (r"R21 H-R21-4 [Two-sided] LoRA K1--K5 (Cal): Mirrored $\to$ Unmirrored", r"PR15 ($n{=}197$)"),
+    "r21_H_R21_5_unmirrored_3m_cont_bip_vs_max_acc197": (r"R21 H-R21-5 [Two-sided, 0-var] Unmir.\ 3M-Cont \texttt{max\_b} $\to$ 1-to-1", r"PR15 ($n{=}197$)"),
+    "r21_H_R21_6_f100_pe_exact_vs_pr15parser_acc200": (r"R21 H-R21-6 [Two-sided] Unmir.\ FRESH Per-Ent: PR15-Parser $\to$ Exact", r"FRESH\_100 ($n{=}200$)"),
+    "r21_H_R21_7_f100_3m_max_pr15parser_vs_pe_pr15parser_acc200": (r"R21 H-R21-7 [Two-sided] Unmir.\ FRESH Unpriv.: Per-Ent $\to$ 3M-Cont", r"FRESH\_100 ($n{=}200$)"),
+    "r21_H_R21_8_f100_3m_max_exact_vs_pe_exact_acc200": (r"R21 H-R21-8 [Two-sided] Unmir.\ FRESH Exact: Per-Ent $\to$ 3M-Cont", r"FRESH\_100 ($n{=}200$)"),
 }
 
 
@@ -351,6 +360,7 @@ def main():
         ("prereg_r18_live_esb_new_arenas", r"Family 19 [PR18, committed pre-run]: Live Closed-Loop \pifive{} + ESB Bipartite vs.\ Per-Ent on Object+Spatial ($N{=}40$)"),
         ("prereg_r19_scene_exhaustive_esb", r"Family 20 [PR19, pre-output fix discl.]: Scene-Exhaustive ESB Contrasts on 4-Suite ($N{=}197$; primaries H-R19-1/2 failed)"),
         ("prereg_r20_ablation_and_fresh100", r"Family 21 [PR20, pre-output fixes discl.]: 2x2 Mechanism Ablation ($N{=}197$) \& FRESH\_100 Unprivileged Audit ($N{=}200$)"),
+        ("prereg_r21_unmirrored_audit", r"Family 22 [PR21, amendments discl.]: Unmirrored PR15/Multi-Model ($N{=}197$) \& FRESH\_100 Visibility/Parser Audit ($N{=}200$)"),
     ]
     part_e_fams = [
         ("fewshot_continual", r"Family 9 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls (R3 base rows compare vs.\ frozen base)"),

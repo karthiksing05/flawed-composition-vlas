@@ -790,11 +790,11 @@ def main():
         pr20 = json.loads(pr20_p.read_text())
         pr20_included = True
         for arm_k, lbl in (
-            ("p20a_3m_marg_max", r"3M-Marg \texttt{max\_b}"),
+            ("p20a_3m_marg_max", r"3M-Marg \texttt{max\_b} (fb)"),
             ("p20a_3m_marg_bip", "3M-Marg 1-to-1 Bip."),
-            ("p20a_3m_cont_max", r"3M-Cont \texttt{max\_b}"),
+            ("p20a_3m_cont_max", r"3M-Cont \texttt{max\_b} (fb)"),
             ("p20a_3m_cont_bip", "3M-Cont 1-to-1 Bip."),
-            ("p20a_trimodal_max", r"Tri-Mod \texttt{max\_b}"),
+            ("p20a_trimodal_max", r"Tri-Mod \texttt{max\_b} (fb)"),
             ("p20a_trimodal_bip", "Tri-Mod 1-to-1 Bip."),
         ):
             ad = pr20["part_a_ablation_bir_fhr10"][arm_k]
@@ -806,10 +806,10 @@ def main():
             verdicts.append(_eval_eq1_row(
                 "PR20A Ablation (97/100, blk-sh.)", lbl,
                 ad["fhr"]["k"], ad["fhr"]["n"], ad["deletion_recall"]["k"], ad["deletion_recall"]["n"], birs,
-                "2x2 ablation on PR15 (note: 16x16 block-shuffle negative control)"
+                "2x2 ablation on PR15 (16x16 block-shuffle deviation; max arms fell back to max-acc)"
             ))
         for arm_k, lbl in (
-            ("fresh100_unpriv_pe_vlm", "Unpriv. Per-Ent (CP)"),
+            ("fresh100_unpriv_pe_vlm", "Unpriv. Per-Ent (fb)"),
             ("fresh100_unpriv_3m_bip", "Unpriv. 3M-Bip (CP)"),
         ):
             ad = pr20["part_b_fresh100_unpriv_cp_ucb10"][arm_k]
@@ -819,9 +819,55 @@ def main():
                 "xroom": (ad["bir_xroom"]["k"], ad["bir_xroom"]["n"]),
             }
             verdicts.append(_eval_eq1_row(
-                r"PR20B FRESH\_100 (100/100, G=100)", lbl,
+                r"PR20B FRESH\_100 (100/100, mir.)", lbl,
                 ad["fhr"]["k"], ad["fhr"]["n"], ad["deletion_recall"]["k"], ad["deletion_recall"]["n"], birs,
-                "100 fresh distinct rooms, zero hand-written phrases (51/100 parser deg.)"
+                "100 fresh rooms, mirrored, broken parser (43/100 strict); PE fell back (14/110 cal FHR)"
+            ))
+
+    # PR21 Unmirrored 4-Suite + Multi-Model (Part A) & Unmirrored FRESH_100 (Part B)
+    pr21a_p = REV / "r21_unmirrored_audit" / "pr21a_unmirrored_pr15_multimodel.json"
+    pr21b_p = REV / "r21_unmirrored_audit" / "pr21b_unmirrored_fresh100.json"
+    pr21_included = False
+    if pr21a_p.exists() and pr21b_p.exists():
+        pr21a = json.loads(pr21a_p.read_text())
+        pr21b = json.loads(pr21b_p.read_text())
+        pr21_included = True
+        for arm_k, lbl in (
+            ("u_mono_vlm_generic_gg", "U-Mono Generic"),
+            ("u_pe_vlm_clean_gg", "U-Per-Ent Clean"),
+            ("u_pe_vlm_fixed_autoparse_gg", "U-Per-Ent Auto"),
+            ("u_owlv2_clean_gg", "U-OWLv2 Clean"),
+            ("u_localize_verify_crop_gg", "U-Loc-Ver Crop"),
+            ("u_localize_verify_fused_gg", "U-Loc-Ver Fused"),
+            ("u_lora_k1k5_argmax_gg", "U-LoRA K1-K5 (0.5)"),
+            ("u_lora_k1k5_cal_gg", "U-LoRA K1-K5 (Cal)"),
+            ("u_cliph_contrastive_gg", "U-CLIP-H Contr."),
+            ("u_3m_marginal_max_gg", r"\textbf{U-3M-Marg (CP)}"),
+            ("u_3m_contrastive_max_gg", "U-3M-Cont max\\_b"),
+            ("u_3m_contrastive_bip_gg", "U-3M-Cont 1-to-1"),
+            ("u_trimodal_samebox_gg", "U-Tri-Mod SameBox"),
+            ("u_unpriv_3m_max_pr15parser_gg", "U-Unpriv 3M-Max"),
+        ):
+            ad = pr21a["arms"][arm_k]["bir_fhr10"]
+            birs = {c: (ad["bir"][c]["k"], ad["bir"][c]["n"]) for c in ("blank", "shuffle", "xroom")}
+            verdicts.append(_eval_eq1_row(
+                "PR21A Unmir. 4-Suite (97/100)", lbl,
+                ad["fhr"]["k"], ad["fhr"]["n"], ad["rec"]["k"], ad["rec"]["n"], birs,
+                "unmirrored PR15 + 'a book' fix + true pixel shuffle (all 14 met=True)"
+            ))
+        for arm_k, lbl in (
+            ("f100_u_pe_exact_bookfix_gg", "U-PE Exact+Book"),
+            ("f100_u_pe_pr15parser_gg", "U-PE PR15-Parser"),
+            ("f100_u_3m_cont_max_exact_gg", "U-3M-Max Exact"),
+            ("f100_u_3m_cont_bip_exact_gg", "U-3M-Bip Exact"),
+            ("f100_u_3m_cont_max_pr15parser_gg", "U-3M-Max Parser"),
+        ):
+            ad = pr21b["arms"][arm_k]["bir_fhr10"]
+            birs = {c: (ad["bir"][c]["k"], ad["bir"][c]["n"]) for c in ("blank", "shuffle", "xroom")}
+            verdicts.append(_eval_eq1_row(
+                r"PR21B Unmir. FRESH\_100 (100/100)", lbl,
+                ad["fhr"]["k"], ad["fhr"]["n"], ad["rec"]["k"], ad["rec"]["n"], birs,
+                "unmirrored FRESH_100, true pixel shuffle, 96/100 parser, 98/100 vis (all met=True)"
             ))
 
     # Preserve backwards-compatible clopper_pearson_95_bounds block
@@ -876,6 +922,7 @@ def main():
             "pr18_included": pr18_included,
             "pr19_included": pr19_included,
             "pr20_included": pr20_included,
+            "pr21_included": pr21_included,
         },
         "pooled_r1_r5_bir_thresholds_verified": pooled_taus,
         "k2k5_scene_level_audit": k2k5_scene_audit,
@@ -897,7 +944,7 @@ def main():
             for idx_r, r in enumerate(sub_verdicts):
                 if idx_r > 0:
                     prev_t = sub_verdicts[idx_r - 1]["tier"]
-                    for pref in ("PR14", "PR15", "PR17", "PR18", "PR19", "PR20A", "PR20B"):
+                    for pref in ("PR14", "PR15", "PR17", "PR18", "PR19", "PR20A", "PR20B", "PR21A", "PR21B"):
                         if r["tier"].startswith(pref) and not prev_t.startswith(pref):
                             rows_tex.append(r"\midrule")
                             break
@@ -950,8 +997,10 @@ def main():
             return "\n".join(rows_tex)
 
         split_idx = next((i for i, r in enumerate(verdicts) if r["tier"].startswith("PR17")), len(verdicts))
+        split_idx2 = next((i for i, r in enumerate(verdicts) if r["tier"].startswith("PR21")), len(verdicts))
         part1 = verdicts[:split_idx]
-        part2 = verdicts[split_idx:]
+        part2 = verdicts[split_idx:split_idx2]
+        part3 = verdicts[split_idx2:]
         ntot = len(verdicts)
 
         def _make_tbl(lbl, cap, sub):
@@ -963,7 +1012,7 @@ def main():
                 r"\scriptsize" "\n"
                 r"\renewcommand{\arraystretch}{0.76}" "\n"
                 r"\setlength{\tabcolsep}{1.5pt}" "\n"
-                r"\begin{tabularx}{\textwidth}{@{}P{3.15cm}P{1.85cm}cccccY@{}}" "\n"
+                r"\begin{tabularx}{\textwidth}{@{}P{3.15cm}P{1.95cm}cccccY@{}}" "\n"
                 r"\toprule" "\n"
                 r"\textbf{Room Set / Tier} & \textbf{Gate} & \textbf{FHR} & \textbf{FHR UCB (1s/2s)} & \textbf{Del.\ Rec.} & \textbf{Rec.\ LCB/UCB} & \textbf{min BIR} & \textbf{3-Way Eq.~\eqref{eq:contract} Verdict} \\" "\n"
                 r"\midrule" "\n"
@@ -974,16 +1023,24 @@ def main():
             )
 
         cap1 = (
-            rf"\textbf{{Machine-generated three-way Eq.~\eqref{{eq:contract}} contract audit---Part I: K1--K21, PR14, and PR15 ({len(part1)} of {ntot} rows).}} "
+            rf"\textbf{{Machine-generated three-way Eq.~\eqref{{eq:contract}} contract audit---Part I: K1--K21, PR14, and PR15 ({len(part1)} of {ntot} rows; mirrored visual frames).}} "
             r"Bounds are one-sided 95\% Clopper--Pearson ($\alpha{=}0.05$, Intersection--Union Test; FHR shows 1s/2s UCB; Rec.\ shows 1s LCB/UCB). Blank-frame BIR under GrayGuard is deterministic by construction; BIR certification requires shuffle \& cross-room LCB $\ge.90$ ($^{\dagger}$partial BIR only; $^{\ddagger}$PR14 Auto-PE rises to 22/34 [UCB .782, no violation] on the clean-parser 34-deletion slice). Auto-generated by \texttt{revival\_r12\_statistical\_audit.py}."
         )
         cap2 = (
-            rf"\textbf{{Machine-generated three-way Eq.~\eqref{{eq:contract}} contract audit---Part II: PR17--PR20 multi-model contrastive, live, ablation, and \texttt{{FRESH\_100}} unprivileged arms ({len(part2)} of {ntot} rows).}} "
-            r"Note: PR19 row 1 (\texttt{PR17 ESB + CP-UCB10}) is a post-hoc recalibration of saved PR17 scores (known prior to PR19 lock) clearing FHR only while failing Rec.\ and BIR; PR20A/B use 16$\times$16 block-shuffle controls (preserving 32px object patches) and PR20B (\texttt{FRESH\_100}) uses zero hand-written phrases across 100 distinct fresh rooms ($G{=}100$). Auto-generated by \texttt{revival\_r12\_statistical\_audit.py}."
+            rf"\textbf{{Machine-generated three-way Eq.~\eqref{{eq:contract}} contract audit---Part II: PR17--PR20 mirrored multi-model, live, ablation, and \texttt{{FRESH\_100}} arms ({len(part2)} of {ntot} rows).}} "
+            r"Note: PR19 row 1 is a post-hoc recalibration of saved PR17 scores (known pre-lock); PR20A/B used 16$\times$16 block-shuffle (deviating from preregistered pixel shuffle), and rows marked \texttt{(fb)} fell back to max-accuracy calibration when the FHR cap was unmet on K1--K5. Auto-generated by \texttt{revival\_r12\_statistical\_audit.py}."
         )
-        tex = _make_tbl("tab:app_eq1", cap1, part1) + "\n" + (_make_tbl("tab:app_eq1_p2", cap2, part2) if part2 else "")
+        cap3 = (
+            rf"\textbf{{Machine-generated three-way Eq.~\eqref{{eq:contract}} contract audit---Part III: PR21 unmirrored 4-suite, multi-model, and \texttt{{FRESH\_100}} confirmatory audit ({len(part3)} of {ntot} rows).}} "
+            r"All frames horizontally unmirrored (\texttt{ImageOps.mirror}, max\_diff=0 vs.\ \texttt{cu512}); \texttt{yellow\_book}$\to$\texttt{``a book''} fixed; true per-pixel shuffle controls; 100\% of rows strictly satisfy \texttt{bir\_fhr10} and \texttt{cp\_ucb10} on unmirrored K1--K5 (zero fallbacks). \textbf{\texttt{U-3M-Marg}} achieves full frozen 3-clause \textbf{CERTIFIED} status (4/97 FHR, 80/100 Rec, 100/100 shuf, 97/100 x-rm) under both \texttt{bir\_fhr10} and \texttt{cp\_ucb10}, while 0/7 PR15 single/2-stage/LoRA gates and 0/5 unmirrored \texttt{FRESH\_100} arms certify. Auto-generated by \texttt{revival\_r12\_statistical\_audit.py}."
+        )
+        tex = (
+            _make_tbl("tab:app_eq1", cap1, part1) + "\n"
+            + (_make_tbl("tab:app_eq1_p2", cap2, part2) if part2 else "") + "\n"
+            + (_make_tbl("tab:app_eq1_p3", cap3, part3) if part3 else "")
+        )
         (tex_dir / "eq1_verdict_table.tex").write_text(tex)
-        print(f"Wrote machine-generated {tex_dir / 'eq1_verdict_table.tex'} ({ntot} rows across 2 tables)")
+        print(f"Wrote machine-generated {tex_dir / 'eq1_verdict_table.tex'} ({ntot} rows across 3 tables)")
 
     for r in verdicts:
         print(

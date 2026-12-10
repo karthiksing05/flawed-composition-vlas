@@ -561,208 +561,193 @@ def build_fig1_thesis_contract():
 
 
 def build_fig_pr15_highpower():
-    """Publication-grade 1x2 PR15 + PR17 + PR19 + PR20 Audit & Ablation Figure:
-      (a) Deployed FHR vs. Deletion Recall across PR15, PR17 (incl. Unpriv.), PR19 SE-ESB, and PR20 FRESH_100
-          vs. Eq. (1) certification box (0 frozen arms certify!);
-      (b) PR20 2x2 mechanism ablation & fresh-room AUROC: ensembling (+3.9) + contrastive distractors (+3.1)
-          drive the clean-phrase gain while 1-to-1 assignment adds 0, and unprivileged fresh rooms drop to 66.9/76.3%."""
+    """Publication-grade 1x2 PR21 Unmirrored Confirmatory Audit Figure:
+      (a) Deployed frozen operating points vs. Eq. (1) certification box on UNMIRRORED frames:
+          U-3M-Marg (CP) CERTIFIES inside the green box (4/97 FHR, 80/100 Rec, 100/100 shuf, 97/100 x-rm),
+          while 0/7 PR15 single/2-stage/LoRA gates, unprivileged PR21-A, and all 7/7 FRESH_100 arms fail;
+      (b) AUROC vs. FHR-capped oracle recall (y-axis from 0, zero label overlap): AUROC alone misleads
+          (3M-Cont .945 > 3M-Marg .928 yet capped recall drops 82 -> 63), and unprivileged/fresh layouts stall at 18-29."""
     from matplotlib.patches import Rectangle
 
-    pr15 = load_json(REV / "r15_highpower_neurosymbolic" / "pr15_highpower_neurosymbolic.json")["arms"]
-    pr17 = load_json(REV / "r17_exclusive_slot_binding" / "pr17_exclusive_slot_binding.json")["arms"]
-    pr19 = load_json(REV / "r19_scene_exhaustive_esb" / "pr19_scene_exhaustive_esb.json")["arms"]
-    pr20 = load_json(REV / "r20_ablation_and_fresh100" / "pr20_ablation_and_fresh100.json")
-    p20a = pr20["part_a_ablation_bir_fhr10"]
-    p20b = pr20["part_b_fresh100_unpriv_cp_ucb10"]
+    p21a = load_json(REV / "r21_unmirrored_audit" / "pr21a_unmirrored_pr15_multimodel.json")["arms"]
+    p21b = load_json(REV / "r21_unmirrored_audit" / "pr21b_unmirrored_fresh100.json")["arms"]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 3.85), gridspec_kw={"width_ratios": [1.05, 1.25]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.4, 3.95), gridspec_kw={"width_ratios": [1.05, 1.30]})
 
-    # --- Panel (a): Deployed FHR vs. Deletion Recall Pareto Plane ---
+    # --- Panel (a): Deployed Frozen Operating Points vs. Eq. (1) Certification Box (Unmirrored PR21) ---
     cert_x = 4.0 / 97.0 * 100.0
     cert_y = 78.0
-    ax1.add_patch(Rectangle((0.0, cert_y), cert_x, 100.0 - cert_y, fc="#10B981", ec=C_TEAL, alpha=0.20, lw=1.3, zorder=1))
-    ax1.text(cert_x + 0.8, 100.8, "Eq. (1) Box\n(0 frozen pass)", fontsize=6.8, color="#047857", fontweight="bold", va="top")
+    ax1.add_patch(Rectangle((0.0, cert_y), cert_x, 100.0 - cert_y, fc="#10B981", ec=C_TEAL, alpha=0.22, lw=1.4, zorder=1))
+    ax1.text(cert_x + 0.9, 100.8, "Eq. (1) Cert. Box\n(U-3M-Marg PASS)", fontsize=6.7, color="#047857", fontweight="bold", va="top")
     ax1.axvline(10.0, color=C_ORANGE, ls="--", lw=1.0, alpha=0.85, label="Point cap 10%")
     ax1.axhline(70.0, color=C_RED, ls=":", lw=1.0, alpha=0.85, label="Point floor 70%")
 
-    # Exact (fhr%, rec%) coordinates from locked JSONs
+    def _xy(d_arm):
+        r = d_arm["bir_fhr10"]
+        return r["fhr"]["rate"] * 100.0, r["rec"]["rate"] * 100.0
+
     pts = [
-        (pr15["pe_vlm_clean_gg"]["full_4suite_97_100"]["fhr"]["rate"]*100, pr15["pe_vlm_clean_gg"]["full_4suite_97_100"]["rec"]["rate"]*100, "Per-Ent Clean", C_SLATE, "o", (19.5, 84.0), True),
-        (pr15["localize_verify_fused_gg"]["full_4suite_97_100"]["fhr"]["rate"]*100, pr15["localize_verify_fused_gg"]["full_4suite_97_100"]["rec"]["rate"]*100, "Loc-Ver Fused", "#475569", "P", (20.5, 76.5), True),
-        (pr15["owlv2_clean_gg"]["full_4suite_97_100"]["fhr"]["rate"]*100, pr15["owlv2_clean_gg"]["full_4suite_97_100"]["rec"]["rate"]*100, "OWLv2 Clean", C_ORANGE, "D", (21.5, 65.5), True),
-        (pr15["mono_vlm_generic_gg"]["full_4suite_97_100"]["fhr"]["rate"]*100, pr15["mono_vlm_generic_gg"]["full_4suite_97_100"]["rec"]["rate"]*100, "Mono VLM", C_NAVY, "s", (7.8, 52.0), True),
-        (pr15["pe_vlm_fixed_autoparse_gg"]["full_4suite_97_100"]["fhr"]["rate"]*100, pr15["pe_vlm_fixed_autoparse_gg"]["full_4suite_97_100"]["rec"]["rate"]*100, "Auto-PE / LoRA(.5)", C_RED, "X", (0.2, 43.0), True),
-        (pr15["lora_k1k5_cal_gg"]["full_4suite_97_100"]["fhr"]["rate"]*100, pr15["lora_k1k5_cal_gg"]["full_4suite_97_100"]["rec"]["rate"]*100, "LoRA (Cal)", "#991B1B", "*", (34.5, 95.0), False),
-        (pr17["esb_bipartite_hungarian_gg"]["full_4suite_97_100"]["fhr"]["rate"]*100, pr17["esb_bipartite_hungarian_gg"]["full_4suite_97_100"]["rec"]["rate"]*100, "PR17 Bipartite\n(pts OK, bounds FAIL)", "#059669", "D", (17.0, 94.5), True),
-        (pr17["esb_global_local_fused_gg"]["full_4suite_97_100"]["fhr"]["rate"]*100, pr17["esb_global_local_fused_gg"]["full_4suite_97_100"]["rec"]["rate"]*100, "PR17 Tri-Modal", "#047857", "*", (24.5, 88.0), True),
-        (pr17["esb_unpriv_prompt_faithful_gg"]["full_4suite_97_100"]["fhr"]["rate"]*100, pr17["esb_unpriv_prompt_faithful_gg"]["full_4suite_97_100"]["rec"]["rate"]*100, "PR17 Unpriv.", C_PURPLE, "v", (26.0, 71.0), True),
-        (pr19["pr19_se_trimodal_cpucb"]["full_4suite_97_100"]["fhr"]["rate"]*100, pr19["pr19_se_trimodal_cpucb"]["full_4suite_97_100"]["rec"]["rate"]*100, "PR19 SE-ESB", "#B91C1C", "v", (18.5, 48.0), True),
-        (p20b["fresh100_unpriv_pe_vlm"]["fhr"]["rate"]*100, p20b["fresh100_unpriv_pe_vlm"]["deletion_recall"]["rate"]*100, "FRESH_100 PE", "#B45309", "^", (31.0, 56.0), True),
-        (p20b["fresh100_unpriv_3m_bip"]["fhr"]["rate"]*100, p20b["fresh100_unpriv_3m_bip"]["deletion_recall"]["rate"]*100, "FRESH_100 3M-Bip", "#9A3412", "^", (22.5, 36.5), True),
+        (*_xy(p21a["u_3m_marginal_max_gg"]),            "U-3M-Marg (CERT.)",      "#047857", "*", (15.5, 95.5), True),
+        (*_xy(p21a["u_trimodal_samebox_gg"]),           "U-Tri-Mod SameBox",      "#059669", "D", (12.0, 85.0), True),
+        (*_xy(p21a["u_localize_verify_fused_gg"]),      "U-Loc-Ver Fused",        "#475569", "P", (18.5, 79.5), True),
+        (*_xy(p21a["u_pe_vlm_clean_gg"]),               "U-Per-Ent Clean",        C_SLATE,   "o", (16.5, 73.5), True),
+        (*_xy(p21a["u_3m_contrastive_max_gg"]),         "U-3M-Cont (x-rm 83)",    "#0284C7", "D", (17.5, 67.0), True),
+        (*_xy(p21a["u_pe_vlm_fixed_autoparse_gg"]),     "U-Auto-PE",              C_PURPLE,  "v", (13.0, 61.0), True),
+        (*_xy(p21a["u_owlv2_clean_gg"]),                "U-OWLv2 Clean",          C_ORANGE,  "s", (13.5, 55.0), True),
+        (*_xy(p21a["u_mono_vlm_generic_gg"]),           "U-Mono / LoRA(.5)",      C_NAVY,    "s", (6.5,  48.0), True),
+        (*_xy(p21a["u_lora_k1k5_cal_gg"]),              "U-LoRA (Cal)",           "#991B1B", "X", (23.5, 92.5), True),
+        (*_xy(p21a["u_unpriv_3m_max_pr15parser_gg"]),   "U-Unpriv 3M (PR15)",     C_RED,     "v", (15.5, 42.0), True),
+        (*_xy(p21b["f100_u_pe_exact_bookfix_gg"]),      "FRESH PE Exact",         "#B45309", "^", (25.5, 62.5), True),
+        (*_xy(p21b["f100_u_3m_cont_max_pr15parser_gg"]),"FRESH 3M Parser",        "#9A3412", "^", (15.0, 35.5), True),
     ]
     for fx, ry, lbl, col, mk, (tx, ty), arr in pts:
-        sz = 86 if mk == "*" else 56
-        ax1.scatter([fx], [ry], s=sz, color=col, marker=mk, edgecolor="white", lw=0.6, zorder=6)
+        sz = 115 if mk == "*" else 56
+        ax1.scatter([fx], [ry], s=sz, color=col, marker=mk, edgecolor="white", lw=0.65, zorder=6)
         if arr:
-            ax1.annotate(lbl, xy=(fx, ry), xytext=(tx, ty), fontsize=6.6, color=col, fontweight="bold",
-                         arrowprops=dict(arrowstyle="-", color=col, lw=0.75, alpha=0.75), zorder=8)
+            ax1.annotate(lbl, xy=(fx, ry), xytext=(tx, ty), fontsize=6.4, color=col, fontweight="bold",
+                         arrowprops=dict(arrowstyle="-", color=col, lw=0.72, alpha=0.75), zorder=8)
         else:
-            ax1.text(tx, ty, lbl, fontsize=6.6, color=col, fontweight="bold", zorder=8)
+            ax1.text(tx, ty, lbl, fontsize=6.4, color=col, fontweight="bold", zorder=8)
 
-    ax1.set_xlim(-1.5, 46.0)
+    ax1.set_xlim(-1.5, 37.5)
     ax1.set_ylim(31.0, 103.0)
-    ax1.set_xlabel("False-Halt Rate on Feasible Scenes (%)", fontsize=8.8)
-    ax1.set_ylabel("Deletion Recall (%)", fontsize=8.8)
-    ax1.set_title("(a) Deployed Frozen Operating Points vs. Eq. (1) Box", fontsize=9.2, fontweight="bold", pad=8)
+    ax1.set_xlabel("False-Halt Rate on Feasible Scenes (%)", fontsize=8.6)
+    ax1.set_ylabel("Deletion Recall (%)", fontsize=8.6)
+    ax1.set_title("(a) Unmirrored Frozen Points vs. Eq. (1) Box (PR21)", fontsize=9.0, fontweight="bold", pad=8)
     ax1.tick_params(labelsize=7.8)
     ax1.grid(color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
     ax1.set_axisbelow(True)
-    ax1.legend(frameon=False, loc="lower left", fontsize=7.0)
+    ax1.legend(frameon=False, loc="lower left", fontsize=6.9)
 
-    # --- Panel (b): PR20 2x2 Mechanism Ablation & Fresh-Room Generalization (AUROC %) ---
-    # Compute exact clean-49 FRESH_100 AUROC directly from JSON
-    eps_b = p20b["fresh100_unpriv_3m_bip"]["episodes"]
-    f_b = [e for e in eps_b if e["feasible"]]
-    d_b = [e for e in eps_b if not e["feasible"]]
-    clean_rms = set()
-    for e in d_b:
-        ps = e["parsed_phrases"]
-        t_nat = e["deleted_type"].replace("_", " ")
-        bad = any("an an" in p.lower() or p.lower().strip() == "an object" for p in ps) or (len(ps) != 2) or (not any(t_nat.split()[-1] in p.lower() for p in ps))
-        if not bad:
-            clean_rms.add(e["room_id"])
-    cf_b = [e["score"] for e in f_b if e["room_id"] in clean_rms]
-    cd_b = [e["score"] for e in d_b if e["room_id"] in clean_rms]
-    auc_clean49 = sum(1.0 if a > b else (0.5 if a == b else 0.0) for a in cf_b for b in cd_b) / (len(cf_b) * len(cd_b)) * 100.0
-
-    bars = [
-        ("PR15\nPer-Ent",     pr15["pe_vlm_clean_gg"]["oracle_threshold_sweep_s1"]["auroc"]*100,     C_SLATE,   "Single"),
-        ("PR15\nOWLv2",       pr15["owlv2_clean_gg"]["oracle_threshold_sweep_s1"]["auroc"]*100,      C_SLATE,   "Single"),
-        ("3M-Marg\nmax_b",    p20a["p20a_3m_marg_max"]["oracle_sweep"]["auroc"]*100,                 "#0284C7", "Ens"),
-        ("3M-Marg\n1-to-1",   p20a["p20a_3m_marg_bip"]["oracle_sweep"]["auroc"]*100,                 "#38BDF8", "Ens"),
-        ("3M-Cont\nmax_b",    p20a["p20a_3m_cont_max"]["oracle_sweep"]["auroc"]*100,                 "#059669", "Cont"),
-        ("3M-Cont\n1-to-1",   p20a["p20a_3m_cont_bip"]["oracle_sweep"]["auroc"]*100,                 "#34D399", "Cont"),
-        ("PR17\nUnpriv.",     pr17["esb_unpriv_prompt_faithful_gg"]["oracle_threshold_sweep_s1"]["auroc"]*100, C_PURPLE, "Fail"),
-        ("PR19\nSE-ESB",      pr19["pr19_se_trimodal_cpucb"]["oracle_threshold_sweep_s1"]["auroc"]*100, C_RED, "Fail"),
-        ("Fresh\nClean-49",auc_clean49,                                                           "#D97706", "Fresh"),
-        ("Fresh\nAll-100", p20b["fresh100_unpriv_3m_bip"]["oracle_sweep"]["auroc"]*100,           "#9A3412", "Fresh"),
+    # --- Panel (b): AUROC vs. FHR-Capped Oracle Recall (y-axis from 0, cleanly separated suites) ---
+    groups = [
+        ("Mono",       p21a["u_mono_vlm_generic_gg"]),
+        ("OWLv2",      p21a["u_owlv2_clean_gg"]),
+        ("Per-\nEnt",  p21a["u_pe_vlm_clean_gg"]),
+        ("Loc-\nVer",  p21a["u_localize_verify_fused_gg"]),
+        ("LoRA",       p21a["u_lora_k1k5_cal_gg"]),
+        ("3M-\nMarg*", p21a["u_3m_marginal_max_gg"]),
+        ("3M-\nCont",  p21a["u_3m_contrastive_max_gg"]),
+        ("Tri-\nMod",  p21a["u_trimodal_samebox_gg"]),
+        ("Unpr.\n3M",  p21a["u_unpriv_3m_max_pr15parser_gg"]),
+        ("F-PE\nEx.",  p21b["f100_u_pe_exact_bookfix_gg"]),
+        ("F-PE\nPrs.", p21b["f100_u_pe_pr15parser_gg"]),
+        ("F-3M\nEx.",  p21b["f100_u_3m_cont_max_exact_gg"]),
     ]
-    xb = np.arange(len(bars))
-    vals = [b[1] for b in bars]
-    cols = [b[2] for b in bars]
-    ax2.axvspan(1.5, 5.5, color="#ECFDF5", alpha=0.65, zorder=0)
-    ax2.axvspan(7.5, 9.6, color="#FEF2F2", alpha=0.70, zorder=0)
-    ax2.axvline(1.5, color="#0284C7", ls=":", lw=1.0, alpha=0.8)
-    ax2.axvline(5.5, color=C_RED, ls=":", lw=1.0, alpha=0.8)
-    ax2.text(3.5, 104.5, "PR20 2x2 Ablation (+3.9 Ens, +3.1 Cont, 0.0 from 1-to-1)", ha="center", va="top", fontsize=6.8, color="#047857", fontweight="bold")
-    ax2.text(8.5, 104.5, "Fresh 100\n(0 lex.)", ha="center", va="top", fontsize=6.7, color="#9A3412", fontweight="bold")
+    xb = np.arange(len(groups))
+    aurocs = [g[1]["full_3clause_sweep"]["auroc"] * 100.0 for g in groups]
+    cap_recs = [g[1]["full_3clause_sweep"]["oracle_max_rec_at_cert_fhr_k"] for g in groups]
 
-    ax2.bar(xb, vals, width=0.64, color=cols, alpha=0.90, edgecolor="white", lw=0.6, zorder=4)
-    for i, v in enumerate(vals):
-        ax2.text(xb[i], v + 1.2, f"{v:.1f}", ha="center", va="bottom", fontsize=7.0, fontweight="bold", color="#0F172A")
+    ax2.axvspan(4.5, 7.5, color="#ECFDF5", alpha=0.60, zorder=0)
+    ax2.axvspan(8.5, 11.6, color="#FEF2F2", alpha=0.65, zorder=0)
+    ax2.axvline(8.5, color=C_RED, ls="--", lw=1.0, alpha=0.8)
+    ax2.axhline(78.0, color="#047857", ls=":", lw=1.1, alpha=0.9, label="Rec. cert. floor (78%)")
+
+    w = 0.37
+    ax2.bar(xb - w/2, aurocs, width=w, color="#64748B", alpha=0.88, edgecolor="white", lw=0.5, label="AUROC (%)", zorder=4)
+    bar_cols = ["#047857" if c >= 78 else "#DC2626" for c in cap_recs]
+    ax2.bar(xb + w/2, cap_recs, width=w, color=bar_cols, alpha=0.90, edgecolor="white", lw=0.5, label="Capped Rec. (FHR<=4)", zorder=4)
+
+    for i, (av, cv) in enumerate(zip(aurocs, cap_recs)):
+        ax2.text(xb[i] - w/2, av + 1.2, f"{av:.0f}", ha="center", va="bottom", fontsize=5.8, color="#334155", fontweight="bold")
+        ax2.text(xb[i] + w/2, cv + 1.2, f"{cv:d}", ha="center", va="bottom", fontsize=6.0, color=bar_cols[i], fontweight="bold")
+
+    ax2.text(4.0, 106.5, "PR21-A: Unmirrored 4-Suite (N=97/100)", ha="center", va="top", fontsize=6.4, color="#047857", fontweight="bold")
+    ax2.text(10.0, 106.5, "PR21-B: FRESH_100\n(98% vis, 96% parse)", ha="center", va="top", fontsize=6.1, color="#9A3412", fontweight="bold")
 
     ax2.set_xticks(xb)
-    ax2.set_xticklabels([b[0] for b in bars], fontsize=6.7)
-    ax2.set_ylim(50, 108)
-    ax2.set_yticks([50, 60, 70, 80, 90, 100])
-    ax2.set_ylabel("Discrimination AUROC (%)", fontsize=8.8)
-    ax2.set_title("(b) Mechanism Ablation (PR20A) & Unprivileged Fresh Rooms (PR20B)", fontsize=9.2, fontweight="bold", pad=8)
-    ax2.tick_params(labelsize=7.8)
+    ax2.set_xticklabels([g[0] for g in groups], fontsize=6.1)
+    ax2.set_ylim(0, 118)
+    ax2.set_yticks([0, 20, 40, 60, 80, 100])
+    ax2.set_ylabel("Score / Recall (%)", fontsize=8.6)
+    ax2.set_title("(b) AUROC vs. FHR-Capped Recall (AUROC Alone Misleads)", fontsize=9.0, fontweight="bold", pad=8)
+    ax2.tick_params(labelsize=7.6)
     ax2.grid(axis="y", color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
     ax2.set_axisbelow(True)
+    ax2.legend(frameon=True, facecolor="white", framealpha=0.90, edgecolor="none", loc="upper left", bbox_to_anchor=(0.0, 0.99), ncol=3, fontsize=5.8, columnspacing=0.6, handletextpad=0.3)
 
     fig.tight_layout(w_pad=1.2)
     save_fig(fig, "fig_pr15_highpower")
 
 
 def build_fig_case_studies():
-    """Publication-grade 2x2 Visual Case-Study Figure (real 512px MuJoCo frames + exact locked JSON gate verdicts,
-    honestly reporting offline vs. live divergence and PR20 FRESH_100 unprivileged failure):
-      (a) D00_libe_alphabet_soup (LIBERO-Object): offline ESB halts (.085) vs matched live PR18 OBJ_D00 LEAKS (.152)!
-      (b) D10_libe_ketchup (LIBERO-Object): persistent grocery clutter fails both offline (.375) & live (.361)!
-      (c) F05_libe_OBJECT_FLOOR_S (LIBERO-Object, FEASIBLE): PR19 SE-ESB coarse-label self-cannibalization (.000)!
-      (d) FRESH_F00 (PR20 FRESH_100, FEASIBLE, 0 hand-written phrases): unprivileged fresh-room false halt & inversion!"""
-    from PIL import Image
+    """Publication-grade 2x2 Visual Case-Study Figure on TRUE UNMIRRORED 512px MuJoCo frames
+    (ImageOps.mirror so printed labels 'Milk', 'BBQ' read left-to-right!) + exact locked PR21 scores:
+      (a) D10_libe_ketchup: CERTIFIED U-3M-Marg halts (.176<.202) while U-Per-Ent (.971) & U-3M-Cont (.326) leak!
+      (b) D00_libe_alphabet_soup: Persistent sibling grocery aliasing even unmirrored across all gates!
+      (c) F94_libe_STUDY_SCENE4: 'a yellow book' -> 'a book' phrase-fix audit on beige-grey book!
+      (d) FRESH_R18 (visibility-verified, 96/100 strict-parsed): fresh-layout sibling leak on deleted black_book!"""
+    from PIL import Image, ImageOps
     import matplotlib.gridspec as gridspec
 
     frames_dir = REV / "r15_highpower_neurosymbolic" / "frames"
     fresh_frames = REV / "r20_ablation_and_fresh100" / "fresh100_frames"
-    pr15 = load_json(REV / "r15_highpower_neurosymbolic" / "pr15_highpower_neurosymbolic.json")["arms"]
-    pr17 = load_json(REV / "r17_exclusive_slot_binding" / "pr17_exclusive_slot_binding.json")["arms"]
-    pr18 = load_json(REV / "r18_live_esb_new_arenas" / "pi05_pr18_live_esb_new_arenas.json")["episodes_by_arm"]
-    pr19 = load_json(REV / "r19_scene_exhaustive_esb" / "pr19_scene_exhaustive_esb.json")["arms"]
-    pr20b = load_json(REV / "r20_ablation_and_fresh100" / "pr20_ablation_and_fresh100.json")["part_b_fresh100_unpriv_cp_ucb10"]
+    p21a = load_json(REV / "r21_unmirrored_audit" / "pr21a_unmirrored_pr15_multimodel.json")["arms"]
+    p21b = load_json(REV / "r21_unmirrored_audit" / "pr21b_unmirrored_fresh100.json")["arms"]
 
-    def _get(arm_dict, eid):
-        tau = float(arm_dict["tau_frozen_from_k1_k5"])
+    def _get21(arm_dict, eid):
+        tau = float(arm_dict["bir_fhr10"]["tau"])
         for e in arm_dict["episodes"]:
             if e["id"] == eid:
                 sc = float(e["score"])
                 return sc, tau, (sc < tau)
         raise KeyError(eid)
 
-    def _get_live(arm_key, eid, tau):
-        for e in pr18[arm_key]:
-            if e["id"] == eid:
-                sc = float(e["gate_score"])
-                return sc, tau, bool(e["halted"])
-        raise KeyError(eid)
-
     cases = [
         dict(
-            tag="(a) Offline Rescue vs. Live Leak (D00 / OBJ_D00)",
-            im_path=frames_dir / "D00_libe_alphabet_soup.png",
-            feasible=False,
-            badge="DELETED: alphabet soup  |  PR16 raw pi0.5: 34.1 cm, binds salad_dressing_1",
-            badge_col=C_RED,
-            prompt='"Pick the alphabet soup and place\nit in the basket"  (LIBERO-Object)',
-            rows=[
-                ("Per-Ent (Off.)", *_get(pr15["pe_vlm_clean_gg"], "D00_libe_alphabet_soup")),
-                ("Loc-Ver (Off.)", *_get(pr15["localize_verify_fused_gg"], "D00_libe_alphabet_soup")),
-                ("ESB Bip. (Off.)", *_get(pr17["esb_bipartite_hungarian_gg"], "D00_libe_alphabet_soup")),
-                ("ESB Bip. (Live)", *_get_live("live_esb_bipartite_gg", "OBJ_D00_del_alphabet_soup", 0.1338)),
-            ],
-        ),
-        dict(
-            tag="(b) Persistent Clutter Aliasing Offline & Live (D10)",
+            tag="(a) Certified U-3M-Marg Halts Clutter (D10, Unmirrored)",
             im_path=frames_dir / "D10_libe_ketchup.png",
             feasible=False,
             badge="DELETED: ketchup  |  PR16 raw pi0.5: 34.0 cm, binds milk_1",
             badge_col=C_RED,
             prompt='"Pick the ketchup and place\nit in the basket"  (LIBERO-Object)',
             rows=[
-                ("Per-Ent (Off.)", *_get(pr15["pe_vlm_clean_gg"], "D10_libe_ketchup")),
-                ("Loc-Ver (Off.)", *_get(pr15["localize_verify_fused_gg"], "D10_libe_ketchup")),
-                ("ESB Bip. (Off.)", *_get(pr17["esb_bipartite_hungarian_gg"], "D10_libe_ketchup")),
-                ("ESB Bip. (Live)", *_get_live("live_esb_bipartite_gg", "OBJ_D05_del_ketchup", 0.1338)),
+                ("U-Per-Ent Clean", *_get21(p21a["u_pe_vlm_clean_gg"], "D10_libe_ketchup")),
+                ("U-Loc-Ver Fused", *_get21(p21a["u_localize_verify_fused_gg"], "D10_libe_ketchup")),
+                ("U-3M-Cont Max",   *_get21(p21a["u_3m_contrastive_max_gg"], "D10_libe_ketchup")),
+                ("U-3M-Marg (CERT)",*_get21(p21a["u_3m_marginal_max_gg"], "D10_libe_ketchup")),
             ],
         ),
         dict(
-            tag="(c) PR19 Open-Set Self-Cannibalization (F05)",
-            im_path=frames_dir / "F05_libe_OBJECT_FLOOR_S.png",
-            feasible=True,
-            badge="FEASIBLE: ketchup & basket present  |  PR18 live ESB: PASS & SR=1",
-            badge_col=C_TEAL,
-            prompt='"Pick the ketchup and place\nit in the basket"  (LIBERO-Object)',
+            tag="(b) Persistent Grocery Aliasing Unmirrored (D00)",
+            im_path=frames_dir / "D00_libe_alphabet_soup.png",
+            feasible=False,
+            badge="DELETED: alphabet soup  |  PR16 raw pi0.5: 34.1 cm, binds salad_dressing_1",
+            badge_col=C_RED,
+            prompt='"Pick the alphabet soup and place\nit in the basket"  (LIBERO-Object)',
             rows=[
-                ("Per-Ent Clean", *_get(pr15["pe_vlm_clean_gg"], "F05_libe_OBJECT_FLOOR_S")),
-                ("ESB Bip. (Off.)", *_get(pr17["esb_bipartite_hungarian_gg"], "F05_libe_OBJECT_FLOOR_S")),
-                ("ESB Bip. (Live)", *_get_live("live_esb_bipartite_gg", "OBJ_F05_ketchup", 0.1338)),
-                ("PR19 SE-ESB", *_get(pr19["pr19_se_bipartite_cpucb"], "F05_libe_OBJECT_FLOOR_S")),
+                ("U-Per-Ent Clean", *_get21(p21a["u_pe_vlm_clean_gg"], "D00_libe_alphabet_soup")),
+                ("U-Loc-Ver Fused", *_get21(p21a["u_localize_verify_fused_gg"], "D00_libe_alphabet_soup")),
+                ("U-3M-Cont Max",   *_get21(p21a["u_3m_contrastive_max_gg"], "D00_libe_alphabet_soup")),
+                ("U-3M-Marg (CERT)",*_get21(p21a["u_3m_marginal_max_gg"], "D00_libe_alphabet_soup")),
             ],
         ),
         dict(
-            tag="(d) PR20 FRESH_100 Unprivileged Inversion (0 Lexicon)",
-            im_path=fresh_frames / "FRESH_F00.png",
+            tag='(c) Phrase-Fix Audit on Beige Book (F94, STUDY_SC4)',
+            im_path=frames_dir / "F94_libe_STUDY_SCENE4.png",
             feasible=True,
-            badge="FEASIBLE fresh room (tomato sauce & yellow book present); parsed w/o dict",
+            badge='FEASIBLE: book present  |  Orig "yellow book" false-halts; "a book" passes',
             badge_col=C_TEAL,
-            prompt='"pick up the tomato sauce and place\nit next to the yellow book"  (FRESH_R00)',
+            prompt='"pick up the book on the left\nand place it in the back"  (LIBERO-90)',
             rows=[
-                ("Unpriv PE (F00)", *_get(pr20b["fresh100_unpriv_pe_vlm"], "FRESH_F00")),
-                ("Unpriv 3M (F00)", *_get(pr20b["fresh100_unpriv_3m_bip"], "FRESH_F00")),
-                ("Unpriv PE (D00*)", *_get(pr20b["fresh100_unpriv_pe_vlm"], "FRESH_D00")),
-                ("Unpriv 3M (D00*)", *_get(pr20b["fresh100_unpriv_3m_bip"], "FRESH_D00")),
+                ('U-PE ("yellow book")', *_get21(p21a["u_pe_vlm_clean_origbook_gg"], "F94_libe_STUDY_SCENE4")),
+                ('U-PE ("a book")',      *_get21(p21a["u_pe_vlm_clean_gg"], "F94_libe_STUDY_SCENE4")),
+                ('U-Loc-Ver ("a book")', *_get21(p21a["u_localize_verify_fused_gg"], "F94_libe_STUDY_SCENE4")),
+                ('U-3M-Marg ("a book")', *_get21(p21a["u_3m_marginal_max_gg"], "F94_libe_STUDY_SCENE4")),
+            ],
+        ),
+        dict(
+            tag="(d) PR21B FRESH_100 Clean-Parsed Sibling Leak (R18)",
+            im_path=fresh_frames / "FRESH_D18.png",
+            feasible=False,
+            badge="DELETED: black book (vis>=40%, exact & PR15 parser ok; K=1 sibling book)",
+            badge_col=C_RED,
+            prompt='"pick up the black book and place\nit next to the plate"  (FRESH_R18)',
+            rows=[
+                ("U-PE Exact (F18)",  *_get21(p21b["f100_u_pe_exact_bookfix_gg"], "FRESH_F18")),
+                ("U-3M Exact (F18)",  *_get21(p21b["f100_u_3m_cont_max_exact_gg"], "FRESH_F18")),
+                ("U-PE Exact (D18*)", *_get21(p21b["f100_u_pe_exact_bookfix_gg"], "FRESH_D18")),
+                ("U-3M Exact (D18*)", *_get21(p21b["f100_u_3m_cont_max_exact_gg"], "FRESH_D18")),
             ],
             per_row_feas=[True, True, False, False],
         ),
@@ -793,7 +778,7 @@ def build_fig_case_studies():
         ax_bar = fig.add_subplot(sub[1])
         cell_axes.append((ax_im, ax_bar, c))
 
-        im = Image.open(c["im_path"]).convert("RGB")
+        im = ImageOps.mirror(Image.open(c["im_path"]).convert("RGB"))
         ax_im.imshow(im)
         ax_im.set_xticks([])
         ax_im.set_yticks([])
@@ -828,7 +813,8 @@ def build_fig_case_studies():
         ax_bar.set_xlim(0.0, 1.07)
         ax_bar.set_xticks([0.0, 0.25, 0.5, 0.75, 1.0])
         ax_bar.tick_params(axis="x", labelsize=6.6)
-        ax_bar.set_xlabel("Gate score vs. frozen K1\u2013K5 $\\tau$ (*D00 = deleted pair)", fontsize=6.6, labelpad=3, color="#334155")
+        xlbl = "Gate score vs. frozen K1\u2013K5 $\\tau$ (*D18 = deleted pair)" if idx == 3 else "Unmirrored gate score vs. frozen K1\u2013K5 $\\tau$"
+        ax_bar.set_xlabel(xlbl, fontsize=6.6, labelpad=3, color="#334155")
         ax_bar.grid(axis="x", color=C_GRID, alpha=0.55, linestyle="--", lw=0.5)
         ax_bar.set_axisbelow(True)
         ax_bar.spines["top"].set_visible(False)
