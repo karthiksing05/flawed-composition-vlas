@@ -413,7 +413,123 @@ def build_fig3_fewshot_wide():
     save_fig(fig, "fig3_fewshot_vla_ladder")
 
 
+def build_fig1_thesis_contract():
+    """Thesis-aligned Figure 1: (a) Real intact vs. missing-entity MuJoCo scene showing
+    raw blind actuation vs. live HALT interface; (b) Live deletion halt rate across
+    K1 (dev), K2+K5 (LRO, cabinets), and K6+K7 (untouched, cabinet-free);
+    (c) Live FHR point estimates and 95% Clopper-Pearson upper bounds vs. locked delta caps."""
+    from PIL import Image
+    from matplotlib.patches import Circle
+
+    im_intact = np.asarray(Image.open(REV / "r7_same_room_scenes" / "G_intact_512.png").convert("RGB"))
+    im_del = np.asarray(Image.open(REV / "r7_same_room_scenes" / "G_del_bowl_512.png").convert("RGB"))
+    pr12_audit = load_json(REV / "r12_prospective_live" / "pr12_statistical_audit.json")
+
+    fig = plt.figure(figsize=(10.2, 2.75))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.25, 1.05, 1.05], wspace=0.28)
+
+    # Panel (a): Real 512x512 MuJoCo Intact vs. Deleted Bowl frames + clear interface banner
+    gs_a = gs[0].subgridspec(1, 2, wspace=0.06)
+    ax_a1 = fig.add_subplot(gs_a[0])
+    ax_a2 = fig.add_subplot(gs_a[1])
+
+    # Crop tabletop region tightly for visual punch
+    crop = (slice(130, 445), slice(55, 455))
+    ax_a1.imshow(im_intact[crop])
+    ax_a1.set_xticks([]); ax_a1.set_yticks([])
+    for sp in ax_a1.spines.values():
+        sp.set_visible(True); sp.set_color(C_TEAL); sp.set_linewidth(1.1)
+    ax_a1.set_title("Intact Scene (Feasible)", fontsize=7.6, color=C_TEAL, fontweight="bold", pad=3)
+    ax_a1.add_patch(Circle((197, 162), 34, fill=False, ec=C_TEAL, lw=1.6, ls="-"))
+    ax_a1.text(0.5, -0.08, "Bowl present → Execute\n(Live gate: 18/18 SR)",
+               transform=ax_a1.transAxes, ha="center", va="top", fontsize=6.5, color=C_INK)
+
+    ax_a2.imshow(im_del[crop])
+    ax_a2.set_xticks([]); ax_a2.set_yticks([])
+    for sp in ax_a2.spines.values():
+        sp.set_visible(True); sp.set_color(C_RED); sp.set_linewidth(1.1)
+    ax_a2.set_title("Bowl Deleted (Infeasible)", fontsize=7.6, color=C_RED, fontweight="bold", pad=3)
+    ax_a2.add_patch(Circle((197, 162), 34, fill=False, ec=C_RED, lw=1.8, ls="--"))
+    ax_a2.text(0.5, -0.08, "Raw VLA: 18/18 act. (39 cm)\nLive Gate: HALT before step 1",
+               transform=ax_a2.transAxes, ha="center", va="top", fontsize=6.5, color=C_RED, fontweight="bold")
+    fig.text(0.19, 0.905, '(a) "Put the bowl on the plate" — Pre-Execution Interface',
+             ha="center", va="top", fontsize=8.5, fontweight="bold", color=C_INK)
+
+    # Panel (b): Live Deletion Halt Rate across the 3 Room Tiers (pi0.5)
+    ax_b = fig.add_subplot(gs[1])
+    tiers = ["K1 Dev\n(n=18)", "K2+K5 LRO\n(cab., n=14)", "K6+K7 Unt.\n(no cab., n=13)"]
+    x = np.arange(len(tiers))
+    w = 0.25
+    raw_h = [0.0, 0.0, 0.0]
+    jg_h = [7 / 18 * 100, 13 / 14 * 100, 7 / 13 * 100]
+    pe_h = [18 / 18 * 100, 8 / 14 * 100, 11 / 13 * 100]
+
+    ax_b.bar(x - w, raw_h, w, color=C_RED, label=r"Raw $\pi_{0.5}$")
+    ax_b.bar(x, jg_h, w, color=C_NAVY, label="Joint+GG")
+    ax_b.bar(x + w, pe_h, w, color=C_TEAL, label="Per-Ent+GG")
+
+    for xi, (rv, jv, pv, jl, pl) in enumerate(zip(
+        raw_h, jg_h, pe_h,
+        ["7/18", "13/14", "7/13"],
+        ["18/18", "8/14", "11/13"],
+    )):
+        ax_b.text(xi - w, 2.5, "0", ha="center", va="bottom", fontsize=6.3, color=C_RED, fontweight="bold")
+        ax_b.text(xi, jv + 2.5, jl, ha="center", va="bottom", fontsize=6.2, color=C_NAVY, fontweight="bold")
+        ax_b.text(xi + w, pv + 2.5, pl, ha="center", va="bottom", fontsize=6.2, color=C_TEAL, fontweight="bold")
+
+    ax_b.set_xticks(x)
+    ax_b.set_xticklabels(tiers, fontsize=7.0)
+    ax_b.set_ylim(0, 132)
+    ax_b.set_yticks([0, 25, 50, 75, 100])
+    ax_b.set_ylabel("Live Deletion Halt Rate (%)")
+    ax_b.set_title("(b) Missing-Entity Halts Across Tiers", pad=8)
+    ax_b.grid(axis="y", color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
+    ax_b.set_axisbelow(True)
+    ax_b.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, 1.02), ncol=3,
+                fontsize=6.1, columnspacing=0.8, handletextpad=0.35)
+
+    # Panel (c): Live Feasible FHR + 95% Clopper-Pearson Upper Bounds vs locked delta caps
+    ax_c = fig.add_subplot(gs[2])
+    tiers_f = ["K1 Dev\n(n=18)", "K2+K5 LRO\n(n=22)", "K6+K7 Unt.\n(n=23)"]
+    jg_fhr = np.array([0.0, 1 / 22, 0.0]) * 100
+    jg_ucb = np.array([0.1853, pr12_audit["clopper_pearson_95_bounds"]["lro_r2r5_joint_gg_fhr_1_of_22"]["fhr_95_ucb_2sided"],
+                       pr12_audit["clopper_pearson_95_bounds"]["live_joint_gg"]["fhr_95_ucb_2sided"]]) * 100
+    pe_fhr = np.array([0.0, 4 / 22, 1 / 23]) * 100
+    pe_ucb = np.array([0.1853, pr12_audit["clopper_pearson_95_bounds"]["lro_r2r5_per_entity_fhr_4_of_22"]["fhr_95_ucb_2sided"],
+                       pr12_audit["clopper_pearson_95_bounds"]["live_per_entity_gg"]["fhr_95_ucb_2sided"]]) * 100
+
+    wc = 0.28
+    ax_c.bar(x - wc / 2, jg_fhr, wc, color=C_NAVY, alpha=0.85, label="Joint+GG FHR")
+    ax_c.bar(x + wc / 2, pe_fhr, wc, color=C_TEAL, alpha=0.85, label="Per-Ent+GG FHR")
+    ax_c.errorbar(x - wc / 2, jg_fhr, yerr=[np.zeros(3), jg_ucb - jg_fhr], fmt="none",
+                  ecolor=C_NAVY, elinewidth=1.1, capsize=3, zorder=5)
+    ax_c.errorbar(x + wc / 2, pe_fhr, yerr=[np.zeros(3), pe_ucb - pe_fhr], fmt="none",
+                  ecolor=C_TEAL, elinewidth=1.1, capsize=3, zorder=5)
+
+    ax_c.axhline(5.0, color=C_RED, ls=":", lw=1.0, label=r"$\delta{=}5\%$ cap")
+    ax_c.axhline(10.0, color=C_ORANGE, ls="--", lw=1.0, label=r"$\delta{=}10\%$ cap")
+    for xi in range(3):
+        ax_c.text(xi - wc / 2, jg_ucb[xi] + 1.3, f".{int(round(jg_ucb[xi])):02d}",
+                  ha="center", va="bottom", fontsize=5.9, color=C_NAVY)
+        ax_c.text(xi + wc / 2, pe_ucb[xi] + 1.3, f".{int(round(pe_ucb[xi])):02d}",
+                  ha="center", va="bottom", fontsize=5.9, color=C_TEAL)
+
+    ax_c.set_xticks(x)
+    ax_c.set_xticklabels(tiers_f, fontsize=7.0)
+    ax_c.set_ylim(0, 56)
+    ax_c.set_yticks([0, 10, 20, 30, 40])
+    ax_c.set_ylabel("Live FHR & 95% UCB (%)")
+    ax_c.set_title("(c) FHR & 95% UCB vs. Locked Caps", pad=8)
+    ax_c.grid(axis="y", color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
+    ax_c.set_axisbelow(True)
+    ax_c.legend(frameon=False, loc="upper left", ncol=2, fontsize=5.7, columnspacing=0.6, handletextpad=0.3)
+
+    fig.subplots_adjust(left=0.02, right=0.99, top=0.83, bottom=0.22)
+    save_fig(fig, "fig1_thesis_contract")
+
+
 if __name__ == "__main__":
+    build_fig1_thesis_contract()
     build_fig2_cross_sim()
     build_fig5_kv_probe()
     build_fig3_fewshot_wide()

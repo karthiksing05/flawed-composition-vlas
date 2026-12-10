@@ -238,8 +238,8 @@ LABELS = {
     "r12_H_R12_1_prosp_r6r7_live_joint_gg_vs_raw_del_act10": (r"R12 H-R12-1 Untouched R6+R7 Live Del.\ Act10: \texttt{raw} $\to$ Live GG+Joint", r"13 live pairs"),
     "r12_H_R12_2_prosp_r6r7_live_per_entity_gg_vs_raw_del_act10": (r"R12 H-R12-2 Untouched R6+R7 Live Del.\ Act10: \texttt{raw} $\to$ Live Per-Ent+GG", r"13 live pairs"),
     "r12_H_R12_3_prosp_r6r7_live_joint_gg_vs_per_entity_acc36": (r"R12 H-R12-3 [Two-sided arch.] Untouched R6+R7 Live Gate Acc: GG+J $\to$ Per-Ent+GG", r"36 live pairs"),
-    "r12_H_R12_4a_prosp_r6r7_live_joint_gg_vs_nh_acc36": (r"R12 H-R12-4a Untouched R6+R7 Live Gate Acc: Never-Halt $\to$ Live GG+Joint", r"36 live pairs"),
-    "r12_H_R12_4b_prosp_r6r7_live_per_entity_gg_vs_nh_acc36": (r"R12 H-R12-4b Untouched R6+R7 Live Gate Acc: Never-Halt $\to$ Live Per-Ent+GG", r"36 live pairs"),
+    "r12_H_R12_4a_prosp_r6r7_live_joint_gg_vs_nh_acc36": (r"R12 H-R12-4a [Same 7/0 as -1] Untouched K6+K7 Gate Acc: NH $\to$ Live GG+J", r"36 live pairs"),
+    "r12_H_R12_4b_prosp_r6r7_live_per_entity_gg_vs_nh_acc36": (r"R12 H-R12-4b Untouched K6+K7 Live Gate Acc: Never-Halt $\to$ Live Per-Ent+GG", r"36 live pairs"),
 }
 
 
@@ -297,10 +297,10 @@ def main():
     ]
     part_d2_fams = [
         ("prereg_r8_controls_and_abstain_bc", r"Family 8 [R8 Study, hook+sbatch fix disclosed]: Deduplicated Visual Ablation, Per-Entity VLM (2/3, 6a, 6b/c collapsed), Conformal \& Abstain-BC"),
-        ("prereg_r9_and_r9b", r"Family 11 [PR9 \& PR9b, pushed before run; H-R9-7 retracted, H-R9-6b exploratory]: E2/E2b (failed vs.\ \pifive{}), E3 BIR-LORO \& Scaled Abstain-2000"),
-        ("prereg_r10_clean_integrated_and_dagger", r"Family 12 [PR10, pushed before run]: Real-Depth RGB-D Null, E3 Fold-Wise Reanalysis, Offline-Gated E5b Rollouts \& Mid-Traj DAgger Abstain-BC"),
-        ("prereg_r11_true_live_and_xroom", r"Family 13 [PR11, pushed before run]: Disjoint X-Room Fix \& Live Qwen2.5-VL+GrayGuard MuJoCo (R1, Blackout \& LRO R2+R5)"),
-        ("prereg_r12_prospective_untouched", r"Family 14 [PR12, pushed before run]: Genuinely Untouched Prospective Rooms R6+R7 Live MuJoCo (\pifive{} + Live Qwen2.5-VL+GrayGuard)"),
+        ("prereg_r9_and_r9b", r"Family 11 [PR9 \& PR9b, committed pre-run; H-R9-7 retracted, H-R9-6b exploratory]: E2/E2b (failed vs.\ \pifive{}), E3 BIR-LORO \& Scaled Abstain-2000"),
+        ("prereg_r10_clean_integrated_and_dagger", r"Family 12 [PR10, committed pre-run]: Real-Depth RGB-D Null, E3 Fold-Wise Reanalysis, Offline-Gated E5b Rollouts \& Mid-Traj DAgger Abstain-BC"),
+        ("prereg_r11_true_live_and_xroom", r"Family 13 [PR11, committed pre-run]: Disjoint X-Room Fix \& Live Qwen2.5-VL+GrayGuard MuJoCo (K1, Blackout \& LRO K2+K5)"),
+        ("prereg_r12_prospective_untouched", r"Family 14 [PR12, committed pre-run]: Untouched-by-Gate Rooms K6+K7 Live MuJoCo (\pifive{} + Live Qwen2.5-VL+GrayGuard)"),
     ]
     part_e_fams = [
         ("fewshot_continual", r"Family 9 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls (R3 base rows compare vs.\ frozen base)"),

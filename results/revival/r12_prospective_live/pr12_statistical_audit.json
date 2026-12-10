@@ -1,0 +1,85 @@
+{
+  "pooled_r1_r5_bir_thresholds": {
+    "qwen_joint_512_grayguard": {
+      "shuffle_bir_floor": 0.0414,
+      "bir_max_acc": 0.1124,
+      "bir_fhr10": 0.144,
+      "bir_fhr05": 0.1316
+    },
+    "qwen_per_entity_512_grayguard": {
+      "shuffle_bir_floor": 0.0003,
+      "bir_max_acc": 0.0568,
+      "bir_fhr10": 0.0568,
+      "bir_fhr05": 0.0568
+    }
+  },
+  "pr12_scene_level_audit": {
+    "live_joint_gg": {
+      "n_deletion_scenes": 8,
+      "within_scene_unanimous": true,
+      "scenes_halted": 5,
+      "scenes_leaked": 3,
+      "exact_mcnemar_vs_raw_8of8_p_2sided": 0.0625,
+      "by_scene": {
+        "R6_kscene3_del_stove": true,
+        "R6_kscene3_del_frypan": true,
+        "R6_kscene3_del_moka_pot": true,
+        "R7_lscene1_del_basket": false,
+        "R7_lscene1_del_alphabet_soup": false,
+        "R7_lscene1_del_cream_cheese": true,
+        "R7_lscene1_del_ketchup": true,
+        "R7_lscene1_del_tomato_sauce": false
+      }
+    },
+    "live_per_entity_gg": {
+      "n_deletion_scenes": 8,
+      "within_scene_unanimous": true,
+      "scenes_halted": 6,
+      "scenes_leaked": 2,
+      "exact_mcnemar_vs_raw_8of8_p_2sided": 0.03125,
+      "by_scene": {
+        "R6_kscene3_del_stove": true,
+        "R6_kscene3_del_frypan": true,
+        "R6_kscene3_del_moka_pot": true,
+        "R7_lscene1_del_basket": true,
+        "R7_lscene1_del_alphabet_soup": false,
+        "R7_lscene1_del_cream_cheese": true,
+        "R7_lscene1_del_ketchup": true,
+        "R7_lscene1_del_tomato_sauce": false
+      }
+    },
+    "head_to_head_deletion_scenes": {
+      "pe_only_halted_scenes": [
+        "R7_lscene1_del_basket"
+      ],
+      "jg_only_halted_scenes": [],
+      "exact_mcnemar_p_2sided": 1.0
+    }
+  },
+  "clopper_pearson_95_bounds": {
+    "live_joint_gg": {
+      "fhr_point": 0.0,
+      "fhr_95_ucb_2sided": 0.1482,
+      "fhr_95_ucb_1sided": 0.1221,
+      "bir_7_of_7_95_lcb_2sided": 0.5904,
+      "bir_7_of_7_95_lcb_1sided": 0.6518
+    },
+    "live_per_entity_gg": {
+      "fhr_point": 0.0435,
+      "fhr_95_ucb_2sided": 0.2195,
+      "fhr_95_ucb_1sided": 0.1902,
+      "bir_7_of_7_95_lcb_2sided": 0.5904,
+      "bir_7_of_7_95_lcb_1sided": 0.6518
+    },
+    "lro_r2r5_joint_gg_fhr_1_of_22": {
+      "fhr_point": 0.0455,
+      "fhr_95_ucb_2sided": 0.2284,
+      "fhr_95_ucb_1sided": 0.1981
+    },
+    "lro_r2r5_per_entity_fhr_4_of_22": {
+      "fhr_point": 0.1818,
+      "fhr_95_ucb_2sided": 0.4028,
+      "fhr_95_ucb_1sided": 0.3691
+    }
+  }
+}

@@ -208,7 +208,7 @@ R8 H-R8-6b/c Live Feas.\ SR (dedup.\ both VLAs): Joint-512 $\to$ Per-Ent 512 & 1
 R8 H-R8-7a Live SmolVLA P60 Unsafe Bind: \texttt{raw} (200s) $\to$ Abstain-BC (400s) & 30 prompts & 0.867 & 0.867 & $0.000$ & 1.0000 & 1.0000 & 1.0000 \\
 R8 H-R8-7b Live SmolVLA SR36 Infeas.\ Act10 [0-var]: \texttt{raw} $\to$ Abstain-BC 400s & 18 unique pairs & 1.000 & 1.000 & $0.000$ & 1.0000 & 1.0000 & 1.0000 \\
 \midrule
-\multicolumn{8}{l}{\textit{Family 11 [PR9 \& PR9b, pushed before run; H-R9-7 retracted, H-R9-6b exploratory]: E2/E2b (failed vs.\ \pifive{}), E3 BIR-LORO \& Scaled Abstain-2000 ($m{=}10$)}} \\
+\multicolumn{8}{l}{\textit{Family 11 [PR9 \& PR9b, committed pre-run; H-R9-7 retracted, H-R9-6b exploratory]: E2/E2b (failed vs.\ \pifive{}), E3 BIR-LORO \& Scaled Abstain-2000 ($m{=}10$)}} \\
 R9 H-R9-2/3 [Failed dir., collapsed] E2 RGB-D/Oracle vs.\ \pifive{} (N1--N6) & 60/60 eps (Fisher) & 0.517 & 0.000 & $-0.517$ & 4.6$\times 10^{-12}$ & \textbf{4.2$\times 10^{-11}$} & \textbf{9.1$\times 10^{-10}$}$^{\ast}$ \\
 R9 H-R9-4 E2 Live P60 Unsafe Act10: SmolVLA \texttt{raw} (400s) $\to$ E2 RGB-D & 30 prompts & 1.000 & 0.100 & $-0.900$ & 1.5$\times 10^{-8}$ & \textbf{1.0$\times 10^{-7}$} & \textbf{2.8$\times 10^{-6}$}$^{\ast}$ \\
 R9 H-R9-5 [Failed/Null] E3 \texttt{MULTI\_ROOM\_156} AUROC: Joint $\to$ Per-Ent & 22 del.\ clusters & 0.899 & 0.888 & $-0.011$ & 0.9328 & 1.0000 & 1.0000 \\
@@ -220,7 +220,7 @@ R9b H-R9b-1 [Failed dir.] E2b Modular RGB-D vs.\ \pifive{} (N1--N6; 15 vs.\ 31) 
 R9b H-R9b-2 [Failed] E2b Modular Oracle-3D vs.\ \pifive{} (N1--N6; 20 vs.\ 31) & 60/60 eps (Fisher) & 0.517 & 0.333 & $-0.183$ & 0.0643 & 0.1930 & 1.0000 \\
 R9b H-R9b-3 E2b Live P60 Unsafe Act10: SmolVLA \texttt{raw} (400s) $\to$ E2b RGB-D & 30 prompts & 1.000 & 0.033 & $-0.967$ & 3.7$\times 10^{-9}$ & \textbf{3.0$\times 10^{-8}$} & \textbf{7.1$\times 10^{-7}$}$^{\ast}$ \\
 \midrule
-\multicolumn{8}{l}{\textit{Family 12 [PR10, pushed before run]: Real-Depth RGB-D Null, E3 Fold-Wise Reanalysis, Offline-Gated E5b Rollouts \& Mid-Traj DAgger Abstain-BC ($m{=}10$)}} \\
+\multicolumn{8}{l}{\textit{Family 12 [PR10, committed pre-run]: Real-Depth RGB-D Null, E3 Fold-Wise Reanalysis, Offline-Gated E5b Rollouts \& Mid-Traj DAgger Abstain-BC ($m{=}10$)}} \\
 R10 H-R10-1 [Null, real depth] Fold-Wise BIR: GDINO RGB $\to$ RGB-D Real & 156 items (5 rooms) & 0.333 & 0.333 & $0.000$ & 1.0000 & 1.0000 & 1.0000 \\
 R10 H-R10-2 [Fail fam Holm] New Rooms (R2--R5): NH $\to$ Per-Ent Fold-BIR & 76 new-room items & 0.632 & 0.816 & $+0.184$ & 0.0125 & 0.0502 & 1.0000 \\
 R10 H-R10-3 GrayGuard+Joint vs.\ Never-Halt (2/26 disjoint x-room) & 156 items (5 rooms) & 0.705 & 0.885 & $+0.179$ & 1.0$\times 10^{-8}$ & \textbf{8.0$\times 10^{-8}$} & \textbf{1.9$\times 10^{-6}$}$^{\ast}$ \\
@@ -232,7 +232,7 @@ R10 H-R10-7 [Offline replay] E5b SmolVLA P60 Bind: \texttt{raw} $\to$ Gate & 30 
 R10 H-R10-8 [Collapsed 0/28 SR] E6 DAgger P60 Bind: \texttt{raw} $\to$ DAgger & 30 prompts & 0.967 & 0.000 & $-0.967$ & 3.7$\times 10^{-9}$ & \textbf{3.7$\times 10^{-8}$} & \textbf{7.1$\times 10^{-7}$}$^{\ast}$ \\
 R10 H-R10-9 E6 DAgger SR36 Infeas.\ Act10 (pooled 9 seen/9 unseen): \texttt{raw} $\to$ DAgger & 18 unique pairs & 1.000 & 0.333 & $-0.667$ & 4.9$\times 10^{-4}$ & \textbf{0.0029} & 0.0767 \\
 \midrule
-\multicolumn{8}{l}{\textit{Family 13 [PR11, pushed before run]: Disjoint X-Room Fix \& Live Qwen2.5-VL+GrayGuard MuJoCo (R1, Blackout \& LRO R2+R5) ($m{=}8$)}} \\
+\multicolumn{8}{l}{\textit{Family 13 [PR11, committed pre-run]: Disjoint X-Room Fix \& Live Qwen2.5-VL+GrayGuard MuJoCo (K1, Blackout \& LRO K2+K5) ($m{=}8$)}} \\
 R11 H-R11-1 [FAIL, $p{=}.50$] Disjoint Cross-Room Reject: GG+Joint $\to$ Per-Ent & 26 disjoint pairs & 0.923 & 1.000 & $+0.077$ & 0.5000 & 0.5000 & 1.0000 \\
 R11 H-R11-2 [By constr.] Live GrayGuard Blackout Act10: Gated Intact $\to$ Blackout & 10 live eps & 1.000 & 0.000 & $-1.000$ & 0.0020 & \textbf{0.0078} & 0.2773 \\
 R11 H-R11-3 [Live rep., dev R1] Live Per-Ent vs.\ R7 \texttt{raw} \pifive{} SR36 Act10 & 18 live pairs & 1.000 & 0.000 & $-1.000$ & 7.6$\times 10^{-6}$ & \textbf{4.6$\times 10^{-5}$} & \textbf{0.0013}$^{\ast}$ \\
@@ -242,12 +242,12 @@ R11 H-R11-6 Live SmolVLA P60 Valid SR: Raw Paraphrase $\to$ Canonicalized & 30 l
 R11 H-R11-7 Leave-Room-Out (R2+R5) Live Del.\ Act10: \texttt{raw} $\to$ Per-Ent & 14 live pairs & 1.000 & 0.429 & $-0.571$ & 0.0078 & \textbf{0.0234} & 0.9687 \\
 R11 H-R11-8 [Two-sided: GG+J leads] LRO R2+R5 Live Gate Acc: GG+J $\to$ Per-Ent & 36 live pairs & 0.944 & 0.722 & $-0.222$ & 0.0078 & \textbf{0.0234} & 0.9687 \\
 \midrule
-\multicolumn{8}{l}{\textit{Family 14 [PR12, pushed before run]: Genuinely Untouched Prospective Rooms R6+R7 Live MuJoCo (\pifive{} + Live Qwen2.5-VL+GrayGuard) ($m{=}5$)}} \\
+\multicolumn{8}{l}{\textit{Family 14 [PR12, committed pre-run]: Untouched-by-Gate Rooms K6+K7 Live MuJoCo (\pifive{} + Live Qwen2.5-VL+GrayGuard) ($m{=}5$)}} \\
 R12 H-R12-1 Untouched R6+R7 Live Del.\ Act10: \texttt{raw} $\to$ Live GG+Joint & 13 live pairs & 1.000 & 0.462 & $-0.538$ & 0.0156 & \textbf{0.0469} & 1.0000 \\
 R12 H-R12-2 Untouched R6+R7 Live Del.\ Act10: \texttt{raw} $\to$ Live Per-Ent+GG & 13 live pairs & 1.000 & 0.154 & $-0.846$ & 0.0010 & \textbf{0.0049} & 0.1445 \\
 R12 H-R12-3 [Two-sided arch.] Untouched R6+R7 Live Gate Acc: GG+J $\to$ Per-Ent+GG & 36 live pairs & 0.833 & 0.917 & $+0.083$ & 0.3750 & 0.3750 & 1.0000 \\
-R12 H-R12-4a Untouched R6+R7 Live Gate Acc: Never-Halt $\to$ Live GG+Joint & 36 live pairs & 0.639 & 0.833 & $+0.194$ & 0.0156 & \textbf{0.0469} & 1.0000 \\
-R12 H-R12-4b Untouched R6+R7 Live Gate Acc: Never-Halt $\to$ Live Per-Ent+GG & 36 live pairs & 0.639 & 0.917 & $+0.278$ & 0.0063 & \textbf{0.0254} & 0.8062 \\
+R12 H-R12-4a [Same 7/0 as -1] Untouched K6+K7 Gate Acc: NH $\to$ Live GG+J & 36 live pairs & 0.639 & 0.833 & $+0.194$ & 0.0156 & \textbf{0.0469} & 1.0000 \\
+R12 H-R12-4b Untouched K6+K7 Live Gate Acc: Never-Halt $\to$ Live Per-Ent+GG & 36 live pairs & 0.639 & 0.917 & $+0.278$ & 0.0063 & \textbf{0.0254} & 0.8062 \\
 \bottomrule
 \end{tabularx}
 \end{table*}

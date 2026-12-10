@@ -1003,6 +1003,7 @@ def main():
     }
     SAME_OUTCOME_DUPLICATES = {
         "smolvla_k5_r3_vs_r1anc_shift",
+        "r12_H_R12_4a_prosp_r6r7_live_joint_gg_vs_nh_acc36",
     }
 
     def _reg_status(fam_name: str, key: str, row: dict) -> str:
