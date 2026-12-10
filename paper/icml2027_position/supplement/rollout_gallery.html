@@ -128,7 +128,7 @@
     <section class="p-4 sm:p-6 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-[var(--card-border)]">
         <div>
-          <h2 class="text-lg font-semibold">1. Closed-Loop Manipulation Rollouts: Watching Overconnectedness Fail &amp; Recover</h2>
+          <h2 class="text-lg font-semibold">1. Closed-Loop Manipulation Rollouts: Watching Cross-Stream Coupling Fail &amp; Recover</h2>
           <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
             Dual-camera rollouts (<strong>3rd-Person View | Policy-Seen Wrist Camera</strong>) captured on identical fresh MuJoCo start states. Compare paired episodes in sync to watch exactly how visual shortcuts hijack physical trajectories.
           </p>
@@ -167,7 +167,7 @@
     <!-- SECTION 2: ANATOMY OF PHYSICAL MANIPULATION FAILURES -->
     <section class="p-4 sm:p-6 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-4">
       <div class="space-y-1 pb-2 border-b border-[var(--card-border)]">
-        <h2 class="text-lg font-semibold">2. Anatomy of Physical Manipulation: Why Embodied Control Magnifies Overconnectedness</h2>
+        <h2 class="text-lg font-semibold">2. Anatomy of Physical Manipulation: Why Embodied Control Magnifies Cross-Stream Coupling</h2>
         <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
           Unlike static image classification or text QA, tabletop manipulation is a <strong>closed-loop multi-phase dynamical system</strong> where sensory inputs shift sharply across four physical phases. Dense end-to-end attention entangles each phase's visual cues with motor habits learned during behavior cloning:
         </p>
@@ -220,7 +220,7 @@
     <section class="p-4 sm:p-6 rounded-xl bg-[var(--card)] border border-[var(--border)] space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-[var(--card-border)]">
         <div>
-          <h2 class="text-lg font-semibold">3. Interactive Architecture Inspector: Where Overconnectedness Strikes</h2>
+          <h2 class="text-lg font-semibold">3. Interactive Architecture Inspector: Where Cross-Stream Coupling Strikes</h2>
           <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
             Switch architecture classes to inspect how Vision, Language, and Action couple&mdash;and why cutting an edge too late fails.
           </p>
@@ -631,7 +631,7 @@
         evidence: [
           "Guarantees exact base weight invariance (Δθ_base = 0) replay-free across sequential k={1,5} few-shot onboarding on both 450M SmolVLA and 3.6B pi0.5 (0.675 clean / 0.625 shift from 1 demo on pi0.5 R2; note 2/40 rollout variance on SmolVLA s1 R2).",
           "Zero-parameter frozen-VLM cosine routing achieves 100.0% (520/520) unseen/shift/paraphrase routing and 97.5% / 92.5% post-hoc balanced base rejection across visually distinct rooms.",
-          "Canonical discrete role keys across the Class 4 interface completely cure the -20.0 pt lexical overconnectedness collapse under open-vocabulary paraphrases on both SmolVLA (p=0.0386) and pi0.5 (p=0.0215)."
+          "Canonical discrete role keys across the Class 4 interface completely cure the -20.0 pt lexical cross-stream coupling collapse under open-vocabulary paraphrases on both SmolVLA (p=0.0386) and pi0.5 (p=0.0215)."
         ],
         edges: [
           { from: "agent", to: "vlm", color: "var(--success)", label: "Geometry only", dashed: false },
@@ -848,7 +848,7 @@
             `).join("")}
           </div>
         `;
-        insight.innerHTML = `<strong>Why This Crossover Tradeoff Argues Against Blunt Pixel Wrappers:</strong> Leaving the wrist camera overconnected leaks held-object identity (hurting 1-partner cheese, see Rollout Pair 1). Bluntly dropping the wrist camera (like AC-VLA) breaks the identity shortcut (+30% on cheese) at the direct cost of geometric alignment (&minus;23% on tall wine bottles, see Rollout Pair 2). And masking wrist tokens <em>after</em> the VLM fails on both. Only an architecture that <strong>separates identity from geometry before cross-modal mixing (Invariant I1)</strong> resolves both.`;
+        insight.innerHTML = `<strong>Why This Crossover Tradeoff Argues Against Blunt Pixel Wrappers:</strong> Leaving the wrist camera cross-stream coupled leaks held-object identity (hurting 1-partner cheese, see Rollout Pair 1). Bluntly dropping the wrist camera (like AC-VLA) breaks the identity shortcut (+30% on cheese) at the direct cost of geometric alignment (&minus;23% on tall wine bottles, see Rollout Pair 2). And masking wrist tokens <em>after</em> the VLM fails on both. Only an architecture that <strong>separates identity from geometry before cross-modal mixing (Invariant I1)</strong> resolves both.`;
         return;
       }
 

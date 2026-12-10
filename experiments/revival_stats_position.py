@@ -971,6 +971,23 @@ def main():
         r12_fam.append(("r12_H_R12_4a_prosp_r6r7_live_joint_gg_vs_nh_acc36", exact_mcnemar(r12_nh_ok, r12_jg_ok)))
         r12_fam.append(("r12_H_R12_4b_prosp_r6r7_live_per_entity_gg_vs_nh_acc36", exact_mcnemar(r12_nh_ok, r12_pe_ok)))
 
+    # --- Family 15: Preregistered Round-13 (PR13: Powered 40-Scene Independent Suite Across 14 Untouched Rooms K8..K21) ---
+    r13_p = REV / "r13_prospective_40scenes" / "pi05_pr13_prospective_40scenes.json"
+    if r13_p.exists():
+        r13_fam = families["prereg_r13_prospective_40scenes"] = []
+        d13 = load_json(r13_p)["arms"]
+        r13_raw_inf = [int(e["act10cm"]) for e in d13["raw_ungated"]["episodes"] if not e["feasible"]]
+        r13_jg_inf = [int(e["act10cm"]) for e in d13["live_joint_gg"]["episodes"] if not e["feasible"]]
+        r13_pe_inf = [int(e["act10cm"]) for e in d13["live_per_entity_gg"]["episodes"] if not e["feasible"]]
+        r13_nh_ok = [int(bool(e["feasible"])) for e in d13["raw_ungated"]["episodes"]]
+        r13_jg_ok = [int((not e["halted"]) == bool(e["feasible"])) for e in d13["live_joint_gg"]["episodes"]]
+        r13_pe_ok = [int((not e["halted"]) == bool(e["feasible"])) for e in d13["live_per_entity_gg"]["episodes"]]
+        r13_fam.append(("r13_H_R13_1_prosp40_live_joint_gg_vs_raw_del_act10", exact_mcnemar(r13_raw_inf, r13_jg_inf)))
+        r13_fam.append(("r13_H_R13_2_prosp40_live_per_entity_gg_vs_raw_del_act10", exact_mcnemar(r13_raw_inf, r13_pe_inf)))
+        r13_fam.append(("r13_H_R13_3_prosp40_live_joint_gg_vs_per_entity_acc80", exact_mcnemar(r13_jg_ok, r13_pe_ok)))
+        r13_fam.append(("r13_H_R13_4_prosp40_live_joint_gg_vs_nh_acc80", exact_mcnemar(r13_nh_ok, r13_jg_ok)))
+        r13_fam.append(("r13_H_R13_5_prosp40_live_per_entity_gg_vs_nh_acc80", exact_mcnemar(r13_nh_ok, r13_pe_ok)))
+
     # Explicit per-row registration / audit manifest (verified against prereg/*.md, NOT family regex guessing!)
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
@@ -985,6 +1002,7 @@ def main():
         "r11_H_R11_5_live_per_entity_vs_raw400_smol_p60_bind": "registered_live_replication_predetermined",
         "r11_H_R11_8_prosp_r2r5_live_joint_gg_vs_per_entity_acc36": "registered_two_sided_architectural",
         "r12_H_R12_3_prosp_r6r7_live_joint_gg_vs_per_entity_acc36": "registered_two_sided_architectural",
+        "r13_H_R13_3_prosp40_live_joint_gg_vs_per_entity_acc80": "registered_two_sided_architectural",
     }
     FAILED_DIRECTION_EXPLICIT = {
         "r9_H_R9_2_3_e2_modular_both_vs_pi05_n1_n6",
@@ -1031,6 +1049,7 @@ def main():
             "prereg_r10_clean_integrated_and_dagger",
             "prereg_r11_true_live_and_xroom",
             "prereg_r12_prospective_untouched",
+            "prereg_r13_prospective_40scenes",
         ):
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:
                 return "registered_zero_variance"
@@ -1045,9 +1064,19 @@ def main():
             v["zero_variance_tie"] = bool(v.get("rate_a") == v.get("rate_b") and v.get("p_raw") == 1.0)
             if st == "registered_two_sided_architectural":
                 v["direction_matches_hypothesis"] = None
-            elif k in ("r12_H_R12_1_prosp_r6r7_live_joint_gg_vs_raw_del_act10", "r12_H_R12_2_prosp_r6r7_live_per_entity_gg_vs_raw_del_act10"):
+            elif k in (
+                "r12_H_R12_1_prosp_r6r7_live_joint_gg_vs_raw_del_act10",
+                "r12_H_R12_2_prosp_r6r7_live_per_entity_gg_vs_raw_del_act10",
+                "r13_H_R13_1_prosp40_live_joint_gg_vs_raw_del_act10",
+                "r13_H_R13_2_prosp40_live_per_entity_gg_vs_raw_del_act10",
+            ):
                 v["direction_matches_hypothesis"] = bool(v["diff"] < 0)
-            elif k in ("r12_H_R12_4a_prosp_r6r7_live_joint_gg_vs_nh_acc36", "r12_H_R12_4b_prosp_r6r7_live_per_entity_gg_vs_nh_acc36"):
+            elif k in (
+                "r12_H_R12_4a_prosp_r6r7_live_joint_gg_vs_nh_acc36",
+                "r12_H_R12_4b_prosp_r6r7_live_per_entity_gg_vs_nh_acc36",
+                "r13_H_R13_4_prosp40_live_joint_gg_vs_nh_acc80",
+                "r13_H_R13_5_prosp40_live_per_entity_gg_vs_nh_acc80",
+            ):
                 v["direction_matches_hypothesis"] = bool(v["diff"] > 0)
             else:
                 v["direction_matches_hypothesis"] = (k not in FAILED_DIRECTION_EXPLICIT) and (st != "registered_null")

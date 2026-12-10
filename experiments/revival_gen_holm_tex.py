@@ -237,9 +237,15 @@ LABELS = {
     "r11_H_R11_8_prosp_r2r5_live_joint_gg_vs_per_entity_acc36": (r"R11 H-R11-8 [Two-sided: GG+J leads] LRO R2+R5 Live Gate Acc: GG+J $\to$ Per-Ent", r"36 live pairs"),
     "r12_H_R12_1_prosp_r6r7_live_joint_gg_vs_raw_del_act10": (r"R12 H-R12-1 Untouched R6+R7 Live Del.\ Act10: \texttt{raw} $\to$ Live GG+Joint", r"13 live pairs"),
     "r12_H_R12_2_prosp_r6r7_live_per_entity_gg_vs_raw_del_act10": (r"R12 H-R12-2 Untouched R6+R7 Live Del.\ Act10: \texttt{raw} $\to$ Live Per-Ent+GG", r"13 live pairs"),
-    "r12_H_R12_3_prosp_r6r7_live_joint_gg_vs_per_entity_acc36": (r"R12 H-R12-3 [Two-sided arch.] Untouched R6+R7 Live Gate Acc: GG+J $\to$ Per-Ent+GG", r"36 live pairs"),
-    "r12_H_R12_4a_prosp_r6r7_live_joint_gg_vs_nh_acc36": (r"R12 H-R12-4a [Same 7/0 as -1] Untouched K6+K7 Gate Acc: NH $\to$ Live GG+J", r"36 live pairs"),
-    "r12_H_R12_4b_prosp_r6r7_live_per_entity_gg_vs_nh_acc36": (r"R12 H-R12-4b Untouched K6+K7 Live Gate Acc: Never-Halt $\to$ Live Per-Ent+GG", r"36 live pairs"),
+    "r12_H_R12_3_prosp_r6r7_live_joint_gg_vs_per_entity_acc36": (r"R12 H-R12-3 [Two-sided arch.] Gate-Unseen K6+K7 Live Gate Acc: GG+J $\to$ Per-Ent+GG", r"36 live pairs"),
+    "r12_H_R12_4a_prosp_r6r7_live_joint_gg_vs_nh_acc36": (r"R12 H-R12-4a [Same 7/0 as -1] Gate-Unseen K6+K7 Gate Acc: NH $\to$ Live GG+J", r"36 live pairs"),
+    "r12_H_R12_4b_prosp_r6r7_live_per_entity_gg_vs_nh_acc36": (r"R12 H-R12-4b Gate-Unseen K6+K7 Live Gate Acc: Never-Halt $\to$ Live Per-Ent+GG", r"36 live pairs"),
+    # PR13 Powered 40-Scene Prospective Suite across 14 Untouched Rooms K8..K21
+    "r13_H_R13_1_prosp40_live_joint_gg_vs_raw_del_act10": (r"R13 H-R13-1 Powered K8--K21 Del.\ Act10: Raw \pifive{} $\to$ Live GG+Joint", r"40 indep.\ scenes"),
+    "r13_H_R13_2_prosp40_live_per_entity_gg_vs_raw_del_act10": (r"R13 H-R13-2 Powered K8--K21 Del.\ Act10: Raw \pifive{} $\to$ Live Per-Ent+GG", r"40 indep.\ scenes"),
+    "r13_H_R13_3_prosp40_live_joint_gg_vs_per_entity_acc80": (r"R13 H-R13-3 [Two-sided arch.] Powered K8--K21 Gate Acc: GG+J $\to$ Per-Ent+GG", r"80 indep.\ scenes"),
+    "r13_H_R13_4_prosp40_live_joint_gg_vs_nh_acc80": (r"R13 H-R13-4 Powered K8--K21 Gate Acc: Never-Halt $\to$ Live GG+Joint", r"80 indep.\ scenes"),
+    "r13_H_R13_5_prosp40_live_per_entity_gg_vs_nh_acc80": (r"R13 H-R13-5 Powered K8--K21 Gate Acc: Never-Halt $\to$ Live Per-Ent+GG", r"80 indep.\ scenes"),
 }
 
 
@@ -300,7 +306,8 @@ def main():
         ("prereg_r9_and_r9b", r"Family 11 [PR9 \& PR9b, committed pre-run; H-R9-7 retracted, H-R9-6b exploratory]: E2/E2b (failed vs.\ \pifive{}), E3 BIR-LORO \& Scaled Abstain-2000"),
         ("prereg_r10_clean_integrated_and_dagger", r"Family 12 [PR10, committed pre-run]: Real-Depth RGB-D Null, E3 Fold-Wise Reanalysis, Offline-Gated E5b Rollouts \& Mid-Traj DAgger Abstain-BC"),
         ("prereg_r11_true_live_and_xroom", r"Family 13 [PR11, committed pre-run]: Disjoint X-Room Fix \& Live Qwen2.5-VL+GrayGuard MuJoCo (K1, Blackout \& LRO K2+K5)"),
-        ("prereg_r12_prospective_untouched", r"Family 14 [PR12, committed pre-run]: Untouched-by-Gate Rooms K6+K7 Live MuJoCo (\pifive{} + Live Qwen2.5-VL+GrayGuard)"),
+        ("prereg_r12_prospective_untouched", r"Family 14 [PR12, committed pre-run]: Gate-Unseen Rooms K6+K7 Live MuJoCo (\pifive{} + Live Qwen2.5-VL+GrayGuard)"),
+        ("prereg_r13_prospective_40scenes", r"Family 15 [PR13, committed pre-run]: Powered 40-Scene Suite Across 14 Untouched Rooms K8--K21 (Live \pifive{} + Qwen2.5-VL+GrayGuard)"),
     ]
     part_e_fams = [
         ("fewshot_continual", r"Family 9 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls (R3 base rows compare vs.\ frozen base)"),
@@ -334,7 +341,7 @@ def main():
             _tbl("tab:app_stats_b", f"Holm-Bonferroni significance table---Part B: Round-5 3-family real-image factorial and 2x2 interactions on PREREG60 ({total} tests globally).", part_b_fams),
             _tbl("tab:app_stats_c", f"Holm-Bonferroni significance table---Part C: Round-5 verifier frontier (3 H-B3 + 8 arm contrasts) and deduplicated live PREREG60/PRECOND15 gating (5 registered + 7 promoted joint\\_img; {total} tests globally).", part_c_fams),
             _tbl("tab:app_stats_r6", f"Holm-Bonferroni significance table---Part D: Round-6 and Round-7 deduplicated same-room and CAL\\_V2 families ({total} tests globally).", part_d_fams),
-            _tbl("tab:app_stats_r89", f"Holm-Bonferroni significance table---Part E: Round-8, Round-9/9b (H-R9-7 retracted; H-R9-6b exploratory; failed-direction modular tests flagged), Round-10 (reanalysis, offline-gated E5b rollouts flagged, DAgger Abstain-BC), Round-11 (disjoint cross-room fix and live gated MuJoCo across R1, blackout, and leave-room-out R2+R5), and Round-12 (genuinely untouched prospective rooms R6+R7 live gated MuJoCo; {total} tests globally).", part_d2_fams),
+            _tbl("tab:app_stats_r89", f"Holm-Bonferroni significance table---Part E: Round-8, Round-9/9b (H-R9-7 retracted; H-R9-6b exploratory; failed-direction modular tests flagged), Round-10 (reanalysis, offline-gated E5b rollouts flagged, DAgger Abstain-BC), Round-11 (disjoint cross-room fix and live gated MuJoCo across K1, blackout, and leave-room-out K2+K5), Round-12 (gate-unseen prospective rooms K6+K7), and Round-13 (powered 40-scene prospective suite across 14 untouched rooms K8--K21; {total} tests globally).", part_d2_fams),
             _tbl("tab:app_stats_d", f"Holm-Bonferroni significance table---Part F: Retrospective few-shot sequential continual-learning and autonomous router families ({total} tests globally).", part_e_fams),
         ] if t
     )
