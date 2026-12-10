@@ -1014,6 +1014,35 @@ def main():
                 },
             ))
 
+    # --- Family 17: Preregistered Round-15 (PR15: High-Power 4-Suite De-Confounded, Localize-Verify, & K1..K5 LoRA Audit) ---
+    r15_p = REV / "r15_highpower_neurosymbolic" / "pr15_highpower_neurosymbolic.json"
+    if r15_p.exists():
+        r15_fam = families["prereg_r15_highpower_neurosymbolic"] = []
+        d15 = load_json(r15_p)["paired_contrasts"]
+        for ck, rk in (
+            ("H_R15_1_pe_clean_vs_mono_generic_acc197", "r15_H_R15_1_pe_clean_vs_mono_generic_acc197"),
+            ("H_R15_2_pe_clean_vs_pe_fixed_autoparse_acc197", "r15_H_R15_2_pe_clean_vs_pe_fixed_autoparse_acc197"),
+            ("H_R15_3_pe_clean_vs_owlv2_clean_acc197", "r15_H_R15_3_pe_clean_vs_owlv2_clean_acc197"),
+            ("H_R15_4_localize_verify_crop_vs_pe_clean_acc197", "r15_H_R15_4_localize_verify_crop_vs_pe_clean_acc197"),
+            ("H_R15_5_localize_verify_fused_vs_owlv2_clean_acc197", "r15_H_R15_5_localize_verify_fused_vs_owlv2_clean_acc197"),
+            ("H_R15_6_lora_k1k5_argmax_vs_mono_generic_acc197", "r15_H_R15_6_lora_k1k5_argmax_vs_mono_generic_acc197"),
+            ("H_R15_7_lora_k1k5_cal_vs_pe_clean_acc197", "r15_H_R15_7_lora_k1k5_cal_vs_pe_clean_acc197"),
+        ):
+            cv = d15[ck]
+            r15_fam.append((
+                rk,
+                {
+                    "test": "McNemar-Exact",
+                    "n": cv["n"],
+                    "rate_a": cv["rate_a"],
+                    "rate_b": cv["rate_b"],
+                    "diff": round(cv["rate_b"] - cv["rate_a"], 4),
+                    "n10": cv["b"],
+                    "n01": cv["c"],
+                    "p_raw": cv["p_raw"],
+                },
+            ))
+
     # Explicit per-row registration / audit manifest (verified against prereg/*.md, NOT family regex guessing!)
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
@@ -1033,6 +1062,13 @@ def main():
         "r14_H_R14_2_roboabst_mono_vs_priv_joint_acc80": "registered_two_sided_architectural",
         "r14_H_R14_3_roboabst_unpriv_pe_vs_priv_pe_acc80": "registered_two_sided_architectural",
         "r14_H_R14_4_unpriv_owlv2_vs_priv_pe_acc80": "registered_two_sided_architectural",
+        "r15_H_R15_1_pe_clean_vs_mono_generic_acc197": "registered_two_sided_architectural",
+        "r15_H_R15_2_pe_clean_vs_pe_fixed_autoparse_acc197": "registered_two_sided_architectural",
+        "r15_H_R15_3_pe_clean_vs_owlv2_clean_acc197": "registered_two_sided_architectural",
+        "r15_H_R15_4_localize_verify_crop_vs_pe_clean_acc197": "registered_two_sided_architectural",
+        "r15_H_R15_5_localize_verify_fused_vs_owlv2_clean_acc197": "registered_two_sided_architectural",
+        "r15_H_R15_6_lora_k1k5_argmax_vs_mono_generic_acc197": "registered_two_sided_architectural",
+        "r15_H_R15_7_lora_k1k5_cal_vs_pe_clean_acc197": "registered_two_sided_architectural",
     }
     FAILED_DIRECTION_EXPLICIT = {
         "r9_H_R9_2_3_e2_modular_both_vs_pi05_n1_n6",
@@ -1083,6 +1119,7 @@ def main():
             "prereg_r12_prospective_untouched",
             "prereg_r13_prospective_40scenes",
             "prereg_r14_unprivileged_mitigations",
+            "prereg_r15_highpower_neurosymbolic",
         ):
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:
                 return "registered_zero_variance"

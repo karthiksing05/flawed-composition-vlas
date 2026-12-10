@@ -246,11 +246,19 @@ LABELS = {
     "r13_H_R13_3_prosp40_live_joint_gg_vs_per_entity_acc80": (r"R13 H-R13-3 [Two-sided arch.] K8--K21 Gate Acc: GG+J $\to$ Per-Ent+GG", r"80 scenes (14 rms)"),
     "r13_H_R13_4_prosp40_live_joint_gg_vs_nh_acc80": (r"R13 H-R13-4 [Reuses -1 halts] K8--K21 Gate Acc: NH $\to$ Live GG+Joint", r"80 scenes (14 rms)"),
     "r13_H_R13_5_prosp40_live_per_entity_gg_vs_nh_acc80": (r"R13 H-R13-5 [Reuses -2 halts] K8--K21 Gate Acc: NH $\to$ Live Per-Ent+GG", r"80 scenes (14 rms)"),
-    # PR14 Unprivileged Auto-Parsing, RoboAbstention Defensive-ICL, & OWLv2 vs PR13 Privileged Gates
+    # PR14 Unprivileged Auto-Parsing, Defensive-Prompt, & OWLv2 on 40 PR13 Scenes
     "r14_H_R14_1_unpriv_auto_pe_vs_priv_pe_acc80": (r"R14 H-R14-1 [Two-sided] K8--K21 Acc: Priv.\ PE $\to$ Unpriv.\ Auto-PE+GG", r"80 scenes (14 rms)"),
-    "r14_H_R14_2_roboabst_mono_vs_priv_joint_acc80": (r"R14 H-R14-2 [Two-sided] K8--K21 Acc: Priv.\ Joint $\to$ RoboAbst.\ Mono+GG", r"80 scenes (14 rms)"),
-    "r14_H_R14_3_roboabst_unpriv_pe_vs_priv_pe_acc80": (r"R14 H-R14-3 [Two-sided] K8--K21 Acc: Priv.\ PE $\to$ RoboAbst.\ Unpriv-PE+GG", r"80 scenes (14 rms)"),
-    "r14_H_R14_4_unpriv_owlv2_vs_priv_pe_acc80": (r"R14 H-R14-4 [Two-sided] K8--K21 Acc: Priv.\ PE $\to$ Unpriv.\ OWLv2+GG", r"80 scenes (14 rms)"),
+    "r14_H_R14_2_roboabst_mono_vs_priv_joint_acc80": (r"R14 H-R14-2 [Two-sided] K8--K21 Acc: Priv.\ Joint $\to$ Def-Prompt+4Ex Mono", r"80 scenes (14 rms)"),
+    "r14_H_R14_3_roboabst_unpriv_pe_vs_priv_pe_acc80": (r"R14 H-R14-3 [Two-sided] K8--K21 Acc: Priv.\ PE $\to$ Def-Prompt Unpriv-PE", r"80 scenes (14 rms)"),
+    "r14_H_R14_4_unpriv_owlv2_vs_priv_pe_acc80": (r"R14 H-R14-4 [Two-sided] K8--K21 Acc: Priv.\ PE $\to$ OWLv2 (Parsed)+GG", r"80 scenes (14 rms)"),
+    # PR15 High-Power 4-Suite De-Confounded, Localize-then-Verify, & Supervised K1..K5 LoRA Audit
+    "r15_H_R15_1_pe_clean_vs_mono_generic_acc197": (r"R15 H-R15-1 [Two-sided] 4-Suite Acc: Per-Ent Clean $\to$ Mono Generic", r"197 scenes (18 rms)"),
+    "r15_H_R15_2_pe_clean_vs_pe_fixed_autoparse_acc197": (r"R15 H-R15-2 [Two-sided] 4-Suite Acc: Per-Ent Clean $\to$ Fixed Auto-Parse", r"197 scenes (18 rms)"),
+    "r15_H_R15_3_pe_clean_vs_owlv2_clean_acc197": (r"R15 H-R15-3 [Two-sided] 4-Suite Acc: Per-Ent Clean $\to$ OWLv2 Clean", r"197 scenes (18 rms)"),
+    "r15_H_R15_4_localize_verify_crop_vs_pe_clean_acc197": (r"R15 H-R15-4 [Two-sided] 4-Suite Acc: Loc-Ver Crop $\to$ Per-Ent Clean", r"197 scenes (18 rms)"),
+    "r15_H_R15_5_localize_verify_fused_vs_owlv2_clean_acc197": (r"R15 H-R15-5 [Two-sided] 4-Suite Acc: Loc-Ver Fused $\to$ OWLv2 Clean", r"197 scenes (18 rms)"),
+    "r15_H_R15_6_lora_k1k5_argmax_vs_mono_generic_acc197": (r"R15 H-R15-6 [Two-sided] 4-Suite Acc: LoRA K1--K5 (0.5) $\to$ Mono Generic", r"197 scenes (18 rms)"),
+    "r15_H_R15_7_lora_k1k5_cal_vs_pe_clean_acc197": (r"R15 H-R15-7 [Two-sided] 4-Suite Acc: LoRA K1--K5 (Cal) $\to$ Per-Ent Clean", r"197 scenes (18 rms)"),
 }
 
 
@@ -313,7 +321,8 @@ def main():
         ("prereg_r11_true_live_and_xroom", r"Family 13 [PR11, committed pre-run]: Disjoint X-Room Fix \& Live Qwen2.5-VL+GrayGuard MuJoCo (K1, Blackout \& LRO K2+K5)"),
         ("prereg_r12_prospective_untouched", r"Family 14 [PR12, committed pre-run]: Gate-Unseen Rooms K6+K7 Live MuJoCo (\pifive{} + Live Qwen2.5-VL+GrayGuard)"),
         ("prereg_r13_prospective_40scenes", r"Family 15 [PR13, committed pre-run]: 40-Scene Suite Across 14 Non-Calibration Rooms K8--K21 (12 Unseen; Live \pifive{} + Qwen2.5-VL+GG)"),
-        ("prereg_r14_unprivileged_mitigations", r"Family 16 [PR14, committed pre-run]: Unprivileged Parsing, RoboAbstention Defensive-ICL \& OWLv2 on 40 PR13 Scenes"),
+        ("prereg_r14_unprivileged_mitigations", r"Family 16 [PR14, erratum disclosed]: Unprivileged Parsing, Defensive Prompts \& OWLv2 on 40 PR13 Scenes"),
+        ("prereg_r15_highpower_neurosymbolic", r"Family 17 [PR15, committed pre-run, zero contamination]: High-Power 4-Suite ($N{=}197$), Localize-Verify \& K1--K5 LoRA"),
     ]
     part_e_fams = [
         ("fewshot_continual", r"Family 9 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls (R3 base rows compare vs.\ frozen base)"),
@@ -347,7 +356,7 @@ def main():
             _tbl("tab:app_stats_b", f"Holm-Bonferroni significance table---Part B: Round-5 3-family real-image factorial and 2x2 interactions on PREREG60 ({total} tests globally).", part_b_fams),
             _tbl("tab:app_stats_c", f"Holm-Bonferroni significance table---Part C: Round-5 verifier frontier (3 H-B3 + 8 arm contrasts) and deduplicated live PREREG60/PRECOND15 gating (5 registered + 7 promoted joint\\_img; {total} tests globally).", part_c_fams),
             _tbl("tab:app_stats_r6", f"Holm-Bonferroni significance table---Part D: Round-6 and Round-7 deduplicated same-room and CAL\\_V2 families ({total} tests globally).", part_d_fams),
-            _tbl("tab:app_stats_r89", f"Holm-Bonferroni significance table---Part E: Round-8 through Round-14 (PR9--PR14; {total} tests globally).", part_d2_fams),
+            _tbl("tab:app_stats_r89", f"Holm-Bonferroni significance table---Part E: Round-8 through Round-15 (PR9--PR15; {total} tests globally).", part_d2_fams),
             _tbl("tab:app_stats_d", f"Holm-Bonferroni significance table---Part F: Retrospective few-shot sequential continual-learning and autonomous router families ({total} tests globally).", part_e_fams),
         ] if t
     )

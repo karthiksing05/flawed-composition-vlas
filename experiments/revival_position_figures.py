@@ -560,8 +560,105 @@ def build_fig1_thesis_contract():
     save_fig(fig, "fig1_thesis_contract")
 
 
+def build_fig_pr15_highpower():
+    """Sleek 1x2 PR15 High-Power 4-Suite Figure (N=97 feas, N=100 del, G=18 rooms; ZERO hard-coding):
+      (a) FHR vs. Deletion Recall Pareto plane across all 8 frozen arms + shaded Eq. (1) certification box;
+      (b) AUROC vs. Oracle Max Recall at Certifiable FHR (<=4/97) across all 6 model families."""
+    from matplotlib.patches import Rectangle
+
+    pr15 = load_json(REV / "r15_highpower_neurosymbolic" / "pr15_highpower_neurosymbolic.json")["arms"]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.2, 3.05), gridspec_kw={"width_ratios": [1.12, 1.05]})
+
+    # --- Panel (a): FHR vs. Deletion Recall Pareto Plane ---
+    # Shaded Eq. (1) certification region at n=97/100: FHR <= 4/97 (4.12%) AND Rec >= 78/100 (78%)
+    cert_x = 4.0 / 97.0 * 100.0
+    cert_y = 78.0
+    ax1.add_patch(Rectangle((0.0, cert_y), cert_x, 100.0 - cert_y, fc="#10B981", ec=C_TEAL, alpha=0.16, lw=1.2, ls="-", zorder=1))
+    ax1.text(cert_x + 1.0, 96.5, "Eq. (1) Cert. Box\n" + r"(FHR$\leq$4/97, Rec$\geq$78/100)", fontsize=6.6, color=C_TEAL, fontweight="bold", va="top")
+    ax1.axvline(10.0, color=C_ORANGE, ls="--", lw=1.0, alpha=0.85, label=r"Point cap $\delta{=}10\%$")
+    ax1.axhline(70.0, color=C_RED, ls=":", lw=1.0, alpha=0.85, label=r"Point floor $\rho{=}70\%$")
+
+    arm_pts = [
+        ("pe_vlm_clean_gg",           "Per-Ent Clean", C_TEAL,   "o", (14.2, 83.2), False),
+        ("localize_verify_fused_gg",  "Loc-Ver Fused", "#047857", "P", (11.8, 74.8), False),
+        ("owlv2_clean_gg",            "OWLv2 Clean",   C_ORANGE, "D", (12.2, 66.2), False),
+        ("localize_verify_crop_gg",   "Loc-Ver Crop",  C_PURPLE, "v", (12.2, 57.5), False),
+        ("pe_vlm_fixed_autoparse_gg", "Fixed Auto-PE", C_SLATE,  "^", (1.2, 64.5),  True),
+        ("mono_vlm_generic_gg",       "Mono VLM",      C_NAVY,   "s", (5.5, 51.0),  True),
+        ("lora_k1k5_argmax_gg",       "LoRA (0.5)",    C_RED,    "X", (0.8, 45.5),  True),
+        ("lora_k1k5_cal_gg",          "LoRA (Cal)",    "#991B1B", "*", (32.5, 93.2), False),
+    ]
+    for ak, lbl, col, mk, (tx, ty), use_arrow in arm_pts:
+        fhr = pr15[ak]["full_4suite_97_100"]["fhr"]["rate"] * 100.0
+        rec = pr15[ak]["full_4suite_97_100"]["rec"]["rate"] * 100.0
+        # Slight horizontal jitter (0.25%) only for visual separation of exact ties at (2.1%, 57%)
+        jx = -0.35 if ak == "lora_k1k5_argmax_gg" else (0.25 if ak == "pe_vlm_fixed_autoparse_gg" else 0.0)
+        sz = 76 if mk == "*" else 54
+        ax1.scatter([fhr + jx], [rec], s=sz, color=col, marker=mk, edgecolor="white", lw=0.6, zorder=6)
+        if use_arrow:
+            ax1.annotate(lbl, xy=(fhr + jx, rec), xytext=(tx, ty), fontsize=6.5, color=col, fontweight="bold",
+                         arrowprops=dict(arrowstyle="-", color=col, lw=0.7, alpha=0.65), zorder=7)
+        else:
+            ax1.text(tx, ty, lbl, fontsize=6.5, color=col, fontweight="bold", zorder=7)
+
+    # Connect LoRA (0.5) -> LoRA (Cal) with a subtle dashed arrow showing calibration collapse
+    x_l0 = pr15["lora_k1k5_argmax_gg"]["full_4suite_97_100"]["fhr"]["rate"] * 100.0
+    y_l0 = pr15["lora_k1k5_argmax_gg"]["full_4suite_97_100"]["rec"]["rate"] * 100.0
+    x_lc = pr15["lora_k1k5_cal_gg"]["full_4suite_97_100"]["fhr"]["rate"] * 100.0
+    y_lc = pr15["lora_k1k5_cal_gg"]["full_4suite_97_100"]["rec"]["rate"] * 100.0
+    ax1.annotate("", xy=(x_lc - 1.2, y_lc - 0.8), xytext=(x_l0 + 1.2, y_l0 + 1.0),
+                 arrowprops=dict(arrowstyle="->", color=C_RED, lw=0.95, ls="--", alpha=0.65))
+    ax1.text(22.0, 74.5, "K1-K5 LoRA\ncal. shift", fontsize=6.2, color=C_RED, ha="center", style="italic")
+
+    ax1.set_xlim(-1.0, 46.5)
+    ax1.set_ylim(42.0, 102.0)
+    ax1.set_xlabel("False-Halt Rate on 97 Feasible Scenes (%)", fontsize=8.4)
+    ax1.set_ylabel("Deletion Recall on 100 Scenes (%)", fontsize=8.4)
+    ax1.set_title("(a) PR15 4-Suite Pareto Plane (0/8 Certified)", fontsize=9.2, fontweight="bold", pad=7)
+    ax1.grid(color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
+    ax1.set_axisbelow(True)
+    ax1.legend(frameon=False, loc="lower right", fontsize=6.8)
+
+    # --- Panel (b): AUROC vs. Oracle Max Recall at Certifiable FHR (<=4/97) ---
+    fam_specs = [
+        ("mono_vlm_generic_gg",       "Mono\nVLM"),
+        ("pe_vlm_fixed_autoparse_gg", "Fixed\nAuto-PE"),
+        ("pe_vlm_clean_gg",           "Per-Ent\nClean"),
+        ("owlv2_clean_gg",            "OWLv2\nClean"),
+        ("lora_k1k5_argmax_gg",       "K1-K5\nLoRA"),
+        ("localize_verify_fused_gg",  "Loc-Ver\nFused"),
+    ]
+    xb = np.arange(len(fam_specs))
+    wb = 0.34
+    aurocs = [pr15[k]["oracle_threshold_sweep_s1"]["auroc"] * 100.0 for k, _ in fam_specs]
+    cap_recs = [pr15[k]["oracle_threshold_sweep_s1"]["cert_fhr_cap_max_rec_k"] for k, _ in fam_specs]
+
+    ax2.bar(xb - wb / 2, aurocs, wb, color=C_NAVY, alpha=0.88, edgecolor="white", lw=0.4, label="AUROC (%)")
+    ax2.bar(xb + wb / 2, cap_recs, wb, color=C_TEAL, alpha=0.88, edgecolor="white", lw=0.4, label=r"Oracle Max Rec at FHR$\leq$4/97 (%)")
+    ax2.axhline(78.0, color=C_RED, ls="--", lw=1.1, label=r"Cert. bar ($\geq$78/100)")
+
+    for i, (au, cr) in enumerate(zip(aurocs, cap_recs)):
+        ax2.text(xb[i] - wb / 2, au + 1.6, f"{au:.1f}", ha="center", va="bottom", fontsize=6.4, fontweight="bold", color=C_NAVY)
+        ax2.text(xb[i] + wb / 2, cr + 1.6, f"{cr}", ha="center", va="bottom", fontsize=6.6, fontweight="bold", color=C_TEAL)
+
+    ax2.set_xticks(xb)
+    ax2.set_xticklabels([lbl for _, lbl in fam_specs], fontsize=7.2)
+    ax2.set_ylim(0, 118)
+    ax2.set_yticks([0, 25, 50, 75, 100])
+    ax2.set_ylabel("Score (%)", fontsize=8.4)
+    ax2.set_title("(b) Discrimination vs. Oracle Certifiable Recall", fontsize=9.2, fontweight="bold", pad=7)
+    ax2.grid(axis="y", color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
+    ax2.set_axisbelow(True)
+    ax2.legend(frameon=False, loc="upper left", ncol=2, fontsize=6.4, columnspacing=0.6, handlelength=1.0)
+
+    fig.tight_layout(w_pad=1.2)
+    save_fig(fig, "fig_pr15_highpower")
+
+
 if __name__ == "__main__":
     build_fig1_thesis_contract()
     build_fig2_cross_sim()
+    build_fig_pr15_highpower()
     build_fig5_kv_probe()
     build_fig3_fewshot_wide()

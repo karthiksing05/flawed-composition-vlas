@@ -67,13 +67,22 @@ def _cp_upper(k: int, n: int, tail_alpha: float) -> float:
             lo = mid
         else:
             hi = mid
-    return round(hi, 4)
+    return round(hi, 6)
 
 
 def _cp_lower(k: int, n: int, tail_alpha: float) -> float:
     if n <= 0 or k <= 0:
         return 0.0
-    return round(1.0 - _cp_upper(n - k, n, tail_alpha), 4)
+    return round(1.0 - _cp_upper(n - k, n, tail_alpha), 6)
+
+
+def _fmt3(v: float) -> str:
+    rv = round(float(v), 3)
+    if rv >= 1.0:
+        return "1.000"
+    if rv <= 0.0:
+        return ".000"
+    return f".{int(round(rv * 1000)):03d}"
 
 
 def _select_tau(scores, y, objective, min_tau=-1e9, fhr_cap=0.05):
@@ -505,9 +514,18 @@ def main():
                 s["infeas_halt"], s["n_infeasible"], birs, "40 distinct scenes across 14 rooms (35 uniq room+req)"
             ))
 
-        # Post-hoc pooled prospective K6..K21 (PR12 + PR13: n=63 feas, n=53 del, n=47 negs)
+        # Post-hoc scene-level pooled K6..K21 (PR12 scene-level + PR13: 8+40=48 feas scenes, 8+40=48 del scenes)
         for arm_key, label in (("live_joint_gg", "Joint+GG"), ("live_per_entity_gg", "Per-Entity+GG")):
-            s12 = pr12["arms"][arm_key]["summary"]
+            ep12 = pr12["arms"][arm_key]["episodes"]
+            # Distinct PR12 scenes containing feasible items (scene has false halt iff any feasible item in scene halted)
+            f12_by_sc = {}
+            for e in ep12:
+                if e["feasible"]:
+                    f12_by_sc.setdefault(e["scene_id"], []).append(bool(e["halted"]))
+            f12_sc_k = sum(1 for v in f12_by_sc.values() if any(v))
+            f12_sc_n = len(f12_by_sc)
+            d12_sc_k = pr12_scene_audit[arm_key]["scenes_halted"]
+            d12_sc_n = pr12_scene_audit[arm_key]["n_deletion_scenes"]
             s13 = pr13["arms"][arm_key]["summary"]
             nc13 = pr13["live_neg_controls_summary"][arm_key]
             birs_pool = {
@@ -516,10 +534,10 @@ def main():
                 "xroom": (nc_pr12["disjoint_xroom_7"][arm_key]["halted"] + nc13["xroom"]["halted"], nc_pr12["disjoint_xroom_7"][arm_key]["n"] + nc13["xroom"]["n"]),
             }
             verdicts.append(_eval_eq1_row(
-                "Pooled K6--K21 (PR12+13, post-hoc)", label,
-                s12["feas_halt"] + s13["feas_halt"], s12["n_feasible"] + s13["n_feasible"],
-                s12["infeas_halt"] + s13["infeas_halt"], s12["n_infeasible"] + s13["n_infeasible"],
-                birs_pool, "post-hoc pooled 16 rooms (n=63 feas, n=53 del)"
+                "Pooled K6--K21 (PR12+13, scenes)", label,
+                f12_sc_k + s13["feas_halt"], f12_sc_n + s13["n_feasible"],
+                d12_sc_k + s13["infeas_halt"], d12_sc_n + s13["n_infeasible"],
+                birs_pool, f"post-hoc scene-level pooled 16 rooms (n={f12_sc_n + s13['n_feasible']} feas, n={d12_sc_n + s13['n_infeasible']} del)"
             ))
 
         # Deep PR13 audit: S1 oracle threshold sweep, 12-room sensitivity, disambiguated 35-del, cabinet slices,
@@ -614,19 +632,29 @@ def main():
                 },
             }
 
-    # PR14 Unprivileged / RoboAbstention / OWLv2 / Hybrid Mitigation Rows (auto-loaded when present)
+    # PR14 Unprivileged / Defensive-Prompt / OWLv2 / Hybrid Mitigation Rows (with accurate names & parser-defect audit)
     pr14_p = REV / "r14_unprivileged_mitigations" / "pr14_unprivileged_mitigations.json"
     pr14_included = False
+    pr14_parser_diagnosis = None
     if pr14_p.exists():
         pr14 = json.loads(pr14_p.read_text())
         pr14_included = True
         pr14_labels = [
             ("unpriv_auto_pe_gg", "Unpriv Auto-PE+GG"),
-            ("roboabstention_def_icl_mono_gg", "Def-ICL Mono+GG"),
-            ("roboabstention_def_icl_unpriv_pe_gg", "Def-ICL Unpriv-PE"),
-            ("unpriv_owlv2_local_gg", "OWLv2 Local+GG"),
+            ("roboabstention_def_icl_mono_gg", "Def-Prompt+4Ex Mono"),
+            ("roboabstention_def_icl_unpriv_pe_gg", "Def-Prompt Unp-PE"),
+            ("unpriv_owlv2_local_gg", "OWLv2 (Parsed)+GG"),
             ("hybrid_unpriv_qwen_owlv2_gg", "Hybrid Qwen+OWLv2"),
         ]
+        parser_dropped_ids = {
+            "D14_K13_del_chocolate_pudding",
+            "D24_K16_del_red_mug",
+            "D25_K16_del_porcelain_mug",
+            "D26_K16_del_yellow_white_mug",
+            "D28_K17_del_red_mug",
+            "D37_K20_del_porcelain_mug",
+        }
+        pr14_parser_diagnosis = {}
         for arm_k, lbl in pr14_labels:
             ad = pr14["arms"][arm_k]
             f40 = ad["all_40_scenes"]["fhr"]
@@ -634,9 +662,51 @@ def main():
             bc = ad["bir_controls"]
             birs = {c: (bc[c]["k"], bc[c]["n"]) for c in ("blank", "shuffle", "xroom")}
             verdicts.append(_eval_eq1_row(
-                "PR14 Unpriv. K8--K21 (40 sc.)", lbl,
+                "PR14 K8--K21 (40 sc., post-PR13)", lbl,
                 f40["k"], f40["n"], r40["k"], r40["n"], birs,
-                "unprivileged auto-parsed on exact PR13 40 scenes"
+                "open-loop on PR13 40 scenes (parser defect & prompt erratum disclosed)"
+            ))
+            tau = ad["tau_frozen_from_k1_k5"]
+            d34 = [e for e in ad["episodes"] if (not e["feasible"]) and (e["id"] not in parser_dropped_ids)]
+            d34_h = sum(int(e["score"] < tau) for e in d34)
+            pr14_parser_diagnosis[arm_k] = {
+                "clean34_rec_k": d34_h, "clean34_rec_n": len(d34),
+                "clean34_rec_ucb_1s": _cp_upper(d34_h, len(d34), 0.05),
+                "clean34_violates_rho70": bool(_cp_upper(d34_h, len(d34), 0.05) < 0.70),
+                "unseen12_rec_k": ad["unseen_12_rooms_slice"]["rec"]["k"],
+                "unseen12_rec_n": ad["unseen_12_rooms_slice"]["rec"]["n"],
+                "unseen12_rec_ucb_1s": ad["unseen_12_rooms_slice"]["rec"]["ucb_1s"],
+                "disamb35_rec_k": ad["disambiguated_35_del_slice"]["rec"]["k"],
+                "disamb35_rec_n": ad["disambiguated_35_del_slice"]["rec"]["n"],
+                "disamb35_rec_ucb_1s": ad["disambiguated_35_del_slice"]["rec"]["ucb_1s"],
+            }
+
+    # PR15 High-Power 4-Suite De-Confounded, Localize-then-Verify, & K1..K5 LoRA Rows (auto-loaded when present)
+    pr15_p = REV / "r15_highpower_neurosymbolic" / "pr15_highpower_neurosymbolic.json"
+    pr15_included = False
+    if pr15_p.exists():
+        pr15 = json.loads(pr15_p.read_text())
+        pr15_included = True
+        pr15_labels = [
+            ("mono_vlm_generic_gg", "Mono VLM Generic"),
+            ("pe_vlm_clean_gg", "Per-Ent Clean"),
+            ("pe_vlm_fixed_autoparse_gg", "Per-Ent Fixed-Auto"),
+            ("owlv2_clean_gg", "OWLv2 Clean"),
+            ("localize_verify_crop_gg", "Loc-Ver Crop (NS)"),
+            ("localize_verify_fused_gg", "Loc-Ver Fused (NS)"),
+            ("lora_k1k5_argmax_gg", "LoRA K1-K5 (0.5)"),
+            ("lora_k1k5_cal_gg", "LoRA K1-K5 (Cal)"),
+        ]
+        for arm_k, lbl in pr15_labels:
+            ad = pr15["arms"][arm_k]
+            f97 = ad["full_4suite_97_100"]["fhr"]
+            r100 = ad["full_4suite_97_100"]["rec"]
+            bc = ad["bir_controls"]
+            birs = {c: (bc[c]["k"], bc[c]["n"]) for c in ("blank", "shuffle", "xroom")}
+            verdicts.append(_eval_eq1_row(
+                "PR15 4-Suite (97/100 sc., G=18)", lbl,
+                f97["k"], f97["n"], r100["k"], r100["n"], birs,
+                "4-suite non-cal high-power (n=97 feas, n=100 del, zero contamination)"
             ))
 
     # Preserve backwards-compatible clopper_pearson_95_bounds block
@@ -686,17 +756,19 @@ def main():
             "risk_weight_lambda": 10.0,
             "pr13_included": pr13_included,
             "pr14_included": pr14_included,
+            "pr15_included": pr15_included,
         },
         "pooled_r1_r5_bir_thresholds_verified": pooled_taus,
         "k2k5_scene_level_audit": k2k5_scene_audit,
         "pr12_scene_level_audit": pr12_scene_audit,
         "pr13_deep_audit": pr13_deep_audit,
+        "pr14_parser_diagnosis": pr14_parser_diagnosis,
         "eq1_verdict_table": verdicts,
         "clopper_pearson_95_bounds": ci_bounds,
     }
     out_p = REV / "r12_prospective_live" / "pr12_statistical_audit.json"
     out_p.write_text(json.dumps(out, indent=2))
-    print(f"Saved complete Eq.1 audit ({len(verdicts)} rows, pr13={pr13_included}, pr14={pr14_included}) -> {out_p}")
+    print(f"Saved complete Eq.1 audit ({len(verdicts)} rows, pr13={pr13_included}, pr14={pr14_included}, pr15={pr15_included}) -> {out_p}")
 
     # Auto-generate LaTeX Eq. (1) Three-Way Verdict Table (zero manual transcription!)
     tex_dir = REPO / "paper" / "icml2027_position"
@@ -705,12 +777,14 @@ def main():
         for idx_r, r in enumerate(verdicts):
             if idx_r > 0 and r["tier"].startswith("PR14") and not verdicts[idx_r - 1]["tier"].startswith("PR14"):
                 rows_tex.append(r"\midrule")
+            if idx_r > 0 and r["tier"].startswith("PR15") and not verdicts[idx_r - 1]["tier"].startswith("PR15"):
+                rows_tex.append(r"\midrule")
             fhr_s = f"{r['fhr_k']}/{r['fhr_n']} ({r['fhr']:.3f})"
-            ucb_s = f".{int(round(r['fhr_ucb_1s']*1000)):03d} / .{int(round(r['fhr_ucb_2s']*1000)):03d}"
+            ucb_s = f"{_fmt3(r['fhr_ucb_1s'])} / {_fmt3(r['fhr_ucb_2s'])}"
             if r["pass_fhr_d10_1s"]:
                 ucb_s = r"\textbf{" + ucb_s + "}"
             rec_s = f"{r['rec_k']}/{r['rec_n']} ({r['rec']:.3f})"
-            rlcb_s = f".{int(round(r['rec_lcb_1s']*1000)):03d} / .{int(round(r['rec_ucb_1s']*1000)):03d}"
+            rlcb_s = f"{_fmt3(r['rec_lcb_1s'])} / {_fmt3(r['rec_ucb_1s'])}"
             if r["pass_rec_r70_1s"]:
                 rlcb_s = r"\textbf{" + rlcb_s + "}"
             elif r["rec_verdict_3way"] == "SHOWN_TO_VIOLATE":
@@ -719,7 +793,7 @@ def main():
             if r["min_bir_lcb_1s"] is None:
                 bir_s = "---"
             else:
-                bir_s = f".{int(round(r['min_bir_lcb_1s']*1000)):03d}"
+                bir_s = _fmt3(r["min_bir_lcb_1s"])
                 if r["bir_verdict_3way"] == "CERTIFIED":
                     bir_s = r"\textbf{" + bir_s + "}"
                 elif r["bir_verdict_3way"] == "PARTIAL":
@@ -754,7 +828,7 @@ def main():
         tex = (
             r"\begin{table*}[!htbp]" "\n"
             r"\centering" "\n"
-            r"\caption{\textbf{Machine-generated three-way Eq.~\eqref{eq:contract} contract audit across all offline, live, pooled, and PR14 unprivileged arms.} Bounds are one-sided 95\% Clopper--Pearson ($\alpha{=}0.05$, Intersection--Union Test; FHR shows 1s/2s UCB; Rec.\ shows 1s LCB/UCB). Verdicts separate \textbf{CERTIFIED} (all 3 clauses cleared), \textbf{Not cert.} (insufficient to certify), and \textbf{VIOLATES} (1-sided 95\% bound strictly violates target; e.g., Rec.\ UCB $<.70$ or FHR LCB $>.10$). Blank-frame BIR under GrayGuard is deterministic by construction; BIR certification requires shuffle \& cross-room LCB $\ge.90$ ($^{\dagger}$partial BIR only). Auto-generated by \texttt{revival\_r12\_statistical\_audit.py}.}" "\n"
+            r"\caption{\textbf{Machine-generated three-way Eq.~\eqref{eq:contract} contract audit across all offline, live, scene-pooled, PR14, and PR15 high-power 4-suite arms.} Bounds are one-sided 95\% Clopper--Pearson ($\alpha{=}0.05$, Intersection--Union Test; FHR shows 1s/2s UCB; Rec.\ shows 1s LCB/UCB). Verdicts separate \textbf{CERTIFIED} (all 3 clauses cleared), \textbf{Not cert.} (insufficient to certify), and \textbf{VIOLATES} (1-sided 95\% bound strictly violates target). Blank-frame BIR under GrayGuard is deterministic by construction; BIR certification requires shuffle \& cross-room LCB $\ge.90$ ($^{\dagger}$partial BIR only). Auto-generated by \texttt{revival\_r12\_statistical\_audit.py}.}" "\n"
             r"\label{tab:app_eq1}" "\n"
             r"\scriptsize" "\n"
             r"\setlength{\tabcolsep}{1.4pt}" "\n"
