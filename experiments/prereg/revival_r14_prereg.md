@@ -25,3 +25,12 @@ Evaluated on the 3 non-redundant clauses of Eq. (1) using one-sided 95% Clopper-
 - `H-R14-2`: `roboabstention_def_icl_mono_gg` vs. `PR13` privileged `live_joint_gg` (80-scene accuracy).
 - `H-R14-3`: `roboabstention_def_icl_unpriv_pe_gg` vs. `PR13` privileged `live_per_entity_gg` (80-scene accuracy).
 - `H-R14-4`: `unpriv_owlv2_local_gg` vs. `PR13` privileged `live_per_entity_gg` (80-scene accuracy).
+
+
+---
+
+## Post-Execution Erratum (Appended After Round-17 Review; Locked Body Unmodified)
+1. **Prompt contamination & naming:** Both `ROBOABSTENTION_MONO_PROMPT_TMPL` and `ROBOABSTENTION_PE_PROMPT_TMPL` included post-PR13 guidance distinguishing a "yellow-and-white mug" from a "plain white mug" and soup vs. tomato cans (no mugs appear in `K1..K5`), invalidating any "zero PR13 contact" claim for prompt wording (threshold fitting remained strictly `K1..K5`). Furthermore, `roboabstention_def_icl_unpriv_pe_gg` used a defensive prompt only (no in-context examples), and `roboabstention_def_icl_mono_gg` used 4 text-only exemplars inspired by RoboAbstention rather than RoboAbstention's full planner setup.
+2. **Auto-parser defect:** `ENTITY_PARSE_SYSTEM` dropped color/modifier adjectives on mug commands (`red mug`/`white mug` -> `mug`) and dropped `chocolate pudding` on `D14`, causing 6 deletions (`D14, D24, D25, D26, D28, D37`) to be queried without the missing entity's distinguishing name (all 4 parser-based arms leaked all 6). This also confounded `H-R14-4` (`OWLv2`) with parsed phrases (`caddy` vs. `desk caddy organizer`).
+3. **Frame fidelity check:** Independent post-run comparison of all 80 rendered PR14 PNGs against PR13's logged `reset_img_std` confirmed 80/80 agreement within `<= 0.005` (exact match to PR13's 2-decimal rounding).
+4. **Remediation:** All three defects (prompt contamination, parser bug, calibration-score saving, and statistical power at `n=40`) are cleanly resolved prospectively in `PR15`.
