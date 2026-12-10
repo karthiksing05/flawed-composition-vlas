@@ -1122,6 +1122,36 @@ def main():
             },
         ))
 
+    # --- Family 20: Preregistered Round-19 (PR19: Scene-Exhaustive ESB + Contract-Consistent CP-UCB10 Calibration) ---
+    r19_p = REV / "r19_scene_exhaustive_esb" / "pr19_scene_exhaustive_esb.json"
+    if r19_p.exists():
+        r19_fam = families["prereg_r19_scene_exhaustive_esb"] = []
+        d19_c = load_json(r19_p)["paired_contrasts_vs_pr17"]
+        for ck, rk in (
+            ("H_R19_3_se_bip_vs_pr17_bip_acc197", "r19_H_R19_3_se_bip_vs_pr17_bip_acc197"),
+            ("H_R19_4_se_tri_vs_pr17_tri_sibling49", "r19_H_R19_4_se_tri_vs_pr17_tri_sibling49"),
+            ("H_R19_5_se_tri_vs_pr17_tri_feas97", "r19_H_R19_5_se_tri_vs_pr17_tri_feas97"),
+            ("H_R19_6_se_unpriv_vs_pr17_unpriv_acc197", "r19_H_R19_6_se_unpriv_vs_pr17_unpriv_acc197"),
+        ):
+            cv = d19_c[ck]
+            n10, n01 = int(cv["n10"]), int(cv["n01"])
+            m_disc = n10 + n01
+            p_ex = min(1.0, 2.0 * sum(math.comb(m_disc, k) for k in range(min(n10, n01) + 1)) / (2 ** m_disc)) if m_disc > 0 else 1.0
+            ra, rb = float(cv["rate_a"]), float(cv["rate_b"])
+            r19_fam.append((
+                rk,
+                {
+                    "test": "McNemar-Exact",
+                    "n": int(cv["n"]),
+                    "rate_a": ra,
+                    "rate_b": rb,
+                    "diff": round(rb - ra, 4),
+                    "n10": n10,
+                    "n01": n01,
+                    "p_raw": p_ex,
+                },
+            ))
+
     # Explicit per-row registration / audit manifest (verified against prereg/*.md, NOT family regex guessing!)
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
@@ -1155,6 +1185,10 @@ def main():
         "r17_H_R17_5_esb_tri_fused_vs_pr15_pe_clean_sibling49": "registered_two_sided_architectural",
         "r17_H_R17_6_esb_unpriv_vs_pr15_fixed_auto_acc197": "registered_two_sided_architectural",
         "r18_H_R18_3_live_esb_bipartite_vs_pe_clean_acc40": "registered_two_sided_architectural",
+        "r19_H_R19_3_se_bip_vs_pr17_bip_acc197": "registered_two_sided_architectural",
+        "r19_H_R19_4_se_tri_vs_pr17_tri_sibling49": "registered_two_sided_architectural",
+        "r19_H_R19_5_se_tri_vs_pr17_tri_feas97": "registered_two_sided_architectural",
+        "r19_H_R19_6_se_unpriv_vs_pr17_unpriv_acc197": "registered_two_sided_architectural",
     }
     FAILED_DIRECTION_EXPLICIT = {
         "r9_H_R9_2_3_e2_modular_both_vs_pi05_n1_n6",
@@ -1208,6 +1242,7 @@ def main():
             "prereg_r15_highpower_neurosymbolic",
             "prereg_r17_exclusive_slot_binding",
             "prereg_r18_live_esb_new_arenas",
+            "prereg_r19_scene_exhaustive_esb",
         ):
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:
                 return "registered_zero_variance"
