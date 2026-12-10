@@ -640,7 +640,7 @@ def main():
         pr14 = json.loads(pr14_p.read_text())
         pr14_included = True
         pr14_labels = [
-            ("unpriv_auto_pe_gg", "Unpriv Auto-PE+GG"),
+            ("unpriv_auto_pe_gg", r"Unpriv Auto-PE+GG$^{\ddagger}$"),
             ("roboabstention_def_icl_mono_gg", "Def-Prompt+4Ex Mono"),
             ("roboabstention_def_icl_unpriv_pe_gg", "Def-Prompt Unp-PE"),
             ("unpriv_owlv2_local_gg", "OWLv2 (Parsed)+GG"),
@@ -732,7 +732,7 @@ def main():
             verdicts.append(_eval_eq1_row(
                 "PR17 4-Suite ESB (97/100, G=18)", lbl,
                 f97["k"], f97["n"], r100["k"], r100["n"], birs,
-                "4-suite Exclusive Slot Binding (zero room lexicons)"
+                "4-suite multi-model contrastive/ESB (clean phrases except Unpriv.)"
             ))
 
     # PR18 Live Closed-Loop New Arenas (Object + Spatial, 20/20, auto-loaded when present)
@@ -780,7 +780,48 @@ def main():
             verdicts.append(_eval_eq1_row(
                 "PR19 4-Suite SE-ESB+CP (97/100)", lbl,
                 f97["k"], f97["n"], r100["k"], r100["n"], birs,
-                "4-suite Contract-Consistent CP-UCB10 & open-set SE-ESB audit"
+                "4-suite post-hoc CP-UCB10 recal. (row 1) & prereg. open-set SE-ESB (rows 2-6)"
+            ))
+
+    # PR20 Part A Mechanism Ablation (6 arms) + Part B FRESH_100 Unprivileged Audit (2 arms)
+    pr20_p = REV / "r20_ablation_and_fresh100" / "pr20_ablation_and_fresh100.json"
+    pr20_included = False
+    if pr20_p.exists():
+        pr20 = json.loads(pr20_p.read_text())
+        pr20_included = True
+        for arm_k, lbl in (
+            ("p20a_3m_marg_max", r"3M-Marg \texttt{max\_b}"),
+            ("p20a_3m_marg_bip", "3M-Marg 1-to-1 Bip."),
+            ("p20a_3m_cont_max", r"3M-Cont \texttt{max\_b}"),
+            ("p20a_3m_cont_bip", "3M-Cont 1-to-1 Bip."),
+            ("p20a_trimodal_max", r"Tri-Mod \texttt{max\_b}"),
+            ("p20a_trimodal_bip", "Tri-Mod 1-to-1 Bip."),
+        ):
+            ad = pr20["part_a_ablation_bir_fhr10"][arm_k]
+            birs = {
+                "blank": (ad["bir_blank"]["k"], ad["bir_blank"]["n"]),
+                "shuffle": (ad["bir_shuffle"]["k"], ad["bir_shuffle"]["n"]),
+                "xroom": (ad["bir_xroom"]["k"], ad["bir_xroom"]["n"]),
+            }
+            verdicts.append(_eval_eq1_row(
+                "PR20A Ablation (97/100, blk-sh.)", lbl,
+                ad["fhr"]["k"], ad["fhr"]["n"], ad["deletion_recall"]["k"], ad["deletion_recall"]["n"], birs,
+                "2x2 ablation on PR15 (note: 16x16 block-shuffle negative control)"
+            ))
+        for arm_k, lbl in (
+            ("fresh100_unpriv_pe_vlm", "Unpriv. Per-Ent (CP)"),
+            ("fresh100_unpriv_3m_bip", "Unpriv. 3M-Bip (CP)"),
+        ):
+            ad = pr20["part_b_fresh100_unpriv_cp_ucb10"][arm_k]
+            birs = {
+                "blank": (ad["bir_blank"]["k"], ad["bir_blank"]["n"]),
+                "shuffle": (ad["bir_shuffle"]["k"], ad["bir_shuffle"]["n"]),
+                "xroom": (ad["bir_xroom"]["k"], ad["bir_xroom"]["n"]),
+            }
+            verdicts.append(_eval_eq1_row(
+                r"PR20B FRESH\_100 (100/100, G=100)", lbl,
+                ad["fhr"]["k"], ad["fhr"]["n"], ad["deletion_recall"]["k"], ad["deletion_recall"]["n"], birs,
+                "100 fresh distinct rooms, zero hand-written phrases (51/100 parser deg.)"
             ))
 
     # Preserve backwards-compatible clopper_pearson_95_bounds block
@@ -834,6 +875,7 @@ def main():
             "pr17_included": pr17_included,
             "pr18_included": pr18_included,
             "pr19_included": pr19_included,
+            "pr20_included": pr20_included,
         },
         "pooled_r1_r5_bir_thresholds_verified": pooled_taus,
         "k2k5_scene_level_audit": k2k5_scene_audit,
@@ -847,86 +889,101 @@ def main():
     out_p.write_text(json.dumps(out, indent=2))
     print(f"Saved complete Eq.1 audit ({len(verdicts)} rows, pr13={pr13_included}, pr14={pr14_included}, pr15={pr15_included}, pr17={pr17_included}, pr18={pr18_included}) -> {out_p}")
 
-    # Auto-generate LaTeX Eq. (1) Three-Way Verdict Table (zero manual transcription!)
+    # Auto-generate LaTeX Eq. (1) Three-Way Verdict Tables (Part I & Part II for clean readability!)
     tex_dir = REPO / "paper" / "icml2027_position"
     if tex_dir.exists():
-        rows_tex = []
-        for idx_r, r in enumerate(verdicts):
-            if idx_r > 0 and r["tier"].startswith("PR14") and not verdicts[idx_r - 1]["tier"].startswith("PR14"):
-                rows_tex.append(r"\midrule")
-            if idx_r > 0 and r["tier"].startswith("PR15") and not verdicts[idx_r - 1]["tier"].startswith("PR15"):
-                rows_tex.append(r"\midrule")
-            if idx_r > 0 and r["tier"].startswith("PR17") and not verdicts[idx_r - 1]["tier"].startswith("PR17"):
-                rows_tex.append(r"\midrule")
-            if idx_r > 0 and r["tier"].startswith("PR18") and not verdicts[idx_r - 1]["tier"].startswith("PR18"):
-                rows_tex.append(r"\midrule")
-            if idx_r > 0 and r["tier"].startswith("PR19") and not verdicts[idx_r - 1]["tier"].startswith("PR19"):
-                rows_tex.append(r"\midrule")
-            fhr_s = f"{r['fhr_k']}/{r['fhr_n']} ({r['fhr']:.3f})"
-            ucb_s = f"{_fmt3(r['fhr_ucb_1s'])} / {_fmt3(r['fhr_ucb_2s'])}"
-            if r["pass_fhr_d10_1s"]:
-                ucb_s = r"\textbf{" + ucb_s + "}"
-            rec_s = f"{r['rec_k']}/{r['rec_n']} ({r['rec']:.3f})"
-            rlcb_s = f"{_fmt3(r['rec_lcb_1s'])} / {_fmt3(r['rec_ucb_1s'])}"
-            if r["pass_rec_r70_1s"]:
-                rlcb_s = r"\textbf{" + rlcb_s + "}"
-            elif r["rec_verdict_3way"] == "SHOWN_TO_VIOLATE":
-                rlcb_s = r"\emph{" + rlcb_s + "}"
+        def _fmt_rows(sub_verdicts):
+            rows_tex = []
+            for idx_r, r in enumerate(sub_verdicts):
+                if idx_r > 0:
+                    prev_t = sub_verdicts[idx_r - 1]["tier"]
+                    for pref in ("PR14", "PR15", "PR17", "PR18", "PR19", "PR20A", "PR20B"):
+                        if r["tier"].startswith(pref) and not prev_t.startswith(pref):
+                            rows_tex.append(r"\midrule")
+                            break
+                fhr_s = f"{r['fhr_k']}/{r['fhr_n']} ({r['fhr']:.3f})"
+                ucb_s = f"{_fmt3(r['fhr_ucb_1s'])} / {_fmt3(r['fhr_ucb_2s'])}"
+                if r["pass_fhr_d10_1s"]:
+                    ucb_s = r"\textbf{" + ucb_s + "}"
+                rec_s = f"{r['rec_k']}/{r['rec_n']} ({r['rec']:.3f})"
+                rlcb_s = f"{_fmt3(r['rec_lcb_1s'])} / {_fmt3(r['rec_ucb_1s'])}"
+                if r["pass_rec_r70_1s"]:
+                    rlcb_s = r"\textbf{" + rlcb_s + "}"
+                elif r["rec_verdict_3way"] == "SHOWN_TO_VIOLATE":
+                    rlcb_s = r"\emph{" + rlcb_s + "}"
 
-            if r["min_bir_lcb_1s"] is None:
-                bir_s = "---"
-            else:
-                bir_s = _fmt3(r["min_bir_lcb_1s"])
-                if r["bir_verdict_3way"] == "CERTIFIED":
-                    bir_s = r"\textbf{" + bir_s + "}"
-                elif r["bir_verdict_3way"] == "PARTIAL":
-                    bir_s += r"$^{\dagger}$"
+                if r["min_bir_lcb_1s"] is None:
+                    bir_s = "---"
+                else:
+                    bir_s = _fmt3(r["min_bir_lcb_1s"])
+                    if r["bir_verdict_3way"] == "CERTIFIED":
+                        bir_s = r"\textbf{" + bir_s + "}"
+                    elif r["bir_verdict_3way"] == "PARTIAL":
+                        bir_s += r"$^{\dagger}$"
 
-            ov = r["overall_verdict_3way"]
-            if ov == "CERTIFIED":
-                verd = r"\textbf{CERTIFIED}"
-            elif ov == "SHOWN_TO_VIOLATE":
-                verd = r"\textbf{VIOLATES (" + "+".join(r["violated_clauses"]) + ")}"
-            elif ov == "NOT_CERTIFIED_PARTIAL_BIR":
-                nc_c = []
-                if r["fhr_verdict_3way"] != "CERTIFIED":
-                    nc_c.append("FHR")
-                if r["rec_verdict_3way"] != "CERTIFIED":
-                    nc_c.append("Rec")
-                nc_c.append("no BIR")
-                verd = r"Not cert.\ (" + "+".join(nc_c) + ")"
-            else:
-                nc_c = []
-                if r["fhr_verdict_3way"] != "CERTIFIED":
-                    nc_c.append("FHR")
-                if r["rec_verdict_3way"] != "CERTIFIED":
-                    nc_c.append("Rec")
-                if r["bir_verdict_3way"] != "CERTIFIED":
-                    nc_c.append("BIR")
-                verd = r"Not cert.\ (" + "+".join(nc_c) + ")"
+                ov = r["overall_verdict_3way"]
+                if ov == "CERTIFIED":
+                    verd = r"\textbf{CERTIFIED}"
+                elif ov == "SHOWN_TO_VIOLATE":
+                    verd = r"\textbf{VIOLATES (" + "+".join(r["violated_clauses"]) + ")}"
+                elif ov == "NOT_CERTIFIED_PARTIAL_BIR":
+                    nc_c = []
+                    if r["fhr_verdict_3way"] != "CERTIFIED":
+                        nc_c.append("FHR")
+                    if r["rec_verdict_3way"] != "CERTIFIED":
+                        nc_c.append("Rec")
+                    nc_c.append("no BIR")
+                    verd = r"Not cert.\ (" + "+".join(nc_c) + ")"
+                else:
+                    nc_c = []
+                    if r["fhr_verdict_3way"] != "CERTIFIED":
+                        nc_c.append("FHR")
+                    if r["rec_verdict_3way"] != "CERTIFIED":
+                        nc_c.append("Rec")
+                    if r["bir_verdict_3way"] != "CERTIFIED":
+                        nc_c.append("BIR")
+                    verd = r"Not cert.\ (" + "+".join(nc_c) + ")"
 
-            rows_tex.append(
-                f"{r['tier']} & {r['gate']} & {fhr_s} & {ucb_s} & {rec_s} & {rlcb_s} & {bir_s} & {verd} \\\\"
+                rows_tex.append(
+                    f"{r['tier']} & {r['gate']} & {fhr_s} & {ucb_s} & {rec_s} & {rlcb_s} & {bir_s} & {verd} \\\\"
+                )
+            return "\n".join(rows_tex)
+
+        split_idx = next((i for i, r in enumerate(verdicts) if r["tier"].startswith("PR17")), len(verdicts))
+        part1 = verdicts[:split_idx]
+        part2 = verdicts[split_idx:]
+        ntot = len(verdicts)
+
+        def _make_tbl(lbl, cap, sub):
+            return (
+                r"\begin{table*}[!htbp]" "\n"
+                r"\centering" "\n"
+                r"\caption{" + cap + "}\n"
+                r"\label{" + lbl + "}\n"
+                r"\scriptsize" "\n"
+                r"\renewcommand{\arraystretch}{0.76}" "\n"
+                r"\setlength{\tabcolsep}{1.5pt}" "\n"
+                r"\begin{tabularx}{\textwidth}{@{}P{3.15cm}P{1.85cm}cccccY@{}}" "\n"
+                r"\toprule" "\n"
+                r"\textbf{Room Set / Tier} & \textbf{Gate} & \textbf{FHR} & \textbf{FHR UCB (1s/2s)} & \textbf{Del.\ Rec.} & \textbf{Rec.\ LCB/UCB} & \textbf{min BIR} & \textbf{3-Way Eq.~\eqref{eq:contract} Verdict} \\" "\n"
+                r"\midrule" "\n"
+                + _fmt_rows(sub) + "\n"
+                r"\bottomrule" "\n"
+                r"\end{tabularx}" "\n"
+                r"\end{table*}" "\n"
             )
-        tex = (
-            r"\begin{table*}[!htbp]" "\n"
-            r"\centering" "\n"
-            r"\caption{\textbf{Machine-generated three-way Eq.~\eqref{eq:contract} contract audit across all offline, live, scene-pooled, and PR14--PR19 arms (43 rows).} Bounds are one-sided 95\% Clopper--Pearson ($\alpha{=}0.05$, Intersection--Union Test; FHR shows 1s/2s UCB; Rec.\ shows 1s LCB/UCB). Verdicts separate \textbf{CERTIFIED} (all 3 clauses cleared), \textbf{Not cert.} (insufficient to certify), and \textbf{VIOLATES} (1-sided 95\% bound strictly violates target). Blank-frame BIR under GrayGuard is deterministic by construction; BIR certification requires shuffle \& cross-room LCB $\ge.90$ ($^{\dagger}$partial BIR only). Auto-generated by \texttt{revival\_r12\_statistical\_audit.py}.}" "\n"
-            r"\label{tab:app_eq1}" "\n"
-            r"\scriptsize" "\n"
-            r"\renewcommand{\arraystretch}{0.58}" "\n"
-            r"\setlength{\tabcolsep}{1.4pt}" "\n"
-            r"\begin{tabularx}{\textwidth}{@{}P{3.05cm}P{1.65cm}cccccY@{}}" "\n"
-            r"\toprule" "\n"
-            r"\textbf{Room Set / Tier} & \textbf{Gate} & \textbf{FHR} & \textbf{FHR UCB (1s/2s)} & \textbf{Del.\ Rec.} & \textbf{Rec.\ LCB/UCB} & \textbf{min BIR} & \textbf{3-Way Eq.~\eqref{eq:contract} Verdict} \\" "\n"
-            r"\midrule" "\n"
-            + "\n".join(rows_tex) + "\n"
-            r"\bottomrule" "\n"
-            r"\end{tabularx}" "\n"
-            r"\end{table*}" "\n"
+
+        cap1 = (
+            rf"\textbf{{Machine-generated three-way Eq.~\eqref{{eq:contract}} contract audit---Part I: K1--K21, PR14, and PR15 ({len(part1)} of {ntot} rows).}} "
+            r"Bounds are one-sided 95\% Clopper--Pearson ($\alpha{=}0.05$, Intersection--Union Test; FHR shows 1s/2s UCB; Rec.\ shows 1s LCB/UCB). Blank-frame BIR under GrayGuard is deterministic by construction; BIR certification requires shuffle \& cross-room LCB $\ge.90$ ($^{\dagger}$partial BIR only; $^{\ddagger}$PR14 Auto-PE rises to 22/34 [UCB .782, no violation] on the clean-parser 34-deletion slice). Auto-generated by \texttt{revival\_r12\_statistical\_audit.py}."
         )
+        cap2 = (
+            rf"\textbf{{Machine-generated three-way Eq.~\eqref{{eq:contract}} contract audit---Part II: PR17--PR20 multi-model contrastive, live, ablation, and \texttt{{FRESH\_100}} unprivileged arms ({len(part2)} of {ntot} rows).}} "
+            r"Note: PR19 row 1 (\texttt{PR17 ESB + CP-UCB10}) is a post-hoc recalibration of saved PR17 scores (known prior to PR19 lock) clearing FHR only while failing Rec.\ and BIR; PR20A/B use 16$\times$16 block-shuffle controls (preserving 32px object patches) and PR20B (\texttt{FRESH\_100}) uses zero hand-written phrases across 100 distinct fresh rooms ($G{=}100$). Auto-generated by \texttt{revival\_r12\_statistical\_audit.py}."
+        )
+        tex = _make_tbl("tab:app_eq1", cap1, part1) + "\n" + (_make_tbl("tab:app_eq1_p2", cap2, part2) if part2 else "")
         (tex_dir / "eq1_verdict_table.tex").write_text(tex)
-        print(f"Wrote machine-generated {tex_dir / 'eq1_verdict_table.tex'}")
+        print(f"Wrote machine-generated {tex_dir / 'eq1_verdict_table.tex'} ({ntot} rows across 2 tables)")
 
     for r in verdicts:
         print(

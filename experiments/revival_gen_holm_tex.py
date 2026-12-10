@@ -275,6 +275,12 @@ LABELS = {
     "r19_H_R19_4_se_tri_vs_pr17_tri_sibling49": (r"R19 H-R19-4 [Two-sided] Sibling Del.\ Rec: PR17 Tri.\ $\to$ SE-ESB Tri.", r"49 sibling dels"),
     "r19_H_R19_5_se_tri_vs_pr17_tri_feas97": (r"R19 H-R19-5 [Two-sided] Feasible Acc: PR17 Tri.\ $\to$ SE-ESB Tri.", r"97 feas.\ scenes"),
     "r19_H_R19_6_se_unpriv_vs_pr17_unpriv_acc197": (r"R19 H-R19-6 [Two-sided] Unpriv.\ Acc: PR17 Unpriv.\ $\to$ SE-ESB Unpriv.", r"197 scenes (18 rms)"),
+    # PR20 Mechanism Ablation & FRESH_100 Unprivileged Audit
+    "r20_H_R20_1_cont_bip_vs_cont_max_acc197": (r"R20 H-R20-1 [Two-sided] 3M-Cont \texttt{max\_b} $\to$ 1-to-1 Bip.", r"PR15 ($n{=}197$)"),
+    "r20_H_R20_2_marg_bip_vs_marg_max_acc197": (r"R20 H-R20-2 [Two-sided] 3M-Marg \texttt{max\_b} $\to$ 1-to-1 Bip.", r"PR15 ($n{=}197$)"),
+    "r20_H_R20_3_cont_max_vs_marg_max_acc197": (r"R20 H-R20-3 [Two-sided] 3M-Marg \texttt{max\_b} $\to$ 3M-Cont \texttt{max\_b}", r"PR15 ($n{=}197$)"),
+    "r20_H_R20_4_trimodal_bip_vs_trimodal_max_acc197": (r"R20 H-R20-4 [Two-sided] Tri-Modal \texttt{max\_b} $\to$ 1-to-1 Bip.", r"PR15 ($n{=}197$)"),
+    "r20_H_R20_6_fresh100_unpriv_3m_bip_vs_pe_acc200": (r"R20 H-R20-6 [Two-sided] Unpriv.\ Per-Ent $\to$ Unpriv.\ 3M-Bip", r"FRESH\_100 ($n{=}200$)"),
 }
 
 
@@ -341,9 +347,10 @@ def main():
         ("prereg_r13_prospective_40scenes", r"Family 15 [PR13, committed pre-run]: 40-Scene Suite Across 14 Non-Calibration Rooms K8--K21 (12 Unseen; Live \pifive{} + Qwen2.5-VL+GG)"),
         ("prereg_r14_unprivileged_mitigations", r"Family 16 [PR14, erratum disclosed]: Unprivileged Parsing, Defensive Prompts \& OWLv2 on 40 PR13 Scenes"),
         ("prereg_r15_highpower_neurosymbolic", r"Family 17 [PR15, committed pre-run, zero contamination]: High-Power 4-Suite ($N{=}197$), Localize-Verify \& K1--K5 LoRA"),
-        ("prereg_r17_exclusive_slot_binding", r"Family 18 [PR17, committed pre-run, zero room lexicons]: Exclusive Slot Binding on 4-Suite ($N{=}197$, Sibling $N{=}49$)"),
+        ("prereg_r17_exclusive_slot_binding", r"Family 18 [PR17, exploratory on PR15 pool, clean phrases]: Multi-Model Contrastive/ESB on 4-Suite ($N{=}197$, Sib.\ $N{=}49$)"),
         ("prereg_r18_live_esb_new_arenas", r"Family 19 [PR18, committed pre-run]: Live Closed-Loop \pifive{} + ESB Bipartite vs.\ Per-Ent on Object+Spatial ($N{=}40$)"),
-        ("prereg_r19_scene_exhaustive_esb", r"Family 20 [PR19, pre-output fix discl.]: Scene-Exhaustive ESB \& CP-UCB10 Calibration on 4-Suite ($N{=}197$)"),
+        ("prereg_r19_scene_exhaustive_esb", r"Family 20 [PR19, pre-output fix discl.]: Scene-Exhaustive ESB Contrasts on 4-Suite ($N{=}197$; primaries H-R19-1/2 failed)"),
+        ("prereg_r20_ablation_and_fresh100", r"Family 21 [PR20, pre-output fixes discl.]: 2x2 Mechanism Ablation ($N{=}197$) \& FRESH\_100 Unprivileged Audit ($N{=}200$)"),
     ]
     part_e_fams = [
         ("fewshot_continual", r"Family 9 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls (R3 base rows compare vs.\ frozen base)"),
@@ -378,7 +385,7 @@ def main():
             _tbl("tab:app_stats_c", f"Holm-Bonferroni significance table---Part C: Round-5 verifier frontier (3 H-B3 + 8 arm contrasts) and deduplicated live PREREG60/PRECOND15 gating (5 registered + 7 promoted joint\\_img; {total} tests globally).", part_c_fams),
             _tbl("tab:app_stats_r6", f"Holm-Bonferroni significance table---Part D: Round-6 and Round-7 deduplicated same-room and CAL\\_V2 families ({total} tests globally).", part_d_fams),
             _tbl("tab:app_stats_r89", f"Holm-Bonferroni significance table---Part E: Round-8 through Round-12 (PR9--PR12; {total} tests globally).", part_d2_fams),
-            _tbl("tab:app_stats_r13", f"Holm-Bonferroni significance table---Part F: Round-13 through Round-19 (PR13--PR19; {total} tests globally).", part_d3_fams),
+            _tbl("tab:app_stats_r13", f"Holm-Bonferroni significance table---Part F: Round-13 through Round-20 (PR13--PR20; {total} tests globally).", part_d3_fams),
             _tbl("tab:app_stats_d", f"Holm-Bonferroni significance table---Part G: Retrospective few-shot sequential continual-learning and autonomous router families ({total} tests globally).", part_e_fams),
         ] if t
     )

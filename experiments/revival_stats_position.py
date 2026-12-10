@@ -1152,6 +1152,58 @@ def main():
                 },
             ))
 
+    # --- Family 21: Preregistered Round-20 (PR20: 2x2 Mechanism Ablation + FRESH_100 Unprivileged Audit) ---
+    r20_p = REV / "r20_ablation_and_fresh100" / "pr20_ablation_and_fresh100.json"
+    if r20_p.exists():
+        r20_fam = families["prereg_r20_ablation_and_fresh100"] = []
+        d20 = load_json(r20_p)
+        for ck, rk in (
+            ("H-R20-1", "r20_H_R20_1_cont_bip_vs_cont_max_acc197"),
+            ("H-R20-2", "r20_H_R20_2_marg_bip_vs_marg_max_acc197"),
+            ("H-R20-3", "r20_H_R20_3_cont_max_vs_marg_max_acc197"),
+            ("H-R20-4", "r20_H_R20_4_trimodal_bip_vs_trimodal_max_acc197"),
+        ):
+            cv = d20["part_a_contrasts"][ck]
+            n = int(cv["n"])
+            b_cnt, c_cnt = int(cv["b"]), int(cv["c"])
+            m_disc = b_cnt + c_cnt
+            p_ex = min(1.0, 2.0 * sum(math.comb(m_disc, k) for k in range(min(b_cnt, c_cnt) + 1)) / (2 ** m_disc)) if m_disc > 0 else 1.0
+            ra = round(int(cv["acc_b"]) / n, 4)
+            rb = round(int(cv["acc_a"]) / n, 4)
+            r20_fam.append((
+                rk,
+                {
+                    "test": "McNemar-Exact",
+                    "n": n,
+                    "rate_a": ra,
+                    "rate_b": rb,
+                    "diff": round(rb - ra, 4),
+                    "n10": c_cnt,
+                    "n01": b_cnt,
+                    "p_raw": p_ex,
+                },
+            ))
+        cv6 = d20["part_b_contrasts"]["H-R20-6_unpriv_3m_vs_pe"]
+        n6 = int(cv6["n"])
+        b6, c6 = int(cv6["b"]), int(cv6["c"])
+        m6 = b6 + c6
+        p6 = min(1.0, 2.0 * sum(math.comb(m6, k) for k in range(min(b6, c6) + 1)) / (2 ** m6)) if m6 > 0 else 1.0
+        ra6 = round(int(cv6["acc_b"]) / n6, 4)
+        rb6 = round(int(cv6["acc_a"]) / n6, 4)
+        r20_fam.append((
+            "r20_H_R20_6_fresh100_unpriv_3m_bip_vs_pe_acc200",
+            {
+                "test": "McNemar-Exact",
+                "n": n6,
+                "rate_a": ra6,
+                "rate_b": rb6,
+                "diff": round(rb6 - ra6, 4),
+                "n10": c6,
+                "n01": b6,
+                "p_raw": p6,
+            },
+        ))
+
     # Explicit per-row registration / audit manifest (verified against prereg/*.md, NOT family regex guessing!)
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
@@ -1189,6 +1241,11 @@ def main():
         "r19_H_R19_4_se_tri_vs_pr17_tri_sibling49": "registered_two_sided_architectural",
         "r19_H_R19_5_se_tri_vs_pr17_tri_feas97": "registered_two_sided_architectural",
         "r19_H_R19_6_se_unpriv_vs_pr17_unpriv_acc197": "registered_two_sided_architectural",
+        "r20_H_R20_1_cont_bip_vs_cont_max_acc197": "registered_two_sided_architectural",
+        "r20_H_R20_2_marg_bip_vs_marg_max_acc197": "registered_two_sided_architectural",
+        "r20_H_R20_3_cont_max_vs_marg_max_acc197": "registered_two_sided_architectural",
+        "r20_H_R20_4_trimodal_bip_vs_trimodal_max_acc197": "registered_two_sided_architectural",
+        "r20_H_R20_6_fresh100_unpriv_3m_bip_vs_pe_acc200": "registered_two_sided_architectural",
     }
     FAILED_DIRECTION_EXPLICIT = {
         "r9_H_R9_2_3_e2_modular_both_vs_pi05_n1_n6",
@@ -1243,6 +1300,7 @@ def main():
             "prereg_r17_exclusive_slot_binding",
             "prereg_r18_live_esb_new_arenas",
             "prereg_r19_scene_exhaustive_esb",
+            "prereg_r20_ablation_and_fresh100",
         ):
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:
                 return "registered_zero_variance"
