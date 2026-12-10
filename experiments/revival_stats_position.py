@@ -1242,6 +1242,37 @@ def main():
                 },
             ))
 
+    # --- Family 23: Preregistered Round-22 (PR22: Single-Primary U-3M-Marg Transfer & Phrase Sensitivity) ---
+    r22_p = REV / "r22_u3mmarg_transfer" / "pr22_u3mmarg_transfer.json"
+    if r22_p.exists():
+        r22_fam = families["prereg_r22_u3mmarg_transfer"] = []
+        d22 = load_json(r22_p)
+        for ck, rk in (
+            ("H_R22_1_pr15_u3mmarg_clean_vs_unpriv_parser_acc197", "r22_H_R22_1_pr15_u3mmarg_clean_vs_unpriv_parser_acc197"),
+            ("H_R22_2_f100_u3mmarg_exact_vs_u3mcont_exact_acc200", "r22_H_R22_2_f100_u3mmarg_exact_vs_u3mcont_exact_acc200"),
+            ("H_R22_3_f100_u3mmarg_exact_vs_pr15parser_acc200", "r22_H_R22_3_f100_u3mmarg_exact_vs_pr15parser_acc200"),
+        ):
+            cv = d22["paired_contrasts_bir_fhr10"][ck]
+            n = int(cv["n"])
+            b_cnt, c_cnt = int(cv["b"]), int(cv["c"])
+            m_disc = b_cnt + c_cnt
+            p_ex = min(1.0, 2.0 * sum(math.comb(m_disc, k) for k in range(min(b_cnt, c_cnt) + 1)) / (2 ** m_disc)) if m_disc > 0 else 1.0
+            ra = round(int(cv["acc_b"]) / n, 4)
+            rb = round(int(cv["acc_a"]) / n, 4)
+            r22_fam.append((
+                rk,
+                {
+                    "test": "McNemar-Exact",
+                    "n": n,
+                    "rate_a": ra,
+                    "rate_b": rb,
+                    "diff": round(rb - ra, 4),
+                    "n10": c_cnt,
+                    "n01": b_cnt,
+                    "p_raw": p_ex,
+                },
+            ))
+
     # Explicit per-row registration / audit manifest (verified against prereg/*.md, NOT family regex guessing!)
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
@@ -1292,6 +1323,9 @@ def main():
         "r21_H_R21_6_f100_pe_exact_vs_pr15parser_acc200": "registered_two_sided_architectural",
         "r21_H_R21_7_f100_3m_max_pr15parser_vs_pe_pr15parser_acc200": "registered_two_sided_architectural",
         "r21_H_R21_8_f100_3m_max_exact_vs_pe_exact_acc200": "registered_two_sided_architectural",
+        "r22_H_R22_1_pr15_u3mmarg_clean_vs_unpriv_parser_acc197": "registered_two_sided_architectural",
+        "r22_H_R22_2_f100_u3mmarg_exact_vs_u3mcont_exact_acc200": "registered_two_sided_architectural",
+        "r22_H_R22_3_f100_u3mmarg_exact_vs_pr15parser_acc200": "registered_two_sided_architectural",
     }
     FAILED_DIRECTION_EXPLICIT = {
         "r9_H_R9_2_3_e2_modular_both_vs_pi05_n1_n6",

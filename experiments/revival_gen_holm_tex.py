@@ -290,6 +290,10 @@ LABELS = {
     "r21_H_R21_6_f100_pe_exact_vs_pr15parser_acc200": (r"R21 H-R21-6 [Two-sided] Unmir.\ FRESH Per-Ent: PR15-Parser $\to$ Exact", r"FRESH\_100 ($n{=}200$)"),
     "r21_H_R21_7_f100_3m_max_pr15parser_vs_pe_pr15parser_acc200": (r"R21 H-R21-7 [Two-sided] Unmir.\ FRESH Unpriv.: Per-Ent $\to$ 3M-Cont", r"FRESH\_100 ($n{=}200$)"),
     "r21_H_R21_8_f100_3m_max_exact_vs_pe_exact_acc200": (r"R21 H-R21-8 [Two-sided] Unmir.\ FRESH Exact: Per-Ent $\to$ 3M-Cont", r"FRESH\_100 ($n{=}200$)"),
+    # PR22 Single-Primary U-3M-Marg Transfer Audit
+    "r22_H_R22_1_pr15_u3mmarg_clean_vs_unpriv_parser_acc197": (r"R22 H-R22-1 [Two-sided] U-3M-Marg: Unpriv.\ PR15-Prs.\ $\to$ Clean", r"PR15 ($n{=}197$)"),
+    "r22_H_R22_2_f100_u3mmarg_exact_vs_u3mcont_exact_acc200": (r"R22 H-R22-2 [Two-sided] FRESH Exact: U-3M-Cont $\to$ U-3M-Marg", r"FRESH\_100 ($n{=}200$)"),
+    "r22_H_R22_3_f100_u3mmarg_exact_vs_pr15parser_acc200": (r"R22 H-R22-3 [Two-sided] FRESH U-3M-Marg: PR15-Prs.\ $\to$ Exact", r"FRESH\_100 ($n{=}200$)"),
 }
 
 
@@ -361,6 +365,7 @@ def main():
         ("prereg_r19_scene_exhaustive_esb", r"Family 20 [PR19, pre-output fix discl.]: Scene-Exhaustive ESB Contrasts on 4-Suite ($N{=}197$; primaries H-R19-1/2 failed)"),
         ("prereg_r20_ablation_and_fresh100", r"Family 21 [PR20, pre-output fixes discl.]: 2x2 Mechanism Ablation ($N{=}197$) \& FRESH\_100 Unprivileged Audit ($N{=}200$)"),
         ("prereg_r21_unmirrored_audit", r"Family 22 [PR21, amendments discl.]: Unmirrored PR15/Multi-Model ($N{=}197$) \& FRESH\_100 Visibility/Parser Audit ($N{=}200$)"),
+        ("prereg_r22_u3mmarg_transfer", r"Family 23 [PR22, single-primary locked pre-run, 0 amendments]: U-3M-Marg Unpriv.\ ($N{=}197$) \& FRESH\_100 Transfer ($N{=}200$)"),
     ]
     part_e_fams = [
         ("fewshot_continual", r"Family 9 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls (R3 base rows compare vs.\ frozen base)"),
@@ -395,7 +400,7 @@ def main():
             _tbl("tab:app_stats_c", f"Holm-Bonferroni significance table---Part C: Round-5 verifier frontier (3 H-B3 + 8 arm contrasts) and deduplicated live PREREG60/PRECOND15 gating (5 registered + 7 promoted joint\\_img; {total} tests globally).", part_c_fams),
             _tbl("tab:app_stats_r6", f"Holm-Bonferroni significance table---Part D: Round-6 and Round-7 deduplicated same-room and CAL\\_V2 families ({total} tests globally).", part_d_fams),
             _tbl("tab:app_stats_r89", f"Holm-Bonferroni significance table---Part E: Round-8 through Round-12 (PR9--PR12; {total} tests globally).", part_d2_fams),
-            _tbl("tab:app_stats_r13", f"Holm-Bonferroni significance table---Part F: Round-13 through Round-20 (PR13--PR20; {total} tests globally).", part_d3_fams),
+            _tbl("tab:app_stats_r13", f"Holm-Bonferroni significance table---Part F: Round-13 through Round-22 (PR13--PR22; {total} tests globally).", part_d3_fams),
             _tbl("tab:app_stats_d", f"Holm-Bonferroni significance table---Part G: Retrospective few-shot sequential continual-learning and autonomous router families ({total} tests globally).", part_e_fams),
         ] if t
     )

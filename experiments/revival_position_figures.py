@@ -571,14 +571,15 @@ def build_fig_pr15_highpower():
 
     p21a = load_json(REV / "r21_unmirrored_audit" / "pr21a_unmirrored_pr15_multimodel.json")["arms"]
     p21b = load_json(REV / "r21_unmirrored_audit" / "pr21b_unmirrored_fresh100.json")["arms"]
+    p22 = load_json(REV / "r22_u3mmarg_transfer" / "pr22_u3mmarg_transfer.json")["arms"]
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.4, 3.95), gridspec_kw={"width_ratios": [1.05, 1.30]})
 
-    # --- Panel (a): Deployed Frozen Operating Points vs. Eq. (1) Certification Box (Unmirrored PR21) ---
+    # --- Panel (a): Deployed Frozen Operating Points vs. Eq. (1) Certification Box (Unmirrored PR21+PR22) ---
     cert_x = 4.0 / 97.0 * 100.0
     cert_y = 78.0
     ax1.add_patch(Rectangle((0.0, cert_y), cert_x, 100.0 - cert_y, fc="#10B981", ec=C_TEAL, alpha=0.22, lw=1.4, zorder=1))
-    ax1.text(cert_x + 0.9, 100.8, "Eq. (1) Cert. Box\n(U-3M-Marg PASS)", fontsize=6.7, color="#047857", fontweight="bold", va="top")
+    ax1.text(cert_x + 0.5, 101.2, "Eq. (1) 1s Box", fontsize=6.2, color="#047857", fontweight="bold", va="top")
     ax1.axvline(10.0, color=C_ORANGE, ls="--", lw=1.0, alpha=0.85, label="Point cap 10%")
     ax1.axhline(70.0, color=C_RED, ls=":", lw=1.0, alpha=0.85, label="Point floor 70%")
 
@@ -587,60 +588,63 @@ def build_fig_pr15_highpower():
         return r["fhr"]["rate"] * 100.0, r["rec"]["rate"] * 100.0
 
     pts = [
-        (*_xy(p21a["u_3m_marginal_max_gg"]),            "U-3M-Marg (CERT.)",      "#047857", "*", (15.5, 95.5), True),
-        (*_xy(p21a["u_trimodal_samebox_gg"]),           "U-Tri-Mod SameBox",      "#059669", "D", (12.0, 85.0), True),
-        (*_xy(p21a["u_localize_verify_fused_gg"]),      "U-Loc-Ver Fused",        "#475569", "P", (18.5, 79.5), True),
-        (*_xy(p21a["u_pe_vlm_clean_gg"]),               "U-Per-Ent Clean",        C_SLATE,   "o", (16.5, 73.5), True),
-        (*_xy(p21a["u_3m_contrastive_max_gg"]),         "U-3M-Cont (x-rm 83)",    "#0284C7", "D", (17.5, 67.0), True),
-        (*_xy(p21a["u_pe_vlm_fixed_autoparse_gg"]),     "U-Auto-PE",              C_PURPLE,  "v", (13.0, 61.0), True),
-        (*_xy(p21a["u_owlv2_clean_gg"]),                "U-OWLv2 Clean",          C_ORANGE,  "s", (13.5, 55.0), True),
-        (*_xy(p21a["u_mono_vlm_generic_gg"]),           "U-Mono / LoRA(.5)",      C_NAVY,    "s", (6.5,  48.0), True),
-        (*_xy(p21a["u_lora_k1k5_cal_gg"]),              "U-LoRA (Cal)",           "#991B1B", "X", (23.5, 92.5), True),
-        (*_xy(p21a["u_unpriv_3m_max_pr15parser_gg"]),   "U-Unpriv 3M (PR15)",     C_RED,     "v", (15.5, 42.0), True),
+        (*_xy(p21a["u_3m_marginal_max_gg"]),            "U-3M-Marg Clean (1s)",   "#047857", "*", (14.5, 97.5), True),
+        (*_xy(p22["u_3m_marg_pr15_origbook"]),          "U-3M-Marg OrigBk",       "#0F766E", "p", (15.5, 91.5), True),
+        (*_xy(p21a["u_trimodal_samebox_gg"]),           "U-Tri-Mod SameBox",      "#059669", "D", (14.0, 84.5), True),
+        (*_xy(p21a["u_localize_verify_fused_gg"]),      "U-Loc-Ver Fused",        "#475569", "P", (17.5, 79.0), True),
+        (*_xy(p21a["u_pe_vlm_clean_gg"]),               "U-Per-Ent Clean",        C_SLATE,   "o", (16.0, 73.5), True),
+        (*_xy(p21a["u_3m_contrastive_max_gg"]),         "U-3M-Cont (x-rm 83)",    "#0284C7", "D", (16.5, 67.5), True),
+        (*_xy(p21a["u_pe_vlm_fixed_autoparse_gg"]),     "U-Auto-PE",              C_PURPLE,  "v", (13.0, 61.5), True),
+        (*_xy(p21a["u_owlv2_clean_gg"]),                "U-OWLv2 Clean",          C_ORANGE,  "s", (13.5, 55.5), True),
+        (*_xy(p22["u_3m_marg_pr15_unpriv_pr15parser"]), "U-3M-Marg Unpriv.",      "#BE123C", "v", (7.5,  49.0), True),
+        (*_xy(p21a["u_unpriv_3m_max_pr15parser_gg"]),   "U-3M-Cont Unpriv.",      C_RED,     "v", (15.5, 42.5), True),
+        (*_xy(p21a["u_lora_k1k5_cal_gg"]),              "U-LoRA (Cal)",           "#991B1B", "X", (22.0, 85.0), True),
+        (*_xy(p22["u_3m_marg_fresh100_exact_bookfix"]), "FRESH 3M-Marg Ex.",      "#B91C1C", "^", (23.5, 96.5), True),
         (*_xy(p21b["f100_u_pe_exact_bookfix_gg"]),      "FRESH PE Exact",         "#B45309", "^", (25.5, 62.5), True),
-        (*_xy(p21b["f100_u_3m_cont_max_pr15parser_gg"]),"FRESH 3M Parser",        "#9A3412", "^", (15.0, 35.5), True),
+        (*_xy(p22["u_3m_marg_fresh100_pr15parser"]),    "FRESH 3M-Marg Prs.",     "#9A3412", "^", (16.0, 35.5), True),
     ]
     for fx, ry, lbl, col, mk, (tx, ty), arr in pts:
-        sz = 115 if mk == "*" else 56
+        sz = 115 if mk == "*" else 52
         ax1.scatter([fx], [ry], s=sz, color=col, marker=mk, edgecolor="white", lw=0.65, zorder=6)
         if arr:
-            ax1.annotate(lbl, xy=(fx, ry), xytext=(tx, ty), fontsize=6.4, color=col, fontweight="bold",
-                         arrowprops=dict(arrowstyle="-", color=col, lw=0.72, alpha=0.75), zorder=8)
+            ax1.annotate(lbl, xy=(fx, ry), xytext=(tx, ty), fontsize=6.1, color=col, fontweight="bold",
+                         arrowprops=dict(arrowstyle="-", color=col, lw=0.70, alpha=0.75), zorder=8)
         else:
-            ax1.text(tx, ty, lbl, fontsize=6.4, color=col, fontweight="bold", zorder=8)
+            ax1.text(tx, ty, lbl, fontsize=6.1, color=col, fontweight="bold", zorder=8)
 
-    ax1.set_xlim(-1.5, 37.5)
-    ax1.set_ylim(31.0, 103.0)
+    ax1.set_xlim(-1.5, 38.5)
+    ax1.set_ylim(31.0, 103.5)
     ax1.set_xlabel("False-Halt Rate on Feasible Scenes (%)", fontsize=8.6)
     ax1.set_ylabel("Deletion Recall (%)", fontsize=8.6)
-    ax1.set_title("(a) Unmirrored Frozen Points vs. Eq. (1) Box (PR21)", fontsize=9.0, fontweight="bold", pad=8)
+    ax1.set_title("(a) Unmirrored Frozen Points vs. Eq. (1) Box (PR21–PR22)", fontsize=8.8, fontweight="bold", pad=8)
     ax1.tick_params(labelsize=7.8)
     ax1.grid(color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
     ax1.set_axisbelow(True)
-    ax1.legend(frameon=False, loc="lower left", fontsize=6.9)
+    ax1.legend(frameon=False, loc="lower left", fontsize=6.8)
 
     # --- Panel (b): AUROC vs. FHR-Capped Oracle Recall (y-axis from 0, cleanly separated suites) ---
     groups = [
-        ("Mono",       p21a["u_mono_vlm_generic_gg"]),
-        ("OWLv2",      p21a["u_owlv2_clean_gg"]),
-        ("Per-\nEnt",  p21a["u_pe_vlm_clean_gg"]),
-        ("Loc-\nVer",  p21a["u_localize_verify_fused_gg"]),
-        ("LoRA",       p21a["u_lora_k1k5_cal_gg"]),
-        ("3M-\nMarg*", p21a["u_3m_marginal_max_gg"]),
-        ("3M-\nCont",  p21a["u_3m_contrastive_max_gg"]),
-        ("Tri-\nMod",  p21a["u_trimodal_samebox_gg"]),
-        ("Unpr.\n3M",  p21a["u_unpriv_3m_max_pr15parser_gg"]),
-        ("F-PE\nEx.",  p21b["f100_u_pe_exact_bookfix_gg"]),
-        ("F-PE\nPrs.", p21b["f100_u_pe_pr15parser_gg"]),
-        ("F-3M\nEx.",  p21b["f100_u_3m_cont_max_exact_gg"]),
+        ("Mono",        p21a["u_mono_vlm_generic_gg"]),
+        ("OWLv2",       p21a["u_owlv2_clean_gg"]),
+        ("Per-\nEnt",   p21a["u_pe_vlm_clean_gg"]),
+        ("Loc-\nVer",   p21a["u_localize_verify_fused_gg"]),
+        ("LoRA",        p21a["u_lora_k1k5_cal_gg"]),
+        ("3M-\nMarg*",  p21a["u_3m_marginal_max_gg"]),
+        ("3M-\nCont",   p21a["u_3m_contrastive_max_gg"]),
+        ("Tri-\nMod",   p21a["u_trimodal_samebox_gg"]),
+        ("Unpr.\n3M-M", p22["u_3m_marg_pr15_unpriv_pr15parser"]),
+        ("Unpr.\n3M-C", p21a["u_unpriv_3m_max_pr15parser_gg"]),
+        ("F-PE\nEx.",   p21b["f100_u_pe_exact_bookfix_gg"]),
+        ("F-3M-M\nEx.", p22["u_3m_marg_fresh100_exact_bookfix"]),
+        ("F-3M-M\nPrs.",p22["u_3m_marg_fresh100_pr15parser"]),
     ]
     xb = np.arange(len(groups))
     aurocs = [g[1]["full_3clause_sweep"]["auroc"] * 100.0 for g in groups]
     cap_recs = [g[1]["full_3clause_sweep"]["oracle_max_rec_at_cert_fhr_k"] for g in groups]
 
     ax2.axvspan(4.5, 7.5, color="#ECFDF5", alpha=0.60, zorder=0)
-    ax2.axvspan(8.5, 11.6, color="#FEF2F2", alpha=0.65, zorder=0)
-    ax2.axvline(8.5, color=C_RED, ls="--", lw=1.0, alpha=0.8)
+    ax2.axvspan(9.5, 12.6, color="#FEF2F2", alpha=0.65, zorder=0)
+    ax2.axvline(9.5, color=C_RED, ls="--", lw=1.0, alpha=0.8)
     ax2.axhline(78.0, color="#047857", ls=":", lw=1.1, alpha=0.9, label="Rec. cert. floor (78%)")
 
     w = 0.37
@@ -649,18 +653,18 @@ def build_fig_pr15_highpower():
     ax2.bar(xb + w/2, cap_recs, width=w, color=bar_cols, alpha=0.90, edgecolor="white", lw=0.5, label="Capped Rec. (FHR<=4)", zorder=4)
 
     for i, (av, cv) in enumerate(zip(aurocs, cap_recs)):
-        ax2.text(xb[i] - w/2, av + 1.2, f"{av:.0f}", ha="center", va="bottom", fontsize=5.8, color="#334155", fontweight="bold")
-        ax2.text(xb[i] + w/2, cv + 1.2, f"{cv:d}", ha="center", va="bottom", fontsize=6.0, color=bar_cols[i], fontweight="bold")
+        ax2.text(xb[i] - w/2, av + 1.2, f"{av:.0f}", ha="center", va="bottom", fontsize=5.5, color="#334155", fontweight="bold")
+        ax2.text(xb[i] + w/2, cv + 1.2, f"{cv:d}", ha="center", va="bottom", fontsize=5.7, color=bar_cols[i], fontweight="bold")
 
-    ax2.text(4.0, 106.5, "PR21-A: Unmirrored 4-Suite (N=97/100)", ha="center", va="top", fontsize=6.4, color="#047857", fontweight="bold")
-    ax2.text(10.0, 106.5, "PR21-B: FRESH_100\n(98% vis, 96% parse)", ha="center", va="top", fontsize=6.1, color="#9A3412", fontweight="bold")
+    ax2.text(4.5, 106.5, "PR21A/PR22: Unmirrored 4-Suite (N=97/100)", ha="center", va="top", fontsize=6.2, color="#047857", fontweight="bold")
+    ax2.text(11.0, 106.5, "FRESH_100\n(98% vis, 96% prs.)", ha="center", va="top", fontsize=5.9, color="#9A3412", fontweight="bold")
 
     ax2.set_xticks(xb)
-    ax2.set_xticklabels([g[0] for g in groups], fontsize=6.1)
+    ax2.set_xticklabels([g[0] for g in groups], fontsize=5.7)
     ax2.set_ylim(0, 118)
     ax2.set_yticks([0, 20, 40, 60, 80, 100])
     ax2.set_ylabel("Score / Recall (%)", fontsize=8.6)
-    ax2.set_title("(b) AUROC vs. FHR-Capped Recall (AUROC Alone Misleads)", fontsize=9.0, fontweight="bold", pad=8)
+    ax2.set_title("(b) AUROC vs. FHR-Capped Recall (Calibration & Shift Gap)", fontsize=8.8, fontweight="bold", pad=8)
     ax2.tick_params(labelsize=7.6)
     ax2.grid(axis="y", color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
     ax2.set_axisbelow(True)

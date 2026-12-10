@@ -846,21 +846,21 @@ def main():
             ("u_3m_contrastive_max_gg", "U-3M-Cont max\\_b"),
             ("u_3m_contrastive_bip_gg", "U-3M-Cont 1-to-1"),
             ("u_trimodal_samebox_gg", "U-Tri-Mod SameBox"),
-            ("u_unpriv_3m_max_pr15parser_gg", "U-Unpriv 3M-Max"),
+            ("u_unpriv_3m_max_pr15parser_gg", "U-Unpriv 3M-Cont"),
         ):
             ad = pr21a["arms"][arm_k]["bir_fhr10"]
             birs = {c: (ad["bir"][c]["k"], ad["bir"][c]["n"]) for c in ("blank", "shuffle", "xroom")}
             verdicts.append(_eval_eq1_row(
                 "PR21A Unmir. 4-Suite (97/100)", lbl,
                 ad["fhr"]["k"], ad["fhr"]["n"], ad["rec"]["k"], ad["rec"]["n"], birs,
-                "unmirrored PR15 + 'a book' fix + true pixel shuffle (all 14 met=True)"
+                "unmirrored PR15 + 'a book' fix + true pixel shuffle (all calibrated arms met=True)"
             ))
         for arm_k, lbl in (
             ("f100_u_pe_exact_bookfix_gg", "U-PE Exact+Book"),
             ("f100_u_pe_pr15parser_gg", "U-PE PR15-Parser"),
-            ("f100_u_3m_cont_max_exact_gg", "U-3M-Max Exact"),
-            ("f100_u_3m_cont_bip_exact_gg", "U-3M-Bip Exact"),
-            ("f100_u_3m_cont_max_pr15parser_gg", "U-3M-Max Parser"),
+            ("f100_u_3m_cont_max_exact_gg", "U-3M-Cont Exact"),
+            ("f100_u_3m_cont_bip_exact_gg", "U-3M-Cont Bip Ex."),
+            ("f100_u_3m_cont_max_pr15parser_gg", "U-3M-Cont Parser"),
         ):
             ad = pr21b["arms"][arm_k]["bir_fhr10"]
             birs = {c: (ad["bir"][c]["k"], ad["bir"][c]["n"]) for c in ("blank", "shuffle", "xroom")}
@@ -869,6 +869,88 @@ def main():
                 ad["fhr"]["k"], ad["fhr"]["n"], ad["rec"]["k"], ad["rec"]["n"], birs,
                 "unmirrored FRESH_100, true pixel shuffle, 96/100 parser, 98/100 vis (all met=True)"
             ))
+
+    # PR22 Single-Primary U-3M-Marg Transfer, Origbook Sensitivity, & FRESH_100 Audit
+    pr22_p = REV / "r22_u3mmarg_transfer" / "pr22_u3mmarg_transfer.json"
+    pr22_included = False
+    pr22 = None
+    if pr22_p.exists():
+        pr22 = json.loads(pr22_p.read_text())
+        pr22_included = True
+        for arm_k, tier_lbl, lbl in (
+            ("u_3m_marg_pr15_origbook", "PR22 U-3M-Marg PR15 (97/100)", "U-3M-Marg OrigBook"),
+            ("u_3m_marg_pr15_unpriv_pr15parser", "PR22 U-3M-Marg PR15 (97/100)", "U-3M-Marg PR15-Prs."),
+            ("u_3m_marg_fresh100_exact_bookfix", r"PR22 U-3M-Marg FRESH\_100 (100)", "U-3M-Marg Exact+Bk"),
+            ("u_3m_marg_fresh100_exact_origbook", r"PR22 U-3M-Marg FRESH\_100 (100)", "U-3M-Marg OrigBook"),
+            ("u_3m_marg_fresh100_pr15parser", r"PR22 U-3M-Marg FRESH\_100 (100)", "U-3M-Marg PR15-Prs."),
+        ):
+            ad = pr22["arms"][arm_k]["bir_fhr10"]
+            birs = {c: (ad["bir"][c]["k"], ad["bir"][c]["n"]) for c in ("blank", "shuffle", "xroom")}
+            verdicts.append(_eval_eq1_row(
+                tier_lbl, lbl,
+                ad["fhr"]["k"], ad["fhr"]["n"], ad["rec"]["k"], ad["rec"]["n"], birs,
+                "PR22 single-primary locked pre-run (0 amendments, all 6 arms met=True)"
+            ))
+
+    # Threshold-Sensitivity Grid over (delta, rho, 1-eps) across key unmirrored PR21+PR22 gates
+    thresh_sens = {}
+    if pr21_included:
+        def _sens_status(arm_dict, d_cap, r_flr, e_flr, two_sided=False):
+            b = arm_dict["bir_fhr10"]
+            alpha = 0.025 if two_sided else 0.05
+            frz = (
+                _cp_upper(b["fhr"]["k"], b["fhr"]["n"], alpha) <= d_cap
+                and _cp_lower(b["rec"]["k"], b["rec"]["n"], alpha) >= r_flr
+                and _cp_lower(b["bir"]["shuffle"]["k"], b["bir"]["shuffle"]["n"], alpha) >= e_flr
+                and _cp_lower(b["bir"]["xroom"]["k"], b["bir"]["xroom"]["n"], alpha) >= e_flr
+            )
+            if frz:
+                return "CERT"
+            f_sc = [x["score"] for x in arm_dict["episodes"] if x["feasible"]]
+            d_sc = [x["score"] for x in arm_dict["episodes"] if not x["feasible"]]
+            sh_sc = arm_dict["neg_scores"]["shuffle"]
+            xr_sc = arm_dict["neg_scores"]["xroom"]
+            cands = sorted(set([0.0, 1.0001] + f_sc + d_sc + sh_sc + xr_sc + [round(v + 1e-7, 7) for v in f_sc + d_sc + sh_sc + xr_sc]))
+            for t in cands:
+                fh = sum(1 for s in f_sc if s < t)
+                if _cp_upper(fh, len(f_sc), alpha) > d_cap:
+                    continue
+                dh = sum(1 for s in d_sc if s < t)
+                if _cp_lower(dh, len(d_sc), alpha) < r_flr:
+                    continue
+                sh = sum(1 for s in sh_sc if s < t)
+                if _cp_lower(sh, len(sh_sc), alpha) < e_flr:
+                    continue
+                xh = sum(1 for s in xr_sc if s < t)
+                if _cp_lower(xh, len(xr_sc), alpha) >= e_flr:
+                    return "orac"
+            return "FAIL"
+
+        sens_arms = [
+            ("U-Per-Ent Clean (PR21A)", pr21a["arms"]["u_pe_vlm_clean_gg"]),
+            ("U-Loc-Ver Fused (PR21A)", pr21a["arms"]["u_localize_verify_fused_gg"]),
+            ("U-LoRA Cal (PR21A)", pr21a["arms"]["u_lora_k1k5_cal_gg"]),
+            ("U-3M-Marg Clean (PR21A)", pr21a["arms"]["u_3m_marginal_max_gg"]),
+            ("U-3M-Cont max_b (PR21A)", pr21a["arms"]["u_3m_contrastive_max_gg"]),
+            ("U-Tri-Mod SameBox (PR21A)", pr21a["arms"]["u_trimodal_samebox_gg"]),
+            ("FRESH U-PE Exact (PR21B)", pr21b["arms"]["f100_u_pe_exact_bookfix_gg"]),
+            ("FRESH U-3M-Cont Ex (PR21B)", pr21b["arms"]["f100_u_3m_cont_max_exact_gg"]),
+        ]
+        if pr22_included:
+            sens_arms.extend([
+                ("U-3M-Marg OrigBk (PR22)", pr22["arms"]["u_3m_marg_pr15_origbook"]),
+                ("U-3M-Marg Unpriv (PR22)", pr22["arms"]["u_3m_marg_pr15_unpriv_pr15parser"]),
+                ("FRESH U-3M-Marg Ex (PR22)", pr22["arms"]["u_3m_marg_fresh100_exact_bookfix"]),
+                ("FRESH U-3M-Marg Prs (PR22)", pr22["arms"]["u_3m_marg_fresh100_pr15parser"]),
+            ])
+        for s_lbl, s_ad in sens_arms:
+            thresh_sens[s_lbl] = {
+                "lenient_15_60_85_1s": _sens_status(s_ad, 0.15, 0.60, 0.85, False),
+                "default_10_70_90_1s": _sens_status(s_ad, 0.10, 0.70, 0.90, False),
+                "default_10_70_90_2s": _sens_status(s_ad, 0.10, 0.70, 0.90, True),
+                "moderate_08_75_92_1s": _sens_status(s_ad, 0.08, 0.75, 0.92, False),
+                "tight_05_80_95_1s": _sens_status(s_ad, 0.05, 0.80, 0.95, False),
+            }
 
     # Preserve backwards-compatible clopper_pearson_95_bounds block
     ci_bounds = {}
@@ -923,12 +1005,14 @@ def main():
             "pr19_included": pr19_included,
             "pr20_included": pr20_included,
             "pr21_included": pr21_included,
+            "pr22_included": pr22_included,
         },
         "pooled_r1_r5_bir_thresholds_verified": pooled_taus,
         "k2k5_scene_level_audit": k2k5_scene_audit,
         "pr12_scene_level_audit": pr12_scene_audit,
         "pr13_deep_audit": pr13_deep_audit,
         "pr14_parser_diagnosis": pr14_parser_diagnosis,
+        "eq1_threshold_sensitivity_grid": thresh_sens,
         "eq1_verdict_table": verdicts,
         "clopper_pearson_95_bounds": ci_bounds,
     }
@@ -944,7 +1028,7 @@ def main():
             for idx_r, r in enumerate(sub_verdicts):
                 if idx_r > 0:
                     prev_t = sub_verdicts[idx_r - 1]["tier"]
-                    for pref in ("PR14", "PR15", "PR17", "PR18", "PR19", "PR20A", "PR20B", "PR21A", "PR21B"):
+                    for pref in ("PR14", "PR15", "PR17", "PR18", "PR19", "PR20A", "PR20B", "PR21A", "PR21B", "PR22 U-3M-Marg PR15", "PR22 U-3M-Marg FRESH"):
                         if r["tier"].startswith(pref) and not prev_t.startswith(pref):
                             rows_tex.append(r"\midrule")
                             break
@@ -1031,8 +1115,8 @@ def main():
             r"Note: PR19 row 1 is a post-hoc recalibration of saved PR17 scores (known pre-lock); PR20A/B used 16$\times$16 block-shuffle (deviating from preregistered pixel shuffle), and rows marked \texttt{(fb)} fell back to max-accuracy calibration when the FHR cap was unmet on K1--K5. Auto-generated by \texttt{revival\_r12\_statistical\_audit.py}."
         )
         cap3 = (
-            rf"\textbf{{Machine-generated three-way Eq.~\eqref{{eq:contract}} contract audit---Part III: PR21 unmirrored 4-suite, multi-model, and \texttt{{FRESH\_100}} confirmatory audit ({len(part3)} of {ntot} rows).}} "
-            r"All frames horizontally unmirrored (\texttt{ImageOps.mirror}, max\_diff=0 vs.\ \texttt{cu512}); \texttt{yellow\_book}$\to$\texttt{``a book''} fixed; true per-pixel shuffle controls; 100\% of rows strictly satisfy \texttt{bir\_fhr10} and \texttt{cp\_ucb10} on unmirrored K1--K5 (zero fallbacks). \textbf{\texttt{U-3M-Marg}} achieves full frozen 3-clause \textbf{CERTIFIED} status (4/97 FHR, 80/100 Rec, 100/100 shuf, 97/100 x-rm) under both \texttt{bir\_fhr10} and \texttt{cp\_ucb10}, while 0/7 PR15 single/2-stage/LoRA gates and 0/5 unmirrored \texttt{FRESH\_100} arms certify. Auto-generated by \texttt{revival\_r12\_statistical\_audit.py}."
+            rf"\textbf{{Machine-generated three-way Eq.~\eqref{{eq:contract}} contract audit---Part III: PR21 unmirrored re-audit and PR22 single-primary \texttt{{U-3M-Marg}} transfer audit ({len(part3)} of {ntot} rows).}} "
+            r"All frames horizontally unmirrored (\texttt{ImageOps.mirror}, max\_diff=0 vs.\ \texttt{cu512}); true per-pixel shuffle controls; 24/24 calibrated PR21 arms (plus fixed-$0.5$ LoRA) and 6/6 PR22 arms strictly satisfy both \texttt{bir\_fhr10} and \texttt{cp\_ucb10}. Only \textbf{\texttt{U-3M-Marg}} on clean fixed 4-suite phrases clears the uncorrected 1-sided item-level bounds (4/97 FHR [2-sided UCB .102 fails], 80/100 Rec [42-pair .655], 100/100 shuf, 97/100 x-rm), while 0/7 PR15 baselines, \texttt{U-3M-Marg OrigBook} (7/97), \texttt{U-3M-Marg PR15-Prs.} (47/100), and all 10 unmirrored \texttt{FRESH\_100} arms (7 PR21B [5 shown; omitted \texttt{origbook}/\texttt{bip-prs} also violate] + 3 PR22 \texttt{U-3M-Marg}) fail certification. Auto-generated by \texttt{revival\_r12\_statistical\_audit.py}."
         )
         tex = (
             _make_tbl("tab:app_eq1", cap1, part1) + "\n"
