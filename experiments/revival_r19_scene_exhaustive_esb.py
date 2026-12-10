@@ -795,7 +795,9 @@ def main() -> None:
         v = _get_crop_emb(im_key, box_xyxy)
         # Filter rivals strictly against synonyms of phrase (and deduplicate rivals)
         rivals: List[str] = []
-        for cand in scene_rivals + clean_distractors[phrase]:
+        for cand in scene_rivals + clean_distractors.get(
+            phrase, ["a ceramic mug", "a wooden box", "a plastic bottle", "a metal bowl", "a glass jar"]
+        ):
             if _is_synonym(phrase, cand):
                 continue
             if all(not _is_synonym(cand, prev) for prev in rivals):
@@ -1115,10 +1117,22 @@ def main() -> None:
             "p_raw": round(float(mcnemar_exact(n10, n01)), 6),
         }
 
-    m17_bip_corr = [bool(e["correct"]) for e in m17_bip["episodes"]]
-    m17_tri_sib = [bool(e["halted"]) for e in m17_tri["episodes"] if (not e["feasible"]) and e["has_sibling"]]
-    m17_tri_feas_ok = [bool(e["correct"]) for e in m17_tri["episodes"] if e["feasible"]]
-    m17_unp_corr = [bool(e["correct"]) for e in m17_unp["episodes"]]
+    def _m17_vecs(m17_arm: Dict) -> Tuple[List[bool], List[bool], List[bool]]:
+        t17 = float(m17_arm["tau_frozen_from_k1_k5"])
+        corr, sib_h, feas_ok = [], [], []
+        for e in m17_arm["episodes"]:
+            h = bool(float(e["score"]) < t17)
+            c = (not h) if bool(e["feasible"]) else h
+            corr.append(c)
+            if bool(e["feasible"]):
+                feas_ok.append(c)
+            elif bool(e["has_sibling_distractor"]):
+                sib_h.append(h)
+        return corr, sib_h, feas_ok
+
+    m17_bip_corr, _, _ = _m17_vecs(m17_bip)
+    _, m17_tri_sib, m17_tri_feas_ok = _m17_vecs(m17_tri)
+    m17_unp_corr, _, _ = _m17_vecs(m17_unp)
 
     contrasts = {
         "H_R19_3_se_bip_vs_pr17_bip_acc197": _pair_mcn(

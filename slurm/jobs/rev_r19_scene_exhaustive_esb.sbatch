@@ -1,8 +1,8 @@
 #!/bin/bash
 #SBATCH --job-name=rev_pr19_se_esb
-#SBATCH --partition=overcap
+#SBATCH --partition=tail-lab
 #SBATCH --qos=short
-#SBATCH --gres=gpu:l40s:1
+#SBATCH --gres=gpu:a40:1
 #SBATCH --cpus-per-task=6
 #SBATCH --mem=48G
 #SBATCH --time=02:00:00

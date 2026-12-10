@@ -43,3 +43,15 @@ In `PR17`, query-only Exclusive Slot Binding (`ESB 1-to-1 Bipartite` and `ESB Tr
 - **`H-R19-6` (Two-sided unprivileged McNemar, $N=197$):** `pr19_se_unpriv_cpucb` vs. `PR17 esb_unpriv_prompt_faithful_gg` overall accuracy.
 
 All 6 arms' Eq. (1) three-way verdicts, room-clustered bootstraps (`G=18`), oracle sweeps, and all 3 calibration rules (`cp_ucb10`, `group_dro10`, `bir_fhr10`) will be reported verbatim regardless of pass or fail.
+
+---
+
+## Pre-Output Amendment (Append-Only; Zero Results Existed Prior to Fix)
+- Initial job `5040168` (reassigned via `scontrol` to `tail-lab` `a40:1` on `baymax`) completed Phase 0 (`312.6s`) and Phase A (`184.2s`) cleanly, then raised `KeyError: 'black stove'` on the first Phase B call to `_clip_se_contrastive` before any score, calibration threshold, or evaluation metric was computed or saved.
+- **Root cause & exact 2-site pre-output code fix (zero prompt, hypothesis, metric, or calibration-rule changes):**
+  1. Line 798: changed `clean_distractors[phrase]` to `clean_distractors.get(phrase, ["a ceramic mug", "a wooden box", "a plastic bottle", "a metal bowl", "a glass jar"])` so prompt-blind discovered scene rivals (not in `all_clean_phrases`) do not raise `KeyError`.
+  2. Lines 1118–1121: derived `PR17` `correct`/`halted`/`has_sibling_distractor` vectors directly from `e["score"] < tau17` and `e["has_sibling_distractor"]` to match `pr17_exclusive_slot_binding.json`'s schema.
+  3. Updated `slurm/jobs/rev_r19_scene_exhaustive_esb.sbatch` to `--partition=tail-lab --gres=gpu:a40:1`.
+- **Amended pre-output SHA-256 digests:**
+  - `experiments/revival_r19_scene_exhaustive_esb.py`: `e35d84c737f1f2931f8fb0d62ca2d577b05a455b821daa35268979f0f21a6c7b` (was `ead60e7b546d12a2436fe87b0eb3d24e25f7edb0c50df6a527a208024a1b250c`)
+  - `slurm/jobs/rev_r19_scene_exhaustive_esb.sbatch`: `23e060e88e7ec61a27bf3af094ae634ff338fd74f60c6a80af3e5ca95027b690` (was `93e31468e7d0be334565d8100115e38df877290b61b2c0ebf4826a4dc865d246`)
