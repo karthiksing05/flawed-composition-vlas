@@ -259,6 +259,17 @@ LABELS = {
     "r15_H_R15_5_localize_verify_fused_vs_owlv2_clean_acc197": (r"R15 H-R15-5 [Two-sided] 4-Suite Acc: Loc-Ver Fused $\to$ OWLv2 Clean", r"197 scenes (18 rms)"),
     "r15_H_R15_6_lora_k1k5_argmax_vs_mono_generic_acc197": (r"R15 H-R15-6 [Two-sided] 4-Suite Acc: LoRA K1--K5 (0.5) $\to$ Mono Generic", r"197 scenes (18 rms)"),
     "r15_H_R15_7_lora_k1k5_cal_vs_pe_clean_acc197": (r"R15 H-R15-7 [Two-sided] 4-Suite Acc: LoRA K1--K5 (Cal) $\to$ Per-Ent Clean", r"197 scenes (18 rms)"),
+    # PR17 Exclusive Slot Binding (P2 Purity)
+    "r17_H_R17_1_esb_mcqa_vs_pr15_locver_fused_acc197": (r"R17 H-R17-1 [Two-sided] 4-Suite Acc: Loc-Ver Fused $\to$ ESB MCQA", r"197 scenes (18 rms)"),
+    "r17_H_R17_2_esb_blind_cap_vs_pr15_pe_clean_acc197": (r"R17 H-R17-2 [Two-sided] 4-Suite Acc: Per-Ent Clean $\to$ ESB Blind-Cap", r"197 scenes (18 rms)"),
+    "r17_H_R17_3_esb_cliph_vs_pr15_owlv2_clean_acc197": (r"R17 H-R17-3 [Two-sided] 4-Suite Acc: OWLv2 Clean $\to$ ESB CLIP-H", r"197 scenes (18 rms)"),
+    "r17_H_R17_4_esb_tri_fused_vs_pr15_pe_clean_acc197": (r"R17 H-R17-4 [Two-sided] 4-Suite Acc: Per-Ent Clean $\to$ ESB Tri-Modal", r"197 scenes (18 rms)"),
+    "r17_H_R17_5_esb_tri_fused_vs_pr15_pe_clean_sibling49": (r"R17 H-R17-5 [Two-sided] Sibling Del.\ Rec: Per-Ent $\to$ ESB Tri-Modal", r"49 sibling dels"),
+    "r17_H_R17_6_esb_unpriv_vs_pr15_fixed_auto_acc197": (r"R17 H-R17-6 [Two-sided] 4-Suite Acc: Fixed Auto-PE $\to$ ESB Unpriv.", r"197 scenes (18 rms)"),
+    # PR18 Live Closed-Loop ESB on Object+Spatial
+    "r18_H_R18_1_live_pe_clean_vs_raw_del20_act10": (r"R18 H-R18-1 Live Obj+Spat Del.\ Act10: Raw $\to$ Live Per-Ent Clean", r"20 deletions"),
+    "r18_H_R18_2_live_esb_bipartite_vs_raw_del20_act10": (r"R18 H-R18-2 Live Obj+Spat Del.\ Act10: Raw $\to$ Live ESB Bipartite", r"20 deletions"),
+    "r18_H_R18_3_live_esb_bipartite_vs_pe_clean_acc40": (r"R18 H-R18-3 [Two-sided] Live Obj+Spat Acc: Per-Ent $\to$ ESB Bipartite", r"40 live scenes"),
 }
 
 
@@ -320,9 +331,13 @@ def main():
         ("prereg_r10_clean_integrated_and_dagger", r"Family 12 [PR10, committed pre-run]: Real-Depth RGB-D Null, E3 Fold-Wise Reanalysis, Offline-Gated E5b Rollouts \& Mid-Traj DAgger Abstain-BC"),
         ("prereg_r11_true_live_and_xroom", r"Family 13 [PR11, committed pre-run]: Disjoint X-Room Fix \& Live Qwen2.5-VL+GrayGuard MuJoCo (K1, Blackout \& LRO K2+K5)"),
         ("prereg_r12_prospective_untouched", r"Family 14 [PR12, committed pre-run]: Gate-Unseen Rooms K6+K7 Live MuJoCo (\pifive{} + Live Qwen2.5-VL+GrayGuard)"),
+    ]
+    part_d3_fams = [
         ("prereg_r13_prospective_40scenes", r"Family 15 [PR13, committed pre-run]: 40-Scene Suite Across 14 Non-Calibration Rooms K8--K21 (12 Unseen; Live \pifive{} + Qwen2.5-VL+GG)"),
         ("prereg_r14_unprivileged_mitigations", r"Family 16 [PR14, erratum disclosed]: Unprivileged Parsing, Defensive Prompts \& OWLv2 on 40 PR13 Scenes"),
         ("prereg_r15_highpower_neurosymbolic", r"Family 17 [PR15, committed pre-run, zero contamination]: High-Power 4-Suite ($N{=}197$), Localize-Verify \& K1--K5 LoRA"),
+        ("prereg_r17_exclusive_slot_binding", r"Family 18 [PR17, committed pre-run, zero room lexicons]: Exclusive Slot Binding (P2 Purity) on 4-Suite ($N{=}197$, Sibling $N{=}49$)"),
+        ("prereg_r18_live_esb_new_arenas", r"Family 19 [PR18, committed pre-run]: Live Closed-Loop \pifive{} + ESB Bipartite vs.\ Per-Ent on Object+Spatial ($N{=}40$)"),
     ]
     part_e_fams = [
         ("fewshot_continual", r"Family 9 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls (R3 base rows compare vs.\ frozen base)"),
@@ -356,8 +371,9 @@ def main():
             _tbl("tab:app_stats_b", f"Holm-Bonferroni significance table---Part B: Round-5 3-family real-image factorial and 2x2 interactions on PREREG60 ({total} tests globally).", part_b_fams),
             _tbl("tab:app_stats_c", f"Holm-Bonferroni significance table---Part C: Round-5 verifier frontier (3 H-B3 + 8 arm contrasts) and deduplicated live PREREG60/PRECOND15 gating (5 registered + 7 promoted joint\\_img; {total} tests globally).", part_c_fams),
             _tbl("tab:app_stats_r6", f"Holm-Bonferroni significance table---Part D: Round-6 and Round-7 deduplicated same-room and CAL\\_V2 families ({total} tests globally).", part_d_fams),
-            _tbl("tab:app_stats_r89", f"Holm-Bonferroni significance table---Part E: Round-8 through Round-15 (PR9--PR15; {total} tests globally).", part_d2_fams),
-            _tbl("tab:app_stats_d", f"Holm-Bonferroni significance table---Part F: Retrospective few-shot sequential continual-learning and autonomous router families ({total} tests globally).", part_e_fams),
+            _tbl("tab:app_stats_r89", f"Holm-Bonferroni significance table---Part E: Round-8 through Round-12 (PR9--PR12; {total} tests globally).", part_d2_fams),
+            _tbl("tab:app_stats_r13", f"Holm-Bonferroni significance table---Part F: Round-13 through Round-18 (PR13--PR18; {total} tests globally).", part_d3_fams),
+            _tbl("tab:app_stats_d", f"Holm-Bonferroni significance table---Part G: Retrospective few-shot sequential continual-learning and autonomous router families ({total} tests globally).", part_e_fams),
         ] if t
     )
     OUT_P.write_text(tex)

@@ -709,6 +709,54 @@ def main():
                 "4-suite non-cal high-power (n=97 feas, n=100 del, zero contamination)"
             ))
 
+    # PR17 Exclusive Slot Binding (P2 Purity) Rows (auto-loaded when present)
+    pr17_p = REV / "r17_exclusive_slot_binding" / "pr17_exclusive_slot_binding.json"
+    pr17_included = False
+    if pr17_p.exists():
+        pr17 = json.loads(pr17_p.read_text())
+        pr17_included = True
+        pr17_labels = [
+            ("esb_cliph_contrastive_gg", "ESB CLIP-H (Non-VLM)"),
+            ("esb_contrastive_mcqa_gg", r"ESB Contrast.\ MCQA"),
+            ("esb_blind_caption_gg", "ESB Blind-Caption"),
+            ("esb_bipartite_hungarian_gg", "ESB 1-to-1 Bipartite"),
+            ("esb_global_local_fused_gg", "ESB Tri-Modal Fused"),
+            ("esb_unpriv_prompt_faithful_gg", r"ESB Unpriv.\ Faithful"),
+        ]
+        for arm_k, lbl in pr17_labels:
+            ad = pr17["arms"][arm_k]
+            f97 = ad["full_4suite_97_100"]["fhr"]
+            r100 = ad["full_4suite_97_100"]["rec"]
+            bc = ad["bir_controls"]
+            birs = {c: (bc[c]["k"], bc[c]["n"]) for c in ("blank", "shuffle", "xroom")}
+            verdicts.append(_eval_eq1_row(
+                "PR17 4-Suite ESB (97/100, G=18)", lbl,
+                f97["k"], f97["n"], r100["k"], r100["n"], birs,
+                "4-suite Exclusive Slot Binding (P2 Purity, zero room lexicons)"
+            ))
+
+    # PR18 Live Closed-Loop New Arenas (Object + Spatial, 20/20, auto-loaded when present)
+    pr18_p = REV / "r18_live_esb_new_arenas" / "pi05_pr18_live_esb_new_arenas.json"
+    pr18_included = False
+    if pr18_p.exists():
+        pr18 = json.loads(pr18_p.read_text())
+        pr18_included = True
+        for arm_k, lbl in (
+            ("live_pe_clean_gg", "Live Per-Ent Clean"),
+            ("live_esb_bipartite_gg", "Live ESB Bipartite"),
+        ):
+            s18 = pr18["summaries"][arm_k]
+            birs = {
+                "blank": (s18["blank_halted_20"], 20),
+                "shuffle": (s18["shuffle_halted_20"], 20),
+                "xroom": (s18["xroom_halted_20"], 20),
+            }
+            verdicts.append(_eval_eq1_row(
+                "PR18 Live Obj+Spat (20/20 sc.)", lbl,
+                s18["feas_fhr_k"], 20, s18["del_halted"], 20, birs,
+                "100% live closed-loop pi0.5 on 100%-SR brand-new arenas"
+            ))
+
     # Preserve backwards-compatible clopper_pearson_95_bounds block
     ci_bounds = {}
     for arm_key in ("live_joint_gg", "live_per_entity_gg"):
@@ -757,6 +805,8 @@ def main():
             "pr13_included": pr13_included,
             "pr14_included": pr14_included,
             "pr15_included": pr15_included,
+            "pr17_included": pr17_included,
+            "pr18_included": pr18_included,
         },
         "pooled_r1_r5_bir_thresholds_verified": pooled_taus,
         "k2k5_scene_level_audit": k2k5_scene_audit,
@@ -768,7 +818,7 @@ def main():
     }
     out_p = REV / "r12_prospective_live" / "pr12_statistical_audit.json"
     out_p.write_text(json.dumps(out, indent=2))
-    print(f"Saved complete Eq.1 audit ({len(verdicts)} rows, pr13={pr13_included}, pr14={pr14_included}, pr15={pr15_included}) -> {out_p}")
+    print(f"Saved complete Eq.1 audit ({len(verdicts)} rows, pr13={pr13_included}, pr14={pr14_included}, pr15={pr15_included}, pr17={pr17_included}, pr18={pr18_included}) -> {out_p}")
 
     # Auto-generate LaTeX Eq. (1) Three-Way Verdict Table (zero manual transcription!)
     tex_dir = REPO / "paper" / "icml2027_position"
@@ -778,6 +828,10 @@ def main():
             if idx_r > 0 and r["tier"].startswith("PR14") and not verdicts[idx_r - 1]["tier"].startswith("PR14"):
                 rows_tex.append(r"\midrule")
             if idx_r > 0 and r["tier"].startswith("PR15") and not verdicts[idx_r - 1]["tier"].startswith("PR15"):
+                rows_tex.append(r"\midrule")
+            if idx_r > 0 and r["tier"].startswith("PR17") and not verdicts[idx_r - 1]["tier"].startswith("PR17"):
+                rows_tex.append(r"\midrule")
+            if idx_r > 0 and r["tier"].startswith("PR18") and not verdicts[idx_r - 1]["tier"].startswith("PR18"):
                 rows_tex.append(r"\midrule")
             fhr_s = f"{r['fhr_k']}/{r['fhr_n']} ({r['fhr']:.3f})"
             ucb_s = f"{_fmt3(r['fhr_ucb_1s'])} / {_fmt3(r['fhr_ucb_2s'])}"
@@ -828,7 +882,7 @@ def main():
         tex = (
             r"\begin{table*}[!htbp]" "\n"
             r"\centering" "\n"
-            r"\caption{\textbf{Machine-generated three-way Eq.~\eqref{eq:contract} contract audit across all offline, live, scene-pooled, PR14, and PR15 high-power 4-suite arms.} Bounds are one-sided 95\% Clopper--Pearson ($\alpha{=}0.05$, Intersection--Union Test; FHR shows 1s/2s UCB; Rec.\ shows 1s LCB/UCB). Verdicts separate \textbf{CERTIFIED} (all 3 clauses cleared), \textbf{Not cert.} (insufficient to certify), and \textbf{VIOLATES} (1-sided 95\% bound strictly violates target). Blank-frame BIR under GrayGuard is deterministic by construction; BIR certification requires shuffle \& cross-room LCB $\ge.90$ ($^{\dagger}$partial BIR only). Auto-generated by \texttt{revival\_r12\_statistical\_audit.py}.}" "\n"
+            r"\caption{\textbf{Machine-generated three-way Eq.~\eqref{eq:contract} contract audit across all offline, live, scene-pooled, PR14, PR15, PR17, and PR18 arms.} Bounds are one-sided 95\% Clopper--Pearson ($\alpha{=}0.05$, Intersection--Union Test; FHR shows 1s/2s UCB; Rec.\ shows 1s LCB/UCB). Verdicts separate \textbf{CERTIFIED} (all 3 clauses cleared), \textbf{Not cert.} (insufficient to certify), and \textbf{VIOLATES} (1-sided 95\% bound strictly violates target). Blank-frame BIR under GrayGuard is deterministic by construction; BIR certification requires shuffle \& cross-room LCB $\ge.90$ ($^{\dagger}$partial BIR only). Auto-generated by \texttt{revival\_r12\_statistical\_audit.py}.}" "\n"
             r"\label{tab:app_eq1}" "\n"
             r"\scriptsize" "\n"
             r"\setlength{\tabcolsep}{1.4pt}" "\n"

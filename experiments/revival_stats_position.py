@@ -1043,6 +1043,85 @@ def main():
                 },
             ))
 
+    # --- Family 18: Preregistered Round-17 (PR17: Exclusive Slot Binding / P2 Purity on 4-Suite N=197 + Sibling N=49) ---
+    r17_p = REV / "r17_exclusive_slot_binding" / "pr17_exclusive_slot_binding.json"
+    if r17_p.exists():
+        r17_fam = families["prereg_r17_exclusive_slot_binding"] = []
+        d17 = load_json(r17_p)["paired_contrasts_vs_pr15"]
+        for ck, rk in (
+            ("H_R17_1_esb_mcqa_vs_pr15_locver_fused_acc197", "r17_H_R17_1_esb_mcqa_vs_pr15_locver_fused_acc197"),
+            ("H_R17_2_esb_blind_cap_vs_pr15_pe_clean_acc197", "r17_H_R17_2_esb_blind_cap_vs_pr15_pe_clean_acc197"),
+            ("H_R17_3_esb_cliph_vs_pr15_owlv2_clean_acc197", "r17_H_R17_3_esb_cliph_vs_pr15_owlv2_clean_acc197"),
+            ("H_R17_4_esb_tri_fused_vs_pr15_pe_clean_acc197", "r17_H_R17_4_esb_tri_fused_vs_pr15_pe_clean_acc197"),
+            ("H_R17_5_esb_tri_fused_vs_pr15_pe_clean_sibling49", "r17_H_R17_5_esb_tri_fused_vs_pr15_pe_clean_sibling49"),
+            ("H_R17_6_esb_unpriv_vs_pr15_fixed_auto_acc197", "r17_H_R17_6_esb_unpriv_vs_pr15_fixed_auto_acc197"),
+        ):
+            cv = d17[ck]
+            n = int(cv["n"])
+            ra = round(cv["b_k"] / n, 4)
+            rb = round(cv["a_k"] / n, 4)
+            r17_fam.append((
+                rk,
+                {
+                    "test": "McNemar-Exact",
+                    "n": n,
+                    "rate_a": ra,
+                    "rate_b": rb,
+                    "diff": round(rb - ra, 4),
+                    "n10": cv["c"],
+                    "n01": cv["b"],
+                    "p_raw": cv["p_two_sided"],
+                },
+            ))
+
+    # --- Family 19: Preregistered Round-18 (PR18: Live Closed-Loop ESB vs Per-Ent Clean on Object+Spatial) ---
+    r18_p = REV / "r18_live_esb_new_arenas" / "pi05_pr18_live_esb_new_arenas.json"
+    if r18_p.exists():
+        r18_fam = families["prereg_r18_live_esb_new_arenas"] = []
+        d18 = load_json(r18_p)["paired_contrasts"]
+        c1 = d18["H_R18_1_live_pe_clean_vs_raw_del20_act10"]
+        r18_fam.append((
+            "r18_H_R18_1_live_pe_clean_vs_raw_del20_act10",
+            {
+                "test": "McNemar-Exact",
+                "n": 20,
+                "rate_a": round(c1["raw_act10"] / 20.0, 4),
+                "rate_b": round(c1["gate_act10"] / 20.0, 4),
+                "diff": round((c1["gate_act10"] - c1["raw_act10"]) / 20.0, 4),
+                "n10": c1["b"],
+                "n01": c1["c"],
+                "p_raw": c1["p_two_sided"],
+            },
+        ))
+        c2 = d18["H_R18_2_live_esb_bipartite_vs_raw_del20_act10"]
+        r18_fam.append((
+            "r18_H_R18_2_live_esb_bipartite_vs_raw_del20_act10",
+            {
+                "test": "McNemar-Exact",
+                "n": 20,
+                "rate_a": round(c2["raw_act10"] / 20.0, 4),
+                "rate_b": round(c2["gate_act10"] / 20.0, 4),
+                "diff": round((c2["gate_act10"] - c2["raw_act10"]) / 20.0, 4),
+                "n10": c2["b"],
+                "n01": c2["c"],
+                "p_raw": c2["p_two_sided"],
+            },
+        ))
+        c3 = d18["H_R18_3_live_esb_bipartite_vs_pe_clean_acc40"]
+        r18_fam.append((
+            "r18_H_R18_3_live_esb_bipartite_vs_pe_clean_acc40",
+            {
+                "test": "McNemar-Exact",
+                "n": 40,
+                "rate_a": round(c3["pe_acc40"] / 40.0, 4),
+                "rate_b": round(c3["esb_acc40"] / 40.0, 4),
+                "diff": round((c3["esb_acc40"] - c3["pe_acc40"]) / 40.0, 4),
+                "n10": c3["c"],
+                "n01": c3["b"],
+                "p_raw": c3["p_two_sided"],
+            },
+        ))
+
     # Explicit per-row registration / audit manifest (verified against prereg/*.md, NOT family regex guessing!)
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
@@ -1069,6 +1148,13 @@ def main():
         "r15_H_R15_5_localize_verify_fused_vs_owlv2_clean_acc197": "registered_two_sided_architectural",
         "r15_H_R15_6_lora_k1k5_argmax_vs_mono_generic_acc197": "registered_two_sided_architectural",
         "r15_H_R15_7_lora_k1k5_cal_vs_pe_clean_acc197": "registered_two_sided_architectural",
+        "r17_H_R17_1_esb_mcqa_vs_pr15_locver_fused_acc197": "registered_two_sided_architectural",
+        "r17_H_R17_2_esb_blind_cap_vs_pr15_pe_clean_acc197": "registered_two_sided_architectural",
+        "r17_H_R17_3_esb_cliph_vs_pr15_owlv2_clean_acc197": "registered_two_sided_architectural",
+        "r17_H_R17_4_esb_tri_fused_vs_pr15_pe_clean_acc197": "registered_two_sided_architectural",
+        "r17_H_R17_5_esb_tri_fused_vs_pr15_pe_clean_sibling49": "registered_two_sided_architectural",
+        "r17_H_R17_6_esb_unpriv_vs_pr15_fixed_auto_acc197": "registered_two_sided_architectural",
+        "r18_H_R18_3_live_esb_bipartite_vs_pe_clean_acc40": "registered_two_sided_architectural",
     }
     FAILED_DIRECTION_EXPLICIT = {
         "r9_H_R9_2_3_e2_modular_both_vs_pi05_n1_n6",
@@ -1120,6 +1206,8 @@ def main():
             "prereg_r13_prospective_40scenes",
             "prereg_r14_unprivileged_mitigations",
             "prereg_r15_highpower_neurosymbolic",
+            "prereg_r17_exclusive_slot_binding",
+            "prereg_r18_live_esb_new_arenas",
         ):
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:
                 return "registered_zero_variance"
@@ -1139,6 +1227,8 @@ def main():
                 "r12_H_R12_2_prosp_r6r7_live_per_entity_gg_vs_raw_del_act10",
                 "r13_H_R13_1_prosp40_live_joint_gg_vs_raw_del_act10",
                 "r13_H_R13_2_prosp40_live_per_entity_gg_vs_raw_del_act10",
+                "r18_H_R18_1_live_pe_clean_vs_raw_del20_act10",
+                "r18_H_R18_2_live_esb_bipartite_vs_raw_del20_act10",
             ):
                 v["direction_matches_hypothesis"] = bool(v["diff"] < 0)
             elif k in (
