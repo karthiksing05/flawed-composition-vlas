@@ -738,11 +738,13 @@ def run_eval():
     script_sha = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
 
     # Load K1..K5 calibration items + PR15 items + FRESH_100 items
-    e3_items, _ = build_multi_room_156()
+    e3_items = build_multi_room_156()
     e3_y = [1 if x["feasible"] else 0 for x in e3_items]
-    e3_intact = [x for x in e3_items if x["scene_id"].endswith("_intact")]
+    e3_intact = [x for x in e3_items if x["deleted_entity"] is None]
+    assert len(e3_items) == 156 and len(e3_intact) == 26
 
     pr15_items, pr15_xroom = build_pr15_suite()
+    assert len(pr15_items) == 197 and len(pr15_xroom) == 100
     pr15_data = json.loads(PR15_JSON_PATH.read_text())
     pe15_cal = pr15_data["arms"]["pe_vlm_clean_gg"]["k1_k5_calibration_scores_156"]
     pe15_shuf = pr15_data["arms"]["pe_vlm_clean_gg"]["k1_k5_shuffle_scores_26"]

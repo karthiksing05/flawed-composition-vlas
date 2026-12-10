@@ -38,3 +38,8 @@
 ## 3. Diagnostic Audit of Prior Saved Scores
 
 In the same pass, the script also recomputes exact full-3-clause Eq. (1) oracle sweeps, 42-distinct-pair deduplicated recall, and sibling-count `K` stratification over the saved `PR15` and `PR17` JSONs for consistent reporting.
+
+## Pre-Output Amendment (Zero Model Forward Passes / Zero Results Existed)
+- **Reason:** Stage 1 rendered all 200 `FRESH_100` 512px frames cleanly (exit `0` on rendering), then Stage 2 raised `ValueError: too many values to unpack (expected 2)` on line 741 (`e3_items, _ = build_multi_room_156()`) before any model loaded or any score existed.
+- **Fix (2 lines):** Changed `e3_items, _ = build_multi_room_156()` to `e3_items = build_multi_room_156()` and `e3_intact = [x for x in e3_items if x["deleted_entity"] is None]` (asserting `len == 156, 26`), matching `PR17`. No hypothesis, metric, prompt, suite, or threshold rule changed.
+- **Amended script SHA-256:** `fbdbec8e6415fd672e10c98be1420a24b890c49635ff7adc8f68bfe362b46cee`
