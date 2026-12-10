@@ -71,6 +71,7 @@ SCRIPTS = [
     "experiments/revival_r12_prospective_live.py",
     "experiments/revival_r12_statistical_audit.py",
     "experiments/revival_r13_prospective_40scenes.py",
+    "experiments/revival_r14_unprivileged_mitigations.py",
     "experiments/revival_stats_position.py",
     "experiments/revival_gen_holm_tex.py",
     "experiments/revival_position_figures.py",
@@ -141,6 +142,7 @@ GLOB_PATTERNS = [
     "results/revival/r11_true_live_gate/*.json",
     "results/revival/r12_prospective_live/*.json",
     "results/revival/r13_prospective_40scenes/pi05_pr13_prospective_40scenes.json",
+    "results/revival/r14_unprivileged_mitigations/pr14_unprivileged_mitigations.json",
     "results/revival/qwen_live_gate/*.json",
 ]
 
@@ -148,10 +150,10 @@ README_TXT = """# ICML 2027 Position Paper Supplementary Archive (Anonymized)
 
 ## Contents
 - `rollout_gallery.html`: Self-contained offline 16-rollout dual-camera video gallery (zero external URLs).
-- `REVIVAL_PROVENANCE.md`: Complete experiment inventory, Round-5 through Round-13 + `XB` deviation, retraction & pre-eval fix disclosures, and file-to-claim mapping.
+- `REVIVAL_PROVENANCE.md`: Complete experiment inventory, Round-5 through Round-14 + `XB` deviation, retraction & pre-eval fix disclosures, and file-to-claim mapping.
 - `REDACTION_MAP.md`: Exact anonymization substitutions applied to bundled scripts, SLURM batch files, and preregistration logs (explaining why anonymized script SHA-256 digests differ from the raw cluster SHA-256 digests recorded in `prereg/`).
-- `prereg/`: Preregistration documents with exact SHA-256 hashes (`revival_r5_prereg.md` through `revival_r13_prereg.md`, plus `xb_pred.txt`).
-- `sbatch/`: Anonymized SLURM execution scripts for Rounds 6--13.
+- `prereg/`: Preregistration documents with exact SHA-256 hashes (`revival_r5_prereg.md` through `revival_r14_prereg.md`, plus `xb_pred.txt`).
+- `sbatch/`: Anonymized SLURM execution scripts for Rounds 6--14.
 - `vla_eval_pkg/policy/`: Minimal anonymized policy-hook package (`backbone.py`, `serve.py`) imported by live evaluation scripts.
 - `scripts/`: All anonymized evaluation, factorial, verifier-frontier, same-room deletion, multi-room fold-wise BIR (`E3`/`E5a`/`PR11-B`), offline-gated (`E5b`) and 100% real-time live gated MuJoCo (`PR11-C` leave-room-out, `PR12` gate-unseen `K6+K7`, & `PR13` powered 40-scene suite across 14 untouched rooms `K8..K21`), 2x2 transfer (`E1`), modular control (`E2`/`E2b`), Abstain-BC & loader check (`E4`/`E6`/`PR11-A`), statistical, Eq. (1) audit, and figure scripts. Note: locked pre-run script docstrings retain their original pre-run wording for hash fidelity (see `REVIVAL_PROVENANCE.md` for full disclosures).
 - `results/`: All verified JSON summaries (including `results/bench/xb/read_main_fix2.json`, `r9_e1..e4`, `r9_e2b`, `r10_e5a/e5b/e6`, `r11_e6_loader_check`, `r11_e5a_xroom_fixed.json`, `r11_true_live_gate`, `r12_prospective_live`, `r13_prospective_40scenes`), per-episode logs, route logs, and GR00T phase-track arrays.
@@ -162,13 +164,13 @@ python3 scripts/revival_stats_position.py
 python3 scripts/revival_r9_calibration_and_stats.py
 python3 scripts/revival_r12_statistical_audit.py
 ```
-The first command recomputes all 210 deduplicated tests across all 15 study and retrospective families (with explicit per-row `reg_status`, `direction_matches_hypothesis`, `independent_supportive`, and `zero_variance_tie` flags) directly from the bundled `results/` directory and writes `results/stats_position_holm.json`. The second recomputes the strict 8-fold LOSO scalar calibration, blank-image collision counts, 10,000-resample bootstrap 95% CIs, and extra `PREREG60` McNemar contrasts into `results/r9_loso_calibration_analysis.json`. The third reproduces the assertion-verified pooled `K1..K5` BIR `+GrayGuard` thresholds, exact scene-level McNemar tests (`K2+K5` and `K6+K7`), and the complete 14-row Eq. (1) certification verdict table (including powered 40-scene `PR13`) into `results/r12_prospective_live/pr12_statistical_audit.json`.
+The first command recomputes all 214 deduplicated tests across all 16 study and retrospective families (with explicit per-row `reg_status`, `direction_matches_hypothesis`, `independent_supportive`, and `zero_variance_tie` flags) directly from the bundled `results/` directory and writes `results/stats_position_holm.json`. The second recomputes the strict 8-fold LOSO scalar calibration, blank-image collision counts, 10,000-resample bootstrap 95% CIs, and extra `PREREG60` McNemar contrasts into `results/r9_loso_calibration_analysis.json`. The third reproduces the assertion-verified pooled `K1..K5` BIR `+GrayGuard` thresholds, exact scene-level McNemar tests (`K2+K5` and `K6+K7`), three-way Eq. (1) certification verdicts, oracle threshold sweeps, pooled `K6--K21` audit, 12-room sensitivity slice, and `G=14` room-clustered bootstrap CIs into `results/r12_prospective_live/pr12_statistical_audit.json`.
 """
 
 REDACTION_MAP_MD = """# Anonymization & SHA-256 Redaction Map
 
 To preserve double-blind anonymity for ICML 2027 review while maintaining 100% standalone
-reproducibility of all 210 Holm-Bonferroni tests (`scripts/revival_stats_position.py`),
+reproducibility of all 214 Holm-Bonferroni tests (`scripts/revival_stats_position.py`),
 held-out LOSO calibration analyses (`scripts/revival_r9_calibration_and_stats.py`), and
 pooled-threshold / scene-level / Clopper-Pearson audits (`scripts/revival_r12_statistical_audit.py`), the
 archive builder applies deterministic literal string substitutions to text files (`scripts/`,
@@ -198,7 +200,7 @@ archive builder applies deterministic literal string substitutions to text files
 ## Effect on Pre-Registered SHA-256 Digests
 
 - **Why anonymized script hashes differ from `prereg/` digests:** The SHA-256 digests recorded
-  in `prereg/revival_r5_prereg.md` through `prereg/revival_r13_prereg.md` were computed on the
+  in `prereg/revival_r5_prereg.md` through `prereg/revival_r14_prereg.md` were computed on the
   original unredacted repository files *before* GPU job execution and *before* double-blind
   anonymization. Any file containing a cluster path, package import name (`vla_eval_pkg`), or
   cache directory therefore has a different SHA-256 inside this anonymized zip than its original
@@ -229,8 +231,8 @@ def anonymize_text(txt: str) -> str:
     txt = re.sub(r"\btail-lab\b", "<LAB_PARTITION>", txt, flags=re.IGNORECASE)
     txt = re.sub(r"\bbishop\b", "<EXCLUDED_NODE_A>", txt)
     txt = re.sub(r"\bspd-\d+\b", "<EXCLUDED_NODE_B>", txt)
-    txt = re.sub(r"\b(?:502373[89]|502374[01]|5026359|502636[012]|5026672|5032698|5034\d{3}|5035\d{3}|5036\d{3}|5037\d{3})\b", "<JOB_ID>", txt)
-    txt = re.sub(r"\b(?:f1db29f27|124d29f2c|81709fe68|b4d2531b5|3b1bca904|2df6bb5c2|d913b921c|cf2feb60e|2b198725c|f05f6f291|4ca9ae26b|80e90c6c8|63890b8bd|c9c7fa5f9|d9c7ed807|e6a2b9a13|4a698bd61)\b", "<COMMIT_HASH>", txt)
+    txt = re.sub(r"\b(?:502373[89]|502374[01]|5026359|502636[012]|5026672|5032698|5034\d{3}|5035\d{3}|5036\d{3}|5037\d{3}|5038\d{3})\b", "<JOB_ID>", txt)
+    txt = re.sub(r"\b(?:f1db29f27|124d29f2c|81709fe68|b4d2531b5|3b1bca904|2df6bb5c2|d913b921c|cf2feb60e|2b198725c|f05f6f291|4ca9ae26b|80e90c6c8|63890b8bd|c9c7fa5f9|d9c7ed807|e6a2b9a13|4a698bd61|bcc314408|2fe839c85|a04d59736)\b", "<COMMIT_HASH>", txt)
     txt = txt.replace("origin/main", "<REMOTE_MAIN>")
     txt = re.sub(r"committed and pushed to remote", "committed", txt, flags=re.IGNORECASE)
     txt = re.sub(r"pushed to remote", "committed", txt, flags=re.IGNORECASE)
@@ -281,6 +283,7 @@ def main():
             "revival_r11_prereg.md",
             "revival_r12_prereg.md",
             "revival_r13_prereg.md",
+            "revival_r14_prereg.md",
             "xb_pred.txt",
         ):
             prereg = ROOT / "experiments" / "prereg" / pname

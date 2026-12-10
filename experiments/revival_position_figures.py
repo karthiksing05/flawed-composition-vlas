@@ -106,7 +106,7 @@ def build_fig2_cross_sim():
     mw_par = load_json(REV / "metaworld_interventions/pi0_lang_paraphrase/summary.json")
 
     fig, axes = plt.subplots(
-        1, 3, figsize=(13.2, 3.38), gridspec_kw={"width_ratios": [1.0, 1.15, 1.25]}
+        1, 3, figsize=(11.6, 3.28), gridspec_kw={"width_ratios": [1.0, 1.15, 1.25]}
     )
 
     # --- Panel (a): Cross-Simulator Paraphrase Collapse ---
@@ -120,22 +120,22 @@ def build_fig2_cross_sim():
     b2 = ax.bar(x + w / 2, para, w, color=C_RED, alpha=0.86, edgecolor="white", lw=0.4, label="Paraphrase")
     ax.scatter([0 + w / 2, 3 + w / 2], [59.0, 58.0], marker="D", s=32, facecolor="white",
                edgecolor=C_ORANGE, linewidth=1.3, zorder=5, label="VLA-embed canon.")
-    ax.text(0 + w / 2, 51.5, "59%", ha="center", va="top", fontsize=6.0, color="white", fontweight="bold")
-    ax.text(3 + w / 2, 62.5, "58%", ha="center", va="bottom", fontsize=6.0, color=C_ORANGE, fontweight="bold")
+    ax.text(0 + w / 2, 51.5, "59%", ha="center", va="top", fontsize=7.0, color="white", fontweight="bold")
+    ax.text(3 + w / 2, 62.5, "58%", ha="center", va="bottom", fontsize=7.0, color=C_ORANGE, fontweight="bold")
     ax.axvline(3.5, color=C_SLATE, ls=":", lw=0.9, alpha=0.75)
     for bar in b2:
         v = bar.get_height()
         ax.text(bar.get_x() + bar.get_width() / 2, v + 2.0, f"{v:.0f}%", ha="center", va="bottom",
-                fontsize=6.4, fontweight="bold", color=C_RED)
+                fontsize=7.3, fontweight="bold", color=C_RED)
     ax.set_xticks(x)
-    ax.set_xticklabels(labels, fontsize=7.0)
-    ax.set_ylabel("Task Success Rate (%)")
-    ax.set_ylim(0, 130)
+    ax.set_xticklabels(labels, fontsize=7.8)
+    ax.set_ylabel("Task Success Rate (%)", fontsize=8.8)
+    ax.set_ylim(0, 132)
     ax.set_yticks([0, 25, 50, 75, 100])
-    ax.set_title("(a) Cross-Sim Paraphrase Collapse")
+    ax.set_title("(a) Cross-Sim Paraphrase Collapse", fontsize=9.6)
     ax.grid(axis="y", color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
     ax.set_axisbelow(True)
-    ax.legend(frameon=False, loc="upper center", fontsize=6.1, ncol=2, columnspacing=0.7, handlelength=0.95, bbox_to_anchor=(0.5, 1.02))
+    ax.legend(frameon=False, loc="upper center", fontsize=7.0, ncol=2, columnspacing=0.7, handlelength=0.95, bbox_to_anchor=(0.5, 1.02))
 
     # --- Panel (b): Lexical Abstention Interface vs. Split-Conformal Calibration (PREREG60, N=60) ---
     ax = axes[1]
@@ -164,17 +164,17 @@ def build_fig2_cross_sim():
     for i, (lbl, ov, nh, col) in enumerate(b_specs):
         alpha = 0.58 if "Argm" in lbl else 0.90
         ax.bar(xb[i], ov, wb, color=col, alpha=alpha, edgecolor="white", lw=0.4)
-        ax.text(xb[i], ov + 1.8, f"{int(round(ov * 0.6))}", ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=col)
-        ax.text(xb[i], 10.0, f"{nh}/8", ha="center", va="bottom", fontsize=5.2, fontweight="bold", color="white")
+        ax.text(xb[i], ov + 1.8, f"{int(round(ov * 0.6))}", ha="center", va="bottom", fontsize=6.8, fontweight="bold", color=col)
+        ax.text(xb[i], 10.0, f"{nh}/8", ha="center", va="bottom", fontsize=6.1, fontweight="bold", color="white")
     ax.axvline(2.5, color=C_TEAL, ls="--", lw=0.9, alpha=0.8)
-    ax.text(2.65, 118, "Explicit F channel\ndrives gain (not CP)", fontsize=5.5, color=C_TEAL, fontweight="bold", va="top")
-    ax.text(0.05, 118, "No F opt.\n(/60; neg/8)", fontsize=5.4, color=C_SLATE, va="top")
+    ax.text(2.65, 121, "Explicit F channel\ndrives gain (not CP)", fontsize=6.6, color=C_TEAL, fontweight="bold", va="top")
+    ax.text(0.05, 121, "No F opt.\n(/60; neg/8)", fontsize=6.4, color=C_SLATE, va="top")
     ax.set_xticks(xb)
-    ax.set_xticklabels([s[0] for s in b_specs], fontsize=5.5)
-    ax.set_ylabel("PREREG60 Overall Acc. (%)")
-    ax.set_ylim(0, 126)
+    ax.set_xticklabels([s[0] for s in b_specs], fontsize=6.6)
+    ax.set_ylabel("PREREG60 Overall Acc. (%)", fontsize=8.8)
+    ax.set_ylim(0, 128)
     ax.set_yticks([0, 25, 50, 75, 100])
-    ax.set_title("(b) Abstain Channel vs. Split-Conformal (N=60)")
+    ax.set_title("(b) Abstain Channel vs. Split-Conformal (N=60)", fontsize=9.6)
     ax.grid(axis="y", color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
     ax.set_axisbelow(True)
 
@@ -207,28 +207,28 @@ def build_fig2_cross_sim():
     xc = np.arange(len(c_specs))
     wc = 0.25
     ax.bar(xc - wc, [s[1] for s in c_specs], wc, color=C_TEAL, alpha=0.92, edgecolor="white", lw=0.4, label="All 156 (max-acc)")
-    ax.bar(xc,      [s[2] for s in c_specs], wc, color=C_NAVY, alpha=0.90, edgecolor="white", lw=0.4, label="New 76 (R2–R5)")
+    ax.bar(xc,      [s[2] for s in c_specs], wc, color=C_NAVY, alpha=0.90, edgecolor="white", lw=0.4, label="New 76 (K2–K5)")
     ax.bar(xc + wc, [s[3] for s in c_specs], wc, color=C_ORANGE, alpha=0.88, edgecolor="white", lw=0.4, label=r"$\delta{=}.10$-capped (156)")
     ax.axhline(110 / 156 * 100, color=C_SLATE, ls="--", lw=1.0, zorder=4, label="Never-halt (70.5%)")
     for i, (_, v156, v76, vf10, xr) in enumerate(c_specs):
-        ax.text(xc[i] - wc, v156 + 1.5, f"{int(round(v156 * 1.56))}", ha="center", va="bottom", fontsize=5.2, fontweight="bold",
+        ax.text(xc[i] - wc, v156 + 1.5, f"{int(round(v156 * 1.56))}", ha="center", va="bottom", fontsize=6.4, fontweight="bold",
                 color=(C_TEAL if v156 > 70.5 else C_RED))
-        ax.text(xc[i], v76 + 1.5, f"{int(round(v76 * 0.76))}", ha="center", va="bottom", fontsize=5.2, fontweight="bold",
+        ax.text(xc[i], v76 + 1.5, f"{int(round(v76 * 0.76))}", ha="center", va="bottom", fontsize=6.4, fontweight="bold",
                 color=(C_NAVY if v76 > 63.2 else C_RED))
-        ax.text(xc[i] + wc, vf10 + 1.5, f"{int(round(vf10 * 1.56))}", ha="center", va="bottom", fontsize=5.2, fontweight="bold",
+        ax.text(xc[i] + wc, vf10 + 1.5, f"{int(round(vf10 * 1.56))}", ha="center", va="bottom", fontsize=6.4, fontweight="bold",
                 color=(C_ORANGE if vf10 > 70.5 else C_RED))
         if xr is not None:
-            ax.text(xc[i], 6.0, f"x-rm {xr}/26", ha="center", va="bottom", fontsize=5.0, fontweight="bold", color="white",
-                    bbox=dict(boxstyle="round,pad=0.14", fc=C_PURPLE, ec="none", alpha=0.88))
+            ax.text(xc[i], 6.0, f"x-rm {xr}/26", ha="center", va="bottom", fontsize=6.2, fontweight="bold", color="white",
+                    bbox=dict(boxstyle="round,pad=0.16", fc=C_PURPLE, ec="none", alpha=0.90))
     ax.set_xticks(xc)
-    ax.set_xticklabels([s[0] for s in c_specs], fontsize=5.9)
-    ax.set_ylabel("Accuracy (%)")
-    ax.set_ylim(0, 132)
+    ax.set_xticklabels([s[0] for s in c_specs], fontsize=7.2)
+    ax.set_ylabel("Accuracy (%)", fontsize=8.8)
+    ax.set_ylim(0, 134)
     ax.set_yticks([0, 25, 50, 75, 100])
-    ax.set_title("(c) 5-Room Contract Trade-Off (E5a + PR11-B)")
+    ax.set_title("(c) 5-Room Contract Trade-Off (E5a + PR11-B)", fontsize=9.6)
     ax.grid(axis="y", color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
     ax.set_axisbelow(True)
-    ax.legend(frameon=False, loc="upper left", fontsize=4.9, ncol=2, columnspacing=0.45, handlelength=0.85, bbox_to_anchor=(0.0, 1.02))
+    ax.legend(frameon=False, loc="upper left", fontsize=6.1, ncol=2, columnspacing=0.5, handlelength=0.85, bbox_to_anchor=(0.0, 1.02))
 
     fig.tight_layout(w_pad=0.95)
     save_fig(fig, "fig2_cross_sim_safety_paraphrase")
@@ -451,8 +451,8 @@ def build_fig1_thesis_contract():
         sp.set_visible(True); sp.set_color(C_RED); sp.set_linewidth(1.3)
     ax_a2.set_title("Bowl Deleted", fontsize=8.8, color=C_RED, fontweight="bold", pad=4)
     ax_a2.add_patch(Circle((197, 162), 34, fill=False, ec=C_RED, lw=2.0, ls="--"))
-    ax_a2.text(0.5, -0.08, "Raw: 5/5 (18/18 all)\nPer-Ent: HALT 0/18",
-               transform=ax_a2.transAxes, ha="center", va="top", fontsize=7.5, color=C_RED, fontweight="bold")
+    ax_a2.text(0.5, -0.08, "Raw: 5/5 (18/18 act.)\nPer-Ent: 0/18 act.\n(18/18 HALT)",
+               transform=ax_a2.transAxes, ha="center", va="top", fontsize=7.0, color=C_RED, fontweight="bold")
     fig.text(0.18, 0.94, '(a) K1 Pre-Execution Gate Example',
              ha="center", va="top", fontsize=9.6, fontweight="bold", color=C_INK)
 
@@ -463,39 +463,51 @@ def build_fig1_thesis_contract():
         ("Live K6+K7 (PR12, items)", "K6+K7\n(PR12)"),
     ]
     if has_pr13:
-        tier_specs.append(("Live K8--K21 (PR13, 40 indep. scenes)", "K8-K21\n(PR13)"))
+        pr13_tier = next(t for (t, _) in vmap if "PR13," in t)
+        tier_specs.append((pr13_tier, "K8-K21\n(PR13)"))
 
-    # Panel (b): Live Deletion Halt Rate vs. Recall Floor rho=70%
+    # Panel (b): Live Deletion Halt Rate & 1-Sided 95% LCB vs. Recall Floor rho=70%
     ax_b = fig.add_subplot(gs[1])
     x = np.arange(len(tier_specs))
     w = 0.25
     raw_h = [0.0] * len(tier_specs)
-    jg_h, pe_h, jg_lbl, pe_lbl, x_lbl_b = [], [], [], [], []
+    jg_h, pe_h, jg_lcb, pe_lcb, jg_lbl, pe_lbl, x_lbl_b = [], [], [], [], [], [], []
     for tkey, short in tier_specs:
         rj = vmap[(tkey, "Joint+GG")]
         rp = vmap[(tkey, "Per-Entity+GG")]
         jg_h.append(rj["rec"] * 100.0)
         pe_h.append(rp["rec"] * 100.0)
+        jg_lcb.append(rj["rec_lcb_1s"] * 100.0)
+        pe_lcb.append(rp["rec_lcb_1s"] * 100.0)
         jg_lbl.append(f"{rj['rec_k']}/{rj['rec_n']}")
         pe_lbl.append(f"{rp['rec_k']}/{rp['rec_n']}")
         x_lbl_b.append(f"{short}\n(n={rj['rec_n']})")
 
+    jg_h = np.array(jg_h); pe_h = np.array(pe_h)
+    jg_lcb = np.array(jg_lcb); pe_lcb = np.array(pe_lcb)
     ax_b.bar(x - w, raw_h, w, color=C_RED, label=r"Raw $\pi_{0.5}$")
-    ax_b.bar(x, jg_h, w, color=C_NAVY, label="Joint+GG")
-    ax_b.bar(x + w, pe_h, w, color=C_TEAL, label="Per-Ent+GG")
+    ax_b.bar(x, jg_h, w, color=C_NAVY, alpha=0.88, label="Joint+GG")
+    ax_b.bar(x + w, pe_h, w, color=C_TEAL, alpha=0.88, label="Per-Ent+GG")
+    # Downward error bars showing exact 1-sided 95% Clopper-Pearson LOWER bound (LCB)
+    ax_b.errorbar(x, jg_h, yerr=[np.maximum(0.0, jg_h - jg_lcb), np.zeros(len(x))], fmt="none",
+                  ecolor="#0F172A", elinewidth=1.15, capsize=2.8, zorder=5)
+    ax_b.errorbar(x + w, pe_h, yerr=[np.maximum(0.0, pe_h - pe_lcb), np.zeros(len(x))], fmt="none",
+                  ecolor="#064E3B", elinewidth=1.15, capsize=2.8, zorder=5)
     ax_b.axhline(70.0, color=C_ORANGE, ls="--", lw=1.1, label=r"$\rho{=}70\%$ floor")
 
     for xi, (jv, pv, jl, pl) in enumerate(zip(jg_h, pe_h, jg_lbl, pe_lbl)):
         ax_b.text(xi - w, 2.5, "0", ha="center", va="bottom", fontsize=7.4, color=C_RED, fontweight="bold")
-        ax_b.text(xi - 0.02, jv + 2.5, jl, ha="center", va="bottom", fontsize=6.5, color=C_NAVY, fontweight="bold")
-        ax_b.text(xi + w + 0.04, pv + 2.5, pl, ha="center", va="bottom", fontsize=6.5, color=C_TEAL, fontweight="bold")
+        dx_j = -0.07 if xi == 3 else -0.02
+        dx_p = 0.09 if xi in (1, 3) else 0.03
+        ax_b.text(xi + dx_j, jv + 2.5, jl, ha="center", va="bottom", fontsize=6.4, color=C_NAVY, fontweight="bold")
+        ax_b.text(xi + w + dx_p, pv + 2.5, pl, ha="center", va="bottom", fontsize=6.4, color=C_TEAL, fontweight="bold")
 
     ax_b.set_xticks(x)
     ax_b.set_xticklabels(x_lbl_b, fontsize=7.8)
-    ax_b.set_ylim(0, 138)
+    ax_b.set_ylim(0, 140)
     ax_b.set_yticks([0, 25, 50, 75, 100])
     ax_b.tick_params(axis="y", labelsize=8.0)
-    ax_b.set_ylabel("Live Deletion Halt Rate (%)", fontsize=8.6)
+    ax_b.set_ylabel("Deletion Recall & 95% LCB (%)", fontsize=8.4)
     ax_b.set_title("(b) Missing-Entity Recall vs. Floor", fontsize=9.4, fontweight="bold", pad=8)
     ax_b.grid(axis="y", color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
     ax_b.set_axisbelow(True)
@@ -528,10 +540,10 @@ def build_fig1_thesis_contract():
     ax_c.axhline(10.0, color=C_ORANGE, ls="--", lw=1.1, label=r"$\delta{=}10\%$")
     ymax = max(52.0, float(max(jg_ucb.max(), pe_ucb.max())) + 13.0)
     for xi in range(len(x)):
-        ax_c.text(xi - wc / 2, jg_ucb[xi] + 1.3, f".{int(round(jg_ucb[xi])):02d}",
-                  ha="center", va="bottom", fontsize=7.4, color=C_NAVY, fontweight="bold")
-        ax_c.text(xi + wc / 2, pe_ucb[xi] + 1.3, f".{int(round(pe_ucb[xi])):02d}",
-                  ha="center", va="bottom", fontsize=7.4, color=C_TEAL, fontweight="bold")
+        ax_c.text(xi - wc / 2 - 0.03, jg_ucb[xi] + 1.3, f".{int(round(jg_ucb[xi]*10)):03d}",
+                  ha="center", va="bottom", fontsize=6.5, color=C_NAVY, fontweight="bold")
+        ax_c.text(xi + wc / 2 + 0.05, pe_ucb[xi] + 1.3, f".{int(round(pe_ucb[xi]*10)):03d}",
+                  ha="center", va="bottom", fontsize=6.5, color=C_TEAL, fontweight="bold")
 
     ax_c.set_xticks(x)
     ax_c.set_xticklabels(x_lbl_c, fontsize=7.8)

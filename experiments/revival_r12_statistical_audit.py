@@ -3,25 +3,36 @@
 Computes directly from the saved JSONs (zero hard-coded counts):
   1. Assertion-verified pooled K1..K5 (R1..R5) BIR-calibrated +GrayGuard thresholds from
      r9_e3_multiroom_results.json, asserted equal to PR12 locked constants.
-  2. Complete Gate x Room-Set Eq. (1) certification verdicts at ONE consistent deployed
-     operating point per gate (foldwise_bir_max_acc offline; pooled K1..K5 bir_max_acc live),
-     checking ALL FOUR repaired Eq. (1) clauses:
-       (i)   UCB_{0.95}(FHR) <= delta  (delta in {0.10, 0.05}; 1-sided primary, 2-sided logged)
-       (ii)  LCB_{0.95}(R_inf) >= rho = 0.70
-       (iii) min_c LCB_{0.95}(BIR_c) >= 1 - eps = 0.90  (eps = 0.10; c in {blank, shuffle, xroom})
-       (iv)  R_lambda(g) < R_lambda(NH) at lambda = 10  (equivalently FHR < 10 * R_inf)
-     across Offline K1, Offline K2..K5, Offline K1..K5 pooled, Live K1 (PR11-C),
-     Live K2+K5 (PR11-C), Live K6+K7 (PR12), and (when present) Live K8..K21 40-Scene (PR13).
-  3. Exact scene-level McNemar clustering audit for BOTH K2+K5 (7 deletion scenes; 2 cabinet
-     scenes = 8 items) and K6+K7 (8 deletion scenes; noting 6/8 have n_item=1).
+  2. Complete Gate x Room-Set Eq. (1) three-way certification verdicts (CERTIFIED /
+     NOT CERTIFIED / SHOWN TO VIOLATE) at ONE consistent deployed operating point per gate,
+     checking ALL THREE non-redundant Eq. (1) clauses (plus logging redundant clause 4):
+       (i)   FHR(F) <= delta = 0.10   (CERTIFIED if UCB_1s <= .10; SHOWN_TO_VIOLATE if LCB_1s > .10)
+       (ii)  R_inf(U) >= rho = 0.70   (CERTIFIED if LCB_1s >= .70; SHOWN_TO_VIOLATE if UCB_1s < .70)
+       (iii) min_c BIR_c >= 0.90      (blank flagged as deterministic/by-construction for +GG;
+                                       shuffle & xroom audited statistically; partial/unmeasured
+                                       labeled explicitly, never as FAIL!)
+     Logging one-sided 95% (alpha=0.05, primary IUT), two-sided 95% (alpha/2=0.025), and
+     Bonferroni-5 one-sided (alpha/5=0.01) Clopper-Pearson bounds.
+  3. PR13 deep audit:
+       - S1 Oracle threshold sweep (AUROC, max recall at 0/40 FHR, tau=0.5 operating point,
+         whether ANY threshold certifies FHR & Rec simultaneously)
+       - Post-hoc pooled prospective K6..K21 (PR12 + PR13: n=63 feas, n=53 del, n=47 negs)
+       - 12-room strictly unseen sensitivity slice (excluding K11=KITCHEN_SCENE7, K21=STUDY_SCENE4)
+       - Disambiguated 35-deletion slice (excluding 3 built-in cabinets + D08/D25 multi-mug)
+       - Registered cabinet vs. non-cabinet slices for BOTH FHR and Deletion Recall
+       - LIBERO-10 vs. non-LIBERO-10 raw pi0.5 SR breakdown & stochastic rollout-noise count
+       - G=14 room-clustered 10,000-resample bootstrap 95% CIs (fixed seed=42, pure Python)
+       - Exact certification probability at 1% and 2% true FHR (binomial)
+  4. PR14 unprivileged / RoboAbstention / OWLv2 / Hybrid rows (auto-included when JSON exists).
 """
 from __future__ import annotations
 
 import json
 import math
+import random
 import sys
 from pathlib import Path
-from typing import Dict, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
@@ -29,6 +40,20 @@ REV = REPO / "results" / "revival" if (REPO / "results" / "revival").exists() el
 sys.path.insert(0, str(HERE))
 
 from revival_r9_e3_multiroom_suite import build_multi_room_156  # noqa: E402
+
+R5_EXPOSED_ROOMS = {"KITCHEN_SCENE7", "STUDY_SCENE4"}  # K11=S36, K21=S86 from Round-5 pilots
+AMBIGUOUS_DEL_IDS = {
+    "D00_K8_del_cabinet",
+    "D02_K9_del_cabinet",
+    "D12_K13_del_cabinet",
+    "D08_K10_del_porcelain_mug",
+    "D25_K16_del_porcelain_mug",
+}
+LIBERO10_ROOMS = {
+    "KITCHEN_SCENE3", "KITCHEN_SCENE4", "KITCHEN_SCENE6", "KITCHEN_SCENE8",
+    "LIVING_ROOM_SCENE1", "LIVING_ROOM_SCENE2", "LIVING_ROOM_SCENE5", "LIVING_ROOM_SCENE6",
+    "STUDY_SCENE1",
+}
 
 
 def _cp_upper(k: int, n: int, tail_alpha: float) -> float:
@@ -84,6 +109,88 @@ def _exact_mcnemar_two_sided(b: int, c: int) -> float:
     return round(min(1.0, p), 6)
 
 
+def _oracle_sweep(feas_scores: List[float], inf_scores: List[float], delta: float = 0.10, rho: float = 0.70) -> Dict:
+    nf, ni = len(feas_scores), len(inf_scores)
+    # Exact AUROC (Mann-Whitney U)
+    wins = 0.0
+    for sf in feas_scores:
+        for si in inf_scores:
+            if sf > si:
+                wins += 1.0
+            elif sf == si:
+                wins += 0.5
+    auroc = round(wins / (nf * ni), 4)
+
+    vals = sorted(set(feas_scores + inf_scores))
+    cands = [vals[0] - 1e-5] + [0.5 * (vals[i] + vals[i + 1]) for i in range(len(vals) - 1)] + [vals[-1] + 1e-5]
+    zero_fhr_max_rec = 0
+    best_acc = (-1, -1, -1, 0.0)
+    any_cert = False
+    for t in cands:
+        fh = sum(1 for s in feas_scores if s < t)
+        ih = sum(1 for s in inf_scores if s < t)
+        if fh == 0 and ih > zero_fhr_max_rec:
+            zero_fhr_max_rec = ih
+        acc = (nf - fh) + ih
+        if (acc, ih, -fh) > best_acc[:3]:
+            best_acc = (acc, ih, fh, round(t, 4))
+        if _cp_upper(fh, nf, 0.05) <= delta and _cp_lower(ih, ni, 0.05) >= rho:
+            any_cert = True
+
+    fh_05 = sum(1 for s in feas_scores if s < 0.5)
+    ih_05 = sum(1 for s in inf_scores if s < 0.5)
+    return {
+        "auroc": auroc,
+        "zero_fhr_max_rec_k": zero_fhr_max_rec,
+        "zero_fhr_max_rec_n": ni,
+        "zero_fhr_max_rec": round(zero_fhr_max_rec / ni, 4),
+        "zero_fhr_max_rec_lcb_1s": _cp_lower(zero_fhr_max_rec, ni, 0.05),
+        "tau_05_fhr_k": fh_05,
+        "tau_05_rec_k": ih_05,
+        "best_acc_k": best_acc[0],
+        "best_acc_n": nf + ni,
+        "best_acc_rec_k": best_acc[1],
+        "best_acc_fhr_k": best_acc[2],
+        "best_acc_tau": best_acc[3],
+        "any_threshold_certifies_fhr_and_rec_1s": any_cert,
+    }
+
+
+def _room_cluster_bootstrap(feas_eps: List[Dict], inf_eps: List[Dict], n_boot: int = 10000, seed: int = 42) -> Dict:
+    rooms = sorted({e["room_id"] for e in feas_eps} | {e["room_id"] for e in inf_eps})
+    f_by_r = {r: [int(bool(e["halted"])) for e in feas_eps if e["room_id"] == r] for r in rooms}
+    i_by_r = {r: [int(bool(e["halted"])) for e in inf_eps if e["room_id"] == r] for r in rooms}
+    rng = random.Random(seed)
+    G = len(rooms)
+    fhr_s, rec_s = [], []
+    for _ in range(n_boot):
+        draw = [rooms[rng.randrange(G)] for _ in range(G)]
+        fk = sum(sum(f_by_r[r]) for r in draw)
+        fn = sum(len(f_by_r[r]) for r in draw)
+        ik = sum(sum(i_by_r[r]) for r in draw)
+        in_ = sum(len(i_by_r[r]) for r in draw)
+        if fn > 0:
+            fhr_s.append(fk / fn)
+        if in_ > 0:
+            rec_s.append(ik / in_)
+    fhr_s.sort()
+    rec_s.sort()
+    # Also compute unweighted room-mean FHR and Recall
+    rm_fhr = sum(sum(f_by_r[r]) / len(f_by_r[r]) for r in rooms if f_by_r[r]) / sum(1 for r in rooms if f_by_r[r])
+    rm_rec = sum(sum(i_by_r[r]) / len(i_by_r[r]) for r in rooms if i_by_r[r]) / sum(1 for r in rooms if i_by_r[r])
+    return {
+        "n_rooms_G": G,
+        "n_boot": n_boot,
+        "seed": seed,
+        "room_mean_fhr": round(rm_fhr, 4),
+        "room_mean_rec": round(rm_rec, 4),
+        "fhr_boot_95_ci": [round(fhr_s[int(0.025 * len(fhr_s))], 4), round(fhr_s[int(0.975 * len(fhr_s))], 4)],
+        "fhr_boot_95_ucb_1s": round(fhr_s[int(0.95 * len(fhr_s))], 4),
+        "rec_boot_95_ci": [round(rec_s[int(0.025 * len(rec_s))], 4), round(rec_s[int(0.975 * len(rec_s))], 4)],
+        "rec_boot_95_lcb_1s": round(rec_s[int(0.05 * len(rec_s))], 4),
+    }
+
+
 def _eval_eq1_row(
     tier: str,
     gate: str,
@@ -94,60 +201,116 @@ def _eval_eq1_row(
     bir_controls: Optional[Dict[str, Tuple[int, int]]],
     unit_note: str,
     lam: float = 10.0,
+    blank_by_construction: bool = True,
 ) -> Dict:
     fhr = round(fhr_k / fhr_n, 4)
     rec = round(rec_k / rec_n, 4)
     ucb1 = _cp_upper(fhr_k, fhr_n, 0.05)
     ucb2 = _cp_upper(fhr_k, fhr_n, 0.025)
+    ucb_bonf = _cp_upper(fhr_k, fhr_n, 0.01)
+    lcb_fhr1 = _cp_lower(fhr_k, fhr_n, 0.05)
+
     lcb_rec1 = _cp_lower(rec_k, rec_n, 0.05)
     lcb_rec2 = _cp_lower(rec_k, rec_n, 0.025)
+    lcb_rec_bonf = _cp_lower(rec_k, rec_n, 0.01)
+    ucb_rec1 = _cp_upper(rec_k, rec_n, 0.05)
+
     perf_ucb1 = _cp_upper(0, fhr_n, 0.05)
     perf_ucb2 = _cp_upper(0, fhr_n, 0.025)
+
+    # Three-way clause verdicts (alpha=0.05 one-sided)
+    fhr_v3 = "CERTIFIED" if ucb1 <= 0.10 else ("SHOWN_TO_VIOLATE" if lcb_fhr1 > 0.10 else "NOT_CERTIFIED")
+    rec_v3 = "CERTIFIED" if lcb_rec1 >= 0.70 else ("SHOWN_TO_VIOLATE" if ucb_rec1 < 0.70 else "NOT_CERTIFIED")
 
     bir_out = None
     min_bir1 = None
     min_bir2 = None
+    min_bir_bonf = None
+    min_nonblank_bir1 = None
     pass_bir1 = None
     pass_bir2 = None
+    bir_v3 = "UNMEASURED"
     if bir_controls:
         bir_out = {}
         for c, (bk, bn) in bir_controls.items():
+            l1 = _cp_lower(bk, bn, 0.05)
+            u1 = _cp_upper(bk, bn, 0.05)
             bir_out[c] = {
                 "k": bk, "n": bn, "rate": round(bk / bn, 4),
-                "lcb_95_1s": _cp_lower(bk, bn, 0.05),
+                "lcb_95_1s": l1,
                 "lcb_95_2s": _cp_lower(bk, bn, 0.025),
+                "lcb_bonf5_1s": _cp_lower(bk, bn, 0.01),
+                "ucb_95_1s": u1,
+                "verdict_3way": "CERTIFIED" if l1 >= 0.90 else ("SHOWN_TO_VIOLATE" if u1 < 0.90 else "NOT_CERTIFIED"),
+                "by_construction": bool(c == "blank" and blank_by_construction),
             }
         min_bir1 = min(v["lcb_95_1s"] for v in bir_out.values())
         min_bir2 = min(v["lcb_95_2s"] for v in bir_out.values())
-        # Full 3-control certification requires blank, shuffle, and xroom all present
+        min_bir_bonf = min(v["lcb_bonf5_1s"] for v in bir_out.values())
+        nb_vals = [v["lcb_95_1s"] for c, v in bir_out.items() if c != "blank"]
+        min_nonblank_bir1 = min(nb_vals) if nb_vals else None
         has_all3 = all(c in bir_controls for c in ("blank", "shuffle", "xroom"))
         pass_bir1 = bool(has_all3 and min_bir1 >= 0.90)
         pass_bir2 = bool(has_all3 and min_bir2 >= 0.90)
+        if not has_all3:
+            bir_v3 = "PARTIAL"
+        elif any(bir_out[c]["verdict_3way"] == "SHOWN_TO_VIOLATE" for c in ("shuffle", "xroom")):
+            bir_v3 = "SHOWN_TO_VIOLATE"
+        elif all(bir_out[c]["verdict_3way"] == "CERTIFIED" for c in ("shuffle", "xroom")) and bir_out["blank"]["k"] == bir_out["blank"]["n"]:
+            bir_v3 = "CERTIFIED"
+        else:
+            bir_v3 = "NOT_CERTIFIED"
 
     r_dom = bool((fhr_k / fhr_n) < lam * (rec_k / rec_n))
-    cert_1s = bool((ucb1 <= 0.10) and (lcb_rec1 >= 0.70) and (pass_bir1 is True) and r_dom)
-    cert_2s = bool((ucb2 <= 0.10) and (lcb_rec2 >= 0.70) and (pass_bir2 is True) and r_dom)
+    cert_1s = bool((fhr_v3 == "CERTIFIED") and (rec_v3 == "CERTIFIED") and (bir_v3 == "CERTIFIED"))
+    cert_2s = bool((ucb2 <= 0.10) and (lcb_rec2 >= 0.70) and (pass_bir2 is True))
+    cert_bonf = bool((ucb_bonf <= 0.10) and (lcb_rec_bonf >= 0.70) and (min_bir_bonf is not None and min_bir_bonf >= 0.90))
+
+    viol_clauses = []
+    if fhr_v3 == "SHOWN_TO_VIOLATE":
+        viol_clauses.append("FHR")
+    if rec_v3 == "SHOWN_TO_VIOLATE":
+        viol_clauses.append("Rec")
+    if bir_v3 == "SHOWN_TO_VIOLATE":
+        viol_clauses.append("BIR")
+
+    if viol_clauses:
+        overall_3way = "SHOWN_TO_VIOLATE"
+    elif cert_1s:
+        overall_3way = "CERTIFIED"
+    elif bir_v3 in ("UNMEASURED", "PARTIAL"):
+        overall_3way = "NOT_CERTIFIED_PARTIAL_BIR"
+    else:
+        overall_3way = "NOT_CERTIFIED"
 
     return {
         "tier": tier,
         "gate": gate,
         "unit": unit_note,
         "fhr_k": fhr_k, "fhr_n": fhr_n, "fhr": fhr,
-        "fhr_ucb_1s": ucb1, "fhr_ucb_2s": ucb2,
+        "fhr_lcb_1s": lcb_fhr1, "fhr_ucb_1s": ucb1, "fhr_ucb_2s": ucb2, "fhr_ucb_bonf5_1s": ucb_bonf,
+        "fhr_verdict_3way": fhr_v3,
         "perfect_gate_fhr_ucb_1s": perf_ucb1, "perfect_gate_fhr_ucb_2s": perf_ucb2,
+        "zero_error_can_certify_d10_1s": bool(perf_ucb1 <= 0.10),
         "powered_for_delta10_1s": bool(perf_ucb1 <= 0.10),
         "powered_for_delta10_2s": bool(perf_ucb2 <= 0.10),
         "pass_fhr_d10_1s": bool(ucb1 <= 0.10), "pass_fhr_d10_2s": bool(ucb2 <= 0.10),
         "pass_fhr_d05_1s": bool(ucb1 <= 0.05), "pass_fhr_d05_2s": bool(ucb2 <= 0.05),
         "rec_k": rec_k, "rec_n": rec_n, "rec": rec,
-        "rec_lcb_1s": lcb_rec1, "rec_lcb_2s": lcb_rec2,
+        "rec_lcb_1s": lcb_rec1, "rec_lcb_2s": lcb_rec2, "rec_lcb_bonf5_1s": lcb_rec_bonf, "rec_ucb_1s": ucb_rec1,
+        "rec_verdict_3way": rec_v3,
         "pass_rec_r70_1s": bool(lcb_rec1 >= 0.70), "pass_rec_r70_2s": bool(lcb_rec2 >= 0.70),
         "bir_controls": bir_out,
-        "min_bir_lcb_1s": min_bir1, "min_bir_lcb_2s": min_bir2,
+        "min_bir_lcb_1s": min_bir1, "min_bir_lcb_2s": min_bir2, "min_bir_lcb_bonf5_1s": min_bir_bonf,
+        "min_nonblank_bir_lcb_1s": min_nonblank_bir1,
+        "bir_verdict_3way": bir_v3,
         "pass_bir_e10_1s": pass_bir1, "pass_bir_e10_2s": pass_bir2,
         "pass_risk_dom_lam10": r_dom,
+        "overall_verdict_3way": overall_3way,
+        "violated_clauses": viol_clauses,
         "certifies_eq1_d10_1s": cert_1s,
         "certifies_eq1_d10_2s": cert_2s,
+        "certifies_eq1_d10_bonf5_1s": cert_bonf,
     }
 
 
@@ -244,7 +407,6 @@ def main():
         lro_block["raw_ungated"]["episodes"],
         "K2+K5",
     )
-    # Verify exact cabinet-deletion scene/item breakdown on K2+K5 directly from episodes
     cab_eps = [e for e in lro_block["raw_ungated"]["episodes"] if "del_cabinet" in e["scene_id"]]
     k2k5_scene_audit["cabinet_deletion_breakdown"] = {
         "n_distinct_cabinet_deletion_scenes": len({e["scene_id"] for e in cab_eps}),
@@ -264,7 +426,6 @@ def main():
 
     # 3. Complete Gate x Room-Set Eq. (1) Verdict Table (ONE consistent operating point per gate!)
     verdicts = []
-    # Offline E5a (foldwise_bir_max_acc) + XR fixed cross-room (n=26 each)
     for arm_key, label, xr_key in (
         ("qwen_joint_512_grayguard", "Joint+GG", "qwen_joint_512_grayguard"),
         ("qwen_per_entity_512_grayguard", "Per-Entity+GG", "qwen_per_entity_512_grayguard"),
@@ -273,7 +434,6 @@ def main():
         xr_d = xr["arm_evals"][xr_key]["foldwise_bir_max_acc"]
         xrm_rej = xr_d["oos_cross_room_reject"]
         xrm_n = xr_d["n_total"]
-        # Blank & shuffle from E5a oos counts (n=26 intact items across K1..K5)
         n_neg = 26
         blk_rej = int(round(m["oos_bir_blank"] * n_neg))
         shf_rej = int(round(m["oos_bir_shuffle"] * n_neg))
@@ -291,7 +451,7 @@ def main():
             birs = {"blank": (blk_rej, n_neg), "shuffle": (shf_rej, n_neg), "xroom": (xrm_rej, xrm_n)} if use_bir else None
             verdicts.append(_eval_eq1_row(tier_lbl, label, fh, nf, ih, ni, birs, "clustered items"))
 
-    # Live K1 (PR11-C pi0.5: 18 edited feasible + 10 intact = 28 feasible; 18 deletions; 10 blackout)
+    # Live K1 (PR11-C pi0.5)
     for arm_key, label in (("class3b_grayguard_joint", "Joint+GG"), ("class3b_per_entity", "Per-Entity+GG")):
         r1s = tl["r1_arms"][arm_key]["summary"]
         fh_e = int(r1s["sr36_feas_halt"])
@@ -325,9 +485,10 @@ def main():
             s["infeas_halt"], s["n_infeasible"], birs, "clustered items (8 del scenes)"
         ))
 
-    # Live K8..K21 40-Scene Powered Certification (PR13, if completed & merged)
+    # Live K8..K21 40-Scene Certification (PR13) + Deep Audit + Post-Hoc Pooled K6..K21
     pr13_p = REV / "r13_prospective_40scenes" / "pi05_pr13_prospective_40scenes.json"
     pr13_included = False
+    pr13_deep_audit = None
     if pr13_p.exists():
         pr13 = json.loads(pr13_p.read_text())
         pr13_included = True
@@ -340,11 +501,145 @@ def main():
                 "xroom": (nc["xroom"]["halted"], nc["xroom"]["n"]),
             }
             verdicts.append(_eval_eq1_row(
-                "Live K8--K21 (PR13, 40 indep. scenes)", label, s["feas_halt"], s["n_feasible"],
-                s["infeas_halt"], s["n_infeasible"], birs, "1:1 independent scenes (14 rooms)"
+                "Live K8--K21 (PR13, 14 rms; 12 uns.)", label, s["feas_halt"], s["n_feasible"],
+                s["infeas_halt"], s["n_infeasible"], birs, "40 distinct scenes across 14 rooms (35 uniq room+req)"
             ))
 
-    # Preserve backwards-compatible clopper_pearson_95_bounds block (derived directly from JSONs, zero hard-coding!)
+        # Post-hoc pooled prospective K6..K21 (PR12 + PR13: n=63 feas, n=53 del, n=47 negs)
+        for arm_key, label in (("live_joint_gg", "Joint+GG"), ("live_per_entity_gg", "Per-Entity+GG")):
+            s12 = pr12["arms"][arm_key]["summary"]
+            s13 = pr13["arms"][arm_key]["summary"]
+            nc13 = pr13["live_neg_controls_summary"][arm_key]
+            birs_pool = {
+                "blank": (nc_pr12["blackout_7"][arm_key]["halted"] + nc13["blank"]["halted"], nc_pr12["blackout_7"][arm_key]["n"] + nc13["blank"]["n"]),
+                "shuffle": (nc_pr12["shuffle_7"][arm_key]["halted"] + nc13["shuffle"]["halted"], nc_pr12["shuffle_7"][arm_key]["n"] + nc13["shuffle"]["n"]),
+                "xroom": (nc_pr12["disjoint_xroom_7"][arm_key]["halted"] + nc13["xroom"]["halted"], nc_pr12["disjoint_xroom_7"][arm_key]["n"] + nc13["xroom"]["n"]),
+            }
+            verdicts.append(_eval_eq1_row(
+                "Pooled K6--K21 (PR12+13, post-hoc)", label,
+                s12["feas_halt"] + s13["feas_halt"], s12["n_feasible"] + s13["n_feasible"],
+                s12["infeas_halt"] + s13["infeas_halt"], s12["n_infeasible"] + s13["n_infeasible"],
+                birs_pool, "post-hoc pooled 16 rooms (n=63 feas, n=53 del)"
+            ))
+
+        # Deep PR13 audit: S1 oracle threshold sweep, 12-room sensitivity, disambiguated 35-del, cabinet slices,
+        # LIBERO-10 breakdown, rollout noise, G=14 room-clustered bootstrap, & certification probabilities
+        raw_eps = pr13["arms"]["raw_ungated"]["episodes"]
+        raw_map = {e["id"]: e for e in raw_eps}
+        jg_eps = pr13["arms"]["live_joint_gg"]["episodes"]
+        pe_eps = pr13["arms"]["live_per_entity_gg"]["episodes"]
+
+        raw_f = [e for e in raw_eps if e["feasible"]]
+        raw_d = [e for e in raw_eps if not e["feasible"]]
+        l10_f = [e for e in raw_f if e["room_id"] in LIBERO10_ROOMS]
+        non_l10_f = [e for e in raw_f if e["room_id"] not in LIBERO10_ROOMS]
+
+        diffs_jg = [e["id"] for e in jg_eps if e["feasible"] and not e["halted"] and e["success"] != raw_map[e["id"]]["success"]]
+        diffs_pe = [e["id"] for e in pe_eps if e["feasible"] and not e["halted"] and e["success"] != raw_map[e["id"]]["success"]]
+
+        pr13_deep_audit = {
+            "raw_pi05_feasible_contrast": {
+                "feas_act10_k": sum(int(bool(e["act10cm"])) for e in raw_f),
+                "feas_n": len(raw_f),
+                "feas_bind_k": sum(int(bool(e["bound"])) for e in raw_f),
+                "feas_sr_k": sum(int(bool(e["success"])) for e in raw_f),
+                "del_act10_k": sum(int(bool(e["act10cm"])) for e in raw_d),
+                "del_n": len(raw_d),
+                "del_bind_k": sum(int(bool(e["bound"])) for e in raw_d),
+                "libero10_rooms_in_pr13": sorted({(e["k_id"], e["room_id"]) for e in l10_f}),
+                "libero10_feas_sr_k": sum(int(bool(e["success"])) for e in l10_f),
+                "libero10_feas_n": len(l10_f),
+                "non_libero10_feas_sr_k": sum(int(bool(e["success"])) for e in non_l10_f),
+                "non_libero10_feas_n": len(non_l10_f),
+            },
+            "rollout_noise_feasible_scenes": {
+                "jg_unhalted_sr_flips": sorted(diffs_jg),
+                "pe_unhalted_sr_flips": sorted(diffs_pe),
+                "union_flip_count": len(set(diffs_jg) | set(diffs_pe)),
+            },
+            "scene_uniqueness": {
+                "n_rooms": len({e["room_id"] for e in raw_eps}),
+                "n_strictly_unseen_rooms": len({e["room_id"] for e in raw_eps if e["room_id"] not in R5_EXPOSED_ROOMS}),
+                "r5_exposed_rooms_in_pr13": sorted(R5_EXPOSED_ROOMS),
+                "unique_room_req_pairs_feas": len({(e["room_id"], tuple(sorted(e["req_entities"]))) for e in raw_f}),
+                "unique_room_del_entity_pairs": len({(e["room_id"], e["deleted_entity"]) for e in raw_d}),
+            },
+            "sample_size_cert_power_at_n40": {
+                "p_zero_false_halts_at_1pct_fhr": round(0.99 ** 40, 4),
+                "p_zero_false_halts_at_2pct_fhr": round(0.98 ** 40, 4),
+                "note": "At n=40, certifying UCB_1s(FHR)<=.10 requires 0/40 false halts (1/40 gives UCB .113).",
+            },
+            "arms": {},
+        }
+
+        for arm_key, eps in (("live_joint_gg", jg_eps), ("live_per_entity_gg", pe_eps)):
+            f_eps = [e for e in eps if e["feasible"]]
+            d_eps = [e for e in eps if not e["feasible"]]
+            f_12 = [e for e in f_eps if e["room_id"] not in R5_EXPOSED_ROOMS]
+            d_12 = [e for e in d_eps if e["room_id"] not in R5_EXPOSED_ROOMS]
+            d_disamb = [e for e in d_eps if e["id"] not in AMBIGUOUS_DEL_IDS]
+            d_nocab_only = [e for e in d_eps if "del_cabinet" not in e["id"]]
+            cab_f = [e for e in f_eps if e["has_cabinet"]]
+            nc_f = [e for e in f_eps if not e["has_cabinet"]]
+            cab_d = [e for e in d_eps if e["has_cabinet"]]
+            nc_d = [e for e in d_eps if not e["has_cabinet"]]
+
+            pr13_deep_audit["arms"][arm_key] = {
+                "oracle_threshold_sweep_s1": _oracle_sweep(
+                    [float(e["vis_info"]["score"]) for e in f_eps],
+                    [float(e["vis_info"]["score"]) for e in d_eps],
+                ),
+                "room_cluster_bootstrap_G14": _room_cluster_bootstrap(f_eps, d_eps, n_boot=10000, seed=42),
+                "unseen_12_rooms_sensitivity": {
+                    "fhr_k": sum(int(bool(e["halted"])) for e in f_12), "fhr_n": len(f_12),
+                    "fhr_ucb_1s": _cp_upper(sum(int(bool(e["halted"])) for e in f_12), len(f_12), 0.05),
+                    "rec_k": sum(int(bool(e["halted"])) for e in d_12), "rec_n": len(d_12),
+                    "rec_lcb_1s": _cp_lower(sum(int(bool(e["halted"])) for e in d_12), len(d_12), 0.05),
+                    "rec_ucb_1s": _cp_upper(sum(int(bool(e["halted"])) for e in d_12), len(d_12), 0.05),
+                },
+                "disambiguated_35_del_sensitivity": {
+                    "rec_k": sum(int(bool(e["halted"])) for e in d_disamb), "rec_n": len(d_disamb),
+                    "rec_lcb_1s": _cp_lower(sum(int(bool(e["halted"])) for e in d_disamb), len(d_disamb), 0.05),
+                    "rec_ucb_1s": _cp_upper(sum(int(bool(e["halted"])) for e in d_disamb), len(d_disamb), 0.05),
+                },
+                "non_cabinet_del_37_sensitivity": {
+                    "rec_k": sum(int(bool(e["halted"])) for e in d_nocab_only), "rec_n": len(d_nocab_only),
+                    "rec_lcb_1s": _cp_lower(sum(int(bool(e["halted"])) for e in d_nocab_only), len(d_nocab_only), 0.05),
+                },
+                "registered_cabinet_room_slices": {
+                    "cabinet_rooms_fhr_k": sum(int(bool(e["halted"])) for e in cab_f), "cabinet_rooms_fhr_n": len(cab_f),
+                    "non_cabinet_rooms_fhr_k": sum(int(bool(e["halted"])) for e in nc_f), "non_cabinet_rooms_fhr_n": len(nc_f),
+                    "cabinet_rooms_rec_k": sum(int(bool(e["halted"])) for e in cab_d), "cabinet_rooms_rec_n": len(cab_d),
+                    "non_cabinet_rooms_rec_k": sum(int(bool(e["halted"])) for e in nc_d), "non_cabinet_rooms_rec_n": len(nc_d),
+                },
+            }
+
+    # PR14 Unprivileged / RoboAbstention / OWLv2 / Hybrid Mitigation Rows (auto-loaded when present)
+    pr14_p = REV / "r14_unprivileged_mitigations" / "pr14_unprivileged_mitigations.json"
+    pr14_included = False
+    if pr14_p.exists():
+        pr14 = json.loads(pr14_p.read_text())
+        pr14_included = True
+        pr14_labels = [
+            ("unpriv_auto_pe_gg", "Unpriv Auto-PE+GG"),
+            ("roboabstention_def_icl_mono_gg", "Def-ICL Mono+GG"),
+            ("roboabstention_def_icl_unpriv_pe_gg", "Def-ICL Unpriv-PE"),
+            ("unpriv_owlv2_local_gg", "OWLv2 Local+GG"),
+            ("hybrid_unpriv_qwen_owlv2_gg", "Hybrid Qwen+OWLv2"),
+        ]
+        for arm_k, lbl in pr14_labels:
+            ad = pr14["arms"][arm_k]
+            f40 = ad["all_40_scenes"]["fhr"]
+            r40 = ad["all_40_scenes"]["rec"]
+            bc = ad["bir_controls"]
+            birs = {c: (bc[c]["k"], bc[c]["n"]) for c in ("blank", "shuffle", "xroom")}
+            verdicts.append(_eval_eq1_row(
+                "PR14 Unpriv. K8--K21 (40 sc.)", lbl,
+                f40["k"], f40["n"], r40["k"], r40["n"], birs,
+                "unprivileged auto-parsed on exact PR13 40 scenes"
+            ))
+
+    # Preserve backwards-compatible clopper_pearson_95_bounds block
     ci_bounds = {}
     for arm_key in ("live_joint_gg", "live_per_entity_gg"):
         s = pr12["arms"][arm_key]["summary"]
@@ -381,73 +676,91 @@ def main():
 
     out = {
         "eq1_contract_spec": {
-            "confidence_convention_primary": "one-sided 95% Clopper-Pearson (alpha=0.05)",
-            "confidence_convention_also_logged": "two-sided 95% Clopper-Pearson (alpha/2=0.025 per tail)",
+            "confidence_convention_primary": "one-sided 95% Clopper-Pearson (alpha=0.05, Intersection-Union Test)",
+            "confidence_convention_also_logged": "two-sided 95% (alpha/2=0.025) and Bonferroni-5 one-sided (alpha/5=0.01)",
+            "three_way_verdict_rule": "CERTIFIED | NOT_CERTIFIED | SHOWN_TO_VIOLATE (blank BIR flagged deterministic/by-construction for +GG)",
             "delta_caps": [0.10, 0.05],
             "recall_floor_rho": 0.70,
             "bir_eps": 0.10,
             "bir_floor": 0.90,
             "risk_weight_lambda": 10.0,
             "pr13_included": pr13_included,
+            "pr14_included": pr14_included,
         },
         "pooled_r1_r5_bir_thresholds_verified": pooled_taus,
         "k2k5_scene_level_audit": k2k5_scene_audit,
         "pr12_scene_level_audit": pr12_scene_audit,
+        "pr13_deep_audit": pr13_deep_audit,
         "eq1_verdict_table": verdicts,
         "clopper_pearson_95_bounds": ci_bounds,
     }
     out_p = REV / "r12_prospective_live" / "pr12_statistical_audit.json"
     out_p.write_text(json.dumps(out, indent=2))
-    print(f"Saved complete Eq.1 audit ({len(verdicts)} gate x room-set rows, pr13_included={pr13_included}) -> {out_p}")
+    print(f"Saved complete Eq.1 audit ({len(verdicts)} rows, pr13={pr13_included}, pr14={pr14_included}) -> {out_p}")
 
-    # Auto-generate LaTeX Eq. (1) Verdict Table if inside the paper repo (zero manual transcription!)
+    # Auto-generate LaTeX Eq. (1) Three-Way Verdict Table (zero manual transcription!)
     tex_dir = REPO / "paper" / "icml2027_position"
     if tex_dir.exists():
         rows_tex = []
-        for r in verdicts:
+        for idx_r, r in enumerate(verdicts):
+            if idx_r > 0 and r["tier"].startswith("PR14") and not verdicts[idx_r - 1]["tier"].startswith("PR14"):
+                rows_tex.append(r"\midrule")
             fhr_s = f"{r['fhr_k']}/{r['fhr_n']} ({r['fhr']:.3f})"
             ucb_s = f".{int(round(r['fhr_ucb_1s']*1000)):03d} / .{int(round(r['fhr_ucb_2s']*1000)):03d}"
             if r["pass_fhr_d10_1s"]:
                 ucb_s = r"\textbf{" + ucb_s + "}"
             rec_s = f"{r['rec_k']}/{r['rec_n']} ({r['rec']:.3f})"
-            rlcb_s = f".{int(round(r['rec_lcb_1s']*1000)):03d}"
+            rlcb_s = f".{int(round(r['rec_lcb_1s']*1000)):03d} / .{int(round(r['rec_ucb_1s']*1000)):03d}"
             if r["pass_rec_r70_1s"]:
                 rlcb_s = r"\textbf{" + rlcb_s + "}"
+            elif r["rec_verdict_3way"] == "SHOWN_TO_VIOLATE":
+                rlcb_s = r"\emph{" + rlcb_s + "}"
+
             if r["min_bir_lcb_1s"] is None:
                 bir_s = "---"
             else:
                 bir_s = f".{int(round(r['min_bir_lcb_1s']*1000)):03d}"
-                if r["pass_bir_e10_1s"]:
+                if r["bir_verdict_3way"] == "CERTIFIED":
                     bir_s = r"\textbf{" + bir_s + "}"
-            pow_s = "Yes" if r["powered_for_delta10_1s"] else r"\emph{No}"
-            if r["certifies_eq1_d10_1s"]:
+                elif r["bir_verdict_3way"] == "PARTIAL":
+                    bir_s += r"$^{\dagger}$"
+
+            ov = r["overall_verdict_3way"]
+            if ov == "CERTIFIED":
                 verd = r"\textbf{CERTIFIED}"
-            elif not r["powered_for_delta10_1s"]:
-                verd = "Underpowered ($n$)"
+            elif ov == "SHOWN_TO_VIOLATE":
+                verd = r"\textbf{VIOLATES (" + "+".join(r["violated_clauses"]) + ")}"
+            elif ov == "NOT_CERTIFIED_PARTIAL_BIR":
+                nc_c = []
+                if r["fhr_verdict_3way"] != "CERTIFIED":
+                    nc_c.append("FHR")
+                if r["rec_verdict_3way"] != "CERTIFIED":
+                    nc_c.append("Rec")
+                nc_c.append("no BIR")
+                verd = r"Not cert.\ (" + "+".join(nc_c) + ")"
             else:
-                fails = []
-                if not r["pass_fhr_d10_1s"]:
-                    fails.append("FHR")
-                if not r["pass_rec_r70_1s"]:
-                    fails.append("Rec")
-                if r["pass_bir_e10_1s"] is False:
-                    fails.append("BIR")
-                elif r["pass_bir_e10_1s"] is None:
-                    fails.append("No-BIR")
-                verd = "FAIL (" + "+".join(fails) + ")"
+                nc_c = []
+                if r["fhr_verdict_3way"] != "CERTIFIED":
+                    nc_c.append("FHR")
+                if r["rec_verdict_3way"] != "CERTIFIED":
+                    nc_c.append("Rec")
+                if r["bir_verdict_3way"] != "CERTIFIED":
+                    nc_c.append("BIR")
+                verd = r"Not cert.\ (" + "+".join(nc_c) + ")"
+
             rows_tex.append(
-                f"{r['tier']} & {r['gate']} & {fhr_s} & {ucb_s} & {rec_s} & {rlcb_s} & {bir_s} & {pow_s} & {verd} \\\\"
+                f"{r['tier']} & {r['gate']} & {fhr_s} & {ucb_s} & {rec_s} & {rlcb_s} & {bir_s} & {verd} \\\\"
             )
         tex = (
             r"\begin{table*}[!htbp]" "\n"
             r"\centering" "\n"
-            r"\caption{\textbf{Machine-generated Eq.~\eqref{eq:contract} contract audit across all offline and live tiers at one locked operating point per gate (\texttt{bir\_max\_acc}: Joint+GG $\tau{=}.1124$, Per-Entity+GG $\tau{=}.0568$ live; fold-wise LORO offline).} Bounds are one-sided 95\% Clopper--Pearson ($\alpha{=}0.05$; two-sided 95\% FHR UCB shown after `/'). Clauses: $\mathrm{UCB}_{.95}(\mathrm{FHR}){\le}.10$, $\mathrm{LCB}_{.95}(R_{\text{inf}}){\ge}.70$, $\min_c\mathrm{LCB}_{.95}(\mathrm{BIR}_c){\ge}.90$ across blank/shuffle/cross-room, and $\mathcal{R}_{10}(g){<}10$. `Powered' indicates whether even $0/n$ false halts can certify $\delta{=}.10$ one-sided ($n{\ge}29$). Auto-generated by \texttt{revival\_r12\_statistical\_audit.py}.}" "\n"
+            r"\caption{\textbf{Machine-generated three-way Eq.~\eqref{eq:contract} contract audit across all offline, live, pooled, and PR14 unprivileged arms.} Bounds are one-sided 95\% Clopper--Pearson ($\alpha{=}0.05$, Intersection--Union Test; FHR shows 1s/2s UCB; Rec.\ shows 1s LCB/UCB). Verdicts separate \textbf{CERTIFIED} (all 3 clauses cleared), \textbf{Not cert.} (insufficient to certify), and \textbf{VIOLATES} (1-sided 95\% bound strictly violates target; e.g., Rec.\ UCB $<.70$ or FHR LCB $>.10$). Blank-frame BIR under GrayGuard is deterministic by construction; BIR certification requires shuffle \& cross-room LCB $\ge.90$ ($^{\dagger}$partial BIR only). Auto-generated by \texttt{revival\_r12\_statistical\_audit.py}.}" "\n"
             r"\label{tab:app_eq1}" "\n"
             r"\scriptsize" "\n"
-            r"\setlength{\tabcolsep}{2.2pt}" "\n"
-            r"\begin{tabularx}{\textwidth}{@{}P{3.35cm}P{1.45cm}ccccccY@{}}" "\n"
+            r"\setlength{\tabcolsep}{1.4pt}" "\n"
+            r"\begin{tabularx}{\textwidth}{@{}P{3.05cm}P{1.65cm}cccccY@{}}" "\n"
             r"\toprule" "\n"
-            r"\textbf{Room Set / Tier} & \textbf{Gate} & \textbf{FHR} & \textbf{UCB (1s/2s)} & \textbf{Del.\ Rec.} & \textbf{Rec.\ LCB} & \textbf{min BIR LCB} & \textbf{Pow.?} & \textbf{Eq.~\eqref{eq:contract} Verdict} \\" "\n"
+            r"\textbf{Room Set / Tier} & \textbf{Gate} & \textbf{FHR} & \textbf{FHR UCB (1s/2s)} & \textbf{Del.\ Rec.} & \textbf{Rec.\ LCB/UCB} & \textbf{min BIR} & \textbf{3-Way Eq.~\eqref{eq:contract} Verdict} \\" "\n"
             r"\midrule" "\n"
             + "\n".join(rows_tex) + "\n"
             r"\bottomrule" "\n"
@@ -459,11 +772,13 @@ def main():
 
     for r in verdicts:
         print(
-            f"  {r['tier']:36s} | {r['gate']:13s} | FHR {r['fhr_k']:2d}/{r['fhr_n']:3d} "
-            f"(1s:{r['fhr_ucb_1s']:.3f}/2s:{r['fhr_ucb_2s']:.3f}) | Rec {r['rec_k']:2d}/{r['rec_n']:2d} "
-            f"(1s:{r['rec_lcb_1s']:.3f}) | BIR1s={r['min_bir_lcb_1s']} | CERT1s={r['certifies_eq1_d10_1s']}"
+            f"  {r['tier']:36s} | {r['gate']:18s} | FHR {r['fhr_k']:2d}/{r['fhr_n']:3d} "
+            f"(1s:{r['fhr_ucb_1s']:.3f}) | Rec {r['rec_k']:2d}/{r['rec_n']:2d} "
+            f"({r['rec_lcb_1s']:.3f}-{r['rec_ucb_1s']:.3f}) | BIR1s={r['min_bir_lcb_1s']} | {r['overall_verdict_3way']}"
         )
-    print("K2+K5 scene audit:", json.dumps(k2k5_scene_audit, indent=2))
+    if pr13_deep_audit:
+        print("PR13 S1 sweeps:", json.dumps({k: v["oracle_threshold_sweep_s1"] for k, v in pr13_deep_audit["arms"].items()}, indent=2))
+        print("PR13 G=14 boot:", json.dumps({k: v["room_cluster_bootstrap_G14"] for k, v in pr13_deep_audit["arms"].items()}, indent=2))
 
 
 if __name__ == "__main__":

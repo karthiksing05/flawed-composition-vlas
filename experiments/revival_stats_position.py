@@ -988,6 +988,32 @@ def main():
         r13_fam.append(("r13_H_R13_4_prosp40_live_joint_gg_vs_nh_acc80", exact_mcnemar(r13_nh_ok, r13_jg_ok)))
         r13_fam.append(("r13_H_R13_5_prosp40_live_per_entity_gg_vs_nh_acc80", exact_mcnemar(r13_nh_ok, r13_pe_ok)))
 
+    # --- Family 16: Preregistered Round-14 (PR14: Unprivileged Auto-Parsing, RoboAbstention Defensive-ICL, & OWLv2 on 40 PR13 Scenes) ---
+    r14_p = REV / "r14_unprivileged_mitigations" / "pr14_unprivileged_mitigations.json"
+    if r14_p.exists():
+        r14_fam = families["prereg_r14_unprivileged_mitigations"] = []
+        d14 = load_json(r14_p)["paired_contrasts_vs_pr13"]
+        for ck, rk in (
+            ("H_R14_1_unpriv_auto_pe_vs_priv_pe_acc80", "r14_H_R14_1_unpriv_auto_pe_vs_priv_pe_acc80"),
+            ("H_R14_2_roboabst_mono_vs_priv_joint_acc80", "r14_H_R14_2_roboabst_mono_vs_priv_joint_acc80"),
+            ("H_R14_3_roboabst_unpriv_pe_vs_priv_pe_acc80", "r14_H_R14_3_roboabst_unpriv_pe_vs_priv_pe_acc80"),
+            ("H_R14_4_unpriv_owlv2_vs_priv_pe_acc80", "r14_H_R14_4_unpriv_owlv2_vs_priv_pe_acc80"),
+        ):
+            cv = d14[ck]
+            r14_fam.append((
+                rk,
+                {
+                    "test": "McNemar-Exact",
+                    "n": cv["n"],
+                    "rate_a": cv["rate_a"],
+                    "rate_b": cv["rate_b"],
+                    "diff": round(cv["rate_b"] - cv["rate_a"], 4),
+                    "n10": cv["b"],
+                    "n01": cv["c"],
+                    "p_raw": cv["p_raw"],
+                },
+            ))
+
     # Explicit per-row registration / audit manifest (verified against prereg/*.md, NOT family regex guessing!)
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
@@ -1003,6 +1029,10 @@ def main():
         "r11_H_R11_8_prosp_r2r5_live_joint_gg_vs_per_entity_acc36": "registered_two_sided_architectural",
         "r12_H_R12_3_prosp_r6r7_live_joint_gg_vs_per_entity_acc36": "registered_two_sided_architectural",
         "r13_H_R13_3_prosp40_live_joint_gg_vs_per_entity_acc80": "registered_two_sided_architectural",
+        "r14_H_R14_1_unpriv_auto_pe_vs_priv_pe_acc80": "registered_two_sided_architectural",
+        "r14_H_R14_2_roboabst_mono_vs_priv_joint_acc80": "registered_two_sided_architectural",
+        "r14_H_R14_3_roboabst_unpriv_pe_vs_priv_pe_acc80": "registered_two_sided_architectural",
+        "r14_H_R14_4_unpriv_owlv2_vs_priv_pe_acc80": "registered_two_sided_architectural",
     }
     FAILED_DIRECTION_EXPLICIT = {
         "r9_H_R9_2_3_e2_modular_both_vs_pi05_n1_n6",
@@ -1022,6 +1052,8 @@ def main():
     SAME_OUTCOME_DUPLICATES = {
         "smolvla_k5_r3_vs_r1anc_shift",
         "r12_H_R12_4a_prosp_r6r7_live_joint_gg_vs_nh_acc36",
+        "r13_H_R13_4_prosp40_live_joint_gg_vs_nh_acc80",
+        "r13_H_R13_5_prosp40_live_per_entity_gg_vs_nh_acc80",
     }
 
     def _reg_status(fam_name: str, key: str, row: dict) -> str:
@@ -1050,6 +1082,7 @@ def main():
             "prereg_r11_true_live_and_xroom",
             "prereg_r12_prospective_untouched",
             "prereg_r13_prospective_40scenes",
+            "prereg_r14_unprivileged_mitigations",
         ):
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:
                 return "registered_zero_variance"
