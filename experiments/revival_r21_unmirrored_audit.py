@@ -703,6 +703,8 @@ def run_part_a() -> None:
         _reg(xp["id"], im_x, st_x, phs_all)
 
     # Run OWLv2 batched per image -> top-2 NMS boxes (IoU 0.35) per (im_key, phrase)
+    # EXACT PR15/PR17 formula: "a photo of {p}" + independent column-wise torch.sigmoid(out.logits[0])[:, ci]
+    # (NEVER post_process_object_detection, which takes argmax across queries and lets synonyms steal boxes!)
     owl_top2_cache: Dict[Tuple[str, str], List[Tuple[float, Tuple[float, float, float, float]]]] = {}
     for idx_im, (ik, ph_set) in enumerate(sorted(queries_by_im.items())):
         im_obj, im_std = img_objs[ik]
@@ -711,34 +713,30 @@ def run_part_a() -> None:
             for ph in ph_list:
                 owl_top2_cache[(ik, ph)] = [(0.0, (0.0, 0.0, 512.0, 512.0))]
             continue
-        # Batch up to 16 phrases per OWLv2 pass
+        w_im, h_im = im_obj.size
         for b0 in range(0, len(ph_list), 16):
             chunk = ph_list[b0:b0 + 16]
-            inp = owl_proc(text=[chunk], images=im_obj, return_tensors="pt").to(dev)
+            texts = [[f"a photo of {p}" for p in chunk]]
+            inp = owl_proc(text=texts, images=im_obj, return_tensors="pt").to(dev)
             with torch.no_grad():
                 out = owl_model(**inp)
-            res = owl_proc.post_process_object_detection(
-                out, threshold=0.0, target_sizes=torch.tensor([[im_obj.height, im_obj.width]], device=dev)
-            )[0]
-            scores_t = res["scores"].detach().cpu().numpy()
-            labels_t = res["labels"].detach().cpu().numpy()
-            boxes_t = res["boxes"].detach().cpu().numpy()
+            probs = torch.sigmoid(out.logits[0]).detach().cpu().numpy()  # [N, Q]
+            boxes = out.pred_boxes[0].detach().cpu().numpy()  # [N, 4] normalized cx,cy,bw,bh
+            x1 = (boxes[:, 0] - 0.5 * boxes[:, 2]) * w_im
+            y1 = (boxes[:, 1] - 0.5 * boxes[:, 3]) * h_im
+            x2 = (boxes[:, 0] + 0.5 * boxes[:, 2]) * w_im
+            y2 = (boxes[:, 1] + 0.5 * boxes[:, 3]) * h_im
             for ci, ph in enumerate(chunk):
-                mask = labels_t == ci
-                if not np.any(mask):
-                    owl_top2_cache[(ik, ph)] = [(0.0, (0.0, 0.0, float(im_obj.width), float(im_obj.height)))]
-                    continue
-                sc_c = scores_t[mask]
-                bx_c = boxes_t[mask]
+                sc_c = probs[:, ci]
                 order = np.argsort(-sc_c)
                 kept = []
                 for oi in order[:25]:
-                    cand_b = tuple(float(v) for v in bx_c[oi])
+                    cand_b = (float(x1[oi]), float(y1[oi]), float(x2[oi]), float(y2[oi]))
                     if all(_box_iou(cand_b, kb) < 0.35 for _, kb in kept):
                         kept.append((float(sc_c[oi]), cand_b))
                     if len(kept) >= 2:
                         break
-                owl_top2_cache[(ik, ph)] = kept if kept else [(0.0, (0.0, 0.0, float(im_obj.width), float(im_obj.height)))]
+                owl_top2_cache[(ik, ph)] = kept if kept else [(0.0, (0.0, 0.0, float(w_im), float(h_im)))]
     del owl_model
     torch.cuda.empty_cache()
     print(f"[PR21-A] Phase 2 (OWLv2 top-2 boxes for {len(owl_top2_cache)} pairs) done in {time.time() - t2:.1f}s", flush=True)
@@ -819,11 +817,11 @@ def run_part_a() -> None:
     clip_model = CLIPModel.from_pretrained(CLIPH_LOCAL_PATH, torch_dtype=torch.float16, local_files_only=True).to(dev).eval()
     logit_scale = float(clip_model.logit_scale.exp().item())
 
-    # Encode all unique phrases + distractors once
+    # Encode all unique phrases + distractors once (exact PR17 "a photo of ..." prompt template!)
     all_clip_texts = sorted(
-        set(all_phrases)
-        | {d for ds in distractors_by_phrase.values() for d in ds}
-        | {"empty tabletop or background"}
+        {f"a photo of {p}" for p in all_phrases}
+        | {f"a photo of {d}" for ds in distractors_by_phrase.values() for d in ds}
+        | {"a photo of an empty surface"}
     )
     text_emb: Dict[str, torch.Tensor] = {}
     for b0 in range(0, len(all_clip_texts), 64):
@@ -850,16 +848,16 @@ def run_part_a() -> None:
 
     clip_cont_cache: Dict[Tuple[str, Tuple[int, int, int, int], str], float] = {}
     clip_marg_cache: Dict[Tuple[str, Tuple[int, int, int, int], str], float] = {}
-    bg_emb = text_emb["empty tabletop or background"]
+    bg_emb = text_emb["a photo of an empty surface"]
     for (ik, bk, _, ph) in clip_pairs:
         ie = crop_emb[(ik, bk)]
-        pe = text_emb[ph]
-        # Marginal: 2-way softmax (phrase vs empty background) matching PR20A
+        pe = text_emb[f"a photo of {ph}"]
+        # Marginal: 2-way softmax (phrase vs empty surface) matching PR20A
         l2 = torch.stack([torch.dot(ie, pe), torch.dot(ie, bg_emb)]) * logit_scale
         clip_marg_cache[(ik, bk, ph)] = float(torch.softmax(l2, dim=0)[0].item())
-        # Contrastive: 6-way softmax (phrase + 4 distractors + empty background) matching PR17/PR20A
+        # Contrastive: 6-way softmax (phrase + 4 distractors + empty surface) matching PR17/PR20A
         ds = distractors_by_phrase[ph]
-        t_stack = torch.stack([pe] + [text_emb[d] for d in ds] + [bg_emb])
+        t_stack = torch.stack([pe] + [text_emb[f"a photo of {d}"] for d in ds] + [bg_emb])
         l6 = torch.matmul(t_stack, ie) * logit_scale
         clip_cont_cache[(ik, bk, ph)] = float(torch.softmax(l6, dim=0)[0].item())
 
@@ -1706,33 +1704,30 @@ def run_part_b() -> None:
             for ph in ph_list:
                 owl_top2_cache[(ik, ph)] = [(0.0, (0.0, 0.0, 512.0, 512.0))]
             continue
+        w_im, h_im = im_obj.size
         for b0 in range(0, len(ph_list), 16):
             chunk = ph_list[b0:b0 + 16]
-            inp = owl_proc(text=[chunk], images=im_obj, return_tensors="pt").to(dev)
+            texts = [[f"a photo of {p}" for p in chunk]]
+            inp = owl_proc(text=texts, images=im_obj, return_tensors="pt").to(dev)
             with torch.no_grad():
                 out = owl_model(**inp)
-            res = owl_proc.post_process_object_detection(
-                out, threshold=0.0, target_sizes=torch.tensor([[im_obj.height, im_obj.width]], device=dev)
-            )[0]
-            scores_t = res["scores"].detach().cpu().numpy()
-            labels_t = res["labels"].detach().cpu().numpy()
-            boxes_t = res["boxes"].detach().cpu().numpy()
+            probs = torch.sigmoid(out.logits[0]).detach().cpu().numpy()  # [N, Q]
+            boxes = out.pred_boxes[0].detach().cpu().numpy()  # [N, 4]
+            x1 = (boxes[:, 0] - 0.5 * boxes[:, 2]) * w_im
+            y1 = (boxes[:, 1] - 0.5 * boxes[:, 3]) * h_im
+            x2 = (boxes[:, 0] + 0.5 * boxes[:, 2]) * w_im
+            y2 = (boxes[:, 1] + 0.5 * boxes[:, 3]) * h_im
             for ci, ph in enumerate(chunk):
-                mask = labels_t == ci
-                if not np.any(mask):
-                    owl_top2_cache[(ik, ph)] = [(0.0, (0.0, 0.0, float(im_obj.width), float(im_obj.height)))]
-                    continue
-                sc_c = scores_t[mask]
-                bx_c = boxes_t[mask]
+                sc_c = probs[:, ci]
                 order = np.argsort(-sc_c)
                 kept = []
                 for oi in order[:25]:
-                    cand_b = tuple(float(v) for v in bx_c[oi])
+                    cand_b = (float(x1[oi]), float(y1[oi]), float(x2[oi]), float(y2[oi]))
                     if all(_box_iou(cand_b, kb) < 0.35 for _, kb in kept):
                         kept.append((float(sc_c[oi]), cand_b))
                     if len(kept) >= 2:
                         break
-                owl_top2_cache[(ik, ph)] = kept if kept else [(0.0, (0.0, 0.0, float(im_obj.width), float(im_obj.height)))]
+                owl_top2_cache[(ik, ph)] = kept if kept else [(0.0, (0.0, 0.0, float(w_im), float(h_im)))]
     del owl_model
     torch.cuda.empty_cache()
     print(f"[PR21-B] Phase 2 (OWLv2 {len(owl_top2_cache)} pairs) done in {time.time() - t2:.1f}s", flush=True)
@@ -1804,9 +1799,9 @@ def run_part_b() -> None:
     logit_scale = float(clip_model.logit_scale.exp().item())
 
     all_clip_texts = sorted(
-        set(all_phrases)
-        | {d for ds in distractors_by_phrase.values() for d in ds}
-        | {"empty tabletop or background"}
+        {f"a photo of {p}" for p in all_phrases}
+        | {f"a photo of {d}" for ds in distractors_by_phrase.values() for d in ds}
+        | {"a photo of an empty surface"}
     )
     text_emb: Dict[str, torch.Tensor] = {}
     for b0 in range(0, len(all_clip_texts), 64):
@@ -1831,11 +1826,11 @@ def run_part_b() -> None:
             crop_emb[(ik, bk)] = f_v.float()
 
     clip_cont_cache: Dict[Tuple[str, Tuple[int, int, int, int], str], float] = {}
-    bg_emb = text_emb["empty tabletop or background"]
+    bg_emb = text_emb["a photo of an empty surface"]
     for (ik, bk, _, ph) in clip_pairs:
         ie = crop_emb[(ik, bk)]
         ds = distractors_by_phrase[ph]
-        t_stack = torch.stack([text_emb[ph]] + [text_emb[d] for d in ds] + [bg_emb])
+        t_stack = torch.stack([text_emb[f"a photo of {ph}"]] + [text_emb[f"a photo of {d}"] for d in ds] + [bg_emb])
         l6 = torch.matmul(t_stack, ie) * logit_scale
         clip_cont_cache[(ik, bk, ph)] = float(torch.softmax(l6, dim=0)[0].item())
 

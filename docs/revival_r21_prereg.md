@@ -63,3 +63,11 @@ Every arm is additionally audited under the three-way Eq. (1) contract (`CERTIFI
   - `experiments/revival_r21_unmirrored_audit.py`: `af790c9f87f090e94c3c478b5bb2a62e98944cbc0d79effbe9d1ec6364df2c40`
   - `slurm/jobs/rev_r21_a.sbatch`: `387441bd33976dc6a75d4ef230e5dbb9f38c141dd2cc5132e4a97a5111fe955e`
   - `slurm/jobs/rev_r21_b.sbatch`: `92be7ccb63a51639fe12bbb09d9bda2be12aab945036f5ab3c2ae74b27fb81d9`
+
+---
+
+## 5. Bug-Fix Amendment #2 (Post-Inspection OWLv2 Sigmoid Fix — Disclosed)
+
+- After Jobs `5046421` (`PR21-A`) and `5046483` (`PR21-B`) finished, inspecting the output immediately revealed an OWLv2 batching bug: `PR21` called `owl_proc.post_process_object_detection(..., threshold=0.0)` over a combined batch of clean + original + auto-parsed synonym phrases per image. Because `post_process_object_detection` applies `argmax` across queries per anchor box, synonym phrases stole boxes from one another (causing `u_owlv2_clean_gg` to collapse from `.884` to `.643`, whereas all OWLv2-free pure-Qwen arms rose cleanly: `u_pe_vlm_clean_gg` `.910`, `u_lora` `.906`, `f100_u_pe_exact_bookfix_gg` `.831`, `f100_u_pe_pr15parser_gg` `.792`). In addition, `PR21` had omitted `"a photo of ..."` on OWLv2 and CLIP-H queries (present in `PR15` and `PR17`).
+- Fixed Phase 2 and Phase 3 in both Parts A and B to match `PR15`/`PR17` verbatim: OWLv2 uses `"a photo of {p}"` with independent column-wise `torch.sigmoid(out.logits[0])[:, ci]` (zero cross-query `argmax`), and CLIP-H uses `"a photo of {p}"` / `"a photo of an empty surface"`. Re-running both Part A and Part B cleanly from scratch (reusing completed `fresh100_visibility_audit.json`: `98/100` `>=40%` visible; `FRESH_R09` and `FRESH_R26` occluded).
+- **Amended script SHA-256:** `bce2d0e6ae3f08f25baf560f660d313c7bc371d9dadca049cc0e771ab63608fe`
