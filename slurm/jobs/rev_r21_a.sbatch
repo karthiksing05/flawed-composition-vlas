@@ -7,7 +7,7 @@
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
 #SBATCH --time=02:00:00
-#SBATCH --exclude=bishop,spd-13
+#SBATCH --exclude=bishop,spd-13,gundam
 #SBATCH --output=/nethome/ksingara3/flash/flawed-composition-vlas/slurm/logs/rev_pr21_a_unmir_%j.out
 #SBATCH --error=/nethome/ksingara3/flash/flawed-composition-vlas/slurm/logs/rev_pr21_a_unmir_%j.err
 

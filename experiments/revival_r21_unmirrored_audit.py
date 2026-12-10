@@ -111,9 +111,10 @@ def script_sha256() -> str:
 
 
 def _unmirror_pil(path: Path) -> Tuple[Image.Image, float]:
-    """Load saved `[::-1, ::-1]` PNG and horizontally unmirror to true upright `[::-1]`."""
+    """Load saved `[::-1, ::-1]` PNG and horizontally unmirror to true upright `[::-1]`.
+    Returns (PIL RGB, uint8-scale pixel std matching GRAYGUARD_STD_THRESH=5.0)."""
     im = ImageOps.mirror(Image.open(path).convert("RGB"))
-    arr = np.asarray(im, dtype=np.float32) / 255.0
+    arr = np.asarray(im, dtype=np.float32)
     return im, float(arr.std())
 
 
@@ -126,7 +127,7 @@ def _true_pixel_shuffle(im: Image.Image, seed: int) -> Tuple[Image.Image, float]
     perm = rng.permutation(flat.shape[0])
     shuf = flat[perm].reshape(h, w, c)
     out_im = Image.fromarray(shuf)
-    return out_im, float((shuf.astype(np.float32) / 255.0).std())
+    return out_im, float(shuf.astype(np.float32).std())
 
 
 def _auroc(f_scores: List[float], d_scores: List[float]) -> float:
@@ -586,8 +587,10 @@ def run_part_a() -> None:
         return img_cache[key]
 
     # Pre-build true pixel-shuffled K1..K5 control & 100 PR15 true pixel-shuffled controls
-    g_intact_u, _ = _get_u("e3_G_intact", E3_SCENES_DIR / "G_intact_512.png")
+    g_intact_u, g_intact_std = _get_u("e3_G_intact", E3_SCENES_DIR / "G_intact_512.png")
+    assert g_intact_std > GRAYGUARD_STD_THRESH, f"Bad img_std scale: {g_intact_std}"
     e3_shuf_im, e3_shuf_std = _true_pixel_shuffle(g_intact_u, seed=20262100)
+    assert e3_shuf_std > GRAYGUARD_STD_THRESH, f"Bad shuf_std scale: {e3_shuf_std}"
 
     pr15_shuf_ims: List[Tuple[Image.Image, float]] = []
     feas_items = [it for it in items if it["feasible"]]
@@ -1568,8 +1571,10 @@ def run_part_b() -> None:
             img_cache[key] = _unmirror_pil(path)
         return img_cache[key]
 
-    g_intact_u, _ = _get_u("e3_G_intact", E3_SCENES_DIR / "G_intact_512.png")
+    g_intact_u, g_intact_std = _get_u("e3_G_intact", E3_SCENES_DIR / "G_intact_512.png")
+    assert g_intact_std > GRAYGUARD_STD_THRESH, f"Bad img_std scale: {g_intact_std}"
     e3_shuf_im, e3_shuf_std = _true_pixel_shuffle(g_intact_u, seed=20262100)
+    assert e3_shuf_std > GRAYGUARD_STD_THRESH, f"Bad shuf_std scale: {e3_shuf_std}"
 
     f100_shuf_ims: List[Tuple[Image.Image, float]] = []
     for i in range(100):
@@ -2115,6 +2120,10 @@ def run_dry() -> None:
     a_mir = np.asarray(ImageOps.mirror(Image.open(E3_SCENES_DIR / "G_intact_512.png").convert("RGB")))
     a_cu = np.asarray(Image.open(E3_SCENES_DIR / "G_intact_cu512.png").convert("RGB"))
     assert np.array_equal(a_mir, a_cu), "Unmirror check failed!"
+    _im_t, _st_t = _unmirror_pil(E3_SCENES_DIR / "G_intact_512.png")
+    assert _st_t > GRAYGUARD_STD_THRESH, f"img_std scale error: {_st_t}"
+    _, _sh_st = _true_pixel_shuffle(_im_t, seed=0)
+    assert _sh_st > GRAYGUARD_STD_THRESH, f"shuf_std scale error: {_sh_st}"
     e3 = build_multi_room_156()
     items, xroom, sib = _build_pr15_items_and_helpers()
     rooms, f_xr = _build_fresh100_rooms_and_xroom()

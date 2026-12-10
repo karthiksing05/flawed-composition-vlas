@@ -51,3 +51,15 @@ All paired accuracy contrasts are **two-sided exact McNemar** tests under matche
 - **H-R21-8:** Unmirrored `FRESH_100` `f100_u_3m_cont_max_exact_gg` vs. `f100_u_pe_exact_bookfix_gg` ($N=200$).
 
 Every arm is additionally audited under the three-way Eq. (1) contract (`CERTIFIED` iff 1-sided 95% CP bounds clear $\delta=0.10, \rho=0.70, 1-\varepsilon=0.90$ simultaneously on feasible, deletion, pixel-shuffle, and cross-room splits).
+
+---
+
+## 4. Pre-Output Amendment #1 (Zero Results Existed)
+
+- Job `5046099` (`PR21-A`) hit a foreign-process GPU OOM (`38.73 GiB` occupied by external PID on `gundam`) during initial model loading before any inference ran.
+- Resubmitted job `5046152` (`PR21-A` on `spot`) was cancelled during Phase 5 before any output JSON or score existed after inspecting stdout and finding that `_unmirror_pil` and `_true_pixel_shuffle` divided uint8 pixels by `255.0` before taking `.std()`, causing `std (~0.20) < GRAYGUARD_STD_THRESH (5.0)` to zero out every frame.
+- Fixed `_unmirror_pil` and `_true_pixel_shuffle` to compute uint8-scale pixel `std` matching `GRAYGUARD_STD_THRESH = 5.0` (with explicit `assert std > GRAYGUARD_STD_THRESH` guards), added `gundam` to `--exclude` in both sbatch scripts, and allowed `rev_r21_b.sbatch` to reuse `fresh100_visibility_audit.json` if Stage 1 already completed. Zero hypotheses, metrics, prompts, or calibration rules changed.
+- **Amended SHA-256 digests:**
+  - `experiments/revival_r21_unmirrored_audit.py`: `af790c9f87f090e94c3c478b5bb2a62e98944cbc0d79effbe9d1ec6364df2c40`
+  - `slurm/jobs/rev_r21_a.sbatch`: `387441bd33976dc6a75d4ef230e5dbb9f38c141dd2cc5132e4a97a5111fe955e`
+  - `slurm/jobs/rev_r21_b.sbatch`: `92be7ccb63a51639fe12bbb09d9bda2be12aab945036f5ab3c2ae74b27fb81d9`
