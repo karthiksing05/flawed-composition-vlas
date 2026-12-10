@@ -732,7 +732,7 @@ def main():
             verdicts.append(_eval_eq1_row(
                 "PR17 4-Suite ESB (97/100, G=18)", lbl,
                 f97["k"], f97["n"], r100["k"], r100["n"], birs,
-                "4-suite Exclusive Slot Binding (P2 Purity, zero room lexicons)"
+                "4-suite Exclusive Slot Binding (zero room lexicons)"
             ))
 
     # PR18 Live Closed-Loop New Arenas (Object + Spatial, 20/20, auto-loaded when present)

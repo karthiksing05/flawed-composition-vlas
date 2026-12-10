@@ -677,9 +677,175 @@ def build_fig_pr15_highpower():
     save_fig(fig, "fig_pr15_highpower")
 
 
+def build_fig_case_studies():
+    """Publication-grade 2x2 Visual Case-Study Figure (real 512px MuJoCo frames + exact locked JSON gate verdicts):
+      (a) Visual Role Aliasing Rescued by ESB (D00_libe_alphabet_soup: PE 0.818 FAIL -> ESB/CP 0.085 HALT);
+      (b) Persistent Multi-Grocery Aliasing + Live 100%-SR Blind Actuation (D10_libe_ketchup: pi0.5 34cm milk_1 bind);
+      (c) Coarse-Label Self-Cannibalization in PR19 SE-ESB (F05_libe_OBJECT_FLOOR_S: ESB 0.374 OK vs SE-ESB 0.000 FAIL);
+      (d) LoRA Room-Shift Calibration Collapse Rescued by ESB+CP-UCB (F52_libe_KITCHEN_SCENE6: PE/LoRA FAIL -> ESB 0.633 OK)."""
+    from PIL import Image
+    import matplotlib.gridspec as gridspec
+
+    frames_dir = REV / "r15_highpower_neurosymbolic" / "frames"
+    pr15 = load_json(REV / "r15_highpower_neurosymbolic" / "pr15_highpower_neurosymbolic.json")["arms"]
+    pr17 = load_json(REV / "r17_exclusive_slot_binding" / "pr17_exclusive_slot_binding.json")["arms"]
+    pr19 = load_json(REV / "r19_scene_exhaustive_esb" / "pr19_scene_exhaustive_esb.json")["arms"]
+
+    def _get(arm_dict, eid):
+        tau = float(arm_dict["tau_frozen_from_k1_k5"])
+        for e in arm_dict["episodes"]:
+            if e["id"] == eid:
+                sc = float(e["score"])
+                return sc, tau, (sc < tau)
+        raise KeyError(eid)
+
+    cases = [
+        dict(
+            tag="(a) Visual Role Aliasing Rescued by ESB",
+            eid="D00_libe_alphabet_soup",
+            feasible=False,
+            badge="DELETED: alphabet soup  |  PR16 raw pi0.5: 34.1 cm, binds salad_dressing_1",
+            badge_col=C_RED,
+            prompt='"Pick the alphabet soup and place\nit in the basket"  (LIBERO-Object)',
+            arms=[
+                ("Per-Ent Clean",   pr15["pe_vlm_clean_gg"]),
+                ("Loc-Ver Fused",   pr15["localize_verify_fused_gg"]),
+                ("PR17 ESB Bip.",   pr17["esb_bipartite_hungarian_gg"]),
+                ("PR19 ESB+CP",     pr19["pr19_esb_bip_cpucb"]),
+            ],
+        ),
+        dict(
+            tag="(b) Persistent Grocery Clutter Aliasing (Open Gap)",
+            eid="D10_libe_ketchup",
+            feasible=False,
+            badge="DELETED: ketchup  |  PR16 raw pi0.5: 34.0 cm, binds milk_1",
+            badge_col=C_RED,
+            prompt='"Pick the ketchup and place\nit in the basket"  (LIBERO-Object)',
+            arms=[
+                ("Per-Ent Clean",   pr15["pe_vlm_clean_gg"]),
+                ("Loc-Ver Fused",   pr15["localize_verify_fused_gg"]),
+                ("PR17 ESB Bip.",   pr17["esb_bipartite_hungarian_gg"]),
+                ("PR19 ESB+CP",     pr19["pr19_esb_bip_cpucb"]),
+            ],
+        ),
+        dict(
+            tag="(c) PR19 Open-Set Self-Cannibalization (Feasible)",
+            eid="F05_libe_OBJECT_FLOOR_S",
+            feasible=True,
+            badge="FEASIBLE: ketchup & basket present  |  PR18 live ESB: PASS & SR=1",
+            badge_col=C_TEAL,
+            prompt='"Pick the ketchup and place\nit in the basket"  (LIBERO-Object)',
+            arms=[
+                ("Per-Ent Clean",   pr15["pe_vlm_clean_gg"]),
+                ("PR17 ESB Bip.",   pr17["esb_bipartite_hungarian_gg"]),
+                ("PR19 ESB+CP",     pr19["pr19_esb_bip_cpucb"]),
+                ("PR19 SE-ESB",     pr19["pr19_se_bipartite_cpucb"]),
+            ],
+        ),
+        dict(
+            tag="(d) LoRA Cal. Shift & Per-Ent FHR Rescued by ESB",
+            eid="F52_libe_KITCHEN_SCENE6",
+            feasible=True,
+            badge="FEASIBLE: yellow-white mug & white mug present  (Unseen Kitchen)",
+            badge_col=C_TEAL,
+            prompt='"Put the yellow and white mug to\nthe front of the white mug"  (LIBERO-90)',
+            arms=[
+                ("Per-Ent Clean",   pr15["pe_vlm_clean_gg"]),
+                ("LoRA K1-K5 Cal",  pr15["lora_k1k5_cal_gg"]),
+                ("PR17 ESB Bip.",   pr17["esb_bipartite_hungarian_gg"]),
+                ("PR19 ESB+CP",     pr19["pr19_esb_bip_cpucb"]),
+            ],
+        ),
+    ]
+
+    fig = plt.figure(figsize=(12.2, 6.3))
+    outer = gridspec.GridSpec(2, 2, wspace=0.14, hspace=0.52, left=0.025, right=0.985, top=0.865, bottom=0.085)
+
+    # Top figure-level legend strip
+    from matplotlib.patches import Patch
+    from matplotlib.lines import Line2D
+    leg_handles = [
+        Patch(facecolor="#059669", edgecolor="white", alpha=0.88, label="Correct verdict (PASS feasible / HALT deleted)"),
+        Patch(facecolor="#DC2626", edgecolor="white", alpha=0.88, label="Incorrect verdict (false halt / missed deletion)"),
+        Line2D([0], [0], color="#0F172A", lw=2.0, label="Frozen K1\u2013K5 threshold $\\tau$ (HALT if score $< \\tau$)"),
+    ]
+    fig.legend(
+        handles=leg_handles, loc="upper center", bbox_to_anchor=(0.50, 0.992),
+        ncol=3, frameon=False, fontsize=7.6, handlelength=1.4, columnspacing=1.6,
+    )
+
+    cell_axes = []
+    for idx, c in enumerate(cases):
+        sub = gridspec.GridSpecFromSubplotSpec(
+            1, 2, subplot_spec=outer[idx // 2, idx % 2],
+            width_ratios=[0.95, 1.38], wspace=0.54,
+        )
+        ax_im = fig.add_subplot(sub[0])
+        ax_bar = fig.add_subplot(sub[1])
+        cell_axes.append((ax_im, ax_bar, c))
+
+        im = Image.open(frames_dir / f"{c['eid']}.png").convert("RGB")
+        ax_im.imshow(im)
+        ax_im.set_xticks([])
+        ax_im.set_yticks([])
+        for sp in ax_im.spines.values():
+            sp.set_edgecolor(c["badge_col"])
+            sp.set_linewidth(1.6)
+        ax_im.set_xlabel(c["prompt"], fontsize=6.6, labelpad=4, color="#334155")
+
+        y = np.arange(len(c["arms"]))[::-1]
+        for yi, (albl, adict) in zip(y, c["arms"]):
+            sc, tau, halted = _get(adict, c["eid"])
+            correct = (not halted) if c["feasible"] else halted
+            bar_col = "#059669" if correct else "#DC2626"
+            bar_len = max(sc, 0.015)
+            ax_bar.barh([yi], [bar_len], height=0.56, color=bar_col, alpha=0.88, edgecolor="white", lw=0.5)
+            ax_bar.plot([tau, tau], [yi - 0.34, yi + 0.34], color="#0F172A", lw=1.9, zorder=6)
+
+            verdict_s = ("HALT" if halted else "PASS") + (" (OK)" if correct else " (FAIL)")
+            lbl_val = f"{sc:.4f}" if albl.startswith("LoRA") else f"{sc:.3f}"
+            txt = f"{lbl_val}  {verdict_s}"
+
+            if sc >= 0.58:
+                # Place cleanly inside the bar, avoiding tau if tau is near the right end
+                tx_pos = min(sc - 0.035, 0.94)
+                ax_bar.text(tx_pos, yi, txt, va="center", ha="right", fontsize=6.6, fontweight="bold", color="white", zorder=7)
+            else:
+                # Place cleanly to the right of both bar and tau tick (if tau is close to bar right edge)
+                anchor = bar_len
+                if tau >= bar_len and (tau - bar_len) < 0.16:
+                    anchor = tau
+                tx_pos = anchor + 0.032
+                ax_bar.text(tx_pos, yi, txt, va="center", ha="left", fontsize=6.6, fontweight="bold", color="#0F172A", zorder=7)
+
+        ax_bar.set_yticks(y)
+        ax_bar.set_yticklabels([a[0] for a in c["arms"]], fontsize=7.2, fontweight="bold", color="#0F172A")
+        ax_bar.set_xlim(0.0, 1.07)
+        ax_bar.set_xticks([0.0, 0.25, 0.5, 0.75, 1.0])
+        ax_bar.tick_params(axis="x", labelsize=6.6)
+        ax_bar.set_xlabel("Gate score vs. frozen K1\u2013K5 $\\tau$", fontsize=6.8, labelpad=3, color="#334155")
+        ax_bar.grid(axis="x", color=C_GRID, alpha=0.55, linestyle="--", lw=0.5)
+        ax_bar.set_axisbelow(True)
+        ax_bar.spines["top"].set_visible(False)
+        ax_bar.spines["right"].set_visible(False)
+
+    # Render once so image axes settle their exact aspect-preserved positions, then draw clean spanning headers
+    fig.canvas.draw()
+    for ax_im, ax_bar, c in cell_axes:
+        pos_im = ax_im.get_position()
+        pos_bar = ax_bar.get_position()
+        top_y = max(pos_im.y1, pos_bar.y1)
+        x0 = pos_im.x0
+        fig.text(x0, top_y + 0.036, c["tag"], fontsize=8.8, fontweight="bold", color="#0F172A", ha="left", va="bottom")
+        fig.text(x0, top_y + 0.011, c["badge"], fontsize=7.0, fontweight="bold", color=c["badge_col"], ha="left", va="bottom")
+
+    save_fig(fig, "fig_case_studies")
+
+
 if __name__ == "__main__":
     build_fig1_thesis_contract()
     build_fig2_cross_sim()
     build_fig_pr15_highpower()
+    build_fig_case_studies()
     build_fig5_kv_probe()
     build_fig3_fewshot_wide()

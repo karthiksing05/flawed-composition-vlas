@@ -341,7 +341,7 @@ def main():
         ("prereg_r13_prospective_40scenes", r"Family 15 [PR13, committed pre-run]: 40-Scene Suite Across 14 Non-Calibration Rooms K8--K21 (12 Unseen; Live \pifive{} + Qwen2.5-VL+GG)"),
         ("prereg_r14_unprivileged_mitigations", r"Family 16 [PR14, erratum disclosed]: Unprivileged Parsing, Defensive Prompts \& OWLv2 on 40 PR13 Scenes"),
         ("prereg_r15_highpower_neurosymbolic", r"Family 17 [PR15, committed pre-run, zero contamination]: High-Power 4-Suite ($N{=}197$), Localize-Verify \& K1--K5 LoRA"),
-        ("prereg_r17_exclusive_slot_binding", r"Family 18 [PR17, committed pre-run, zero room lexicons]: Exclusive Slot Binding (P2 Purity) on 4-Suite ($N{=}197$, Sibling $N{=}49$)"),
+        ("prereg_r17_exclusive_slot_binding", r"Family 18 [PR17, committed pre-run, zero room lexicons]: Exclusive Slot Binding on 4-Suite ($N{=}197$, Sibling $N{=}49$)"),
         ("prereg_r18_live_esb_new_arenas", r"Family 19 [PR18, committed pre-run]: Live Closed-Loop \pifive{} + ESB Bipartite vs.\ Per-Ent on Object+Spatial ($N{=}40$)"),
         ("prereg_r19_scene_exhaustive_esb", r"Family 20 [PR19, pre-output fix discl.]: Scene-Exhaustive ESB \& CP-UCB10 Calibration on 4-Suite ($N{=}197$)"),
     ]
