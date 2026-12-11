@@ -124,7 +124,7 @@ def _arm_summary_line(name: str, res: Dict) -> str:
         f"  {name:34s} tau={b['tau']:.4f} acc={b['acc_k']}/{b['acc_n']} "
         f"FHR={b['fhr']['k']}/{b['fhr']['n']} Rec={b['rec']['k']}/{b['rec']['n']} "
         f"Sh/Xr={b['bir']['shuffle']['k']}/{b['bir']['xroom']['k']} "
-        f"AUC={res['auroc']:.4f} cRec={sw['oracle_max_rec_at_cert_fhr_k']} "
+        f"AUC={sw['auroc']:.4f} cRec={sw['oracle_max_rec_at_cert_fhr_k']} "
         f"3C={sw['any_threshold_certifies_full3c_1s']} -> {b['overall_eq1_verdict_3way']}"
     )
 

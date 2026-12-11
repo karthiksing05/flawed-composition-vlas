@@ -28,3 +28,6 @@ All paired exact McNemar tests on `FRESH_100` ($N=200$) at each arm's frozen `bi
 
 ## 4. Contract Verdict Rule
 Exact pre-locked Eq. (1) one-sided 95% Clopper–Pearson IUT rule (`FHR <= .10`, `Rec >= .70`, `BIR >= .90`) under frozen `bir_fhr10` (with `cp_ucb10`, fixed $\tau=0.50$, two-sided 95% CP bounds, distinct-pair stats, room-cluster bootstrap, and full 3-clause oracle sweep logged transparently alongside).
+
+## 5. Pre-Output Amendment (Zero Outputs Existed)
+- Initial Job `5051712` (`crushinator`, `FAILED 1:0` at `3m51s`) completed Phase 1 forward passes and raised `KeyError: 'auroc'` inside console-print helper `_arm_summary_line()` (`res['auroc']` vs. `sw['auroc']`) before any JSON or score was printed or saved. Fixed that single print-line key (zero model, prompt, training, calibration, or metric changes; amended script `SHA-256 = 6bbeddc26675b5104e9235d3f5612c9816a9f26d586e58b45b20561638e51e8b`; sbatch unchanged `901ddf24...`).
