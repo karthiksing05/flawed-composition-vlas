@@ -295,7 +295,7 @@ def main() -> None:
     torch.cuda.empty_cache()
     print(f"[PR25-B] Verified exact {len(matched_keys)}/{len(post_sd)} VLM tensor swap (Post-BC <-> Pre-BC)!", flush=True)
 
-    vlm_text = target_vlm.text_model
+    vlm_text = sm.vlm_with_expert.get_vlm_model().text_model
     h_dim = int(vlm_text.config.hidden_size)
     zero_wrist = np.full((224, 224, 3), 128, dtype=np.uint8)
     zero_state = np.zeros(8, dtype=np.float32)
