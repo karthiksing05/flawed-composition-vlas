@@ -294,6 +294,11 @@ LABELS = {
     "r22_H_R22_1_pr15_u3mmarg_clean_vs_unpriv_parser_acc197": (r"R22 H-R22-1 [Two-sided] U-3M-Marg: Unpriv.\ PR15-Prs.\ $\to$ Clean", r"PR15 ($n{=}197$)"),
     "r22_H_R22_2_f100_u3mmarg_exact_vs_u3mcont_exact_acc200": (r"R22 H-R22-2 [Two-sided] FRESH Exact: U-3M-Cont $\to$ U-3M-Marg", r"FRESH\_100 ($n{=}200$)"),
     "r22_H_R22_3_f100_u3mmarg_exact_vs_pr15parser_acc200": (r"R22 H-R22-3 [Two-sided] FRESH U-3M-Marg: PR15-Prs.\ $\to$ Exact", r"FRESH\_100 ($n{=}200$)"),
+    # PR23 CLEAN_24 Dictionary & Tri-Modal Transfer Audit
+    "r23_H_R23_1_f100_u3mmarg_clean24_vs_pr22_exact_acc200": (r"R23 H-R23-1 [Two-sided] FRESH U-3M-Marg: Raw-Exact $\to$ CLEAN\_24", r"FRESH\_100 ($n{=}200$)"),
+    "r23_H_R23_2_f100_trimod_clean24_vs_u3mmarg_clean24_acc200": (r"R23 H-R23-2 [Two-sided] FRESH CLEAN\_24: U-3M-Marg $\to$ U-Tri-Mod", r"FRESH\_100 ($n{=}200$)"),
+    "r23_H_R23_3_pr15_trimod_clean_vs_unpriv_parser_acc197": (r"R23 H-R23-3 [Two-sided] U-Tri-Mod: Unpriv.\ PR15-Prs.\ $\to$ Clean", r"PR15 ($n{=}197$)"),
+    "r23_H_R23_4_f100_trimod_clean24_vs_pr15parser_acc200": (r"R23 H-R23-4 [Two-sided] FRESH U-Tri-Mod: PR15-Prs.\ $\to$ CLEAN\_24", r"FRESH\_100 ($n{=}200$)"),
 }
 
 
@@ -366,6 +371,7 @@ def main():
         ("prereg_r20_ablation_and_fresh100", r"Family 21 [PR20, pre-output fixes discl.]: 2x2 Mechanism Ablation ($N{=}197$) \& FRESH\_100 Unprivileged Audit ($N{=}200$)"),
         ("prereg_r21_unmirrored_audit", r"Family 22 [PR21, amendments discl.]: Unmirrored PR15/Multi-Model ($N{=}197$) \& FRESH\_100 Visibility/Parser Audit ($N{=}200$)"),
         ("prereg_r22_u3mmarg_transfer", r"Family 23 [PR22, single-primary locked pre-run, 0 amendments]: U-3M-Marg Unpriv.\ ($N{=}197$) \& FRESH\_100 Transfer ($N{=}200$)"),
+        ("prereg_r23_clean24_fresh100", r"Family 24 [PR23, locked pre-run, 0 script edits]: CLEAN\_24 Dictionary \& U-Tri-Mod Transfer on PR15 ($N{=}197$) \& FRESH\_100 ($N{=}200$)"),
     ]
     part_e_fams = [
         ("fewshot_continual", r"Family 9 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls (R3 base rows compare vs.\ frozen base)"),
@@ -400,7 +406,7 @@ def main():
             _tbl("tab:app_stats_c", f"Holm-Bonferroni significance table---Part C: Round-5 verifier frontier (3 H-B3 + 8 arm contrasts) and deduplicated live PREREG60/PRECOND15 gating (5 registered + 7 promoted joint\\_img; {total} tests globally).", part_c_fams),
             _tbl("tab:app_stats_r6", f"Holm-Bonferroni significance table---Part D: Round-6 and Round-7 deduplicated same-room and CAL\\_V2 families ({total} tests globally).", part_d_fams),
             _tbl("tab:app_stats_r89", f"Holm-Bonferroni significance table---Part E: Round-8 through Round-12 (PR9--PR12; {total} tests globally).", part_d2_fams),
-            _tbl("tab:app_stats_r13", f"Holm-Bonferroni significance table---Part F: Round-13 through Round-22 (PR13--PR22; {total} tests globally).", part_d3_fams),
+            _tbl("tab:app_stats_r13", f"Holm-Bonferroni significance table---Part F: Round-13 through Round-23 (PR13--PR23; {total} tests globally).", part_d3_fams),
             _tbl("tab:app_stats_d", f"Holm-Bonferroni significance table---Part G: Retrospective few-shot sequential continual-learning and autonomous router families ({total} tests globally).", part_e_fams),
         ] if t
     )

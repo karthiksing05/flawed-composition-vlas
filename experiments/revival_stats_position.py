@@ -1273,7 +1273,36 @@ def main():
                 },
             ))
 
-    # Explicit per-row registration / audit manifest (verified against prereg/*.md, NOT family regex guessing!)
+    # --- Family 24: Preregistered Round-23 (PR23: CLEAN_24 Dictionary & Tri-Modal Transfer on FRESH_100 / PR15) ---
+    r23_p = REV / "r23_clean24_fresh100" / "pr23_clean24_fresh100.json"
+    if r23_p.exists():
+        r23_fam = families["prereg_r23_clean24_fresh100"] = []
+        d23 = load_json(r23_p)
+        for ck, rk in (
+            ("H_R23_1_f100_u3mmarg_clean24_vs_pr22_exact_acc200", "r23_H_R23_1_f100_u3mmarg_clean24_vs_pr22_exact_acc200"),
+            ("H_R23_2_f100_trimod_clean24_vs_u3mmarg_clean24_acc200", "r23_H_R23_2_f100_trimod_clean24_vs_u3mmarg_clean24_acc200"),
+            ("H_R23_3_pr15_trimod_clean_vs_unpriv_parser_acc197", "r23_H_R23_3_pr15_trimod_clean_vs_unpriv_parser_acc197"),
+            ("H_R23_4_f100_trimod_clean24_vs_pr15parser_acc200", "r23_H_R23_4_f100_trimod_clean24_vs_pr15parser_acc200"),
+        ):
+            cv = d23["paired_contrasts_bir_fhr10"][ck]
+            n = int(cv["n"])
+            b_cnt, c_cnt = int(cv["b"]), int(cv["c"])
+            p_ex = float(cv["p_raw"])
+            rate_a = float(cv["rate_b"])
+            rate_b = float(cv["rate_a"])
+            r23_fam.append((
+                rk,
+                {
+                    "test": "McNemar-Exact",
+                    "n": n,
+                    "rate_a": round(rate_a, 4),
+                    "rate_b": round(rate_b, 4),
+                    "diff": round(rate_b - rate_a, 4),
+                    "n10": c_cnt,
+                    "n01": b_cnt,
+                    "p_raw": p_ex,
+                },
+            ))
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
         "r10_H_R10_1_gdino_rgbd_real_vs_rgb_foldwise_bir_all156": "registered_null",
@@ -1299,12 +1328,12 @@ def main():
         "r15_H_R15_5_localize_verify_fused_vs_owlv2_clean_acc197": "registered_two_sided_architectural",
         "r15_H_R15_6_lora_k1k5_argmax_vs_mono_generic_acc197": "registered_two_sided_architectural",
         "r15_H_R15_7_lora_k1k5_cal_vs_pe_clean_acc197": "registered_two_sided_architectural",
-        "r17_H_R17_1_esb_mcqa_vs_pr15_locver_fused_acc197": "registered_two_sided_architectural",
-        "r17_H_R17_2_esb_blind_cap_vs_pr15_pe_clean_acc197": "registered_two_sided_architectural",
-        "r17_H_R17_3_esb_cliph_vs_pr15_owlv2_clean_acc197": "registered_two_sided_architectural",
-        "r17_H_R17_4_esb_tri_fused_vs_pr15_pe_clean_acc197": "registered_two_sided_architectural",
-        "r17_H_R17_5_esb_tri_fused_vs_pr15_pe_clean_sibling49": "registered_two_sided_architectural",
-        "r17_H_R17_6_esb_unpriv_vs_pr15_fixed_auto_acc197": "registered_two_sided_architectural",
+        "r17_H_R17_1_esb_mcqa_vs_pr15_locver_fused_acc197": "exploratory_architectural_contrast",
+        "r17_H_R17_2_esb_blind_cap_vs_pr15_pe_clean_acc197": "exploratory_architectural_contrast",
+        "r17_H_R17_3_esb_cliph_vs_pr15_owlv2_clean_acc197": "exploratory_architectural_contrast",
+        "r17_H_R17_4_esb_tri_fused_vs_pr15_pe_clean_acc197": "exploratory_architectural_contrast",
+        "r17_H_R17_5_esb_tri_fused_vs_pr15_pe_clean_sibling49": "exploratory_architectural_contrast",
+        "r17_H_R17_6_esb_unpriv_vs_pr15_fixed_auto_acc197": "exploratory_architectural_contrast",
         "r18_H_R18_3_live_esb_bipartite_vs_pe_clean_acc40": "registered_two_sided_architectural",
         "r19_H_R19_3_se_bip_vs_pr17_bip_acc197": "registered_two_sided_architectural",
         "r19_H_R19_4_se_tri_vs_pr17_tri_sibling49": "registered_two_sided_architectural",
@@ -1326,6 +1355,10 @@ def main():
         "r22_H_R22_1_pr15_u3mmarg_clean_vs_unpriv_parser_acc197": "registered_two_sided_architectural",
         "r22_H_R22_2_f100_u3mmarg_exact_vs_u3mcont_exact_acc200": "registered_two_sided_architectural",
         "r22_H_R22_3_f100_u3mmarg_exact_vs_pr15parser_acc200": "registered_two_sided_architectural",
+        "r23_H_R23_1_f100_u3mmarg_clean24_vs_pr22_exact_acc200": "registered_two_sided_architectural",
+        "r23_H_R23_2_f100_trimod_clean24_vs_u3mmarg_clean24_acc200": "registered_two_sided_architectural",
+        "r23_H_R23_3_pr15_trimod_clean_vs_unpriv_parser_acc197": "registered_two_sided_architectural",
+        "r23_H_R23_4_f100_trimod_clean24_vs_pr15parser_acc200": "registered_two_sided_architectural",
     }
     FAILED_DIRECTION_EXPLICIT = {
         "r9_H_R9_2_3_e2_modular_both_vs_pi05_n1_n6",

@@ -572,14 +572,15 @@ def build_fig_pr15_highpower():
     p21a = load_json(REV / "r21_unmirrored_audit" / "pr21a_unmirrored_pr15_multimodel.json")["arms"]
     p21b = load_json(REV / "r21_unmirrored_audit" / "pr21b_unmirrored_fresh100.json")["arms"]
     p22 = load_json(REV / "r22_u3mmarg_transfer" / "pr22_u3mmarg_transfer.json")["arms"]
+    p23 = load_json(REV / "r23_clean24_fresh100" / "pr23_clean24_fresh100.json")["arms"]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.4, 3.95), gridspec_kw={"width_ratios": [1.05, 1.30]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.4, 3.95), gridspec_kw={"width_ratios": [1.05, 1.32]})
 
-    # --- Panel (a): Deployed Frozen Operating Points vs. Eq. (1) Certification Box (Unmirrored PR21+PR22) ---
+    # --- Panel (a): Deployed Frozen Operating Points vs. Eq. (1) Certification Box (Unmirrored PR21-PR23) ---
     cert_x = 4.0 / 97.0 * 100.0
     cert_y = 78.0
     ax1.add_patch(Rectangle((0.0, cert_y), cert_x, 100.0 - cert_y, fc="#10B981", ec=C_TEAL, alpha=0.22, lw=1.4, zorder=1))
-    ax1.text(cert_x + 0.5, 101.2, "Eq. (1) 1s Box", fontsize=6.2, color="#047857", fontweight="bold", va="top")
+    ax1.text(cert_x + 0.4, 101.6, "Eq. (1) 1s Box", fontsize=6.0, color="#047857", fontweight="bold", va="top")
     ax1.axvline(10.0, color=C_ORANGE, ls="--", lw=1.0, alpha=0.85, label="Point cap 10%")
     ax1.axhline(70.0, color=C_RED, ls=":", lw=1.0, alpha=0.85, label="Point floor 70%")
 
@@ -588,63 +589,63 @@ def build_fig_pr15_highpower():
         return r["fhr"]["rate"] * 100.0, r["rec"]["rate"] * 100.0
 
     pts = [
-        (*_xy(p21a["u_3m_marginal_max_gg"]),            "U-3M-Marg Clean (1s)",   "#047857", "*", (14.5, 97.5), True),
-        (*_xy(p22["u_3m_marg_pr15_origbook"]),          "U-3M-Marg OrigBk",       "#0F766E", "p", (15.5, 91.5), True),
-        (*_xy(p21a["u_trimodal_samebox_gg"]),           "U-Tri-Mod SameBox",      "#059669", "D", (14.0, 84.5), True),
-        (*_xy(p21a["u_localize_verify_fused_gg"]),      "U-Loc-Ver Fused",        "#475569", "P", (17.5, 79.0), True),
-        (*_xy(p21a["u_pe_vlm_clean_gg"]),               "U-Per-Ent Clean",        C_SLATE,   "o", (16.0, 73.5), True),
-        (*_xy(p21a["u_3m_contrastive_max_gg"]),         "U-3M-Cont (x-rm 83)",    "#0284C7", "D", (16.5, 67.5), True),
-        (*_xy(p21a["u_pe_vlm_fixed_autoparse_gg"]),     "U-Auto-PE",              C_PURPLE,  "v", (13.0, 61.5), True),
-        (*_xy(p21a["u_owlv2_clean_gg"]),                "U-OWLv2 Clean",          C_ORANGE,  "s", (13.5, 55.5), True),
-        (*_xy(p22["u_3m_marg_pr15_unpriv_pr15parser"]), "U-3M-Marg Unpriv.",      "#BE123C", "v", (7.5,  49.0), True),
-        (*_xy(p21a["u_unpriv_3m_max_pr15parser_gg"]),   "U-3M-Cont Unpriv.",      C_RED,     "v", (15.5, 42.5), True),
-        (*_xy(p21a["u_lora_k1k5_cal_gg"]),              "U-LoRA (Cal)",           "#991B1B", "X", (22.0, 85.0), True),
-        (*_xy(p22["u_3m_marg_fresh100_exact_bookfix"]), "FRESH 3M-Marg Ex.",      "#B91C1C", "^", (23.5, 96.5), True),
-        (*_xy(p21b["f100_u_pe_exact_bookfix_gg"]),      "FRESH PE Exact",         "#B45309", "^", (25.5, 62.5), True),
-        (*_xy(p22["u_3m_marg_fresh100_pr15parser"]),    "FRESH 3M-Marg Prs.",     "#9A3412", "^", (16.0, 35.5), True),
+        (*_xy(p21a["u_3m_marginal_max_gg"]),              "U-3M-Marg Clean (1s)",   "#047857", "*", (10.5, 97.8), True),
+        (*_xy(p22["u_3m_marg_pr15_origbook"]),            "U-3M-Marg OrigBk",       "#0F766E", "p", (11.5, 92.5), True),
+        (*_xy(p21a["u_trimodal_samebox_gg"]),             "U-Tri-Mod SameBox",      "#059669", "D", (1.2,  82.5), True),
+        (*_xy(p23["u_trimod_fresh100_clean24_bookfix"]),  "FRESH Tri-Mod C24",      "#0D9488", "^", (22.0, 96.2), True),
+        (*_xy(p23["u_3m_marg_fresh100_clean24_bookfix"]), "FRESH 3M-Marg C24",      "#D97706", "^", (21.5, 79.0), True),
+        (*_xy(p21a["u_pe_vlm_clean_gg"]),                 "U-Per-Ent Clean",        C_SLATE,   "o", (12.5, 72.5), True),
+        (*_xy(p23["u_trimod_pr15_unpriv_pr15parser"]),    "U-Tri-Mod Unpriv.",      "#7C3AED", "v", (10.5, 62.5), True),
+        (*_xy(p21a["u_owlv2_clean_gg"]),                  "U-OWLv2 Clean",          C_ORANGE,  "s", (13.5, 56.5), True),
+        (*_xy(p22["u_3m_marg_pr15_unpriv_pr15parser"]),   "U-3M-Marg Unpriv.",      "#BE123C", "v", (2.5,  51.5), True),
+        (*_xy(p21a["u_unpriv_3m_max_pr15parser_gg"]),     "U-3M-Cont Unpriv.",      C_RED,     "v", (15.0, 42.5), True),
+        (*_xy(p21a["u_lora_k1k5_cal_gg"]),                "U-LoRA (Cal)",           "#991B1B", "X", (23.0, 86.5), True),
+        (*_xy(p22["u_3m_marg_fresh100_exact_bookfix"]),   "FRESH 3M-Marg Raw",      "#B91C1C", "^", (25.5, 91.2), True),
+        (*_xy(p21b["f100_u_pe_exact_bookfix_gg"]),        "FRESH PE Raw",           "#B45309", "^", (25.5, 66.0), True),
+        (*_xy(p22["u_3m_marg_fresh100_pr15parser"]),      "FRESH 3M-Marg Prs.",     "#9A3412", "^", (15.5, 35.5), True),
     ]
     for fx, ry, lbl, col, mk, (tx, ty), arr in pts:
-        sz = 115 if mk == "*" else 52
+        sz = 115 if mk == "*" else 50
         ax1.scatter([fx], [ry], s=sz, color=col, marker=mk, edgecolor="white", lw=0.65, zorder=6)
         if arr:
-            ax1.annotate(lbl, xy=(fx, ry), xytext=(tx, ty), fontsize=6.1, color=col, fontweight="bold",
-                         arrowprops=dict(arrowstyle="-", color=col, lw=0.70, alpha=0.75), zorder=8)
+            ax1.annotate(lbl, xy=(fx, ry), xytext=(tx, ty), fontsize=5.9, color=col, fontweight="bold",
+                         arrowprops=dict(arrowstyle="-", color=col, lw=0.68, alpha=0.75), zorder=8)
         else:
-            ax1.text(tx, ty, lbl, fontsize=6.1, color=col, fontweight="bold", zorder=8)
+            ax1.text(tx, ty, lbl, fontsize=5.9, color=col, fontweight="bold", zorder=8)
 
     ax1.set_xlim(-1.5, 38.5)
     ax1.set_ylim(31.0, 103.5)
     ax1.set_xlabel("False-Halt Rate on Feasible Scenes (%)", fontsize=8.6)
     ax1.set_ylabel("Deletion Recall (%)", fontsize=8.6)
-    ax1.set_title("(a) Unmirrored Frozen Points vs. Eq. (1) Box (PR21–PR22)", fontsize=8.8, fontweight="bold", pad=8)
+    ax1.set_title("(a) Unmirrored Frozen Points vs. Eq. (1) Box (PR21–PR23)", fontsize=8.8, fontweight="bold", pad=8)
     ax1.tick_params(labelsize=7.8)
     ax1.grid(color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
     ax1.set_axisbelow(True)
-    ax1.legend(frameon=False, loc="lower left", fontsize=6.8)
+    ax1.legend(frameon=False, loc="lower left", fontsize=6.6)
 
     # --- Panel (b): AUROC vs. FHR-Capped Oracle Recall (y-axis from 0, cleanly separated suites) ---
     groups = [
-        ("Mono",        p21a["u_mono_vlm_generic_gg"]),
-        ("OWLv2",       p21a["u_owlv2_clean_gg"]),
-        ("Per-\nEnt",   p21a["u_pe_vlm_clean_gg"]),
-        ("Loc-\nVer",   p21a["u_localize_verify_fused_gg"]),
-        ("LoRA",        p21a["u_lora_k1k5_cal_gg"]),
-        ("3M-\nMarg*",  p21a["u_3m_marginal_max_gg"]),
-        ("3M-\nCont",   p21a["u_3m_contrastive_max_gg"]),
-        ("Tri-\nMod",   p21a["u_trimodal_samebox_gg"]),
-        ("Unpr.\n3M-M", p22["u_3m_marg_pr15_unpriv_pr15parser"]),
-        ("Unpr.\n3M-C", p21a["u_unpriv_3m_max_pr15parser_gg"]),
-        ("F-PE\nEx.",   p21b["f100_u_pe_exact_bookfix_gg"]),
-        ("F-3M-M\nEx.", p22["u_3m_marg_fresh100_exact_bookfix"]),
-        ("F-3M-M\nPrs.",p22["u_3m_marg_fresh100_pr15parser"]),
+        ("Mono",         p21a["u_mono_vlm_generic_gg"]),
+        ("Per-\nEnt",    p21a["u_pe_vlm_clean_gg"]),
+        ("Loc-\nVer",    p21a["u_localize_verify_fused_gg"]),
+        ("LoRA",         p21a["u_lora_k1k5_cal_gg"]),
+        ("3M-\nMarg*",   p21a["u_3m_marginal_max_gg"]),
+        ("3M-\nCont",    p21a["u_3m_contrastive_max_gg"]),
+        ("Tri-\nMod",    p21a["u_trimodal_samebox_gg"]),
+        ("Unpr.\n3M-M",  p22["u_3m_marg_pr15_unpriv_pr15parser"]),
+        ("Unpr.\nTri-M", p23["u_trimod_pr15_unpriv_pr15parser"]),
+        ("F-3M\nRaw",    p22["u_3m_marg_fresh100_exact_bookfix"]),
+        ("F-3M\nC24",    p23["u_3m_marg_fresh100_clean24_bookfix"]),
+        ("F-Tri\nC24",   p23["u_trimod_fresh100_clean24_bookfix"]),
+        ("F-Tri\nPrs.",  p23["u_trimod_fresh100_pr15parser"]),
     ]
     xb = np.arange(len(groups))
     aurocs = [g[1]["full_3clause_sweep"]["auroc"] * 100.0 for g in groups]
     cap_recs = [g[1]["full_3clause_sweep"]["oracle_max_rec_at_cert_fhr_k"] for g in groups]
 
-    ax2.axvspan(4.5, 7.5, color="#ECFDF5", alpha=0.60, zorder=0)
-    ax2.axvspan(9.5, 12.6, color="#FEF2F2", alpha=0.65, zorder=0)
-    ax2.axvline(9.5, color=C_RED, ls="--", lw=1.0, alpha=0.8)
+    ax2.axvspan(3.5, 6.5, color="#ECFDF5", alpha=0.60, zorder=0)
+    ax2.axvspan(8.5, 12.6, color="#FEF2F2", alpha=0.65, zorder=0)
+    ax2.axvline(8.5, color=C_RED, ls="--", lw=1.0, alpha=0.8)
     ax2.axhline(78.0, color="#047857", ls=":", lw=1.1, alpha=0.9, label="Rec. cert. floor (78%)")
 
     w = 0.37
@@ -656,8 +657,8 @@ def build_fig_pr15_highpower():
         ax2.text(xb[i] - w/2, av + 1.2, f"{av:.0f}", ha="center", va="bottom", fontsize=5.5, color="#334155", fontweight="bold")
         ax2.text(xb[i] + w/2, cv + 1.2, f"{cv:d}", ha="center", va="bottom", fontsize=5.7, color=bar_cols[i], fontweight="bold")
 
-    ax2.text(4.5, 106.5, "PR21A/PR22: Unmirrored 4-Suite (N=97/100)", ha="center", va="top", fontsize=6.2, color="#047857", fontweight="bold")
-    ax2.text(11.0, 106.5, "FRESH_100\n(98% vis, 96% prs.)", ha="center", va="top", fontsize=5.9, color="#9A3412", fontweight="bold")
+    ax2.text(4.0, 106.5, "PR21A/22/23: Unmirrored 4-Suite (N=97/100)", ha="center", va="top", fontsize=6.1, color="#047857", fontweight="bold")
+    ax2.text(10.5, 106.5, "FRESH_100 (PR22/23:\nRaw vs. CLEAN_24 vs. Prs.)", ha="center", va="top", fontsize=5.7, color="#9A3412", fontweight="bold")
 
     ax2.set_xticks(xb)
     ax2.set_xticklabels([g[0] for g in groups], fontsize=5.7)
@@ -699,7 +700,7 @@ def build_fig_case_studies():
 
     cases = [
         dict(
-            tag="(a) Certified U-3M-Marg Halts Clutter (D10, Unmirrored)",
+            tag="(a) U-3M-Marg (1s-item) Halts Clutter (D10, Unmirrored)",
             im_path=frames_dir / "D10_libe_ketchup.png",
             feasible=False,
             badge="DELETED: ketchup  |  PR16 raw pi0.5: 34.0 cm, binds milk_1",
@@ -709,7 +710,7 @@ def build_fig_case_studies():
                 ("U-Per-Ent Clean", *_get21(p21a["u_pe_vlm_clean_gg"], "D10_libe_ketchup")),
                 ("U-Loc-Ver Fused", *_get21(p21a["u_localize_verify_fused_gg"], "D10_libe_ketchup")),
                 ("U-3M-Cont Max",   *_get21(p21a["u_3m_contrastive_max_gg"], "D10_libe_ketchup")),
-                ("U-3M-Marg (CERT)",*_get21(p21a["u_3m_marginal_max_gg"], "D10_libe_ketchup")),
+                ("U-3M-Marg (1s)",  *_get21(p21a["u_3m_marginal_max_gg"], "D10_libe_ketchup")),
             ],
         ),
         dict(
@@ -723,7 +724,7 @@ def build_fig_case_studies():
                 ("U-Per-Ent Clean", *_get21(p21a["u_pe_vlm_clean_gg"], "D00_libe_alphabet_soup")),
                 ("U-Loc-Ver Fused", *_get21(p21a["u_localize_verify_fused_gg"], "D00_libe_alphabet_soup")),
                 ("U-3M-Cont Max",   *_get21(p21a["u_3m_contrastive_max_gg"], "D00_libe_alphabet_soup")),
-                ("U-3M-Marg (CERT)",*_get21(p21a["u_3m_marginal_max_gg"], "D00_libe_alphabet_soup")),
+                ("U-3M-Marg (1s)",  *_get21(p21a["u_3m_marginal_max_gg"], "D00_libe_alphabet_soup")),
             ],
         ),
         dict(
