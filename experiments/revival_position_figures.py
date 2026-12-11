@@ -171,7 +171,7 @@ def build_fig2_cross_sim():
     ax.text(2.65, 124, "Explicit F channel\ndrives gain (not CP)", fontsize=7.2, color=C_TEAL, fontweight="bold", va="top")
     ax.text(0.0, 124, "No F opt.\n(/60; neg/8)", fontsize=7.0, color=C_SLATE, fontweight="bold", va="top")
     ax.set_xticks(xb)
-    ax.set_xticklabels([s[0] for s in b_specs], fontsize=6.5)
+    ax.set_xticklabels([s[0] for s in b_specs], fontsize=5.8)
     ax.set_ylabel("PREREG60 Acc. (%)", fontsize=8.8)
     ax.set_ylim(0, 132)
     ax.set_yticks([0, 25, 50, 75, 100])
@@ -207,20 +207,20 @@ def build_fig2_cross_sim():
          xrm["qwen_per_entity_512_grayguard"]["foldwise_bir_max_acc"]["oos_cross_room_reject"]),
     ]
     xc = np.arange(len(c_specs))
-    wc = 0.25
+    wc = 0.27
     ax.bar(xc - wc, [s[1] for s in c_specs], wc, color=C_TEAL, alpha=0.92, edgecolor="white", lw=0.4, label="All 156 (max-acc)")
     ax.bar(xc,      [s[2] for s in c_specs], wc, color=C_NAVY, alpha=0.90, edgecolor="white", lw=0.4, label="New 76 (K2–K5)")
     ax.bar(xc + wc, [s[3] for s in c_specs], wc, color=C_ORANGE, alpha=0.88, edgecolor="white", lw=0.4, label=r"$\delta{=}.10$-capped (156)")
     ax.axhline(110 / 156 * 100, color=C_SLATE, ls="--", lw=1.0, zorder=4, label="Never-halt (70.5%)")
     for i, (_, v156, v76, vf10, xr) in enumerate(c_specs):
-        ax.text(xc[i] - wc, v156 + 1.5, f"{int(round(v156 * 1.56))}", ha="center", va="bottom", fontsize=7.0, fontweight="bold",
+        ax.text(xc[i] - wc - 0.03, v156 + 1.5, f"{int(round(v156 * 1.56))}", ha="center", va="bottom", fontsize=6.2, fontweight="bold",
                 color=(C_TEAL if v156 > 70.5 else C_RED))
-        ax.text(xc[i], v76 + 1.5, f"{int(round(v76 * 0.76))}", ha="center", va="bottom", fontsize=7.0, fontweight="bold",
+        ax.text(xc[i], v76 + 2.8, f"{int(round(v76 * 0.76))}", ha="center", va="bottom", fontsize=6.2, fontweight="bold",
                 color=(C_NAVY if v76 > 63.2 else C_RED))
-        ax.text(xc[i] + wc, vf10 + 1.5, f"{int(round(vf10 * 1.56))}", ha="center", va="bottom", fontsize=7.0, fontweight="bold",
+        ax.text(xc[i] + wc + 0.03, vf10 + 1.5, f"{int(round(vf10 * 1.56))}", ha="center", va="bottom", fontsize=6.2, fontweight="bold",
                 color=(C_ORANGE if vf10 > 70.5 else C_RED))
         if xr is not None:
-            ax.text(xc[i], 6.0, f"rej {xr}/26", ha="center", va="bottom", fontsize=6.8, fontweight="bold", color="white",
+            ax.text(xc[i], 6.0, f"rej {xr}/26", ha="center", va="bottom", fontsize=6.6, fontweight="bold", color="white",
                     bbox=dict(boxstyle="round,pad=0.16", fc=C_PURPLE, ec="none", alpha=0.90))
     ax.set_xticks(xc)
     ax.set_xticklabels([s[0] for s in c_specs], fontsize=7.6)
@@ -543,10 +543,12 @@ def build_fig1_thesis_contract():
     ax_c.axhline(10.0, color=C_ORANGE, ls="--", lw=1.1, label=r"$\delta{=}10\%$")
     ymax = max(58.0, float(max(jg_ucb.max(), pe_ucb.max())) + 19.0)
     for xi in range(len(x)):
-        ax_c.text(xi - wc / 2 - 0.04, jg_ucb[xi] + 1.3, f".{int(round(jg_ucb[xi]*10)):03d}",
-                  ha="center", va="bottom", fontsize=7.2, color=C_NAVY, fontweight="bold")
-        ax_c.text(xi + wc / 2 + 0.06, pe_ucb[xi] + 1.3, f".{int(round(pe_ucb[xi]*10)):03d}",
-                  ha="center", va="bottom", fontsize=7.2, color=C_TEAL, fontweight="bold")
+        dx_l = -0.09 if xi == 0 else -0.04
+        dx_r = 0.11 if xi == 0 else 0.06
+        ax_c.text(xi - wc / 2 + dx_l, jg_ucb[xi] + 1.3, f".{int(round(jg_ucb[xi]*10)):03d}",
+                  ha="center", va="bottom", fontsize=7.0, color=C_NAVY, fontweight="bold")
+        ax_c.text(xi + wc / 2 + dx_r, pe_ucb[xi] + 1.3, f".{int(round(pe_ucb[xi]*10)):03d}",
+                  ha="center", va="bottom", fontsize=7.0, color=C_TEAL, fontweight="bold")
 
     ax_c.set_xticks(x)
     ax_c.set_xticklabels(x_lbl_c, fontsize=7.8)
@@ -588,31 +590,30 @@ def build_fig_pr15_highpower():
         return r["fhr"]["rate"] * 100.0, r["rec"]["rate"] * 100.0
 
     pts = [
-        (*_xy(p21a["u_3m_marginal_max_gg"]),              "U-3M-Marg (Cert.)",  "#047857", "*", (9.5,  99.2), True),
-        (*_xy(p22["u_3m_marg_pr15_origbook"]),            "3M-Marg OrigBk",     "#0F766E", "p", (10.8, 92.2), True),
-        (*_xy(p21a["u_trimodal_samebox_gg"]),             "U-Tri-Mod (PR15)",   "#059669", "D", (12.5, 83.2), True),
-        (*_xy(p23["u_trimod_fresh100_clean24_bookfix"]),  "FRESH Tri-Mod C24",  "#0D9488", "^", (22.0, 96.8), True),
-        (*_xy(p23["u_3m_marg_fresh100_clean24_bookfix"]), "FRESH 3M-Marg C24",  "#D97706", "^", (23.0, 78.2), True),
-        (*_xy(p21a["u_pe_vlm_clean_gg"]),                 "U-Per-Ent Clean",    C_SLATE,   "o", (12.8, 72.5), True),
-        (*_xy(p24["qwen7b_reflora_18r_fresh100"]),        "Qwen7B-18R (LR)",    "#7C3AED", "P", (23.5, 65.5), True),
-        (*_xy(p23["u_trimod_pr15_unpriv_pr15parser"]),    "Tri-Mod Unpriv.",    "#6D28D9", "v", (10.5, 61.5), True),
-        (*_xy(p24["u_def_prompt_4ex_mono_pr15"]),         "U-Def-Prompt",       "#B45309", "s", (13.0, 52.5), True),
-        (*_xy(p22["u_3m_marg_pr15_unpriv_pr15parser"]),   "3M-Marg Unpriv.",    "#BE123C", "v", (2.0,  41.0), True),
-        (*_xy(p21a["u_lora_k1k5_cal_gg"]),                "U-LoRA (Cal)",       "#991B1B", "X", (23.5, 86.2), True),
-        (*_xy(p22["u_3m_marg_fresh100_exact_bookfix"]),   "FRESH 3M Raw",       "#B91C1C", "^", (25.5, 91.5), True),
-        (*_xy(p24["smolvla_intref_18r_fresh100"]),        "SmolVLA-18R (LR)",   "#9A3412", "P", (13.5, 25.5), True),
+        (*_xy(p21a["u_3m_marginal_max_gg"]),              "U-3M-Marg (PR15*)",  "#047857", "*", (6.5,  99.2), True),
+        (*_xy(p22["u_3m_marg_pr15_origbook"]),            "3M-Marg OrigBk",     "#0F766E", "p", (-0.8, 72.8), True),
+        (*_xy(p21a["u_trimodal_samebox_gg"]),             "U-Tri-Mod (PR15)",   "#059669", "D", (10.8, 93.8), True),
+        (*_xy(p23["u_trimod_fresh100_clean24_bookfix"]),  "FRESH Tri-Mod C24",  "#0D9488", "^", (20.8, 98.8), True),
+        (*_xy(p22["u_3m_marg_fresh100_exact_bookfix"]),   "FRESH 3M Raw",       "#B91C1C", "^", (25.5, 92.2), True),
+        (*_xy(p21a["u_lora_k1k5_cal_gg"]),                "U-LoRA (Cal)",       "#991B1B", "X", (23.2, 85.8), True),
+        (*_xy(p23["u_3m_marg_fresh100_clean24_bookfix"]), "FRESH 3M-Marg C24",  "#D97706", "^", (22.8, 77.6), True),
+        (*_xy(p21a["u_pe_vlm_clean_gg"]),                 "U-Per-Ent Clean",    C_SLATE,   "o", (12.2, 72.2), True),
+        (*_xy(p24["qwen7b_reflora_18r_fresh100"]),        "Qwen7B-18R (LoRA)",  "#7C3AED", "P", (21.5, 62.5), True),
+        (*_xy(p23["u_trimod_pr15_unpriv_pr15parser"]),    "Tri-Mod Unpriv.",    "#6D28D9", "v", (9.8,  61.2), True),
+        (*_xy(p24["u_def_prompt_4ex_mono_pr15"]),         "U-Def-Prompt",       "#B45309", "s", (13.2, 52.8), True),
+        (*_xy(p22["u_3m_marg_pr15_unpriv_pr15parser"]),   "3M-Marg Unpriv.",    "#BE123C", "v", (6.5,  42.5), True),
     ]
     for fx, ry, lbl, col, mk, (tx, ty), arr in pts:
         sz = 125 if mk == "*" else 56
         ax1.scatter([fx], [ry], s=sz, color=col, marker=mk, edgecolor="white", lw=0.65, zorder=6)
         if arr:
-            ax1.annotate(lbl, xy=(fx, ry), xytext=(tx, ty), fontsize=6.6, color=col, fontweight="bold",
+            ax1.annotate(lbl, xy=(fx, ry), xytext=(tx, ty), fontsize=6.5, color=col, fontweight="bold",
                          arrowprops=dict(arrowstyle="-", color=col, lw=0.72, alpha=0.75), zorder=8)
         else:
-            ax1.text(tx, ty, lbl, fontsize=6.6, color=col, fontweight="bold", zorder=8)
+            ax1.text(tx, ty, lbl, fontsize=6.5, color=col, fontweight="bold", zorder=8)
 
     ax1.set_xlim(-1.5, 38.5)
-    ax1.set_ylim(14.0, 104.5)
+    ax1.set_ylim(36.0, 104.5)
     ax1.set_xlabel("False-Halt Rate on Feasible Scenes (%)", fontsize=8.4)
     ax1.set_ylabel("Deletion Recall (%)", fontsize=8.4)
     ax1.set_title("(a) Unmirrored Points vs. Eq. (1) Box (PR21–PR24)", fontsize=8.8, fontweight="bold", pad=6)
@@ -621,7 +622,7 @@ def build_fig_pr15_highpower():
     ax1.set_axisbelow(True)
     ax1.legend(frameon=False, loc="lower right", fontsize=6.6)
 
-    # --- Panel (b): AUROC vs. FHR-Capped Oracle Recall (External Ensembles + PR24 Learned Refusal) ---
+    # --- Panel (b): AUROC vs. FHR-Capped Oracle Recall (External Ensembles + PR24 7B LoRA Pilot) ---
     groups = [
         ("Per-\nEnt",    p21a["u_pe_vlm_clean_gg"]),
         ("Loc-\nVer",    p21a["u_localize_verify_fused_gg"]),
@@ -634,7 +635,6 @@ def build_fig_pr15_highpower():
         ("F-3M\nC24",    p23["u_3m_marg_fresh100_clean24_bookfix"]),
         ("F-Tri\nC24",   p23["u_trimod_fresh100_clean24_bookfix"]),
         ("F-Tri\nPrs.",  p23["u_trimod_fresh100_pr15parser"]),
-        ("Smol\n18R",    p24["smolvla_intref_18r_fresh100"]),
         ("Q7B\n18R",     p24["qwen7b_reflora_18r_fresh100"]),
     ]
     xb = np.arange(len(groups))
@@ -643,7 +643,7 @@ def build_fig_pr15_highpower():
 
     ax2.axvspan(2.5, 4.5, color="#ECFDF5", alpha=0.60, zorder=0)
     ax2.axvspan(6.5, 10.5, color="#FEF2F2", alpha=0.65, zorder=0)
-    ax2.axvspan(10.5, 12.6, color="#F3E8FF", alpha=0.65, zorder=0)
+    ax2.axvspan(10.5, 11.6, color="#F3E8FF", alpha=0.65, zorder=0)
     ax2.axvline(6.5, color=C_RED, ls="--", lw=1.0, alpha=0.8)
     ax2.axvline(10.5, color=C_PURPLE, ls="--", lw=1.0, alpha=0.8)
     ax2.axhline(78.0, color="#047857", ls=":", lw=1.1, alpha=0.9, label="Rec. floor (78%)")
@@ -654,19 +654,19 @@ def build_fig_pr15_highpower():
     ax2.bar(xb + w/2, cap_recs, width=w, color=bar_cols, alpha=0.90, edgecolor="white", lw=0.5, label="Cap. Rec. (FHR<=4)", zorder=4)
 
     for i, (av, cv) in enumerate(zip(aurocs, cap_recs)):
-        ax2.text(xb[i] - w/2, av + 1.3, f"{av:.0f}", ha="center", va="bottom", fontsize=6.4, color="#334155", fontweight="bold")
-        ax2.text(xb[i] + w/2, cv + 1.3, f"{cv:d}", ha="center", va="bottom", fontsize=6.5, color=bar_cols[i], fontweight="bold")
+        ax2.text(xb[i] - w/2, av + 1.3, f"{av:.0f}", ha="center", va="bottom", fontsize=6.5, color="#334155", fontweight="bold")
+        ax2.text(xb[i] + w/2, cv + 1.3, f"{cv:d}", ha="center", va="bottom", fontsize=6.6, color=bar_cols[i], fontweight="bold")
 
     ax2.text(3.0, 107.0, "PR15 4-Suite (N=97/100)", ha="center", va="top", fontsize=6.8, color="#047857", fontweight="bold")
     ax2.text(8.5, 107.0, "FRESH External", ha="center", va="top", fontsize=6.8, color="#9A3412", fontweight="bold")
-    ax2.text(11.5, 107.0, "PR24 LR", ha="center", va="top", fontsize=6.8, color="#6D28D9", fontweight="bold")
+    ax2.text(11.0, 107.0, "7B\nLoRA", ha="center", va="top", fontsize=6.4, color="#6D28D9", fontweight="bold")
 
     ax2.set_xticks(xb)
-    ax2.set_xticklabels([g[0] for g in groups], fontsize=6.5)
+    ax2.set_xticklabels([g[0] for g in groups], fontsize=6.6)
     ax2.set_ylim(0, 122)
     ax2.set_yticks([0, 20, 40, 60, 80, 100])
     ax2.set_ylabel("Score / Recall (%)", fontsize=8.4)
-    ax2.set_title("(b) AUROC vs. FHR-Capped Recall (External & Learned Refusal)", fontsize=8.8, fontweight="bold", pad=6)
+    ax2.set_title("(b) AUROC vs. FHR-Capped Recall (PR21–PR24)", fontsize=8.8, fontweight="bold", pad=6)
     ax2.tick_params(labelsize=7.8)
     ax2.grid(axis="y", color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
     ax2.set_axisbelow(True)
@@ -701,7 +701,7 @@ def build_fig_case_studies():
 
     cases = [
         dict(
-            tag="(a) U-3M-Marg (PR21 Cert.) Halts Clutter (D10, Unmirrored)",
+            tag="(a) U-3M-Marg (PR21 Nominal*) Halts Clutter (D10, Unmirrored)",
             im_path=frames_dir / "D10_libe_ketchup.png",
             feasible=False,
             badge="DELETED: ketchup  |  PR16 raw pi0.5: 34.0 cm, moves milk_1 >=5cm",

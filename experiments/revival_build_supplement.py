@@ -176,6 +176,7 @@ README_TXT = """# ICML 2027 Position Paper Supplementary Archive (Anonymized)
 - `REDACTION_MAP.md`: Exact anonymization substitutions applied to bundled scripts, SLURM batch files, and preregistration logs (explaining why anonymized script SHA-256 digests differ from the raw cluster SHA-256 digests recorded in `prereg/`).
 - `prereg/`: Preregistration documents with exact SHA-256 hashes (`revival_r5_prereg.md` through `revival_r24_prereg.md`, plus `xb_pred.txt`).
 - `sbatch/`: Anonymized SLURM execution scripts for Rounds 6--24.
+- `logs/`: Anonymized stdout/stderr logs for all four PR24 runs (`pr24_run{1..4}_{out,err}.txt`), documenting the three pre-JSON crashes, all three Qwen7B-RefLoRA-18R outcomes, and the final 23m15s completion.
 - `vla_eval_pkg/policy/`: Minimal anonymized policy-hook package (`backbone.py`, `serve.py`) imported by live evaluation scripts.
 - `scripts/`: All anonymized evaluation, factorial, verifier-frontier, same-room deletion, multi-room fold-wise BIR (`E3`/`E5a`/`PR11-B`), offline-gated (`E5b`) and 100% real-time live gated MuJoCo (`PR11-C` leave-room-out, `PR12` gate-unseen `K6+K7`, `PR13` powered 40-scene suite across 14 untouched rooms `K8..K21`, `PR16`/`PR18` new arenas), powered 4-suite / ablation / fresh-room / unmirrored / transfer / learned-refusal audits (`PR14`/`PR15`/`PR17`/`PR19`/`PR20`/`PR21`/`PR22`/`PR23`/`PR24`), 2x2 transfer (`E1`), modular control (`E2`/`E2b`), Abstain-BC & loader check (`E4`/`E6`/`PR11-A`), statistical, Eq. (1) audit, and figure scripts. Note: locked pre-run script docstrings retain their original pre-run wording for hash fidelity (see `REVIVAL_PROVENANCE.md` for full disclosures).
 - `results/`: All verified JSON summaries (including `results/bench/xb/read_main_fix2.json`, `r9_e1..e4`, `r9_e2b`, `r10_e5a/e5b/e6`, `r11_e6_loader_check`, `r11_e5a_xroom_fixed.json`, `r11_true_live_gate`, `r12_prospective_live`, `r13_prospective_40scenes`, `r14`--`r24` incl. `fresh100_visibility_audit.json`, `pr22_u3mmarg_transfer.json`, `pr23_clean24_fresh100.json`, and `pr24_learned_refusal_audit.json`), per-episode logs, route logs, and GR00T phase-track arrays.
@@ -255,8 +256,9 @@ def anonymize_text(txt: str) -> str:
     txt = re.sub(r"\bbishop\b", "<EXCLUDED_NODE_A>", txt)
     txt = re.sub(r"\bspd-\d+\b", "<EXCLUDED_NODE_B>", txt)
     txt = re.sub(r"\b(?:502373[89]|502374[01]|5026359|502636[012]|5026672|5032698|5034\d{3}|5035\d{3}|5036\d{3}|5037\d{3}|5038\d{3}|5039\d{3}|5040\d{3}|5044\d{3}|5045\d{3}|5046\d{3}|5047\d{3}|5048\d{3}|5051\d{3})\b", "<JOB_ID>", txt)
-    txt = re.sub(r"\b(?:f1db29f27|124d29f2c|81709fe68|b4d2531b5|3b1bca904|2df6bb5c2|d913b921c|cf2feb60e|2b198725c|f05f6f291|4ca9ae26b|80e90c6c8|63890b8bd|c9c7fa5f9|d9c7ed807|e6a2b9a13|4a698bd61|bcc314408|2fe839c85|a04d59736|c91f0cf75|3ee42cb06|6a159cfbd|9409150fc|73bed4eab|46ea99309|486ca946e|40f26ec85|4f7698c51|89b8d91d4|09de98bd0|4cb35ac5a|aac40d911|82dc256bb|199854dfc|cc0abeb02|d1156618d|d1603ef95|08af634b1|772144cf3|d14a9fa88|11c8272a7|cc22794cd|f94b9433f|5fba6cb11|e3c773baf|27295103e|e55bc567a)\b", "<COMMIT_HASH>", txt)
-    txt = re.sub(r"\b(?:zhurong|crushinator|chappie|voltron|heistotron|baymax|ig-88|deebot|cyborg|gundam|hk47|conroy|grom|randotron|brainiac|qt-1|major\.cc\.gatech\.edu)\b", "<CLUSTER_NODE>", txt, flags=re.IGNORECASE)
+    txt = re.sub(r"\b(?:f1db29f27|124d29f2c|81709fe68|b4d2531b5|3b1bca904|2df6bb5c2|d913b921c|cf2feb60e|2b198725c|f05f6f291|4ca9ae26b|80e90c6c8|63890b8bd|c9c7fa5f9|d9c7ed807|e6a2b9a13|4a698bd61|bcc314408|2fe839c85|a04d59736|c91f0cf75|3ee42cb06|6a159cfbd|9409150fc|73bed4eab|46ea99309|486ca946e|40f26ec85|4f7698c51|89b8d91d4|09de98bd0|4cb35ac5a|aac40d911|82dc256bb|199854dfc|cc0abeb02|d1156618d|d1603ef95|08af634b1|772144cf3|d14a9fa88|11c8272a7|cc22794cd|f94b9433f|5fba6cb11|e3c773baf|27295103e|e55bc567a|70abc7c98)\b", "<COMMIT_HASH>", txt)
+    txt = re.sub(r"\b(?:zhurong|crushinator|chappie|voltron|heistotron|baymax|ig-88|deebot|cyborg|gundam|hk47|conroy|grom|randotron|brainiac|qt-1)(?:\.cc\.gatech\.edu)?\b", "<CLUSTER_NODE>", txt, flags=re.IGNORECASE)
+    txt = re.sub(r"\b[a-z0-9_-]+\.cc\.gatech\.edu\b", "<CLUSTER_NODE>", txt, flags=re.IGNORECASE)
     txt = txt.replace("on `spot`", "on `<CLUSTER_NODE>`")
     txt = txt.replace("origin/main", "<REMOTE_MAIN>")
     txt = re.sub(r"committed and pushed to remote", "committed", txt, flags=re.IGNORECASE)
@@ -342,11 +344,28 @@ def main():
                 zf.writestr(f"prereg/{doc_name}", anonymize_text(pdoc.read_text()))
                 added.add(f"prereg/{doc_name}")
 
-        # Anonymized SLURM batch scripts for Rounds 6-21
+        # Anonymized SLURM batch scripts for Rounds 6-24
         for sb in sorted((ROOT / "slurm" / "jobs").glob("rev_r*.sbatch")):
             arc = f"sbatch/{sb.name}"
             zf.writestr(arc, anonymize_text(sb.read_text()))
             added.add(arc)
+
+        # Anonymized PR24 SLURM logs (all 4 runs: 3 pre-JSON crashes + completed final run)
+        pr24_log_map = [
+            ("rev_pr24_ref_5051712.out", "logs/pr24_run1_out.txt"),
+            ("rev_pr24_ref_5051712.err", "logs/pr24_run1_err.txt"),
+            ("rev_pr24_ref_5051716.out", "logs/pr24_run2_out.txt"),
+            ("rev_pr24_ref_5051716.err", "logs/pr24_run2_err.txt"),
+            ("rev_pr24_ref_5051776.out", "logs/pr24_run3_out.txt"),
+            ("rev_pr24_ref_5051776.err", "logs/pr24_run3_err.txt"),
+            ("rev_pr24_ref_5051800.out", "logs/pr24_run4_out.txt"),
+            ("rev_pr24_ref_5051800.err", "logs/pr24_run4_err.txt"),
+        ]
+        for src_name, arc in pr24_log_map:
+            lp = ROOT / "slurm" / "logs" / src_name
+            if lp.exists():
+                zf.writestr(arc, anonymize_text(lp.read_text(errors="replace")))
+                added.add(arc)
 
         # Registered XB audit JSON
         xb_p = ROOT / "results" / "bench" / "xb" / "read_main_fix2.json"
