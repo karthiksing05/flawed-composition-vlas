@@ -379,9 +379,9 @@ def run_client(vla_port: int, gate_port: int, max_steps: int, replan: int) -> No
     spat_del_halt = sum(int(r["halted"]) for r in del_eps if r["suite"] == "libero_spatial")
 
     pr25c = json.loads(PR25C_JSON.read_text())
-    raw_d = [int(e["act10"]) for e in pr25c["arms"]["live_raw_pi05"] if not e["feasible"]]
-    clean_ok = [int((not e["halted"]) == e["feasible"]) for e in pr25c["arms"]["live_u_trimod_marg"]]
-    clean_d = [int(e["act10"]) for e in pr25c["arms"]["live_u_trimod_marg"] if not e["feasible"]]
+    raw_d = [int(e["act10"]) for e in pr25c["episodes_by_arm"]["live_raw_pi05"] if not e["feasible"]]
+    clean_ok = [int((not e["halted"]) == e["feasible"]) for e in pr25c["episodes_by_arm"]["live_u_trimod_marg"]]
+    clean_d = [int(e["act10"]) for e in pr25c["episodes_by_arm"]["live_u_trimod_marg"] if not e["feasible"]]
     parsed_d = [int(e["act10"]) for e in del_eps]
     parsed_ok = [int((not e["halted"]) == e["feasible"]) for e in ep_recs]
 
