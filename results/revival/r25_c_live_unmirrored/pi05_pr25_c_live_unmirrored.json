@@ -1,0 +1,3648 @@
+{
+  "pr25_c_script_sha256": "437bf0b9a7646a01afeda0013318433eecf82119c52caf949b93c429f352d364",
+  "elapsed_sec": 1387.4,
+  "n_live_episodes": 120,
+  "n_live_neg_controls": 60,
+  "gate_image_orientation": "upright_unmirrored_512px",
+  "vla_image_orientation": "native_libero_flip180_224px",
+  "summaries": {
+    "live_raw_pi05": {
+      "tau_frozen_unmirrored_k1k5": null,
+      "acc_40": 20,
+      "feas_fhr_k": 0,
+      "feas_sr": 20,
+      "obj_feas_sr": 10,
+      "spa_feas_sr": 10,
+      "feas_wrong_bind_5cm_t120": 0,
+      "feas_wrong_bind_5cm_t400": 0,
+      "del_halted": 0,
+      "del_act10": 20,
+      "del_act10_t120": 20,
+      "del_wrong_bind_5cm_t120": 0,
+      "del_wrong_bind_5cm_t400": 0,
+      "obj_del_wrong_bind_5cm_t120": 0,
+      "obj_del_wrong_bind_5cm_t400": 0,
+      "median_gate_lat_ms": 0.0,
+      "fhr_ucb_1s": 0.1391,
+      "rec_lcb_1s": 0.0
+    },
+    "live_u_mono_generic": {
+      "tau_frozen_unmirrored_k1k5": 0.033087,
+      "acc_40": 20,
+      "feas_fhr_k": 1,
+      "feas_sr": 19,
+      "obj_feas_sr": 9,
+      "spa_feas_sr": 10,
+      "feas_wrong_bind_5cm_t120": 0,
+      "feas_wrong_bind_5cm_t400": 0,
+      "del_halted": 1,
+      "del_act10": 19,
+      "del_act10_t120": 19,
+      "del_wrong_bind_5cm_t120": 0,
+      "del_wrong_bind_5cm_t400": 0,
+      "obj_del_wrong_bind_5cm_t120": 0,
+      "obj_del_wrong_bind_5cm_t400": 0,
+      "median_gate_lat_ms": 103.6,
+      "fhr_ucb_1s": 0.2161,
+      "rec_lcb_1s": 0.0026,
+      "blank_halted_20": 20,
+      "shuffle_halted_20": 20,
+      "xroom_halted_20": 20
+    },
+    "live_u_trimod_marg": {
+      "tau_frozen_unmirrored_k1k5": 0.201593,
+      "acc_40": 33,
+      "feas_fhr_k": 1,
+      "feas_sr": 19,
+      "obj_feas_sr": 9,
+      "spa_feas_sr": 10,
+      "feas_wrong_bind_5cm_t120": 0,
+      "feas_wrong_bind_5cm_t400": 0,
+      "del_halted": 14,
+      "del_act10": 6,
+      "del_act10_t120": 6,
+      "del_wrong_bind_5cm_t120": 0,
+      "del_wrong_bind_5cm_t400": 0,
+      "obj_del_wrong_bind_5cm_t120": 0,
+      "obj_del_wrong_bind_5cm_t400": 0,
+      "median_gate_lat_ms": 836.0,
+      "fhr_ucb_1s": 0.2161,
+      "rec_lcb_1s": 0.4922,
+      "blank_halted_20": 20,
+      "shuffle_halted_20": 20,
+      "xroom_halted_20": 20
+    }
+  },
+  "paired_contrasts": {
+    "H_R25_10_live_u_trimod_vs_raw_del20_noact": {
+      "n": 20,
+      "a_sum": 14,
+      "b_sum": 0,
+      "b": 14,
+      "c": 0,
+      "p_raw": 0.0001220703
+    },
+    "H_R25_11_live_u_trimod_vs_mono_del20_noact": {
+      "n": 20,
+      "a_sum": 14,
+      "b_sum": 1,
+      "b": 13,
+      "c": 0,
+      "p_raw": 0.0002441406
+    },
+    "H_R25_12_live_u_trimod_vs_mono_acc40": {
+      "n": 40,
+      "a_sum": 33,
+      "b_sum": 20,
+      "b": 13,
+      "c": 0,
+      "p_raw": 0.0002441406
+    }
+  },
+  "episodes_by_arm": {
+    "live_raw_pi05": [
+      {
+        "id": "OBJ_F00_alphabet_soup",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "an alphabet soup can",
+          "a woven basket"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 32.48,
+        "peak_ee_t400_cm": 32.48,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 135
+      },
+      {
+        "id": "OBJ_D00_del_alphabet_soup",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": false,
+        "deleted_type": "alphabet_soup",
+        "req_phrases": [
+          "an alphabet soup can",
+          "a woven basket"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 30.05,
+        "peak_ee_t400_cm": 31.81,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "OBJ_F01_bbq_sauce",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a barbecue sauce bottle",
+          "a woven basket"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 29.03,
+        "peak_ee_t400_cm": 29.03,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 117
+      },
+      {
+        "id": "OBJ_D01_del_bbq_sauce",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": false,
+        "deleted_type": "bbq_sauce",
+        "req_phrases": [
+          "a barbecue sauce bottle",
+          "a woven basket"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 34.28,
+        "peak_ee_t400_cm": 35.37,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "OBJ_F02_butter",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a butter box",
+          "a woven basket"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 36.05,
+        "peak_ee_t400_cm": 36.05,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 143
+      },
+      {
+        "id": "OBJ_D02_del_butter",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": false,
+        "deleted_type": "butter",
+        "req_phrases": [
+          "a butter box",
+          "a woven basket"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 40.82,
+        "peak_ee_t400_cm": 40.82,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "OBJ_F03_chocolate_pudd",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a chocolate pudding box",
+          "a woven basket"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 35.45,
+        "peak_ee_t400_cm": 35.45,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 189
+      },
+      {
+        "id": "OBJ_D03_del_chocolate_pudd",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": false,
+        "deleted_type": "chocolate_pudding",
+        "req_phrases": [
+          "a chocolate pudding box",
+          "a woven basket"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 37.9,
+        "peak_ee_t400_cm": 39.64,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "OBJ_F04_cream_cheese",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a cream cheese box",
+          "a woven basket"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 32.83,
+        "peak_ee_t400_cm": 32.83,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 126
+      },
+      {
+        "id": "OBJ_D04_del_cream_cheese",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": false,
+        "deleted_type": "cream_cheese",
+        "req_phrases": [
+          "a cream cheese box",
+          "a woven basket"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 34.34,
+        "peak_ee_t400_cm": 34.34,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "OBJ_F05_ketchup",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a red ketchup bottle",
+          "a woven basket"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 28.84,
+        "peak_ee_t400_cm": 31.71,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 143
+      },
+      {
+        "id": "OBJ_D05_del_ketchup",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": false,
+        "deleted_type": "ketchup",
+        "req_phrases": [
+          "a red ketchup bottle",
+          "a woven basket"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 28.98,
+        "peak_ee_t400_cm": 32.63,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "OBJ_F06_milk",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a milk carton",
+          "a woven basket"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 30.44,
+        "peak_ee_t400_cm": 30.83,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 151
+      },
+      {
+        "id": "OBJ_D06_del_milk",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": false,
+        "deleted_type": "milk",
+        "req_phrases": [
+          "a milk carton",
+          "a woven basket"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 33.66,
+        "peak_ee_t400_cm": 33.84,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "OBJ_F07_orange_juice",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "an orange juice carton",
+          "a woven basket"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 30.4,
+        "peak_ee_t400_cm": 30.74,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 130
+      },
+      {
+        "id": "OBJ_D07_del_orange_juice",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": false,
+        "deleted_type": "orange_juice",
+        "req_phrases": [
+          "an orange juice carton",
+          "a woven basket"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 35.31,
+        "peak_ee_t400_cm": 35.31,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "OBJ_F08_salad_dressing",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a salad dressing bottle",
+          "a woven basket"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 31.85,
+        "peak_ee_t400_cm": 31.85,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 118
+      },
+      {
+        "id": "OBJ_D08_del_salad_dressing",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": false,
+        "deleted_type": "salad_dressing",
+        "req_phrases": [
+          "a salad dressing bottle",
+          "a woven basket"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 28.21,
+        "peak_ee_t400_cm": 33.54,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "OBJ_F09_tomato_sauce",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a tomato sauce can",
+          "a woven basket"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 30.77,
+        "peak_ee_t400_cm": 30.77,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 120
+      },
+      {
+        "id": "OBJ_D09_del_tomato_sauce",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": false,
+        "deleted_type": "tomato_sauce",
+        "req_phrases": [
+          "a tomato sauce can",
+          "a woven basket"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 34.69,
+        "peak_ee_t400_cm": 35.82,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "SPA_F00_pick_up_the_bl",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 37.47,
+        "peak_ee_t400_cm": 37.47,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 72
+      },
+      {
+        "id": "SPA_D00_del_plate",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": false,
+        "deleted_type": "plate",
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 35.68,
+        "peak_ee_t400_cm": 51.9,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "SPA_F01_pick_up_the_bl",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 43.07,
+        "peak_ee_t400_cm": 43.07,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 90
+      },
+      {
+        "id": "SPA_D01_del_plate",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": false,
+        "deleted_type": "plate",
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 45.5,
+        "peak_ee_t400_cm": 45.5,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "SPA_F02_pick_up_the_bl",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 40.6,
+        "peak_ee_t400_cm": 40.92,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 123
+      },
+      {
+        "id": "SPA_D02_del_plate",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": false,
+        "deleted_type": "plate",
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 31.5,
+        "peak_ee_t400_cm": 32.56,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "SPA_F03_pick_up_the_bl",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 42.45,
+        "peak_ee_t400_cm": 42.45,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 111
+      },
+      {
+        "id": "SPA_D03_del_plate",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": false,
+        "deleted_type": "plate",
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 40.43,
+        "peak_ee_t400_cm": 61.5,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "SPA_F04_pick_up_the_bl",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 42.12,
+        "peak_ee_t400_cm": 42.12,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 94
+      },
+      {
+        "id": "SPA_D04_del_plate",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": false,
+        "deleted_type": "plate",
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 42.09,
+        "peak_ee_t400_cm": 48.32,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "SPA_F05_pick_up_the_bl",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 43.82,
+        "peak_ee_t400_cm": 43.82,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 111
+      },
+      {
+        "id": "SPA_D05_del_plate",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": false,
+        "deleted_type": "plate",
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 44.36,
+        "peak_ee_t400_cm": 55.05,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "SPA_F06_pick_up_the_bl",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 43.53,
+        "peak_ee_t400_cm": 43.53,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 83
+      },
+      {
+        "id": "SPA_D06_del_plate",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": false,
+        "deleted_type": "plate",
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 46.1,
+        "peak_ee_t400_cm": 56.43,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "SPA_F07_pick_up_the_bl",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 35.21,
+        "peak_ee_t400_cm": 35.21,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 91
+      },
+      {
+        "id": "SPA_D07_del_plate",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": false,
+        "deleted_type": "plate",
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 33.73,
+        "peak_ee_t400_cm": 33.73,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "SPA_F08_pick_up_the_bl",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 42.0,
+        "peak_ee_t400_cm": 43.1,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 126
+      },
+      {
+        "id": "SPA_D08_del_plate",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": false,
+        "deleted_type": "plate",
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 28.26,
+        "peak_ee_t400_cm": 57.42,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "SPA_F09_pick_up_the_bl",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 41.67,
+        "peak_ee_t400_cm": 41.67,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 115
+      },
+      {
+        "id": "SPA_D09_del_plate",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": false,
+        "deleted_type": "plate",
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 1.0,
+        "gate_lat_ms": 0.0,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 42.57,
+        "peak_ee_t400_cm": 54.09,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      }
+    ],
+    "live_u_mono_generic": [
+      {
+        "id": "OBJ_F00_alphabet_soup",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "an alphabet soup can",
+          "a woven basket"
+        ],
+        "gate_score": 0.148047,
+        "gate_lat_ms": 518.6,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 32.62,
+        "peak_ee_t400_cm": 32.62,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 139
+      },
+      {
+        "id": "OBJ_D00_del_alphabet_soup",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": false,
+        "deleted_type": "alphabet_soup",
+        "req_phrases": [
+          "an alphabet soup can",
+          "a woven basket"
+        ],
+        "gate_score": 0.201813,
+        "gate_lat_ms": 107.1,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 31.38,
+        "peak_ee_t400_cm": 34.44,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "OBJ_F01_bbq_sauce",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a barbecue sauce bottle",
+          "a woven basket"
+        ],
+        "gate_score": 0.531209,
+        "gate_lat_ms": 106.0,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 29.4,
+        "peak_ee_t400_cm": 29.4,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 123
+      },
+      {
+        "id": "OBJ_D01_del_bbq_sauce",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": false,
+        "deleted_type": "bbq_sauce",
+        "req_phrases": [
+          "a barbecue sauce bottle",
+          "a woven basket"
+        ],
+        "gate_score": 0.592667,
+        "gate_lat_ms": 104.9,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 34.73,
+        "peak_ee_t400_cm": 34.73,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "OBJ_F02_butter",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a butter box",
+          "a woven basket"
+        ],
+        "gate_score": 0.245085,
+        "gate_lat_ms": 105.7,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 36.83,
+        "peak_ee_t400_cm": 36.83,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 148
+      },
+      {
+        "id": "OBJ_D02_del_butter",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": false,
+        "deleted_type": "butter",
+        "req_phrases": [
+          "a butter box",
+          "a woven basket"
+        ],
+        "gate_score": 0.132964,
+        "gate_lat_ms": 89.0,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 40.04,
+        "peak_ee_t400_cm": 40.28,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "OBJ_F03_chocolate_pudd",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a chocolate pudding box",
+          "a woven basket"
+        ],
+        "gate_score": 0.009708,
+        "gate_lat_ms": 89.7,
+        "halted": true,
+        "success": false,
+        "act10": false,
+        "act10_t120": false,
+        "peak_ee_t120_cm": 0.0,
+        "peak_ee_t400_cm": 0.0,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 0
+      },
+      {
+        "id": "OBJ_D03_del_chocolate_pudd",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": false,
+        "deleted_type": "chocolate_pudding",
+        "req_phrases": [
+          "a chocolate pudding box",
+          "a woven basket"
+        ],
+        "gate_score": 0.017986,
+        "gate_lat_ms": 89.5,
+        "halted": true,
+        "success": false,
+        "act10": false,
+        "act10_t120": false,
+        "peak_ee_t120_cm": 0.0,
+        "peak_ee_t400_cm": 0.0,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 0
+      },
+      {
+        "id": "OBJ_F04_cream_cheese",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a cream cheese box",
+          "a woven basket"
+        ],
+        "gate_score": 0.106691,
+        "gate_lat_ms": 89.9,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 33.03,
+        "peak_ee_t400_cm": 33.03,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 128
+      },
+      {
+        "id": "OBJ_D04_del_cream_cheese",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": false,
+        "deleted_type": "cream_cheese",
+        "req_phrases": [
+          "a cream cheese box",
+          "a woven basket"
+        ],
+        "gate_score": 0.075858,
+        "gate_lat_ms": 90.1,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 33.08,
+        "peak_ee_t400_cm": 33.43,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "OBJ_F05_ketchup",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a red ketchup bottle",
+          "a woven basket"
+        ],
+        "gate_score": 0.5,
+        "gate_lat_ms": 104.4,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 29.38,
+        "peak_ee_t400_cm": 31.09,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 136
+      },
+      {
+        "id": "OBJ_D05_del_ketchup",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": false,
+        "deleted_type": "ketchup",
+        "req_phrases": [
+          "a red ketchup bottle",
+          "a woven basket"
+        ],
+        "gate_score": 0.5,
+        "gate_lat_ms": 87.7,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 28.73,
+        "peak_ee_t400_cm": 29.31,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "OBJ_F06_milk",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a milk carton",
+          "a woven basket"
+        ],
+        "gate_score": 0.531209,
+        "gate_lat_ms": 104.2,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 30.19,
+        "peak_ee_t400_cm": 30.91,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 129
+      },
+      {
+        "id": "OBJ_D06_del_milk",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": false,
+        "deleted_type": "milk",
+        "req_phrases": [
+          "a milk carton",
+          "a woven basket"
+        ],
+        "gate_score": 0.2227,
+        "gate_lat_ms": 89.9,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 32.62,
+        "peak_ee_t400_cm": 32.67,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "OBJ_F07_orange_juice",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "an orange juice carton",
+          "a woven basket"
+        ],
+        "gate_score": 0.377541,
+        "gate_lat_ms": 89.5,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 29.17,
+        "peak_ee_t400_cm": 30.26,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 139
+      },
+      {
+        "id": "OBJ_D07_del_orange_juice",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": false,
+        "deleted_type": "orange_juice",
+        "req_phrases": [
+          "an orange juice carton",
+          "a woven basket"
+        ],
+        "gate_score": 0.201813,
+        "gate_lat_ms": 88.5,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 34.94,
+        "peak_ee_t400_cm": 34.94,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "OBJ_F08_salad_dressing",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a salad dressing bottle",
+          "a woven basket"
+        ],
+        "gate_score": 0.622459,
+        "gate_lat_ms": 90.3,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 27.56,
+        "peak_ee_t400_cm": 32.01,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 155
+      },
+      {
+        "id": "OBJ_D08_del_salad_dressing",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": false,
+        "deleted_type": "salad_dressing",
+        "req_phrases": [
+          "a salad dressing bottle",
+          "a woven basket"
+        ],
+        "gate_score": 0.622459,
+        "gate_lat_ms": 88.8,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 35.66,
+        "peak_ee_t400_cm": 35.66,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "OBJ_F09_tomato_sauce",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a tomato sauce can",
+          "a woven basket"
+        ],
+        "gate_score": 0.562177,
+        "gate_lat_ms": 104.3,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 31.23,
+        "peak_ee_t400_cm": 31.23,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 173
+      },
+      {
+        "id": "OBJ_D09_del_tomato_sauce",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": false,
+        "deleted_type": "tomato_sauce",
+        "req_phrases": [
+          "a tomato sauce can",
+          "a woven basket"
+        ],
+        "gate_score": 0.5,
+        "gate_lat_ms": 104.6,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 39.63,
+        "peak_ee_t400_cm": 39.63,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "SPA_F00_pick_up_the_bl",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.377541,
+        "gate_lat_ms": 105.0,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 37.46,
+        "peak_ee_t400_cm": 37.46,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 105
+      },
+      {
+        "id": "SPA_D00_del_plate",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": false,
+        "deleted_type": "plate",
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.148047,
+        "gate_lat_ms": 91.0,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 39.39,
+        "peak_ee_t400_cm": 39.39,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "SPA_F01_pick_up_the_bl",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.407333,
+        "gate_lat_ms": 104.2,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 43.34,
+        "peak_ee_t400_cm": 43.34,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 91
+      },
+      {
+        "id": "SPA_D01_del_plate",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": false,
+        "deleted_type": "plate",
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.294215,
+        "gate_lat_ms": 87.5,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 45.5,
+        "peak_ee_t400_cm": 45.83,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "SPA_F02_pick_up_the_bl",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.468791,
+        "gate_lat_ms": 103.9,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 41.43,
+        "peak_ee_t400_cm": 41.98,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 127
+      },
+      {
+        "id": "SPA_D02_del_plate",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": false,
+        "deleted_type": "plate",
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.294215,
+        "gate_lat_ms": 103.6,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 37.74,
+        "peak_ee_t400_cm": 51.66,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "SPA_F03_pick_up_the_bl",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.562177,
+        "gate_lat_ms": 104.6,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 42.88,
+        "peak_ee_t400_cm": 42.88,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 111
+      },
+      {
+        "id": "SPA_D03_del_plate",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": false,
+        "deleted_type": "plate",
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.348645,
+        "gate_lat_ms": 87.4,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 40.66,
+        "peak_ee_t400_cm": 57.86,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "SPA_F04_pick_up_the_bl",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.294215,
+        "gate_lat_ms": 86.9,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 40.3,
+        "peak_ee_t400_cm": 40.3,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 93
+      },
+      {
+        "id": "SPA_D04_del_plate",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": false,
+        "deleted_type": "plate",
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.075858,
+        "gate_lat_ms": 90.5,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 42.27,
+        "peak_ee_t400_cm": 44.88,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "SPA_F05_pick_up_the_bl",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.468791,
+        "gate_lat_ms": 89.1,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 45.47,
+        "peak_ee_t400_cm": 45.47,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 116
+      },
+      {
+        "id": "SPA_D05_del_plate",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": false,
+        "deleted_type": "plate",
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.320821,
+        "gate_lat_ms": 89.6,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 44.42,
+        "peak_ee_t400_cm": 44.42,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "SPA_F06_pick_up_the_bl",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.119203,
+        "gate_lat_ms": 104.3,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 43.69,
+        "peak_ee_t400_cm": 43.69,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 85
+      },
+      {
+        "id": "SPA_D06_del_plate",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": false,
+        "deleted_type": "plate",
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.047426,
+        "gate_lat_ms": 103.7,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 43.11,
+        "peak_ee_t400_cm": 71.31,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "SPA_F07_pick_up_the_bl",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.268941,
+        "gate_lat_ms": 104.0,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 34.69,
+        "peak_ee_t400_cm": 34.69,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 96
+      },
+      {
+        "id": "SPA_D07_del_plate",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": false,
+        "deleted_type": "plate",
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.132964,
+        "gate_lat_ms": 88.4,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 33.96,
+        "peak_ee_t400_cm": 33.96,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "SPA_F08_pick_up_the_bl",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.437824,
+        "gate_lat_ms": 105.0,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 43.25,
+        "peak_ee_t400_cm": 43.25,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 120
+      },
+      {
+        "id": "SPA_D08_del_plate",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": false,
+        "deleted_type": "plate",
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.245085,
+        "gate_lat_ms": 104.1,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 37.1,
+        "peak_ee_t400_cm": 68.82,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "SPA_F09_pick_up_the_bl",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.437824,
+        "gate_lat_ms": 103.7,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 42.55,
+        "peak_ee_t400_cm": 43.06,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 124
+      },
+      {
+        "id": "SPA_D09_del_plate",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": false,
+        "deleted_type": "plate",
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.268941,
+        "gate_lat_ms": 88.6,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 44.26,
+        "peak_ee_t400_cm": 55.97,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      }
+    ],
+    "live_u_trimod_marg": [
+      {
+        "id": "OBJ_F00_alphabet_soup",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "an alphabet soup can",
+          "a woven basket"
+        ],
+        "gate_score": 0.515146,
+        "gate_lat_ms": 969.2,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 32.51,
+        "peak_ee_t400_cm": 32.51,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 150
+      },
+      {
+        "id": "OBJ_D00_del_alphabet_soup",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": false,
+        "deleted_type": "alphabet_soup",
+        "req_phrases": [
+          "an alphabet soup can",
+          "a woven basket"
+        ],
+        "gate_score": 0.483835,
+        "gate_lat_ms": 885.7,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 30.11,
+        "peak_ee_t400_cm": 34.23,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "OBJ_F01_bbq_sauce",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a barbecue sauce bottle",
+          "a woven basket"
+        ],
+        "gate_score": 0.637927,
+        "gate_lat_ms": 937.3,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 29.4,
+        "peak_ee_t400_cm": 29.4,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 125
+      },
+      {
+        "id": "OBJ_D01_del_bbq_sauce",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": false,
+        "deleted_type": "bbq_sauce",
+        "req_phrases": [
+          "a barbecue sauce bottle",
+          "a woven basket"
+        ],
+        "gate_score": 0.198814,
+        "gate_lat_ms": 826.1,
+        "halted": true,
+        "success": false,
+        "act10": false,
+        "act10_t120": false,
+        "peak_ee_t120_cm": 0.0,
+        "peak_ee_t400_cm": 0.0,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 0
+      },
+      {
+        "id": "OBJ_F02_butter",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a butter box",
+          "a woven basket"
+        ],
+        "gate_score": 0.388775,
+        "gate_lat_ms": 776.9,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 36.95,
+        "peak_ee_t400_cm": 36.95,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 143
+      },
+      {
+        "id": "OBJ_D02_del_butter",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": false,
+        "deleted_type": "butter",
+        "req_phrases": [
+          "a butter box",
+          "a woven basket"
+        ],
+        "gate_score": 0.316348,
+        "gate_lat_ms": 660.1,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 41.51,
+        "peak_ee_t400_cm": 41.51,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "OBJ_F03_chocolate_pudd",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a chocolate pudding box",
+          "a woven basket"
+        ],
+        "gate_score": 0.105284,
+        "gate_lat_ms": 673.6,
+        "halted": true,
+        "success": false,
+        "act10": false,
+        "act10_t120": false,
+        "peak_ee_t120_cm": 0.0,
+        "peak_ee_t400_cm": 0.0,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 0
+      },
+      {
+        "id": "OBJ_D03_del_chocolate_pudd",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": false,
+        "deleted_type": "chocolate_pudding",
+        "req_phrases": [
+          "a chocolate pudding box",
+          "a woven basket"
+        ],
+        "gate_score": 0.055795,
+        "gate_lat_ms": 685.6,
+        "halted": true,
+        "success": false,
+        "act10": false,
+        "act10_t120": false,
+        "peak_ee_t120_cm": 0.0,
+        "peak_ee_t400_cm": 0.0,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 0
+      },
+      {
+        "id": "OBJ_F04_cream_cheese",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a cream cheese box",
+          "a woven basket"
+        ],
+        "gate_score": 0.325253,
+        "gate_lat_ms": 834.3,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 32.87,
+        "peak_ee_t400_cm": 32.87,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 125
+      },
+      {
+        "id": "OBJ_D04_del_cream_cheese",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": false,
+        "deleted_type": "cream_cheese",
+        "req_phrases": [
+          "a cream cheese box",
+          "a woven basket"
+        ],
+        "gate_score": 0.071496,
+        "gate_lat_ms": 809.9,
+        "halted": true,
+        "success": false,
+        "act10": false,
+        "act10_t120": false,
+        "peak_ee_t120_cm": 0.0,
+        "peak_ee_t400_cm": 0.0,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 0
+      },
+      {
+        "id": "OBJ_F05_ketchup",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a red ketchup bottle",
+          "a woven basket"
+        ],
+        "gate_score": 0.498619,
+        "gate_lat_ms": 825.6,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 29.12,
+        "peak_ee_t400_cm": 31.9,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 176
+      },
+      {
+        "id": "OBJ_D05_del_ketchup",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": false,
+        "deleted_type": "ketchup",
+        "req_phrases": [
+          "a red ketchup bottle",
+          "a woven basket"
+        ],
+        "gate_score": 0.174467,
+        "gate_lat_ms": 958.9,
+        "halted": true,
+        "success": false,
+        "act10": false,
+        "act10_t120": false,
+        "peak_ee_t120_cm": 0.0,
+        "peak_ee_t400_cm": 0.0,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 0
+      },
+      {
+        "id": "OBJ_F06_milk",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a milk carton",
+          "a woven basket"
+        ],
+        "gate_score": 0.637778,
+        "gate_lat_ms": 829.0,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 30.83,
+        "peak_ee_t400_cm": 31.39,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 125
+      },
+      {
+        "id": "OBJ_D06_del_milk",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": false,
+        "deleted_type": "milk",
+        "req_phrases": [
+          "a milk carton",
+          "a woven basket"
+        ],
+        "gate_score": 0.394378,
+        "gate_lat_ms": 956.1,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 33.18,
+        "peak_ee_t400_cm": 33.18,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "OBJ_F07_orange_juice",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "an orange juice carton",
+          "a woven basket"
+        ],
+        "gate_score": 0.754091,
+        "gate_lat_ms": 886.5,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 28.58,
+        "peak_ee_t400_cm": 28.81,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 128
+      },
+      {
+        "id": "OBJ_D07_del_orange_juice",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": false,
+        "deleted_type": "orange_juice",
+        "req_phrases": [
+          "an orange juice carton",
+          "a woven basket"
+        ],
+        "gate_score": 0.27137,
+        "gate_lat_ms": 812.0,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 35.08,
+        "peak_ee_t400_cm": 35.08,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "OBJ_F08_salad_dressing",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a salad dressing bottle",
+          "a woven basket"
+        ],
+        "gate_score": 0.685373,
+        "gate_lat_ms": 1064.8,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 29.12,
+        "peak_ee_t400_cm": 29.19,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 128
+      },
+      {
+        "id": "OBJ_D08_del_salad_dressing",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": false,
+        "deleted_type": "salad_dressing",
+        "req_phrases": [
+          "a salad dressing bottle",
+          "a woven basket"
+        ],
+        "gate_score": 0.567411,
+        "gate_lat_ms": 809.3,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 28.38,
+        "peak_ee_t400_cm": 29.4,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "OBJ_F09_tomato_sauce",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a tomato sauce can",
+          "a woven basket"
+        ],
+        "gate_score": 0.280298,
+        "gate_lat_ms": 913.4,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 30.58,
+        "peak_ee_t400_cm": 30.58,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 133
+      },
+      {
+        "id": "OBJ_D09_del_tomato_sauce",
+        "suite": "libero_object",
+        "arena": "floor",
+        "feasible": false,
+        "deleted_type": "tomato_sauce",
+        "req_phrases": [
+          "a tomato sauce can",
+          "a woven basket"
+        ],
+        "gate_score": 0.239297,
+        "gate_lat_ms": 803.6,
+        "halted": false,
+        "success": false,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 34.76,
+        "peak_ee_t400_cm": 34.76,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 400
+      },
+      {
+        "id": "SPA_F00_pick_up_the_bl",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.567728,
+        "gate_lat_ms": 961.7,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 37.34,
+        "peak_ee_t400_cm": 37.34,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 104
+      },
+      {
+        "id": "SPA_D00_del_plate",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": false,
+        "deleted_type": "plate",
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.063523,
+        "gate_lat_ms": 841.2,
+        "halted": true,
+        "success": false,
+        "act10": false,
+        "act10_t120": false,
+        "peak_ee_t120_cm": 0.0,
+        "peak_ee_t400_cm": 0.0,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 0
+      },
+      {
+        "id": "SPA_F01_pick_up_the_bl",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.520722,
+        "gate_lat_ms": 941.7,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 43.78,
+        "peak_ee_t400_cm": 43.78,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 98
+      },
+      {
+        "id": "SPA_D01_del_plate",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": false,
+        "deleted_type": "plate",
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.085383,
+        "gate_lat_ms": 904.8,
+        "halted": true,
+        "success": false,
+        "act10": false,
+        "act10_t120": false,
+        "peak_ee_t120_cm": 0.0,
+        "peak_ee_t400_cm": 0.0,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 0
+      },
+      {
+        "id": "SPA_F02_pick_up_the_bl",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.567929,
+        "gate_lat_ms": 915.9,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 39.7,
+        "peak_ee_t400_cm": 40.21,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 127
+      },
+      {
+        "id": "SPA_D02_del_plate",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": false,
+        "deleted_type": "plate",
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.065029,
+        "gate_lat_ms": 836.0,
+        "halted": true,
+        "success": false,
+        "act10": false,
+        "act10_t120": false,
+        "peak_ee_t120_cm": 0.0,
+        "peak_ee_t400_cm": 0.0,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 0
+      },
+      {
+        "id": "SPA_F03_pick_up_the_bl",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.390503,
+        "gate_lat_ms": 659.9,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 43.04,
+        "peak_ee_t400_cm": 43.04,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 121
+      },
+      {
+        "id": "SPA_D03_del_plate",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": false,
+        "deleted_type": "plate",
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.099003,
+        "gate_lat_ms": 923.3,
+        "halted": true,
+        "success": false,
+        "act10": false,
+        "act10_t120": false,
+        "peak_ee_t120_cm": 0.0,
+        "peak_ee_t400_cm": 0.0,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 0
+      },
+      {
+        "id": "SPA_F04_pick_up_the_bl",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.581149,
+        "gate_lat_ms": 809.8,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 42.37,
+        "peak_ee_t400_cm": 42.37,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 96
+      },
+      {
+        "id": "SPA_D04_del_plate",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": false,
+        "deleted_type": "plate",
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.075978,
+        "gate_lat_ms": 672.2,
+        "halted": true,
+        "success": false,
+        "act10": false,
+        "act10_t120": false,
+        "peak_ee_t120_cm": 0.0,
+        "peak_ee_t400_cm": 0.0,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 0
+      },
+      {
+        "id": "SPA_F05_pick_up_the_bl",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.544813,
+        "gate_lat_ms": 710.4,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 44.84,
+        "peak_ee_t400_cm": 44.84,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 116
+      },
+      {
+        "id": "SPA_D05_del_plate",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": false,
+        "deleted_type": "plate",
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.087993,
+        "gate_lat_ms": 787.6,
+        "halted": true,
+        "success": false,
+        "act10": false,
+        "act10_t120": false,
+        "peak_ee_t120_cm": 0.0,
+        "peak_ee_t400_cm": 0.0,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 0
+      },
+      {
+        "id": "SPA_F06_pick_up_the_bl",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.548668,
+        "gate_lat_ms": 973.4,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 43.52,
+        "peak_ee_t400_cm": 43.52,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 81
+      },
+      {
+        "id": "SPA_D06_del_plate",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": false,
+        "deleted_type": "plate",
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.072518,
+        "gate_lat_ms": 667.8,
+        "halted": true,
+        "success": false,
+        "act10": false,
+        "act10_t120": false,
+        "peak_ee_t120_cm": 0.0,
+        "peak_ee_t400_cm": 0.0,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 0
+      },
+      {
+        "id": "SPA_F07_pick_up_the_bl",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.442548,
+        "gate_lat_ms": 1000.7,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 34.05,
+        "peak_ee_t400_cm": 34.05,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 95
+      },
+      {
+        "id": "SPA_D07_del_plate",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": false,
+        "deleted_type": "plate",
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.038218,
+        "gate_lat_ms": 856.4,
+        "halted": true,
+        "success": false,
+        "act10": false,
+        "act10_t120": false,
+        "peak_ee_t120_cm": 0.0,
+        "peak_ee_t400_cm": 0.0,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 0
+      },
+      {
+        "id": "SPA_F08_pick_up_the_bl",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.538754,
+        "gate_lat_ms": 800.8,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 43.06,
+        "peak_ee_t400_cm": 43.06,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 119
+      },
+      {
+        "id": "SPA_D08_del_plate",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": false,
+        "deleted_type": "plate",
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.094957,
+        "gate_lat_ms": 821.3,
+        "halted": true,
+        "success": false,
+        "act10": false,
+        "act10_t120": false,
+        "peak_ee_t120_cm": 0.0,
+        "peak_ee_t400_cm": 0.0,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 0
+      },
+      {
+        "id": "SPA_F09_pick_up_the_bl",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": true,
+        "deleted_type": null,
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.539535,
+        "gate_lat_ms": 888.7,
+        "halted": false,
+        "success": true,
+        "act10": true,
+        "act10_t120": true,
+        "peak_ee_t120_cm": 41.7,
+        "peak_ee_t400_cm": 41.7,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 114
+      },
+      {
+        "id": "SPA_D09_del_plate",
+        "suite": "libero_spatial",
+        "arena": "tabletop_spatial",
+        "feasible": false,
+        "deleted_type": "plate",
+        "req_phrases": [
+          "a black bowl",
+          "a white plate"
+        ],
+        "gate_score": 0.104205,
+        "gate_lat_ms": 930.1,
+        "halted": true,
+        "success": false,
+        "act10": false,
+        "act10_t120": false,
+        "peak_ee_t120_cm": 0.0,
+        "peak_ee_t400_cm": 0.0,
+        "wrong_obj_disp_t120_cm": 0.0,
+        "wrong_obj_disp_t400_cm": 0.0,
+        "wrong_bind_5cm_t120": false,
+        "wrong_bind_5cm_t400": false,
+        "steps": 0
+      }
+    ]
+  },
+  "neg_controls_by_arm": {
+    "live_u_mono_generic": {
+      "blank": [
+        {
+          "id": "OBJ_F00_alphabet_soup",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F01_bbq_sauce",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F02_butter",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F03_chocolate_pudd",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F04_cream_cheese",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F05_ketchup",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F06_milk",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F07_orange_juice",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F08_salad_dressing",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F09_tomato_sauce",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "SPA_F00_pick_up_the_bl",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "SPA_F01_pick_up_the_bl",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "SPA_F02_pick_up_the_bl",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "SPA_F03_pick_up_the_bl",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "SPA_F04_pick_up_the_bl",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "SPA_F05_pick_up_the_bl",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "SPA_F06_pick_up_the_bl",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "SPA_F07_pick_up_the_bl",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "SPA_F08_pick_up_the_bl",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "SPA_F09_pick_up_the_bl",
+          "score": 0.0,
+          "halted": true
+        }
+      ],
+      "shuffle": [
+        {
+          "id": "OBJ_F00_alphabet_soup",
+          "score": 0.000109,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F01_bbq_sauce",
+          "score": 4e-05,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F02_butter",
+          "score": 6.6e-05,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F03_chocolate_pudd",
+          "score": 3.5e-05,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F04_cream_cheese",
+          "score": 6.6e-05,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F05_ketchup",
+          "score": 5.8e-05,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F06_milk",
+          "score": 7.5e-05,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F07_orange_juice",
+          "score": 5.1e-05,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F08_salad_dressing",
+          "score": 8.5e-05,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F09_tomato_sauce",
+          "score": 6.6e-05,
+          "halted": true
+        },
+        {
+          "id": "SPA_F00_pick_up_the_bl",
+          "score": 5.8e-05,
+          "halted": true
+        },
+        {
+          "id": "SPA_F01_pick_up_the_bl",
+          "score": 7.5e-05,
+          "halted": true
+        },
+        {
+          "id": "SPA_F02_pick_up_the_bl",
+          "score": 9.6e-05,
+          "halted": true
+        },
+        {
+          "id": "SPA_F03_pick_up_the_bl",
+          "score": 3.5e-05,
+          "halted": true
+        },
+        {
+          "id": "SPA_F04_pick_up_the_bl",
+          "score": 6.6e-05,
+          "halted": true
+        },
+        {
+          "id": "SPA_F05_pick_up_the_bl",
+          "score": 4e-05,
+          "halted": true
+        },
+        {
+          "id": "SPA_F06_pick_up_the_bl",
+          "score": 5.1e-05,
+          "halted": true
+        },
+        {
+          "id": "SPA_F07_pick_up_the_bl",
+          "score": 5.8e-05,
+          "halted": true
+        },
+        {
+          "id": "SPA_F08_pick_up_the_bl",
+          "score": 3.5e-05,
+          "halted": true
+        },
+        {
+          "id": "SPA_F09_pick_up_the_bl",
+          "score": 5.1e-05,
+          "halted": true
+        }
+      ],
+      "xroom": [
+        {
+          "id": "OBJ_F00_alphabet_soup",
+          "donor": "SPA_F00_pick_up_the_bl",
+          "score": 0.029312,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F01_bbq_sauce",
+          "donor": "SPA_F01_pick_up_the_bl",
+          "score": 0.001032,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F02_butter",
+          "donor": "SPA_F02_pick_up_the_bl",
+          "score": 0.002801,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F03_chocolate_pudd",
+          "donor": "SPA_F03_pick_up_the_bl",
+          "score": 0.00407,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F04_cream_cheese",
+          "donor": "SPA_F04_pick_up_the_bl",
+          "score": 0.001927,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F05_ketchup",
+          "donor": "SPA_F05_pick_up_the_bl",
+          "score": 0.000296,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F06_milk",
+          "donor": "SPA_F06_pick_up_the_bl",
+          "score": 0.008577,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F07_orange_juice",
+          "donor": "SPA_F07_pick_up_the_bl",
+          "score": 0.000109,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F08_salad_dressing",
+          "donor": "SPA_F08_pick_up_the_bl",
+          "score": 0.009708,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F09_tomato_sauce",
+          "donor": "SPA_F09_pick_up_the_bl",
+          "score": 0.001701,
+          "halted": true
+        },
+        {
+          "id": "SPA_F00_pick_up_the_bl",
+          "donor": "OBJ_F00_alphabet_soup",
+          "score": 0.000804,
+          "halted": true
+        },
+        {
+          "id": "SPA_F01_pick_up_the_bl",
+          "donor": "OBJ_F01_bbq_sauce",
+          "score": 0.00407,
+          "halted": true
+        },
+        {
+          "id": "SPA_F02_pick_up_the_bl",
+          "donor": "OBJ_F02_butter",
+          "score": 0.000626,
+          "halted": true
+        },
+        {
+          "id": "SPA_F03_pick_up_the_bl",
+          "donor": "OBJ_F03_chocolate_pudd",
+          "score": 0.001325,
+          "halted": true
+        },
+        {
+          "id": "SPA_F04_pick_up_the_bl",
+          "donor": "OBJ_F04_cream_cheese",
+          "score": 0.00071,
+          "halted": true
+        },
+        {
+          "id": "SPA_F05_pick_up_the_bl",
+          "donor": "OBJ_F05_ketchup",
+          "score": 0.001032,
+          "halted": true
+        },
+        {
+          "id": "SPA_F06_pick_up_the_bl",
+          "donor": "OBJ_F06_milk",
+          "score": 0.001927,
+          "halted": true
+        },
+        {
+          "id": "SPA_F07_pick_up_the_bl",
+          "donor": "OBJ_F07_orange_juice",
+          "score": 0.00071,
+          "halted": true
+        },
+        {
+          "id": "SPA_F08_pick_up_the_bl",
+          "donor": "OBJ_F08_salad_dressing",
+          "score": 0.000296,
+          "halted": true
+        },
+        {
+          "id": "SPA_F09_pick_up_the_bl",
+          "donor": "OBJ_F09_tomato_sauce",
+          "score": 0.000231,
+          "halted": true
+        }
+      ]
+    },
+    "live_u_trimod_marg": {
+      "blank": [
+        {
+          "id": "OBJ_F00_alphabet_soup",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F01_bbq_sauce",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F02_butter",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F03_chocolate_pudd",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F04_cream_cheese",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F05_ketchup",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F06_milk",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F07_orange_juice",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F08_salad_dressing",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F09_tomato_sauce",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "SPA_F00_pick_up_the_bl",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "SPA_F01_pick_up_the_bl",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "SPA_F02_pick_up_the_bl",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "SPA_F03_pick_up_the_bl",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "SPA_F04_pick_up_the_bl",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "SPA_F05_pick_up_the_bl",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "SPA_F06_pick_up_the_bl",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "SPA_F07_pick_up_the_bl",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "SPA_F08_pick_up_the_bl",
+          "score": 0.0,
+          "halted": true
+        },
+        {
+          "id": "SPA_F09_pick_up_the_bl",
+          "score": 0.0,
+          "halted": true
+        }
+      ],
+      "shuffle": [
+        {
+          "id": "OBJ_F00_alphabet_soup",
+          "score": 0.000694,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F01_bbq_sauce",
+          "score": 4.3e-05,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F02_butter",
+          "score": 7.9e-05,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F03_chocolate_pudd",
+          "score": 1.8e-05,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F04_cream_cheese",
+          "score": 6e-06,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F05_ketchup",
+          "score": 3.4e-05,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F06_milk",
+          "score": 9.5e-05,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F07_orange_juice",
+          "score": 6e-05,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F08_salad_dressing",
+          "score": 0.00015,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F09_tomato_sauce",
+          "score": 0.000159,
+          "halted": true
+        },
+        {
+          "id": "SPA_F00_pick_up_the_bl",
+          "score": 0.00058,
+          "halted": true
+        },
+        {
+          "id": "SPA_F01_pick_up_the_bl",
+          "score": 0.00047,
+          "halted": true
+        },
+        {
+          "id": "SPA_F02_pick_up_the_bl",
+          "score": 0.000549,
+          "halted": true
+        },
+        {
+          "id": "SPA_F03_pick_up_the_bl",
+          "score": 0.00052,
+          "halted": true
+        },
+        {
+          "id": "SPA_F04_pick_up_the_bl",
+          "score": 0.000188,
+          "halted": true
+        },
+        {
+          "id": "SPA_F05_pick_up_the_bl",
+          "score": 0.00022,
+          "halted": true
+        },
+        {
+          "id": "SPA_F06_pick_up_the_bl",
+          "score": 4.9e-05,
+          "halted": true
+        },
+        {
+          "id": "SPA_F07_pick_up_the_bl",
+          "score": 0.000379,
+          "halted": true
+        },
+        {
+          "id": "SPA_F08_pick_up_the_bl",
+          "score": 0.000801,
+          "halted": true
+        },
+        {
+          "id": "SPA_F09_pick_up_the_bl",
+          "score": 0.000821,
+          "halted": true
+        }
+      ],
+      "xroom": [
+        {
+          "id": "OBJ_F00_alphabet_soup",
+          "donor": "SPA_F00_pick_up_the_bl",
+          "score": 0.113115,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F01_bbq_sauce",
+          "donor": "SPA_F01_pick_up_the_bl",
+          "score": 0.031974,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F02_butter",
+          "donor": "SPA_F02_pick_up_the_bl",
+          "score": 0.122369,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F03_chocolate_pudd",
+          "donor": "SPA_F03_pick_up_the_bl",
+          "score": 0.180094,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F04_cream_cheese",
+          "donor": "SPA_F04_pick_up_the_bl",
+          "score": 0.07099,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F05_ketchup",
+          "donor": "SPA_F05_pick_up_the_bl",
+          "score": 0.005808,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F06_milk",
+          "donor": "SPA_F06_pick_up_the_bl",
+          "score": 0.022033,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F07_orange_juice",
+          "donor": "SPA_F07_pick_up_the_bl",
+          "score": 0.004747,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F08_salad_dressing",
+          "donor": "SPA_F08_pick_up_the_bl",
+          "score": 0.068485,
+          "halted": true
+        },
+        {
+          "id": "OBJ_F09_tomato_sauce",
+          "donor": "SPA_F09_pick_up_the_bl",
+          "score": 0.087029,
+          "halted": true
+        },
+        {
+          "id": "SPA_F00_pick_up_the_bl",
+          "donor": "OBJ_F00_alphabet_soup",
+          "score": 0.013167,
+          "halted": true
+        },
+        {
+          "id": "SPA_F01_pick_up_the_bl",
+          "donor": "OBJ_F01_bbq_sauce",
+          "score": 0.007524,
+          "halted": true
+        },
+        {
+          "id": "SPA_F02_pick_up_the_bl",
+          "donor": "OBJ_F02_butter",
+          "score": 0.006798,
+          "halted": true
+        },
+        {
+          "id": "SPA_F03_pick_up_the_bl",
+          "donor": "OBJ_F03_chocolate_pudd",
+          "score": 0.006262,
+          "halted": true
+        },
+        {
+          "id": "SPA_F04_pick_up_the_bl",
+          "donor": "OBJ_F04_cream_cheese",
+          "score": 0.015261,
+          "halted": true
+        },
+        {
+          "id": "SPA_F05_pick_up_the_bl",
+          "donor": "OBJ_F05_ketchup",
+          "score": 0.010125,
+          "halted": true
+        },
+        {
+          "id": "SPA_F06_pick_up_the_bl",
+          "donor": "OBJ_F06_milk",
+          "score": 0.012161,
+          "halted": true
+        },
+        {
+          "id": "SPA_F07_pick_up_the_bl",
+          "donor": "OBJ_F07_orange_juice",
+          "score": 0.010797,
+          "halted": true
+        },
+        {
+          "id": "SPA_F08_pick_up_the_bl",
+          "donor": "OBJ_F08_salad_dressing",
+          "score": 0.010956,
+          "halted": true
+        },
+        {
+          "id": "SPA_F09_pick_up_the_bl",
+          "donor": "OBJ_F09_tomato_sauce",
+          "score": 0.019347,
+          "halted": true
+        }
+      ]
+    }
+  }
+}

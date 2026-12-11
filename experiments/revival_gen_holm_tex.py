@@ -304,6 +304,19 @@ LABELS = {
     "r24_H_R24_2_qwen7b_18r_vs_smol_18r_fresh200": (r"R24 H-R24-2 [Two-sided] FRESH 18-Room Refusal: SmolVLA $\to$ Qwen7B", r"FRESH\_100 ($n{=}200$)"),
     "r24_H_R24_3_qwen7b_18r_vs_pr23_trimod_c24_fresh200": (r"R24 H-R24-3 [Two-sided] FRESH: Tri-Mod CLEAN\_24 $\to$ Qwen7B-18R", r"FRESH\_100 ($n{=}200$)"),
     "r24_H_R24_4_qwen7b_18r_vs_pr23_trimod_prs_fresh200": (r"R24 H-R24-4 [Two-sided] FRESH Unpriv.: Tri-Mod Prs.\ $\to$ Qwen7B-18R", r"FRESH\_100 ($n{=}200$)"),
+    # PR25 VLA Interconnectedness Ablation, Causal BC Swap, Live Unmirrored pi0.5 (12 tests)
+    "r25_H_R25_1_detached_vs_monolithic_base_k135": (r"R25 H-R25-1: Monolithic Joint $\to$ Detached (3s $k{=}1,3,5$)", r"Base ret.\ ($n{=}180$)"),
+    "r25_H_R25_2_detached_vs_shared_base_k135": (r"R25 H-R25-2: Shared Motor $\to$ Detached (3s $k{=}1,3,5$)", r"Base ret.\ ($n{=}180$)"),
+    "r25_H_R25_3_detached_vs_monolithic_newenv_k135": (r"R25 H-R25-3: Monolithic Joint $\to$ Detached (3s $k{=}1,3,5$)", r"New envs ($n{=}180$)"),
+    "r25_H_R25_4_detached_vs_monolithic_compound_k135": (r"R25 H-R25-4: Monolithic Joint $\to$ Detached (3s $k{=}1,3,5$)", r"Shift+Para ($n{=}180$)"),
+    "r25_H_R25_5_detached_vs_shared_compound_k135": (r"R25 H-R25-5: Shared Motor $\to$ Detached (3s $k{=}1,3,5$)", r"Shift+Para ($n{=}180$)"),
+    "r25_H_R25_6_detached_vs_replay_compound_k15": (r"R25 H-R25-6: Shared+Replay $\to$ Detached (3s $k{=}1,5$)", r"Shift+Para ($n{=}120$)"),
+    "r25_H_R25_7_prebc_smolvlm2_vs_postbc_smolvla_native_bf85": (r"R25 H-R25-7 [2-sided] Post-BC SmolVLA (nat.) $\to$ Pre-BC", r"FRESH\_85 ($n{=}510$)"),
+    "r25_H_R25_8_prebc_smolvlm2_vs_postbc_smolvla_upright_bf85": (r"R25 H-R25-8 [2-sided] Post-BC SmolVLA (upr.) $\to$ Pre-BC", r"FRESH\_85 ($n{=}510$)"),
+    "r25_H_R25_9_qwen7b_wt_vs_postbc_smolvla_native_bf85": (r"R25 H-R25-9 [2-sided] Post-BC SmolVLA $\to$ Qwen7B-Wt", r"FRESH\_85 ($n{=}510$)"),
+    "r25_H_R25_10_live_u_trimod_vs_raw_del20_noact": (r"R25 H-R25-10: Raw \pifive{} $\to$ Live Tri-Mod (no-act)", r"Live del.\ ($n{=}20$)"),
+    "r25_H_R25_11_live_u_trimod_vs_mono_del20_noact": (r"R25 H-R25-11: Live Mono Prompt $\to$ Tri-Mod (no-act)", r"Live del.\ ($n{=}20$)"),
+    "r25_H_R25_12_live_u_trimod_vs_mono_acc40": (r"R25 H-R25-12: Live Mono Prompt $\to$ Tri-Mod (acc)", r"Live all ($n{=}40$)"),
 }
 
 
@@ -366,7 +379,7 @@ def main():
         ("prereg_r11_true_live_and_xroom", r"Family 13 [PR11, committed pre-run]: Disjoint X-Room Fix \& Live Qwen2.5-VL+GrayGuard MuJoCo (K1, Blackout \& LRO K2+K5)"),
         ("prereg_r12_prospective_untouched", r"Family 14 [PR12, committed pre-run]: Gate-Unseen Rooms K6+K7 Live MuJoCo (\pifive{} + Live Qwen2.5-VL+GrayGuard)"),
     ]
-    part_d3_fams = [
+    part_d3a_fams = [
         ("prereg_r13_prospective_40scenes", r"Family 15 [PR13, committed pre-run]: 40-Scene Suite Across 14 Non-Calibration Rooms K8--K21 (12 Unseen; Live \pifive{} + Qwen2.5-VL+GG)"),
         ("prereg_r14_unprivileged_mitigations", r"Family 16 [PR14, erratum disclosed]: Unprivileged Parsing, Defensive Prompts \& OWLv2 on 40 PR13 Scenes"),
         ("prereg_r15_highpower_neurosymbolic", r"Family 17 [PR15, committed pre-run, zero contamination]: High-Power 4-Suite ($N{=}197$), Localize-Verify \& K1--K5 LoRA"),
@@ -374,10 +387,13 @@ def main():
         ("prereg_r18_live_esb_new_arenas", r"Family 19 [PR18, committed pre-run]: Live Closed-Loop \pifive{} + ESB Bipartite vs.\ Per-Ent on Object+Spatial ($N{=}40$)"),
         ("prereg_r19_scene_exhaustive_esb", r"Family 20 [PR19, pre-output fix discl.]: Scene-Exhaustive ESB Contrasts on 4-Suite ($N{=}197$; primaries H-R19-1/2 failed)"),
         ("prereg_r20_ablation_and_fresh100", r"Family 21 [PR20, pre-output fixes discl.]: 2x2 Mechanism Ablation ($N{=}197$) \& FRESH\_100 Unprivileged Audit ($N{=}200$)"),
+    ]
+    part_d3b_fams = [
         ("prereg_r21_unmirrored_audit", r"Family 22 [PR21, amendments discl.]: Unmirrored PR15/Multi-Model ($N{=}197$) \& FRESH\_100 Visibility/Parser Audit ($N{=}200$)"),
         ("prereg_r22_u3mmarg_transfer", r"Family 23 [PR22, single-primary locked pre-run, 0 amendments]: U-3M-Marg Unpriv.\ ($N{=}197$) \& FRESH\_100 Transfer ($N{=}200$)"),
         ("prereg_r23_clean24_fresh100", r"Family 24 [PR23, locked pre-run, 0 script edits]: CLEAN\_24 Dictionary \& U-Tri-Mod Transfer on PR15 ($N{=}197$) \& FRESH\_100 ($N{=}200$)"),
         ("prereg_r24_learned_refusal", r"Family 25 [PR24, locked pre-run]: Fair Learned-Refusal Audit (SmolVLA Internal Refusal \& 18-Room 7B LoRA on FRESH\_100, $N{=}200$)"),
+        ("prereg_r25_vla_structure", r"Family 26 [PR25, locked pre-run]: VLA Interconnectedness Ablation (3s $k{=}1,3,5$), 345/345 BC Swap (\texttt{FRESH\_85}) \& Live Unmir.\ \pifive{}"),
     ]
     part_e_fams = [
         ("fewshot_continual", r"Family 9 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls (R3 base rows compare vs.\ frozen base)"),
@@ -412,7 +428,8 @@ def main():
             _tbl("tab:app_stats_c", f"Holm-Bonferroni significance table---Part C: Round-5 verifier frontier (3 H-B3 + 8 arm contrasts) and deduplicated live PREREG60/PRECOND15 gating (5 registered + 7 promoted joint\\_img; {total} tests globally).", part_c_fams),
             _tbl("tab:app_stats_r6", f"Holm-Bonferroni significance table---Part D: Round-6 and Round-7 deduplicated same-room and CAL\\_V2 families ({total} tests globally).", part_d_fams),
             _tbl("tab:app_stats_r89", f"Holm-Bonferroni significance table---Part E: Round-8 through Round-12 (PR9--PR12; {total} tests globally).", part_d2_fams),
-            _tbl("tab:app_stats_r13", f"Holm-Bonferroni significance table---Part F: Round-13 through Round-23 (PR13--PR23; {total} tests globally).", part_d3_fams),
+            _tbl("tab:app_stats_r13", f"Holm-Bonferroni significance table---Part F1: Round-13 through Round-20 (PR13--PR20; {total} tests globally).", part_d3a_fams),
+            _tbl("tab:app_stats_r21", f"Holm-Bonferroni significance table---Part F2: Round-21 through Round-25 (PR21--PR25; {total} tests globally).", part_d3b_fams),
             _tbl("tab:app_stats_d", f"Holm-Bonferroni significance table---Part G: Retrospective few-shot sequential continual-learning and autonomous router families ({total} tests globally).", part_e_fams),
         ] if t
     )

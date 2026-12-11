@@ -1334,6 +1334,90 @@ def main():
                     "p_raw": p_ex,
                 },
             ))
+
+    # --- Family 26: Preregistered Round-25 (PR25: VLA Interconnectedness Ablation, Causal BC Swap, Live Unmirrored pi0.5) ---
+    r25a_p = REV / "r25_a_sample_eff" / "pr25_a_sample_eff_summary.json"
+    r25b_p = REV / "r25_b_entanglement_refusal" / "pr25_b_entanglement_refusal.json"
+    r25c_p = REV / "r25_c_live_unmirrored" / "pi05_pr25_c_live_unmirrored.json"
+    if r25a_p.exists() and r25b_p.exists() and r25c_p.exists():
+        r25_fam = families["prereg_r25_vla_structure"] = []
+        d25a, d25b, d25c = load_json(r25a_p), load_json(r25b_p), load_json(r25c_p)
+
+        def _exact_mc_p(b_cnt: int, c_cnt: int) -> float:
+            m_d = b_cnt + c_cnt
+            if m_d == 0:
+                return 1.0
+            k_min = min(b_cnt, c_cnt)
+            return min(1.0, 2.0 * sum(math.comb(m_d, k) for k in range(k_min + 1)) / (2 ** m_d))
+
+        for ck in (
+            "H_R25_1_detached_vs_monolithic_base_k135",
+            "H_R25_2_detached_vs_shared_base_k135",
+            "H_R25_3_detached_vs_monolithic_newenv_k135",
+            "H_R25_4_detached_vs_monolithic_compound_k135",
+            "H_R25_5_detached_vs_shared_compound_k135",
+            "H_R25_6_detached_vs_replay_compound_k15",
+        ):
+            cv = d25a["paired_contrasts"][ck]
+            b_cnt, c_cnt = int(cv["b"]), int(cv["c"])
+            ra, rb = float(cv["rate_b"]), float(cv["rate_a"])
+            r25_fam.append((
+                f"r25_{ck}",
+                {
+                    "test": "McNemar-Exact",
+                    "n": int(cv["n"]),
+                    "rate_a": round(ra, 4),
+                    "rate_b": round(rb, 4),
+                    "diff": round(rb - ra, 4),
+                    "n10": c_cnt,
+                    "n01": b_cnt,
+                    "p_raw": _exact_mc_p(b_cnt, c_cnt),
+                },
+            ))
+        for ck in (
+            "H_R25_7_prebc_smolvlm2_vs_postbc_smolvla_native_bf85",
+            "H_R25_8_prebc_smolvlm2_vs_postbc_smolvla_upright_bf85",
+            "H_R25_9_qwen7b_wt_vs_postbc_smolvla_native_bf85",
+        ):
+            cv = d25b["paired_contrasts"][ck]
+            b_cnt, c_cnt = int(cv["b"]), int(cv["c"])
+            ra, rb = float(cv["rate_b"]), float(cv["rate_a"])
+            r25_fam.append((
+                f"r25_{ck}",
+                {
+                    "test": "McNemar-Exact",
+                    "n": int(cv["n"]),
+                    "rate_a": round(ra, 4),
+                    "rate_b": round(rb, 4),
+                    "diff": round(rb - ra, 4),
+                    "n10": c_cnt,
+                    "n01": b_cnt,
+                    "p_raw": _exact_mc_p(b_cnt, c_cnt),
+                },
+            ))
+        for ck in (
+            "H_R25_10_live_u_trimod_vs_raw_del20_noact",
+            "H_R25_11_live_u_trimod_vs_mono_del20_noact",
+            "H_R25_12_live_u_trimod_vs_mono_acc40",
+        ):
+            cv = d25c["paired_contrasts"][ck]
+            n = int(cv["n"])
+            b_cnt, c_cnt = int(cv["b"]), int(cv["c"])
+            ra = round(int(cv["b_sum"]) / n, 4)
+            rb = round(int(cv["a_sum"]) / n, 4)
+            r25_fam.append((
+                f"r25_{ck}",
+                {
+                    "test": "McNemar-Exact",
+                    "n": n,
+                    "rate_a": ra,
+                    "rate_b": rb,
+                    "diff": round(rb - ra, 4),
+                    "n10": c_cnt,
+                    "n01": b_cnt,
+                    "p_raw": _exact_mc_p(b_cnt, c_cnt),
+                },
+            ))
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
         "r10_H_R10_1_gdino_rgbd_real_vs_rgb_foldwise_bir_all156": "registered_null",
@@ -1394,6 +1478,9 @@ def main():
         "r24_H_R24_2_qwen7b_18r_vs_smol_18r_fresh200": "registered_two_sided_architectural",
         "r24_H_R24_3_qwen7b_18r_vs_pr23_trimod_c24_fresh200": "registered_two_sided_architectural",
         "r24_H_R24_4_qwen7b_18r_vs_pr23_trimod_prs_fresh200": "registered_two_sided_architectural",
+        "r25_H_R25_7_prebc_smolvlm2_vs_postbc_smolvla_native_bf85": "registered_two_sided_architectural",
+        "r25_H_R25_8_prebc_smolvlm2_vs_postbc_smolvla_upright_bf85": "registered_two_sided_architectural",
+        "r25_H_R25_9_qwen7b_wt_vs_postbc_smolvla_native_bf85": "registered_two_sided_architectural",
     }
     FAILED_DIRECTION_EXPLICIT = {
         "r9_H_R9_2_3_e2_modular_both_vs_pi05_n1_n6",
@@ -1450,6 +1537,10 @@ def main():
             "prereg_r19_scene_exhaustive_esb",
             "prereg_r20_ablation_and_fresh100",
             "prereg_r21_unmirrored_audit",
+            "prereg_r22_u3mmarg_transfer",
+            "prereg_r23_clean24_fresh100",
+            "prereg_r24_learned_refusal",
+            "prereg_r25_vla_structure",
         ):
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:
                 return "registered_zero_variance"
