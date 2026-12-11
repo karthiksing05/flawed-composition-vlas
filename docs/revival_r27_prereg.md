@@ -32,3 +32,10 @@
 - Zero oracle task IDs in either `PR27-A` or `PR27-B`.
 - All thresholds (`GrayGuard std=5.0`, `U-3M-Marg tau=0.201628`) and SmolVLA weights (`PR25-A k=5 seed 11`) are strictly frozen prior to execution.
 - Any engineering crash prior to completing outputs will be disclosed verbatim below with amended SHA-256 digests.
+
+## Pre-Result Engineering-Fix Disclosures (Zero Evaluation Episodes Executed Before Fix)
+- **Amendment #1 (Pre-Result):** Initial jobs (`5059933–5059937`) crashed prior to saving any checkpoint or running any live evaluation episode:
+  1. `revival_r27_a_clean_factorial.py` called `save_banks(out_path, banks, meta)` instead of the 4-argument signature `save_banks(banks, keys_saved, str(out_path), meta)` and aligned `run_serve_arm` hook names (`rewrite`, `transform_prefix`, `load_banks`, `ProprioHeld(tw=0.010, lift=0.010)`, `AutonomousVLMRouter(..., balanced=True)`) verbatim with `PR25-A`/`PR26-A` (keeping the identical routing-gated `self.held and self.routed_new_skill` masking rule). Amended SHA-256: `541c34504de75480994e9259b09dd989319eb7f6f3a331790fff6a0a60b3e48c`.
+  2. `revival_r27_b_unified_e2e_stack.py` replaced missing `_load_qwen_vl` import with `PR25-C`'s exact local-cache loaders (`OWLV2_LOCAL_PATH`, `CLIPH_LOCAL_PATH`, `QWEN_LOCAL_PATH`) and exact `U-3M-Marg` scorer, aligned `run_serve_vla` hooks (`rewrite`, `transform_prefix`, `load_banks`), and aligned `_apply_bg_jitter_np` verbatim with `revival_ablate_serve.apply_bg_jitter`. Amended SHA-256: `7a8f02e72294050a15ccda4ec1b52ba3783c523c3e0b7cbcb3fee11f7e8b1482`.
+  3. Updated `rev_r27_a.sbatch` (`a0616ab8...`) and `rev_r27_b.sbatch` (`9e7422a4...`) to `--partition=tail-lab --account=tail-lab --mem=48G` on identical A40 GPU hardware.
+- Zero hypotheses, seeds, prompts, thresholds, or training hyperparameters changed.

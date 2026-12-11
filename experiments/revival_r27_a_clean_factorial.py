@@ -238,22 +238,17 @@ def run_train(args) -> None:
         "train_sec": round(time.time() - t0, 1),
         "script_sha256": script_sha256(),
     }
-    save_banks(out_path, banks, meta)
+    save_banks(banks, keys_saved, str(out_path), meta)
     logging.info(f"[PR27-A] Saved {out_path} ({out_path.stat().st_size / 1e6:.2f} MB, {time.time()-t0:.1f}s)")
 
 
 def run_serve_arm(args) -> None:
-    from lifelong_ood.policy.backbone import GuidedPolicy, Prefix
-    from lifelong_ood.policy.proprio import ProprioHeld
-    from lifelong_ood.policy.serve import serve, warm
-    from revival_ablate_serve import load_backbone
+    from lifelong_ood.policy.backbone import Prefix
+    from lifelong_ood.policy.parts_flow import ProprioHeld
+    from lifelong_ood.policy.serve import GuidedPolicy, serve, warm
+    from revival_ablate_serve import apply_bg_jitter, load_backbone
     from revival_exp1_router import AutonomousVLMRouter
-    from revival_fewshot_vla import (
-        apply_bg_jitter_image,
-        get_wrist_span,
-        inject_rung_lora,
-        load_banks,
-    )
+    from revival_fewshot_vla import get_wrist_span, load_banks
 
     arm = args.arm
     is_isolated = (arm == "detached_isolated_raw")
@@ -263,50 +258,48 @@ def run_serve_arm(args) -> None:
     assert ckpt_path.exists(), f"Missing PR27-A ckpt: {ckpt_path}"
 
     bk = load_backbone("smolvla", device="cuda")
-    raw_meta = torch.load(ckpt_path, map_location="cpu", weights_only=False)["meta"]
-    lora_rung = raw_meta["rung"]
-    state, banks = inject_rung_lora(bk, "smolvla", lora_rung)
-    load_banks(ckpt_path, banks, device="cuda")
+    state, _banks, raw_meta = load_banks(bk, "smolvla", str(ckpt_path))
 
-    # Identical autonomous VLM visual prototype router from PR25-A (zero oracle IDs)
-    router = AutonomousVLMRouter(bk, "smolvla", k_demos=args.k, seed=args.seed)
+    # Identical autonomous VLM visual prototype router from PR25-A (base weights only, zero oracle IDs)
+    state["on"] = frozenset()
+    router = AutonomousVLMRouter(bk, "smolvla", k_demos=args.k, seed=args.seed, balanced=True)
 
     route_log_path = Path(args.route_log) if args.route_log else None
     route_events: list[dict] = []
 
     class PR27AServeHooks:
         def __init__(self) -> None:
-            self.det = ProprioHeld()
+            self.det = ProprioHeld(tw=0.010, lift=0.010)
             self.last_cmd = -1.0
-            self.ep_idx = -1
             self.held = False
             self.routed_new_skill = False
             self.active_keys: frozenset[str] = frozenset()
             self.active_canon_prompt: str | None = None
 
-        def adapt(self, obs: dict) -> dict:
+        def rewrite(self, obs: dict, meta_in: dict) -> dict:
             out = dict(obs)
-            orig_prompt = str(obs.get("prompt", "")).strip()
+            orig_prompt = str(obs["prompt"]).strip().lower()
             if args.paraphrase and orig_prompt in PARAPHRASE_MAP:
                 out["prompt"] = PARAPHRASE_MAP[orig_prompt]
             if args.bg_jitter:
-                out["image"] = apply_bg_jitter_image(obs["image"], self.ep_idx + 1, args.seed)
-            if obs.get("episode_start", False):
-                self.ep_idx += 1
-                self.det.reset()
+                out["observation/image"] = apply_bg_jitter(np.asarray(obs["observation/image"]))
+
+            if meta_in.get("episode_start"):
+                self.det = ProprioHeld(tw=0.010, lift=0.010)
                 self.last_cmd = -1.0
                 self.held = False
-
-                chosen, canon_prompt, info = router.route(out["image"])
+                state["on"] = frozenset()
+                chosen, info = router.route(out)
                 self.routed_new_skill = (chosen is not None)
                 if is_isolated:
                     self.active_keys = frozenset({chosen}) if chosen is not None else frozenset()
                 else:
                     self.active_keys = frozenset({"shared"})
-                self.active_canon_prompt = canon_prompt if (use_structured and self.routed_new_skill) else None
-
-                info["ep_idx"] = self.ep_idx
+                self.active_canon_prompt = (
+                    router.canonical_prompts.get(chosen) if (use_structured and self.routed_new_skill) else None
+                )
                 info["orig_prompt"] = orig_prompt
+                info["served_prompt"] = str(out["prompt"])
                 info["routed_new_skill"] = self.routed_new_skill
                 info["canonicalized_to"] = self.active_canon_prompt
                 route_events.append(info)
@@ -317,11 +310,11 @@ def run_serve_arm(args) -> None:
                 out["prompt"] = self.active_canon_prompt
 
             state["on"] = self.active_keys
-            st = np.asarray(obs["state"], dtype=np.float32)
+            st = np.asarray(out["observation/state"], dtype=np.float32)
             self.held = bool(self.det.step(st[6:8], self.last_cmd, st[2]))
             return out
 
-        def prefix(self, obs, pre):
+        def transform_prefix(self, pre):
             # EXACT PR25-A rule: mask post-grasp wrist ONLY when structured AND routed to a new skill!
             if use_structured and self.held and self.routed_new_skill:
                 ws, we = get_wrist_span(bk, "smolvla", int(pre.pad_masks.shape[1]))

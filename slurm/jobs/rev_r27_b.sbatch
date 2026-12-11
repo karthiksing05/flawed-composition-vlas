@@ -1,12 +1,12 @@
 #!/bin/bash
 #SBATCH --job-name=rev_pr27_b
-#SBATCH --partition=overcap
-#SBATCH --account=overcap
+#SBATCH --partition=tail-lab
+#SBATCH --account=tail-lab
 #SBATCH --qos=short
 #SBATCH --gres=gpu:a40:1
 #SBATCH --exclude=bishop,spd-13,gundam,chappie,sky1,sky2
 #SBATCH --cpus-per-task=8
-#SBATCH --mem=64G
+#SBATCH --mem=48G
 #SBATCH --time=01:30:00
 #SBATCH --output=/nethome/ksingara3/flash/flawed-composition-vlas/slurm/logs/rev_pr27_b_%j.out
 #SBATCH --error=/nethome/ksingara3/flash/flawed-composition-vlas/slurm/logs/rev_pr27_b_%j.err

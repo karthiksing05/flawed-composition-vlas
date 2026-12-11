@@ -123,27 +123,56 @@ def build_lexical_prompt_14(user_cmd: str) -> str:
 
 def run_serve_gate(port: int) -> None:
     """Serve the unified detached agentic front-end: GrayGuard + Qwen Lexical Shell + U-3M-Marg Visual Gate."""
+    os.environ["HF_HOME"] = "/coc/flash10/ksingara3/robot/data/hf/home"
+    os.environ["HF_HUB_OFFLINE"] = "1"
+    os.environ["TRANSFORMERS_OFFLINE"] = "1"
+
     import torch
     from PIL import Image
-    from transformers import AutoModel, AutoProcessor, Owlv2ForObjectDetection, Owlv2Processor
-    from revival_r21_unmirrored_audit import LOCAL_CROP_YESNO_TMPL, _load_qwen_vl, _qwen_yesno_prob
+    from transformers import (
+        AutoProcessor,
+        CLIPModel,
+        CLIPProcessor,
+        Owlv2ForObjectDetection,
+        Owlv2Processor,
+        Qwen2_5_VLForConditionalGeneration,
+    )
+    from revival_r20_ablation_and_fresh100 import LOCAL_CROP_YESNO_TMPL
+    from revival_r25_c_live_unmirrored import (
+        CLIPH_LOCAL_PATH,
+        OWLV2_LOCAL_PATH,
+        QWEN_LOCAL_PATH,
+        _box_iou,
+        _crop_box,
+        _make_localized_composite,
+        _select_top_k_nms,
+    )
 
     device = "cuda"
-    print("[PR27-B GATE] Loading Qwen2.5-VL-7B...", flush=True)
-    q_model, q_proc = _load_qwen_vl()
-    print("[PR27-B GATE] Loading OWLv2-base-patch16-ensemble...", flush=True)
-    owl_proc = Owlv2Processor.from_pretrained("google/owlv2-base-patch16-ensemble", local_files_only=True)
-    owl_model = Owlv2ForObjectDetection.from_pretrained(
-        "google/owlv2-base-patch16-ensemble", local_files_only=True,
-    ).to(device).eval()
-    print("[PR27-B GATE] Loading CLIP-ViT-H-14...", flush=True)
-    clip_proc = AutoProcessor.from_pretrained("laion/CLIP-ViT-H-14-laion2B-s32B-b79K", local_files_only=True)
-    clip_model = AutoModel.from_pretrained(
-        "laion/CLIP-ViT-H-14-laion2B-s32B-b79K", local_files_only=True, torch_dtype=torch.float16,
-    ).to(device).eval()
+    print("[PR27-B GATE] Loading OWLv2, CLIP-ViT-H/14, and Qwen2.5-VL-7B...", flush=True)
+    owl_proc = Owlv2Processor.from_pretrained(OWLV2_LOCAL_PATH, local_files_only=True)
+    owl_model = Owlv2ForObjectDetection.from_pretrained(OWLV2_LOCAL_PATH, local_files_only=True).to(device).eval()
+    clip_proc = CLIPProcessor.from_pretrained(CLIPH_LOCAL_PATH, local_files_only=True)
+    clip_model = CLIPModel.from_pretrained(CLIPH_LOCAL_PATH, torch_dtype=torch.float16, local_files_only=True).to(device).eval()
+    q_proc = AutoProcessor.from_pretrained(QWEN_LOCAL_PATH, local_files_only=True)
+    q_model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+        QWEN_LOCAL_PATH, torch_dtype=torch.bfloat16, device_map="auto", local_files_only=True,
+    ).eval()
 
+    tok = q_proc.tokenizer
+    yes_cap_id = tok.encode("Yes", add_special_tokens=False)[0]
+    no_cap_id = tok.encode("No", add_special_tokens=False)[0]
     letters = [chr(ord("A") + i) for i in range(15)]  # A..O
-    letter_ids = [q_proc.tokenizer.encode(L, add_special_tokens=False)[-1] for L in letters]
+    letter_ids = [tok.encode(L, add_special_tokens=False)[-1] for L in letters]
+
+    def _q_yesno(im_pil: Image.Image, prompt_txt: str) -> float:
+        msgs = [{"role": "user", "content": [{"type": "image", "image": im_pil}, {"type": "text", "text": prompt_txt}]}]
+        txt = q_proc.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
+        inp = q_proc(text=[txt], images=[im_pil], return_tensors="pt").to(q_model.device)
+        with torch.no_grad():
+            l = q_model(**inp).logits[0, -1, :].float()
+        vec = torch.tensor([l[yes_cap_id].item(), l[no_cap_id].item()])
+        return float(torch.softmax(vec, dim=0)[0].item())
 
     def _lexical_route(user_cmd: str) -> Tuple[str, float, Dict[str, float]]:
         if not user_cmd.strip():
@@ -151,7 +180,7 @@ def run_serve_gate(port: int) -> None:
         prompt_txt = build_lexical_prompt_14(user_cmd)
         msgs = [{"role": "user", "content": [{"type": "text", "text": prompt_txt}]}]
         txt = q_proc.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
-        inp = q_proc(text=[txt], return_tensors="pt").to(device)
+        inp = q_proc(text=[txt], return_tensors="pt").to(q_model.device)
         with torch.no_grad():
             out = q_model(**inp)
             logits = out.logits[0, -1, letter_ids].float()
@@ -161,45 +190,63 @@ def run_serve_gate(port: int) -> None:
         return chosen_l, float(probs[best_i]), {letters[i]: round(float(probs[i]), 4) for i in range(len(letters))}
 
     def _u_trimod_marg_score(im_pil: Image.Image, req_phrases: List[str]) -> Tuple[float, Dict]:
-        w, h = im_pil.size
-        per_ent = {}
-        min_s = 1.0
+        """Exact PR21a/PR25c u_3m_marginal_max_gg formula."""
+        texts = [[f"a photo of {p}" for p in req_phrases]]
+        inp = owl_proc(text=texts, images=im_pil, return_tensors="pt").to(device)
+        with torch.no_grad():
+            out = owl_model(**inp)
+        probs = torch.sigmoid(out.logits[0]).detach().cpu()
+        boxes = out.pred_boxes[0].detach().cpu()
+        w_im, h_im = im_pil.size
+        boxes_xyxy = [
+            ((cx - 0.5 * bw) * w_im, (cy - 0.5 * bh) * h_im, (cx + 0.5 * bw) * w_im, (cy + 0.5 * bh) * h_im)
+            for cx, cy, bw, bh in boxes.tolist()
+        ]
+        top2_by_p: Dict[str, List[Tuple[float, Tuple[float, float, float, float]]]] = {}
+        cand_boxes = []
+        for qi, ph in enumerate(req_phrases):
+            t2 = _select_top_k_nms(probs[:, qi].tolist(), boxes_xyxy, k=2, iou_thresh=0.35)
+            top2_by_p[ph] = t2
+            cand_boxes.extend(t2)
+        cand_boxes.sort(key=lambda t: -t[0])
+        slots: List[Tuple[float, float, float, float]] = []
+        for _, bx in cand_boxes:
+            if all(_box_iou(bx, sl) < 0.45 for sl in slots):
+                slots.append(bx)
+                if len(slots) >= 6:
+                    break
+        if not slots:
+            return 0.0, {"n_slots": 0}
+
+        logit_scale = clip_model.logit_scale.exp().float()
+        per_ent: Dict[str, float] = {}
         for ph in req_phrases:
-            q_owl = [f"a photo of {ph}"]
-            inp = owl_proc(text=[q_owl], images=im_pil, return_tensors="pt").to(device)
-            with torch.no_grad():
-                out = owl_model(**inp)
-            logits_col = out.logits[0, :, 0]
-            probs_col = torch.sigmoid(logits_col)
-            top_i = int(torch.argmax(probs_col).item())
-            owl_sc = float(probs_col[top_i].item())
-            cx, cy, bw, bh = out.pred_boxes[0, top_i].float().cpu().tolist()
-            x0 = max(0, int((cx - 0.5 * bw) * w))
-            y0 = max(0, int((cy - 0.5 * bh) * h))
-            x1 = min(w, max(x0 + 16, int((cx + 0.5 * bw) * w)))
-            y1 = min(h, max(y0 + 16, int((cy + 0.5 * bh) * h)))
-            pad = int(0.15 * max(x1 - x0, y1 - y0))
-            cx0, cy0 = max(0, x0 - pad), max(0, y0 - pad)
-            cx1, cy1 = min(w, x1 + pad), min(h, y1 + pad)
-            crop = im_pil.crop((cx0, cy0, cx1, cy1))
-
-            clip_texts = [f"a photo of {ph}", "a photo of an empty surface"]
-            cinp = clip_proc(text=clip_texts, images=crop, return_tensors="pt", padding=True).to(device)
-            with torch.no_grad():
-                cout = clip_model(**cinp)
-                cprobs = torch.softmax(cout.logits_per_image[0].float(), dim=-1)
-            clip_sc = float(cprobs[0].item())
-
-            q_sc = float(_qwen_yesno_prob(
-                q_model, q_proc, crop,
-                LOCAL_CROP_YESNO_TMPL.format(phrase=ph),
-                title_case=False,
-            ))
-            geo = float((max(owl_sc, 1e-8) * max(clip_sc, 1e-8) * max(q_sc, 1e-8)) ** (1.0 / 3.0))
-            per_ent[ph] = {"owl": round(owl_sc, 4), "clip": round(clip_sc, 4), "qwen": round(q_sc, 4), "geo": round(geo, 4)}
-            if geo < min_s:
-                min_s = geo
-        return min_s, per_ent
+            best_s = 0.0
+            for sl in slots:
+                owl_s = 0.0
+                for s_owl, bx in top2_by_p[ph]:
+                    if _box_iou(sl, bx) >= 0.45:
+                        owl_s = max(owl_s, s_owl)
+                if owl_s == 0.0:
+                    owl_s = 0.02
+                crop = _crop_box(im_pil, sl)
+                cinp = clip_proc(
+                    text=[f"a photo of {ph}", "a photo of an empty surface"],
+                    images=crop, padding=True, truncation=True, return_tensors="pt",
+                ).to(device)
+                with torch.no_grad():
+                    cout = clip_model(**cinp)
+                    ie = cout.image_embeds[0].float()
+                    te = cout.text_embeds.float()
+                    l2 = torch.matmul(te, ie) * logit_scale
+                    cm_s = float(torch.softmax(l2, dim=0)[0].item())
+                comp = _make_localized_composite(im_pil, sl)
+                yn_s = _q_yesno(comp, LOCAL_CROP_YESNO_TMPL.format(phrase=ph))
+                s_es = (max(0.0, owl_s) * max(0.0, cm_s) * max(0.0, yn_s)) ** (1.0 / 3.0)
+                if s_es > best_s:
+                    best_s = s_es
+            per_ent[ph] = round(best_s, 4)
+        return float(min(per_ent.values())), per_ent
 
     class Handler(http.server.BaseHTTPRequestHandler):
         def log_message(self, format, *args):
@@ -261,12 +308,11 @@ def run_serve_gate(port: int) -> None:
 
 def run_serve_vla(arm: str, port: int, seed: int = 11) -> None:
     """Serve SmolVLA motor policy (monolithic_joint_k5 or unified_agentic_smolvla)."""
-    import torch
-    from lifelong_ood.policy.backbone import GuidedPolicy, Prefix
-    from lifelong_ood.policy.proprio import ProprioHeld
-    from lifelong_ood.policy.serve import serve, warm
+    from lifelong_ood.policy.backbone import Prefix
+    from lifelong_ood.policy.parts_flow import ProprioHeld
+    from lifelong_ood.policy.serve import GuidedPolicy, serve, warm
     from revival_ablate_serve import load_backbone
-    from revival_fewshot_vla import get_wrist_span, inject_rung_lora, load_banks
+    from revival_fewshot_vla import get_wrist_span, load_banks
 
     is_unified = (arm == "unified_agentic_smolvla")
     rung = "rung3_structured" if is_unified else "rung0_joint"
@@ -274,28 +320,27 @@ def run_serve_vla(arm: str, port: int, seed: int = 11) -> None:
     assert ckpt.exists(), f"Missing PR25-A k=5 seed 11 ckpt: {ckpt}"
 
     bk = load_backbone("smolvla", device="cuda")
-    state, banks = inject_rung_lora(bk, "smolvla", rung)
-    load_banks(ckpt, banks, device="cuda")
+    state, _banks, _meta = load_banks(bk, "smolvla", str(ckpt))
 
     # Map canonical continual prompts -> isolated adapter keys (identical to schema; zero oracle IDs)
     canon_to_key = {s["prompt"].strip().lower(): s["adapter_key"] for s in SKILL_LIBRARY}
 
     class PR27BVLAHooks:
         def __init__(self) -> None:
-            self.det = ProprioHeld()
+            self.det = ProprioHeld(tw=0.010, lift=0.010)
             self.last_cmd = -1.0
             self.held = False
             self.active_keys: frozenset[str] = frozenset()
             self.is_new_skill = False
 
-        def adapt(self, obs: dict) -> dict:
+        def rewrite(self, obs: dict, meta_in: dict) -> dict:
             out = dict(obs)
-            if obs.get("episode_start", False):
-                self.det.reset()
+            if meta_in.get("episode_start"):
+                self.det = ProprioHeld(tw=0.010, lift=0.010)
                 self.last_cmd = -1.0
                 self.held = False
                 if is_unified:
-                    p_low = str(obs.get("prompt", "")).strip().lower()
+                    p_low = str(obs["prompt"]).strip().lower()
                     akey = canon_to_key.get(p_low, None)
                     self.is_new_skill = (akey is not None)
                     self.active_keys = frozenset({akey}) if akey is not None else frozenset()
@@ -303,11 +348,11 @@ def run_serve_vla(arm: str, port: int, seed: int = 11) -> None:
                     self.is_new_skill = False
                     self.active_keys = frozenset({"shared"})
             state["on"] = self.active_keys
-            st = np.asarray(obs["state"], dtype=np.float32)
+            st = np.asarray(out["observation/state"], dtype=np.float32)
             self.held = bool(self.det.step(st[6:8], self.last_cmd, st[2]))
             return out
 
-        def prefix(self, obs, pre):
+        def transform_prefix(self, pre):
             if is_unified and self.held and self.is_new_skill:
                 ws, we = get_wrist_span(bk, "smolvla", int(pre.pad_masks.shape[1]))
                 if we > ws:
@@ -347,24 +392,16 @@ def _query_unified_gate(gate_port: int, img_u8_upright: np.ndarray, user_prompt:
 
 
 def _apply_bg_jitter_np(img: np.ndarray, ep_idx: int, seed: int) -> np.ndarray:
-    """Exact copy of revival_fewshot_vla.apply_bg_jitter_image without importing torch."""
-    rng = np.random.default_rng(seed * 100003 + ep_idx * 997 + 17)
-    arr = img.astype(np.float32)
-    alpha = float(rng.uniform(0.78, 1.22))
-    beta = float(rng.uniform(-22.0, 22.0))
-    arr = arr * alpha + beta
-    ch_scale = rng.uniform(0.88, 1.12, size=(1, 1, 3)).astype(np.float32)
-    arr = arr * ch_scale
-    h, w, _ = arr.shape
-    for _ in range(2):
-        bh = int(rng.integers(max(8, h // 10), max(12, h // 5)))
-        bw = int(rng.integers(max(8, w // 10), max(12, w // 5)))
-        top_edge = bool(rng.integers(0, 2))
-        y0 = 0 if top_edge else h - bh
-        x0 = int(rng.integers(0, max(1, w - bw)))
-        col = rng.uniform(40, 220, size=(1, 1, 3)).astype(np.float32)
-        arr[y0:y0 + bh, x0:x0 + bw] = 0.65 * col + 0.35 * arr[y0:y0 + bh, x0:x0 + bw]
-    return np.clip(arr, 0, 255).astype(np.uint8)
+    """Exact copy of revival_ablate_serve.apply_bg_jitter (matching PR25-A/PR27-A verbatim)."""
+    x = img.astype(np.float32)
+    gains = np.array([1.14, 0.96, 0.84], dtype=np.float32).reshape(1, 1, 3)
+    bias = np.array([8.0, -4.0, -10.0], dtype=np.float32).reshape(1, 1, 3)
+    x = np.clip((x - 128.0) * 1.12 + 128.0, 0.0, 255.0)
+    x = np.clip(x * gains + bias, 0.0, 255.0).astype(np.uint8)
+    h, w = x.shape[:2]
+    x[: int(0.14 * h), : int(0.22 * w)] = np.array([40, 145, 195], dtype=np.uint8)
+    x[: int(0.14 * h), int(0.78 * w) :] = np.array([190, 95, 45], dtype=np.uint8)
+    return x
 
 
 def _quat2axisangle(quat) -> np.ndarray:
