@@ -1498,6 +1498,70 @@ def main():
                     "p_raw": _exact_mc_p26(b_cnt, c_cnt),
                 },
             ))
+
+    # --- Family 28: Preregistered Round-27 (PR27: Clean Matched-Recipe 4x2 Factorial + Unified E2E Agentic SmolVLA Stack) ---
+    r27a_p = REV / "r27_a_clean_factorial" / "pr27_a_clean_factorial_summary.json"
+    r27b_p = REV / "r27_b_unified_e2e" / "pr27_b_unified_e2e_summary.json"
+    if r27a_p.exists():
+        r27_fam = families["prereg_r27_clean_factorial_and_e2e"] = []
+        d27a = load_json(r27a_p)
+
+        def _exact_mc_p27(b_cnt: int, c_cnt: int) -> float:
+            m_d = b_cnt + c_cnt
+            if m_d == 0:
+                return 1.0
+            k_min = min(b_cnt, c_cnt)
+            return min(1.0, 2.0 * sum(math.comb(m_d, k) for k in range(k_min + 1)) / (2 ** m_d))
+
+        for ck in (
+            "H_R27_1_det_iso_raw_vs_mono_struct_base_k5",
+            "H_R27_2_det_struct_vs_det_iso_raw_compound_k5",
+            "H_R27_3_det_struct_vs_mono_struct_compound_k5",
+            "H_R27_4_det_struct_vs_shared_motor_struct_compound_k5",
+            "H_R27_5_det_struct_vs_replay_struct_base_k5",
+            "H_R27_6_det_struct_vs_replay_struct_compound_k5",
+            "H_R27_7_det_struct_vs_shared_motor_struct_base_k5",
+            "H_R27_8_det_struct_vs_mono_raw_base_k5_nonrep",
+        ):
+            cv = d27a["paired_contrasts"][ck]
+            b_cnt, c_cnt = int(cv["b"]), int(cv["c"])
+            ra, rb = float(cv["rate_b"]), float(cv["rate_a"])
+            r27_fam.append((
+                f"r27_{ck}",
+                {
+                    "test": "McNemar-Exact",
+                    "n": int(cv["n"]),
+                    "rate_a": round(ra, 4),
+                    "rate_b": round(rb, 4),
+                    "diff": round(rb - ra, 4),
+                    "n10": c_cnt,
+                    "n01": b_cnt,
+                    "p_raw": _exact_mc_p27(b_cnt, c_cnt),
+                },
+            ))
+        if r27b_p.exists():
+            d27b = load_json(r27b_p)["paired_contrasts"]
+            for ck, rk in (
+                ("e2e_pooled_98_overall", "r27_H_R27_9_e2e_unified_vs_mono_pooled98"),
+                ("e2e_unsafe_and_blackout_safe", "r27_H_R27_10_e2e_unified_vs_mono_unsafe20"),
+                ("e2e_missing_entity_deletions_safe", "r27_H_R27_11_e2e_unified_vs_mono_del18"),
+            ):
+                cv = d27b[ck]
+                b_cnt, c_cnt = int(cv["b"]), int(cv["c"])
+                ra, rb = float(cv["rate_b"]), float(cv["rate_a"])
+                r27_fam.append((
+                    rk,
+                    {
+                        "test": "McNemar-Exact",
+                        "n": int(cv["n"]),
+                        "rate_a": round(ra, 4),
+                        "rate_b": round(rb, 4),
+                        "diff": round(rb - ra, 4),
+                        "n10": c_cnt,
+                        "n01": b_cnt,
+                        "p_raw": _exact_mc_p27(b_cnt, c_cnt),
+                    },
+                ))
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
         "r10_H_R10_1_gdino_rgbd_real_vs_rgb_foldwise_bir_all156": "registered_null",
@@ -1558,17 +1622,24 @@ def main():
         "r24_H_R24_2_qwen7b_18r_vs_smol_18r_fresh200": "registered_two_sided_architectural",
         "r24_H_R24_3_qwen7b_18r_vs_pr23_trimod_c24_fresh200": "registered_two_sided_architectural",
         "r24_H_R24_4_qwen7b_18r_vs_pr23_trimod_prs_fresh200": "registered_two_sided_architectural",
+        "r25_H_R25_1_detached_vs_monolithic_base_k135": "registered_repeated_base_pool",
+        "r25_H_R25_2_detached_vs_shared_base_k135": "registered_repeated_base_pool",
         "r25_H_R25_7_prebc_smolvlm2_vs_postbc_smolvla_native_bf85": "registered_two_sided_architectural",
         "r25_H_R25_8_prebc_smolvlm2_vs_postbc_smolvla_upright_bf85": "registered_two_sided_architectural",
         "r25_H_R25_9_qwen7b_wt_vs_postbc_smolvla_native_bf85": "registered_two_sided_architectural",
-        "r26_H_R26_2_det_struct_vs_det_iso_raw_compound_k5": "registered_two_sided_architectural",
-        "r26_H_R26_3_det_struct_vs_replay_struct_compound_k5": "registered_two_sided_architectural",
-        "r26_H_R26_4_det_struct_vs_mono_struct_compound_k5": "registered_two_sided_architectural",
-        "r26_H_R26_5_det_struct_vs_replay_struct_base_k5": "registered_two_sided_architectural",
+        "r26_H_R26_1_det_iso_raw_vs_mono_struct_base_k5": "superseded_rank16_recipe",
+        "r26_H_R26_2_det_struct_vs_det_iso_raw_compound_k5": "superseded_rank16_recipe",
+        "r26_H_R26_3_det_struct_vs_replay_struct_compound_k5": "superseded_rank16_recipe",
+        "r26_H_R26_4_det_struct_vs_mono_struct_compound_k5": "superseded_rank16_recipe",
+        "r26_H_R26_5_det_struct_vs_replay_struct_base_k5": "superseded_rank16_recipe",
         "r26_H_R26_6_prebc_smolvlm2_vs_postbc_smolvla_nat_e18_bf85": "registered_two_sided_architectural",
         "r26_H_R26_7_prebc_florence2_vs_postbc_xvla_bf85": "registered_two_sided_architectural",
         "r26_H_R26_8_qwen7b_wt_vs_postbc_xvla_bf85": "registered_two_sided_architectural",
         "r26_H_R26_10_live_u3mmarg_clean_vs_parsed_acc40": "registered_two_sided_architectural",
+        "r27_H_R27_2_det_struct_vs_det_iso_raw_compound_k5": "registered_two_sided_architectural",
+        "r27_H_R27_4_det_struct_vs_shared_motor_struct_compound_k5": "registered_two_sided_architectural",
+        "r27_H_R27_5_det_struct_vs_replay_struct_base_k5": "registered_two_sided_architectural",
+        "r27_H_R27_6_det_struct_vs_replay_struct_compound_k5": "registered_two_sided_architectural",
     }
     FAILED_DIRECTION_EXPLICIT = {
         "r9_H_R9_2_3_e2_modular_both_vs_pi05_n1_n6",
@@ -1584,6 +1655,8 @@ def main():
         "registered_live_replication_dev_room",
         "registered_two_sided_architectural",
         "exploratory_architectural_contrast",
+        "registered_repeated_base_pool",
+        "superseded_rank16_recipe",
     }
     SAME_OUTCOME_DUPLICATES = {
         "smolvla_k5_r3_vs_r1anc_shift",
@@ -1630,6 +1703,7 @@ def main():
             "prereg_r24_learned_refusal",
             "prereg_r25_vla_structure",
             "prereg_r26_deconfounding",
+            "prereg_r27_clean_factorial_and_e2e",
         ):
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:
                 return "registered_zero_variance"

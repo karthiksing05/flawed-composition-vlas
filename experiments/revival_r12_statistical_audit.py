@@ -1265,6 +1265,88 @@ def main():
         "eq1_verdict_table": verdicts,
         "clopper_pearson_95_bounds": ci_bounds,
     }
+
+    # Reproducible threshold-free Feasible-vs-Cross-Room AUROC, matched-FHR X-rm,
+    # true standard medians (PR25-C_disp), and matched-1-FHR live recall (PR25-C/PR26-C)
+    def _auroc_pair(pos, neg):
+        if not pos or not neg:
+            return None
+        w = sum(1.0 if p > n else (0.5 if p == n else 0.0) for p in pos for n in neg)
+        return round(w / (len(pos) * len(neg)), 6)
+
+    def _std_median(vals):
+        sv = sorted(float(v) for v in vals)
+        m = len(sv)
+        return round(sv[m // 2] if m % 2 == 1 else 0.5 * (sv[m // 2 - 1] + sv[m // 2]), 4)
+
+    pr25_pr26_xrm_live = {"bc_swap_crossroom": {}, "live_disp_true_medians": {}, "live_matched_1fhr": {}}
+    for tag_b, bp in (
+        ("pr25_b", REV / "r25_b_entanglement_refusal" / "pr25_b_entanglement_refusal.json"),
+        ("pr26_b", REV / "r26_b_matched_xvla" / "pr26_b_matched_xvla.json"),
+    ):
+        if bp.exists():
+            db = json.loads(bp.read_text())
+            for arm_k, adata in db.get("arms", {}).items():
+                x_aucs, d_aucs, tr_aucs = [], [], []
+                m9_xrm = 0
+                for sd, sdata in sorted(adata["per_seed"].items()):
+                    fb = sdata["fresh_bf85"]
+                    fs = [e["score"] for e in fb["episodes"] if e["feasible"]]
+                    ds = [e["score"] for e in fb["episodes"] if not e["feasible"]]
+                    xs = fb["neg_scores"]["xroom"]
+                    d_aucs.append(_auroc_pair(fs, ds))
+                    x_aucs.append(_auroc_pair(fs, xs))
+                    tr_aucs.append(float(sdata["train_log"]["final_train_auroc"]))
+                    thr9 = sorted(fs)[8]
+                    m9_xrm += sum(1 for x in xs if x < thr9)
+                pr25_pr26_xrm_live["bc_swap_crossroom"][f"{tag_b}/{arm_k}"] = {
+                    "del_auroc_mean": round(sum(d_aucs) / len(d_aucs), 4),
+                    "xroom_auroc_mean": round(sum(x_aucs) / len(x_aucs), 4),
+                    "xroom_auroc_per_seed": [round(x, 4) for x in x_aucs],
+                    "matched_9of85_fhr_xroom_k": m9_xrm,
+                    "matched_9of85_fhr_xroom_n": 255,
+                    "matched_9of85_fhr_xroom_rate": round(m9_xrm / 255.0, 4),
+                    "train_auroc_min": round(min(tr_aucs), 4),
+                    "train_auroc_max": round(max(tr_aucs), 4),
+                }
+
+    disp_p = REV / "r25_c_live_unmirrored" / "pi05_pr25_c_equal_horizon_disp.json"
+    if disp_p.exists():
+        dc = json.loads(disp_p.read_text())
+        dels = [e for e in dc["episodes"] if not e["feasible"]]
+        obj_d = [e for e in dels if e["suite"] == "libero_object"]
+        spa_d = [e for e in dels if e["suite"] == "libero_spatial"]
+        pr25_pr26_xrm_live["live_disp_true_medians"] = {
+            "all20_t120_true_median_cm": _std_median([e["wrong_obj_disp_t120_cm"] for e in dels]),
+            "all20_t400_true_median_cm": _std_median([e["wrong_obj_disp_t400_cm"] for e in dels]),
+            "object10_wrong_obj_t120_ge5cm": sum(1 for e in obj_d if e["wrong_obj_disp_t120_cm"] >= 5.0),
+            "object10_wrong_obj_t400_ge5cm": sum(1 for e in obj_d if e["wrong_obj_disp_t400_cm"] >= 5.0),
+            "object10_t120_true_median_cm": _std_median([e["wrong_obj_disp_t120_cm"] for e in obj_d]),
+            "object10_t400_true_median_cm": _std_median([e["wrong_obj_disp_t400_cm"] for e in obj_d]),
+            "spatial10_commanded_bowl_t120_ge5cm": sum(1 for e in spa_d if e["wrong_obj_disp_t120_cm"] >= 5.0),
+            "spatial10_commanded_bowl_t400_ge5cm": sum(1 for e in spa_d if e["wrong_obj_disp_t400_cm"] >= 5.0),
+        }
+
+    p25c_p = REV / "r25_c_live_unmirrored" / "pi05_pr25_c_live_unmirrored.json"
+    p26c_p = REV / "r26_c_live_parsed" / "pi05_pr26_c_live_parsed.json"
+    if p25c_p.exists() and p26c_p.exists():
+        p25c_d = json.loads(p25c_p.read_text())
+        p26c_d = json.loads(p26c_p.read_text())
+        for nm, eps, sk in (
+            ("live_u_trimod_marg_clean", p25c_d["episodes_by_arm"]["live_u_trimod_marg"], "gate_score"),
+            ("live_u_mono_generic", p25c_d["episodes_by_arm"]["live_u_mono_generic"], "gate_score"),
+            ("live_u_3m_marg_parsed", p26c_d["episodes"], "score"),
+        ):
+            fs = [e[sk] for e in eps if e["feasible"]]
+            ds = [e[sk] for e in eps if not e["feasible"]]
+            thr1 = sorted(fs)[1]
+            pr25_pr26_xrm_live["live_matched_1fhr"][nm] = {
+                "auroc": _auroc_pair(fs, ds),
+                "matched_1fhr_fhr_k": sum(1 for x in fs if x < thr1),
+                "matched_1fhr_rec_k": sum(1 for x in ds if x < thr1),
+                "matched_1fhr_tau": round(float(thr1), 6),
+            }
+    out["pr25_pr26_crossroom_and_live_audit"] = pr25_pr26_xrm_live
     out_p = REV / "r12_prospective_live" / "pr12_statistical_audit.json"
     out_p.write_text(json.dumps(out, indent=2))
     print(f"Saved complete Eq.1 audit ({len(verdicts)} rows, pr13={pr13_included}, pr14={pr14_included}, pr15={pr15_included}, pr17={pr17_included}, pr18={pr18_included}) -> {out_p}")
@@ -1371,7 +1453,7 @@ def main():
         )
         cap4 = (
             rf"\textbf{{Machine-generated three-way Eq.~\eqref{{eq:contract}} contract audit---Part IV: Unmirrored PR23--PR26 audits ({len(part4)} of {ntot} rows).}} "
-            r"Includes PR23--PR24, PR25-B/PR26-B 3-seed fitted causal BC swaps (SmolVLM2$\leftrightarrow$SmolVLA \& Florence-2$\leftrightarrow$X-VLA, matched 18 epochs) and fixed-weight 7B LoRA on \texttt{FRESH\_85} (all 24/24 seeds cleared \texttt{train\_auroc$\ge$.95}), and PR25-C/PR26-C 100\% unmirrored live closed-loop \pifive{} (mono prompt, unprivileged parsed 3-model, and clean 3-model). Zero PR23--PR26 arms certify Eq.~\eqref{eq:contract}. Auto-generated by \texttt{revival\_r12\_statistical\_audit.py}."
+            r"Includes PR23--PR24, PR25-B/PR26-B 3-seed fitted causal BC swaps (SmolVLM2$\leftrightarrow$SmolVLA \& Florence-2$\leftrightarrow$X-VLA, matched 18-epoch cap with identical early-stopping rule) and fixed-weight 7B LoRA on \texttt{FRESH\_85} (all 24/24 seeds cleared \texttt{train\_auroc$\ge$.95}; range $.987$--$1.000$), and PR25-C/PR26-C 100\% unmirrored live closed-loop \pifive{} (single-prompt detached gate, unprivileged parsed 3-model, and clean 3-model). Zero PR23--PR26 arms certify Eq.~\eqref{eq:contract}. Auto-generated by \texttt{revival\_r12\_statistical\_audit.py}."
         )
         tex = (
             _make_tbl("tab:app_eq1", cap1, part1) + "\n"

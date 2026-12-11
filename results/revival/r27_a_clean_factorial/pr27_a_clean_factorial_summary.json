@@ -1,0 +1,466 @@
+{
+  "pr27_a_script_sha256": "7440e128c0006640611903c2eade73eaadf71c4b9a54bce77081b47f0595df09",
+  "recipe_locked": {
+    "k": 5,
+    "rank": 8,
+    "lr": 0.0001,
+    "batch": 16,
+    "steps": 250,
+    "paraphrases": {
+      "put the white bowl on the plate": "move the ceramic bowl onto the dish",
+      "put the frying pan on top of the cabinet": "place the skillet onto the upper cabinet surface",
+      "pick up the cream cheese and put it in the tray": "grab the cheese box and set it inside the wooden tray",
+      "pick up the book in the middle and place it on the cabinet shelf": "take the center book and store it on the shelf"
+    }
+  },
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "per_arm_k5": {
+    "monolithic_joint": {
+      "base_goal": {
+        "k_succ": 5,
+        "n_eps": 60,
+        "rate": 0.0833,
+        "seed_rates": [
+          0.1,
+          0.15,
+          0.0
+        ],
+        "seed_sd": 0.0764
+      },
+      "new_env": {
+        "k_succ": 12,
+        "n_eps": 60,
+        "rate": 0.2,
+        "seed_rates": [
+          0.25,
+          0.1,
+          0.25
+        ],
+        "seed_sd": 0.0866
+      },
+      "new_env_compound": {
+        "k_succ": 4,
+        "n_eps": 60,
+        "rate": 0.0667,
+        "seed_rates": [
+          0.0,
+          0.1,
+          0.1
+        ],
+        "seed_sd": 0.0577
+      }
+    },
+    "shared_motor": {
+      "base_goal": {
+        "k_succ": 4,
+        "n_eps": 60,
+        "rate": 0.0667,
+        "seed_rates": [
+          0.0,
+          0.15,
+          0.05
+        ],
+        "seed_sd": 0.0764
+      },
+      "new_env": {
+        "k_succ": 12,
+        "n_eps": 60,
+        "rate": 0.2,
+        "seed_rates": [
+          0.15,
+          0.25,
+          0.2
+        ],
+        "seed_sd": 0.05
+      },
+      "new_env_compound": {
+        "k_succ": 4,
+        "n_eps": 60,
+        "rate": 0.0667,
+        "seed_rates": [
+          0.1,
+          0.1,
+          0.0
+        ],
+        "seed_sd": 0.0577
+      }
+    },
+    "shared_motor_replay": {
+      "base_goal": {
+        "k_succ": 43,
+        "n_eps": 60,
+        "rate": 0.7167,
+        "seed_rates": [
+          0.8,
+          0.8,
+          0.55
+        ],
+        "seed_sd": 0.1443
+      },
+      "new_env": {
+        "k_succ": 26,
+        "n_eps": 60,
+        "rate": 0.4333,
+        "seed_rates": [
+          0.4,
+          0.45,
+          0.45
+        ],
+        "seed_sd": 0.0289
+      },
+      "new_env_compound": {
+        "k_succ": 11,
+        "n_eps": 60,
+        "rate": 0.1833,
+        "seed_rates": [
+          0.15,
+          0.2,
+          0.2
+        ],
+        "seed_sd": 0.0289
+      }
+    },
+    "detached_structured": {
+      "base_goal": {
+        "k_succ": 47,
+        "n_eps": 60,
+        "rate": 0.7833,
+        "seed_rates": [
+          0.9,
+          0.8,
+          0.65
+        ],
+        "seed_sd": 0.1258,
+        "routing_correct": 49,
+        "routing_n": 60,
+        "routing_acc": 0.8167,
+        "base_correctly_routed_succ": 47,
+        "base_correctly_routed_n": 49,
+        "base_misrouted_succ": 0,
+        "base_misrouted_n": 11
+      },
+      "new_env": {
+        "k_succ": 21,
+        "n_eps": 60,
+        "rate": 0.35,
+        "seed_rates": [
+          0.3,
+          0.3,
+          0.45
+        ],
+        "seed_sd": 0.0866,
+        "routing_correct": 60,
+        "routing_n": 60,
+        "routing_acc": 1.0
+      },
+      "new_env_compound": {
+        "k_succ": 24,
+        "n_eps": 60,
+        "rate": 0.4,
+        "seed_rates": [
+          0.5,
+          0.2,
+          0.5
+        ],
+        "seed_sd": 0.1732,
+        "routing_correct": 60,
+        "routing_n": 60,
+        "routing_acc": 1.0
+      }
+    },
+    "monolithic_joint_structured": {
+      "base_goal": {
+        "k_succ": 8,
+        "n_eps": 60,
+        "rate": 0.1333,
+        "seed_rates": [
+          0.15,
+          0.1,
+          0.15
+        ],
+        "seed_sd": 0.0289,
+        "routing_correct": 49,
+        "routing_n": 60,
+        "routing_acc": 0.8167,
+        "base_correctly_routed_succ": 8,
+        "base_correctly_routed_n": 49,
+        "base_misrouted_succ": 0,
+        "base_misrouted_n": 11
+      },
+      "new_env": {
+        "k_succ": 20,
+        "n_eps": 60,
+        "rate": 0.3333,
+        "seed_rates": [
+          0.45,
+          0.25,
+          0.3
+        ],
+        "seed_sd": 0.1041,
+        "routing_correct": 60,
+        "routing_n": 60,
+        "routing_acc": 1.0
+      },
+      "new_env_compound": {
+        "k_succ": 22,
+        "n_eps": 60,
+        "rate": 0.3667,
+        "seed_rates": [
+          0.4,
+          0.35,
+          0.35
+        ],
+        "seed_sd": 0.0289,
+        "routing_correct": 60,
+        "routing_n": 60,
+        "routing_acc": 1.0
+      }
+    },
+    "shared_motor_structured": {
+      "base_goal": {
+        "k_succ": 1,
+        "n_eps": 60,
+        "rate": 0.0167,
+        "seed_rates": [
+          0.0,
+          0.0,
+          0.05
+        ],
+        "seed_sd": 0.0289,
+        "routing_correct": 49,
+        "routing_n": 60,
+        "routing_acc": 0.8167,
+        "base_correctly_routed_succ": 1,
+        "base_correctly_routed_n": 49,
+        "base_misrouted_succ": 0,
+        "base_misrouted_n": 11
+      },
+      "new_env": {
+        "k_succ": 6,
+        "n_eps": 60,
+        "rate": 0.1,
+        "seed_rates": [
+          0.15,
+          0.1,
+          0.05
+        ],
+        "seed_sd": 0.05,
+        "routing_correct": 60,
+        "routing_n": 60,
+        "routing_acc": 1.0
+      },
+      "new_env_compound": {
+        "k_succ": 7,
+        "n_eps": 60,
+        "rate": 0.1167,
+        "seed_rates": [
+          0.1,
+          0.15,
+          0.1
+        ],
+        "seed_sd": 0.0289,
+        "routing_correct": 60,
+        "routing_n": 60,
+        "routing_acc": 1.0
+      }
+    },
+    "shared_replay_structured": {
+      "base_goal": {
+        "k_succ": 36,
+        "n_eps": 60,
+        "rate": 0.6,
+        "seed_rates": [
+          0.75,
+          0.65,
+          0.4
+        ],
+        "seed_sd": 0.1803,
+        "routing_correct": 49,
+        "routing_n": 60,
+        "routing_acc": 0.8167,
+        "base_correctly_routed_succ": 36,
+        "base_correctly_routed_n": 49,
+        "base_misrouted_succ": 0,
+        "base_misrouted_n": 11
+      },
+      "new_env": {
+        "k_succ": 24,
+        "n_eps": 60,
+        "rate": 0.4,
+        "seed_rates": [
+          0.5,
+          0.3,
+          0.4
+        ],
+        "seed_sd": 0.1,
+        "routing_correct": 60,
+        "routing_n": 60,
+        "routing_acc": 1.0
+      },
+      "new_env_compound": {
+        "k_succ": 21,
+        "n_eps": 60,
+        "rate": 0.35,
+        "seed_rates": [
+          0.25,
+          0.55,
+          0.25
+        ],
+        "seed_sd": 0.1732,
+        "routing_correct": 60,
+        "routing_n": 60,
+        "routing_acc": 1.0
+      }
+    },
+    "detached_isolated_raw": {
+      "base_goal": {
+        "k_succ": 49,
+        "n_eps": 60,
+        "rate": 0.8167,
+        "seed_rates": [
+          0.9,
+          0.85,
+          0.7
+        ],
+        "seed_sd": 0.1041,
+        "routing_correct": 49,
+        "routing_n": 60,
+        "routing_acc": 0.8167,
+        "base_correctly_routed_succ": 47,
+        "base_correctly_routed_n": 49,
+        "base_misrouted_succ": 2,
+        "base_misrouted_n": 11
+      },
+      "new_env": {
+        "k_succ": 15,
+        "n_eps": 60,
+        "rate": 0.25,
+        "seed_rates": [
+          0.35,
+          0.25,
+          0.15
+        ],
+        "seed_sd": 0.1,
+        "routing_correct": 60,
+        "routing_n": 60,
+        "routing_acc": 1.0
+      },
+      "new_env_compound": {
+        "k_succ": 11,
+        "n_eps": 60,
+        "rate": 0.1833,
+        "seed_rates": [
+          0.15,
+          0.25,
+          0.15
+        ],
+        "seed_sd": 0.0577,
+        "routing_correct": 60,
+        "routing_n": 60,
+        "routing_acc": 1.0
+      }
+    }
+  },
+  "paired_contrasts": {
+    "H_R27_1_det_iso_raw_vs_mono_struct_base_k5": {
+      "n": 60,
+      "arm_a": "detached_isolated_raw",
+      "arm_b": "monolithic_joint_structured",
+      "sr_a_k": 49,
+      "sr_b_k": 8,
+      "rate_a": 0.8167,
+      "rate_b": 0.1333,
+      "b": 41,
+      "c": 0,
+      "p_raw": 0.0
+    },
+    "H_R27_2_det_struct_vs_det_iso_raw_compound_k5": {
+      "n": 60,
+      "arm_a": "detached_structured",
+      "arm_b": "detached_isolated_raw",
+      "sr_a_k": 24,
+      "sr_b_k": 11,
+      "rate_a": 0.4,
+      "rate_b": 0.1833,
+      "b": 18,
+      "c": 5,
+      "p_raw": 0.01062
+    },
+    "H_R27_3_det_struct_vs_mono_struct_compound_k5": {
+      "n": 60,
+      "arm_a": "detached_structured",
+      "arm_b": "monolithic_joint_structured",
+      "sr_a_k": 24,
+      "sr_b_k": 22,
+      "rate_a": 0.4,
+      "rate_b": 0.3667,
+      "b": 11,
+      "c": 9,
+      "p_raw": 0.8238
+    },
+    "H_R27_4_det_struct_vs_shared_motor_struct_compound_k5": {
+      "n": 60,
+      "arm_a": "detached_structured",
+      "arm_b": "shared_motor_structured",
+      "sr_a_k": 24,
+      "sr_b_k": 7,
+      "rate_a": 0.4,
+      "rate_b": 0.1167,
+      "b": 21,
+      "c": 4,
+      "p_raw": 0.0009105
+    },
+    "H_R27_5_det_struct_vs_replay_struct_base_k5": {
+      "n": 60,
+      "arm_a": "detached_structured",
+      "arm_b": "shared_replay_structured",
+      "sr_a_k": 47,
+      "sr_b_k": 36,
+      "rate_a": 0.7833,
+      "rate_b": 0.6,
+      "b": 11,
+      "c": 0,
+      "p_raw": 0.0009766
+    },
+    "H_R27_6_det_struct_vs_replay_struct_compound_k5": {
+      "n": 60,
+      "arm_a": "detached_structured",
+      "arm_b": "shared_replay_structured",
+      "sr_a_k": 24,
+      "sr_b_k": 21,
+      "rate_a": 0.4,
+      "rate_b": 0.35,
+      "b": 15,
+      "c": 12,
+      "p_raw": 0.7011
+    },
+    "H_R27_7_det_struct_vs_shared_motor_struct_base_k5": {
+      "n": 60,
+      "arm_a": "detached_structured",
+      "arm_b": "shared_motor_structured",
+      "sr_a_k": 47,
+      "sr_b_k": 1,
+      "rate_a": 0.7833,
+      "rate_b": 0.0167,
+      "b": 46,
+      "c": 0,
+      "p_raw": 0.0
+    },
+    "H_R27_8_det_struct_vs_mono_raw_base_k5_nonrep": {
+      "n": 60,
+      "arm_a": "detached_structured",
+      "arm_b": "monolithic_joint",
+      "sr_a_k": 47,
+      "sr_b_k": 5,
+      "rate_a": 0.7833,
+      "rate_b": 0.0833,
+      "b": 42,
+      "c": 0,
+      "p_raw": 0.0
+    }
+  }
+}

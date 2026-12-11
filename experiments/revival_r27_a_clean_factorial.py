@@ -351,10 +351,9 @@ def _load_ep_successes(json_path: Path) -> List[int]:
 
 
 def _paired_mc(va: List[int], vb: List[int], name_a: str, name_b: str) -> Dict:
-    from revival_stats_position import mcnemar_exact
+    from revival_stats_position import exact_mcnemar
     assert len(va) == len(vb), f"Length mismatch: {len(va)} vs {len(vb)}"
-    b = sum(1 for x, y in zip(va, vb) if x == 1 and y == 0)
-    c = sum(1 for x, y in zip(va, vb) if x == 0 and y == 1)
+    res = exact_mcnemar(va, vb)
     return {
         "n": len(va),
         "arm_a": name_a,
@@ -363,9 +362,9 @@ def _paired_mc(va: List[int], vb: List[int], name_a: str, name_b: str) -> Dict:
         "sr_b_k": sum(vb),
         "rate_a": round(sum(va) / len(va), 4),
         "rate_b": round(sum(vb) / len(vb), 4),
-        "b": b,
-        "c": c,
-        "p_raw": round(float(mcnemar_exact(b, c)), 10),
+        "b": int(res["n10"]),
+        "c": int(res["n01"]),
+        "p_raw": round(float(res["p_raw"]), 10),
     }
 
 
