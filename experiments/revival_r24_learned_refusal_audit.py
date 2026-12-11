@@ -556,8 +556,8 @@ def main() -> None:
             position_ids=pos,
             past_key_values=None,
             inputs_embeds=[embs, None],
-            use_cache=False,
-            fill_kv_cache=False,
+            use_cache=True,
+            fill_kv_cache=True,
         )
         h_full = outs[0].float()
         P = h_full.shape[1]
