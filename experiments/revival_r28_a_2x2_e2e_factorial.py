@@ -176,10 +176,12 @@ def run_serve_gate(port: int) -> None:
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
 
+    import re
     import torch
     from PIL import Image
     from transformers import AutoProcessor, CLIPModel, CLIPProcessor, Owlv2ForObjectDetection, Owlv2Processor, Qwen2_5_VLForConditionalGeneration
 
+    from revival_r15_highpower_neurosymbolic import _with_article
     from revival_r21_unmirrored_audit import ENTITY_PARSE_V2_SYSTEM
     from revival_r25_c_live_unmirrored import (
         CLIPH_LOCAL_PATH,
@@ -234,31 +236,31 @@ def run_serve_gate(port: int) -> None:
 
     def _auto_parse_phrases(user_cmd: str) -> List[str]:
         msgs = [
-            {"role": "system", "content": [{"type": "text", "text": ENTITY_PARSE_V2_SYSTEM}]},
-            {"role": "user", "content": [{"type": "text", "text": f'Instruction: "{user_cmd}"'}]},
+            {"role": "system", "content": ENTITY_PARSE_V2_SYSTEM},
+            {"role": "user", "content": f"Command: {user_cmd}"},
         ]
         txt = q_proc.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
         inp = q_proc(text=[txt], return_tensors="pt").to(q_model.device)
         with torch.no_grad():
-            gen = q_model.generate(**inp, max_new_tokens=64, do_sample=False)
+            gen = q_model.generate(**inp, max_new_tokens=48, do_sample=False)
         ans = tok.decode(gen[0][inp["input_ids"].shape[1]:], skip_special_tokens=True).strip()
-        try:
-            s_i, e_i = ans.find("["), ans.rfind("]")
-            if s_i != -1 and e_i > s_i:
-                arr = json.loads(ans[s_i : e_i + 1])
-                if isinstance(arr, list):
-                    clean = [str(x).strip().lower() for x in arr if str(x).strip()]
-                    if clean:
-                        return clean
-        except Exception:
-            pass
-        return [user_cmd.strip().lower()]
+        raw_parts = [re.sub(r"^[-\d\.\)\s]+", "", s).strip().strip(".") for s in re.split(r"[;,\n]+", ans)]
+        parts = [_with_article(s) for s in raw_parts if len(s) >= 2]
+        if not parts:
+            parts = ["the target object"]
+        seen, dedup = set(), []
+        for xp_s in parts:
+            xl = xp_s.lower()
+            if xl not in seen:
+                seen.add(xl)
+                dedup.append(xp_s)
+        return dedup[:5]
 
     def _u_trimod_marg_score(im_pil: Image.Image, req_phrases: List[str]) -> Tuple[float, Dict]:
         if not req_phrases:
             return 0.0, {}
         texts = [[f"a photo of {p}" for p in req_phrases]]
-        inp = owl_proc(text=texts, images=im_pil, return_tensors="pt").to(device)
+        inp = owl_proc(text=texts, images=im_pil, truncation=True, return_tensors="pt").to(device)
         with torch.no_grad():
             out = owl_model(**inp)
         probs = torch.sigmoid(out.logits[0]).detach().cpu()

@@ -47,3 +47,8 @@ Resolves the two remaining controlled-comparison gaps identified in Round 27 rev
 - Initial `PR28-A` shard `5061471` raised `ImportError: cannot import name 'load_backbone' from 'lifelong_ood.policy.backbone'` at $t=0$ before any episode ran; all six `PR28-A` shards (`5061471..5061476`) were cancelled immediately.
 - Fixed the 2-line import in `run_serve_vla` (`ProprioHeld` from `lifelong_ood.policy.parts_flow`, `load_backbone` from `revival_ablate_serve`), matching `revival_r27_b_unified_e2e_stack.py` verbatim.
 - Amended SHA-256 of `experiments/revival_r28_a_2x2_e2e_factorial.py`: `e50288e22847703850ef04a11c9c194d35c897e59ef56adec1bd661d84ac0e05`. No prompt, hypothesis, start state, threshold, or design parameter changed.
+
+## Pre-Result Amendment #2 (Zero `with_shell s11` JSONs Saved)
+- Shard `5061487` (`with_shell s11`) crashed inside Regime 5 (`unseen_deletions`) before saving any JSON (`RuntimeError: size of tensor a (25) must match size of tensor b (16)` in OWLv2 text encoder) because `_auto_parse_phrases` expected JSON brackets `[...]` whereas `ENTITY_PARSE_V2_SYSTEM` outputs comma/semicolon-separated noun phrases, falling back to the raw 25-token sentence without `truncation=True`.
+- Replaced `_auto_parse_phrases` with the verbatim `PR15/PR21/PR26-C` parser (`re.split(r"[;,\n]+", ans)` + `_with_article`) and added `truncation=True` to `owl_proc(...)` (a no-op on all short `req_phrases` in Regimes 1–4).
+- Amended SHA-256 of `experiments/revival_r28_a_2x2_e2e_factorial.py`: `97a72b3e592837e08598f0b4473e1ec6893665879fde8d1c089a640ec72cb49a`. Resubmitted `r28a_wi_s11` with `--time=03:00:00`.
