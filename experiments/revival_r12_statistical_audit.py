@@ -914,6 +914,31 @@ def main():
                 "PR23 locked pre-run (0 script edits, all 6 arms met=True)"
             ))
 
+    # PR24 Fair Learned-Refusal Audit (SmolVLA Internal Refusal + 18-Room 7B LoRA + Unmirrored Def-Prompt)
+    pr24_p = REV / "r24_learned_refusal" / "pr24_learned_refusal_audit.json"
+    pr24_included = False
+    pr24 = None
+    if pr24_p.exists():
+        pr24 = json.loads(pr24_p.read_text())
+        pr24_included = True
+        for arm_k, tier_lbl, lbl in (
+            ("u_def_prompt_4ex_mono_pr15", "PR24 Unmir. PR15 (97/100)", "U-Def-Prompt+4Ex"),
+            ("smolvla_intref_k1k5_pr15", "PR24 Unmir. PR15 (97/100)", "SmolVLA IntRef-5R"),
+            ("u_def_prompt_4ex_mono_fresh100", r"PR24 Unmir. FRESH\_100 (100)", "U-Def-Prompt+4Ex"),
+            ("smolvla_intref_k1k5_fresh100", r"PR24 Unmir. FRESH\_100 (100)", "SmolVLA IntRef-5R"),
+            ("smolvla_intref_18r_fresh100", r"PR24 Unmir. FRESH\_100 (100)", "SmolVLA IntRef-18R"),
+            ("smolvla_intref_18r_fresh100_t05", r"PR24 Unmir. FRESH\_100 (100)", r"SmolVLA IntRef-18R ($\tau{=}.5$)"),
+            ("qwen7b_reflora_18r_fresh100", r"PR24 Unmir. FRESH\_100 (100)", "Qwen7B RefLoRA-18R"),
+            ("qwen7b_reflora_18r_fresh100_t05", r"PR24 Unmir. FRESH\_100 (100)", r"Qwen7B RefLoRA-18R ($\tau{=}.5$)"),
+        ):
+            ad = pr24["arms"][arm_k]["bir_fhr10"]
+            birs = {c: (ad["bir"][c]["k"], ad["bir"][c]["n"]) for c in ("blank", "shuffle", "xroom")}
+            verdicts.append(_eval_eq1_row(
+                tier_lbl, lbl,
+                ad["fhr"]["k"], ad["fhr"]["n"], ad["rec"]["k"], ad["rec"]["n"], birs,
+                "PR24 locked pre-run (unmirrored learned refusal & Def-Prompt)"
+            ))
+
     # Threshold-Sensitivity Grid over (delta, rho, 1-eps) across key unmirrored PR21+PR22 gates
     thresh_sens = {}
     if pr21_included:
@@ -970,6 +995,12 @@ def main():
                 ("U-Tri-Mod Unpriv (PR23)", pr23["arms"]["u_trimod_pr15_unpriv_pr15parser"]),
                 ("FRESH U-3M-Marg C24 (PR23)", pr23["arms"]["u_3m_marg_fresh100_clean24_bookfix"]),
                 ("FRESH U-Tri-Mod C24 (PR23)", pr23["arms"]["u_trimod_fresh100_clean24_bookfix"]),
+            ])
+        if pr24_included:
+            sens_arms.extend([
+                ("SmolVLA IntRef-5R PR15 (PR24)", pr24["arms"]["smolvla_intref_k1k5_pr15"]),
+                ("FRESH SmolVLA IntRef-18R (PR24)", pr24["arms"]["smolvla_intref_18r_fresh100"]),
+                ("FRESH Qwen7B RefLoRA-18R (PR24)", pr24["arms"]["qwen7b_reflora_18r_fresh100"]),
             ])
         for s_lbl, s_ad in sens_arms:
             thresh_sens[s_lbl] = {
@@ -1035,6 +1066,7 @@ def main():
             "pr21_included": pr21_included,
             "pr22_included": pr22_included,
             "pr23_included": pr23_included,
+            "pr24_included": pr24_included,
         },
         "pooled_r1_r5_bir_thresholds_verified": pooled_taus,
         "k2k5_scene_level_audit": k2k5_scene_audit,
@@ -1057,7 +1089,7 @@ def main():
             for idx_r, r in enumerate(sub_verdicts):
                 if idx_r > 0:
                     prev_t = sub_verdicts[idx_r - 1]["tier"]
-                    for pref in ("PR14", "PR15", "PR17", "PR18", "PR19", "PR20A", "PR20B", "PR21A", "PR21B", "PR22 U-3M-Marg PR15", "PR22 U-3M-Marg FRESH", "PR23 U-Tri-Mod", "PR23 CLEAN"):
+                    for pref in ("PR14", "PR15", "PR17", "PR18", "PR19", "PR20A", "PR20B", "PR21A", "PR21B", "PR22 U-3M-Marg PR15", "PR22 U-3M-Marg FRESH", "PR23 U-Tri-Mod", "PR23 CLEAN", "PR24 Unmir. PR15", "PR24 Unmir. FRESH"):
                         if r["tier"].startswith(pref) and not prev_t.startswith(pref):
                             rows_tex.append(r"\midrule")
                             break
@@ -1083,7 +1115,7 @@ def main():
 
                 ov = r["overall_verdict_3way"]
                 if ov == "CERTIFIED":
-                    verd = r"\textbf{1s-item only}$^{\ddagger}$"
+                    verd = r"\textbf{CERTIFIED}$^{\ddagger}$"
                 elif ov == "SHOWN_TO_VIOLATE":
                     verd = r"\textbf{VIOLATES (" + "+".join(r["violated_clauses"]) + ")}"
                 elif ov == "NOT_CERTIFIED_PARTIAL_BIR":
@@ -1111,9 +1143,11 @@ def main():
 
         split_idx = next((i for i, r in enumerate(verdicts) if r["tier"].startswith("PR17")), len(verdicts))
         split_idx2 = next((i for i, r in enumerate(verdicts) if r["tier"].startswith("PR21")), len(verdicts))
+        split_idx3 = next((i for i, r in enumerate(verdicts) if r["tier"].startswith("PR23")), len(verdicts))
         part1 = verdicts[:split_idx]
         part2 = verdicts[split_idx:split_idx2]
-        part3 = verdicts[split_idx2:]
+        part3 = verdicts[split_idx2:split_idx3]
+        part4 = verdicts[split_idx3:]
         ntot = len(verdicts)
 
         def _make_tbl(lbl, cap, sub):
@@ -1144,16 +1178,21 @@ def main():
             r"Note: PR19 row 1 is a post-hoc recalibration of saved PR17 scores (known pre-lock); PR20A/B used 16$\times$16 block-shuffle (deviating from preregistered pixel shuffle), and rows marked \texttt{(fb)} fell back to max-accuracy calibration when the FHR cap was unmet on K1--K5. Auto-generated by \texttt{revival\_r12\_statistical\_audit.py}."
         )
         cap3 = (
-            rf"\textbf{{Machine-generated three-way Eq.~\eqref{{eq:contract}} contract audit---Part III: Unmirrored PR21, PR22, and PR23 audits ({len(part3)} of {ntot} rows).}} "
-            r"All frames horizontally unmirrored (\texttt{ImageOps.mirror}, max\_diff=0 vs.\ \texttt{cu512}); true per-pixel shuffle controls; 24/24 calibrated PR21 arms (plus fixed-$0.5$ LoRA), 6/6 PR22 arms, and 6/6 PR23 arms strictly satisfy both \texttt{bir\_fhr10} and \texttt{cp\_ucb10}. \textbf{Zero gates certify the full contract:} $^{\ddagger}$\texttt{U-3M-Marg} on clean fixed 4-suite phrases clears only the relaxed uncorrected 1-sided item-level bounds (4/97 FHR [2-sided UCB .102 fails], 80/100 Rec [42-pair .655 fails], 100/100 shuf, 97/100 x-rm), while 0/7 PR15 baselines, \texttt{U-3M-Marg OrigBook} (7/97), unprivileged parsed \texttt{U-3M-Marg}/\texttt{U-Tri-Mod}, and all 14 unmirrored \texttt{FRESH\_100} arms (including PR23 \texttt{CLEAN\_24} dictionary arms) fail certification. Auto-generated by \texttt{revival\_r12\_statistical\_audit.py}."
+            rf"\textbf{{Machine-generated three-way Eq.~\eqref{{eq:contract}} contract audit---Part III: Unmirrored PR21 and PR22 audits ({len(part3)} of {ntot} rows).}} "
+            r"All frames horizontally unmirrored (\texttt{ImageOps.mirror}, max\_diff=0 vs.\ \texttt{cu512}); true per-pixel shuffle controls. Under the pre-locked PR13/PR21 1-sided item-level Eq.~\eqref{eq:contract} rule, $^{\ddagger}$\texttt{U-3M-Marg} on clean reused PR15 phrases is the lone arm achieving \textbf{CERTIFIED} (4/97 FHR [1s UCB .092], 80/100 Rec [LCB .723], 100/100 shuf, 97/100 x-rm [LCB .924]; room-cluster bootstrap clears FHR .0748 \& Rec .7143), yet follows post-inspection PR21 Amendment~\#2, misses post-hoc 2-sided FHR (UCB .102) \& 42-pair mean (.655), and fails every PR22 transfer test. Auto-generated by \texttt{revival\_r12\_statistical\_audit.py}."
+        )
+        cap4 = (
+            rf"\textbf{{Machine-generated three-way Eq.~\eqref{{eq:contract}} contract audit---Part IV: Unmirrored PR23 (\texttt{{CLEAN\_24}} \& \texttt{{U-Tri-Mod}}) and PR24 (Unmirrored Def-Prompt \& Fair Learned Refusal) audits ({len(part4)} of {ntot} rows).}} "
+            r"All frames horizontally unmirrored with true per-pixel shuffles. Zero PR23 or PR24 arms certify Eq.~\eqref{eq:contract} at any threshold. Auto-generated by \texttt{revival\_r12\_statistical\_audit.py}."
         )
         tex = (
             _make_tbl("tab:app_eq1", cap1, part1) + "\n"
             + (_make_tbl("tab:app_eq1_p2", cap2, part2) if part2 else "") + "\n"
-            + (_make_tbl("tab:app_eq1_p3", cap3, part3) if part3 else "")
+            + (_make_tbl("tab:app_eq1_p3", cap3, part3) if part3 else "") + "\n"
+            + (_make_tbl("tab:app_eq1_p4", cap4, part4) if part4 else "")
         )
         (tex_dir / "eq1_verdict_table.tex").write_text(tex)
-        print(f"Wrote machine-generated {tex_dir / 'eq1_verdict_table.tex'} ({ntot} rows across 3 tables)")
+        print(f"Wrote machine-generated {tex_dir / 'eq1_verdict_table.tex'} ({ntot} rows across 4 tables)")
 
     for r in verdicts:
         print(

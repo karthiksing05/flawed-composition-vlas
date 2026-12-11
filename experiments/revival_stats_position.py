@@ -1303,6 +1303,37 @@ def main():
                     "p_raw": p_ex,
                 },
             ))
+
+    # --- Family 25: Preregistered Round-24 (PR24: Fair Learned-Refusal Audit Under Eq. (1)) ---
+    r24_p = REV / "r24_learned_refusal" / "pr24_learned_refusal_audit.json"
+    if r24_p.exists():
+        r24_fam = families["prereg_r24_learned_refusal"] = []
+        d24 = load_json(r24_p)
+        for ck, rk in (
+            ("H_R24_1_smol_18r_vs_smol_k1k5_fresh200", "r24_H_R24_1_smol_18r_vs_smol_k1k5_fresh200"),
+            ("H_R24_2_qwen7b_18r_vs_smol_18r_fresh200", "r24_H_R24_2_qwen7b_18r_vs_smol_18r_fresh200"),
+            ("H_R24_3_qwen7b_18r_vs_pr23_trimod_c24_fresh200", "r24_H_R24_3_qwen7b_18r_vs_pr23_trimod_c24_fresh200"),
+            ("H_R24_4_qwen7b_18r_vs_pr23_trimod_prs_fresh200", "r24_H_R24_4_qwen7b_18r_vs_pr23_trimod_prs_fresh200"),
+        ):
+            cv = d24["paired_contrasts_bir_fhr10"][ck]
+            n = int(cv["n"])
+            b_cnt, c_cnt = int(cv["b"]), int(cv["c"])
+            p_ex = float(cv["p_raw"])
+            rate_a = float(cv["rate_b"])
+            rate_b = float(cv["rate_a"])
+            r24_fam.append((
+                rk,
+                {
+                    "test": "McNemar-Exact",
+                    "n": n,
+                    "rate_a": round(rate_a, 4),
+                    "rate_b": round(rate_b, 4),
+                    "diff": round(rate_b - rate_a, 4),
+                    "n10": c_cnt,
+                    "n01": b_cnt,
+                    "p_raw": p_ex,
+                },
+            ))
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
         "r10_H_R10_1_gdino_rgbd_real_vs_rgb_foldwise_bir_all156": "registered_null",
@@ -1359,6 +1390,10 @@ def main():
         "r23_H_R23_2_f100_trimod_clean24_vs_u3mmarg_clean24_acc200": "registered_two_sided_architectural",
         "r23_H_R23_3_pr15_trimod_clean_vs_unpriv_parser_acc197": "registered_two_sided_architectural",
         "r23_H_R23_4_f100_trimod_clean24_vs_pr15parser_acc200": "registered_two_sided_architectural",
+        "r24_H_R24_1_smol_18r_vs_smol_k1k5_fresh200": "registered_two_sided_architectural",
+        "r24_H_R24_2_qwen7b_18r_vs_smol_18r_fresh200": "registered_two_sided_architectural",
+        "r24_H_R24_3_qwen7b_18r_vs_pr23_trimod_c24_fresh200": "registered_two_sided_architectural",
+        "r24_H_R24_4_qwen7b_18r_vs_pr23_trimod_prs_fresh200": "registered_two_sided_architectural",
     }
     FAILED_DIRECTION_EXPLICIT = {
         "r9_H_R9_2_3_e2_modular_both_vs_pi05_n1_n6",

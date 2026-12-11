@@ -299,6 +299,11 @@ LABELS = {
     "r23_H_R23_2_f100_trimod_clean24_vs_u3mmarg_clean24_acc200": (r"R23 H-R23-2 [Two-sided] FRESH CLEAN\_24: U-3M-Marg $\to$ U-Tri-Mod", r"FRESH\_100 ($n{=}200$)"),
     "r23_H_R23_3_pr15_trimod_clean_vs_unpriv_parser_acc197": (r"R23 H-R23-3 [Two-sided] U-Tri-Mod: Unpriv.\ PR15-Prs.\ $\to$ Clean", r"PR15 ($n{=}197$)"),
     "r23_H_R23_4_f100_trimod_clean24_vs_pr15parser_acc200": (r"R23 H-R23-4 [Two-sided] FRESH U-Tri-Mod: PR15-Prs.\ $\to$ CLEAN\_24", r"FRESH\_100 ($n{=}200$)"),
+    # PR24 Fair Learned-Refusal Audit Under Eq. (1)
+    "r24_H_R24_1_smol_18r_vs_smol_k1k5_fresh200": (r"R24 H-R24-1 [Two-sided] FRESH SmolVLA IntRef: 5-Room $\to$ 18-Room", r"FRESH\_100 ($n{=}200$)"),
+    "r24_H_R24_2_qwen7b_18r_vs_smol_18r_fresh200": (r"R24 H-R24-2 [Two-sided] FRESH 18-Room Refusal: SmolVLA $\to$ Qwen7B", r"FRESH\_100 ($n{=}200$)"),
+    "r24_H_R24_3_qwen7b_18r_vs_pr23_trimod_c24_fresh200": (r"R24 H-R24-3 [Two-sided] FRESH: Tri-Mod CLEAN\_24 $\to$ Qwen7B-18R", r"FRESH\_100 ($n{=}200$)"),
+    "r24_H_R24_4_qwen7b_18r_vs_pr23_trimod_prs_fresh200": (r"R24 H-R24-4 [Two-sided] FRESH Unpriv.: Tri-Mod Prs.\ $\to$ Qwen7B-18R", r"FRESH\_100 ($n{=}200$)"),
 }
 
 
@@ -372,6 +377,7 @@ def main():
         ("prereg_r21_unmirrored_audit", r"Family 22 [PR21, amendments discl.]: Unmirrored PR15/Multi-Model ($N{=}197$) \& FRESH\_100 Visibility/Parser Audit ($N{=}200$)"),
         ("prereg_r22_u3mmarg_transfer", r"Family 23 [PR22, single-primary locked pre-run, 0 amendments]: U-3M-Marg Unpriv.\ ($N{=}197$) \& FRESH\_100 Transfer ($N{=}200$)"),
         ("prereg_r23_clean24_fresh100", r"Family 24 [PR23, locked pre-run, 0 script edits]: CLEAN\_24 Dictionary \& U-Tri-Mod Transfer on PR15 ($N{=}197$) \& FRESH\_100 ($N{=}200$)"),
+        ("prereg_r24_learned_refusal", r"Family 25 [PR24, locked pre-run]: Fair Learned-Refusal Audit (SmolVLA Internal Refusal \& 18-Room 7B LoRA on FRESH\_100, $N{=}200$)"),
     ]
     part_e_fams = [
         ("fewshot_continual", r"Family 9 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls (R3 base rows compare vs.\ frozen base)"),
