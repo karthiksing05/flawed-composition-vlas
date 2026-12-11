@@ -156,6 +156,7 @@ def main() -> None:
     ap.add_argument("--seeds", type=str, default="7,17,27")
     ap.add_argument("--arm", type=str, default="all",
                     choices=["all", "postbc_smolvla_native", "postbc_smolvla_upright", "prebc_smolvlm2_detached", "qwen7b_reflora_18r_wt", "merge"])
+    ap.add_argument("--max_epochs", type=int, default=10)
     ap.add_argument("--skip_qwen", action="store_true")
     args = ap.parse_args()
 
@@ -630,7 +631,7 @@ def main() -> None:
         per_seed = {}
         for sd in seeds:
             ts = time.time()
-            tr_log = _train_smol_arm(train_ex, seed=sd)
+            tr_log = _train_smol_arm(train_ex, seed=sd, max_epochs=args.max_epochs)
             res_100, res_bf85, cal_auc = _eval_smol_seed(orient)
             tr_log["unseen_k1k5_cal_auroc"] = cal_auc
             tr_log["elapsed_sec"] = round(time.time() - ts, 1)

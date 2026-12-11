@@ -24,6 +24,7 @@ export PYTHONPATH=$REPO:/coc/flash10/ksingara3/robot/openpi/src:/coc/flash10/ksi
 
 cd "$REPO"
 ARM=${ARM:-all}
-echo "=== PR25-B Causal BC Entanglement Refusal Audit (ARM=$ARM) start $(date) on $(hostname) ==="
-"$SMOL_PY" -u experiments/revival_r25_b_entanglement_refusal.py --seeds 7,17,27 --arm "$ARM"
+MAX_EPOCHS=${MAX_EPOCHS:-10}
+echo "=== PR25-B Causal BC Entanglement Refusal Audit (ARM=$ARM MAX_EPOCHS=$MAX_EPOCHS) start $(date) on $(hostname) ==="
+"$SMOL_PY" -u experiments/revival_r25_b_entanglement_refusal.py --seeds 7,17,27 --arm "$ARM" --max_epochs "$MAX_EPOCHS"
 echo "=== PR25-B (ARM=$ARM) done $(date) ==="
