@@ -93,6 +93,12 @@ def _paired_mcnemar(va: List[int], vb: List[int], name_a: str, name_b: str) -> D
     }
 
 
+def _auroc_from_labels(scores: List[float], labels: List[int]) -> float:
+    pos = [s for s, y in zip(scores, labels) if y == 1]
+    neg = [s for s, y in zip(scores, labels) if y == 0]
+    return float(_auroc(pos, neg))
+
+
 def _fresh_slices(recs: List[Dict], occluded_ids: set) -> Dict:
     vis_recs = [r for r in recs if r["room_id"] not in occluded_ids]
     vny_recs = [
@@ -104,13 +110,13 @@ def _fresh_slices(recs: List[Dict], occluded_ids: set) -> Dict:
     for r in recs:
         by_arena.setdefault(r["arena"], []).append(r)
     arena_aucs = {
-        ar: round(_auroc([x["score"] for x in rs], [1 if x["feasible"] else 0 for x in rs]), 4)
+        ar: round(_auroc_from_labels([x["score"] for x in rs], [1 if x["feasible"] else 0 for x in rs]), 4)
         for ar, rs in sorted(by_arena.items())
     }
     return {
-        "auroc_all": round(_auroc([r["score"] for r in recs], [1 if r["feasible"] else 0 for r in recs]), 4),
-        "auroc_vis98": round(_auroc([r["score"] for r in vis_recs], [1 if r["feasible"] else 0 for r in vis_recs]), 4),
-        "auroc_vis_noybook84": round(_auroc([r["score"] for r in vny_recs], [1 if r["feasible"] else 0 for r in vny_recs]), 4),
+        "auroc_all": round(_auroc_from_labels([r["score"] for r in recs], [1 if r["feasible"] else 0 for r in recs]), 4),
+        "auroc_vis98": round(_auroc_from_labels([r["score"] for r in vis_recs], [1 if r["feasible"] else 0 for r in vis_recs]), 4),
+        "auroc_vis_noybook84": round(_auroc_from_labels([r["score"] for r in vny_recs], [1 if r["feasible"] else 0 for r in vny_recs]), 4),
         "arena_auroc": arena_aucs,
         "arena_auroc_min": min(arena_aucs.values()),
         "arena_auroc_max": max(arena_aucs.values()),
@@ -427,7 +433,7 @@ def main() -> None:
         round(_qwen_yes_prob(e3_shuf_im, e3_shuf_std, MONO_GENERIC_PROMPT_TMPL.format(cmd=x["prompt"]), False), 6)
         for x in e3_intact
     ]
-    q18_cal_auroc = round(_auroc(q18_cal_scores, cal_y), 4)
+    q18_cal_auroc = round(_auroc_from_labels(q18_cal_scores, cal_y), 4)
     training_logs["qwen7b_reflora_18r"]["unseen_k1k5_cal_auroc"] = q18_cal_auroc
 
     # Evaluate zero-shot on FRESH_100
@@ -497,6 +503,14 @@ def main() -> None:
             self.lora_A = nn.Parameter(torch.empty((r, base.in_features), device=dv, dtype=dt))
             self.lora_B = nn.Parameter(torch.zeros((base.out_features, r), device=dv, dtype=dt))
             self.reset_lora()
+
+        @property
+        def weight(self) -> torch.Tensor:
+            return self.base.weight
+
+        @property
+        def bias(self):
+            return self.base.bias
 
         def reset_lora(self) -> None:
             nn.init.kaiming_uniform_(self.lora_A, a=math.sqrt(5))
@@ -621,7 +635,7 @@ def main() -> None:
             if x["room_id"] == held_rm:
                 oof_shuf[idx] = round(_smol_score(e3_shuf_im, e3_shuf_std, x["prompt"]), 6)
         print(f"[PR24 SmolVLA-K1K5 LORO] fold {fidx + 1}/5 held={held_rm} losses={fl}", flush=True)
-    oof_auroc = round(_auroc(oof_scores, cal_y), 4)
+    oof_auroc = round(_auroc_from_labels(oof_scores, cal_y), 4)
 
     # Full 5-room K1..K5 fit -> audit on PR15 and FRESH_100 using strict LORO-OOF calibration
     full_k1k5_ex = [ex for exs in k1k5_by_room.values() for ex in exs]
@@ -686,7 +700,7 @@ def main() -> None:
         for x in e3_items
     ]
     s18_cal_shuf = [round(_smol_score(e3_shuf_im, e3_shuf_std, x["prompt"]), 6) for x in e3_intact]
-    s18_cal_auroc = round(_auroc(s18_cal_scores, cal_y), 4)
+    s18_cal_auroc = round(_auroc_from_labels(s18_cal_scores, cal_y), 4)
     training_logs["smolvla_intref_18r"] = {
         "n_train": len(smol_pr15_tr),
         "epochs": 4,
