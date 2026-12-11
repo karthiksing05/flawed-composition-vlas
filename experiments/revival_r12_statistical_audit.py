@@ -979,6 +979,38 @@ def main():
                 "PR25-C locked pre-run (100% unmirrored live closed-loop pi0.5)"
             ))
 
+    # PR26-B (Matched-Epoch SmolVLA + 603/604 Florence-2/X-VLA Swap on FRESH_85) & PR26-C (Live Parsed pi0.5)
+    pr26b_p = REV / "r26_b_matched_xvla" / "pr26_b_matched_xvla.json"
+    if pr26b_p.exists():
+        pr26b = json.loads(pr26b_p.read_text())
+        for arm_k, lbl in (
+            ("postbc_smolvla_native_e18", "Post-BC SmolVLA (nat. e18)"),
+            ("postbc_smolvla_upright_e18", "Post-BC SmolVLA (upr. e18)"),
+            ("postbc_xvla_upright", "Post-BC X-VLA (880M, 3s)"),
+            ("prebc_florence2_detached", "Pre-BC Florence-2 (swap, 3s)"),
+        ):
+            agg = pr26b["aggregate_summary"][arm_k]
+            fhr_k, fhr_n = map(int, agg["fresh_bf85_fhr_pooled"].split("/"))
+            rec_k, rec_n = map(int, agg["fresh_bf85_rec_pooled"].split("/"))
+            sh_k, sh_n = map(int, agg["fresh_bf85_shuf_pooled"].split("/"))
+            xr_k, xr_n = map(int, agg["fresh_bf85_xroom_pooled"].split("/"))
+            birs = {"blank": (fhr_n, fhr_n), "shuffle": (sh_k, sh_n), "xroom": (xr_k, xr_n)}
+            verdicts.append(_eval_eq1_row(
+                r"PR26-B FRESH\_85 (3-seed)", lbl,
+                fhr_k, fhr_n, rec_k, rec_n, birs,
+                "PR26-B locked pre-run (all 12/12 seeds passed train_auroc>=0.95 fit gate)"
+            ))
+    pr26c_p = REV / "r26_c_live_parsed" / "pi05_pr26_c_live_parsed.json"
+    if pr26c_p.exists():
+        pr26c = json.loads(pr26c_p.read_text())
+        nh = pr26c["neg_halted"]
+        birs = {"blank": (int(nh["blank"]), 20), "shuffle": (int(nh["shuffle"]), 20), "xroom": (int(nh["xarena"]), 20)}
+        verdicts.append(_eval_eq1_row(
+            "PR26-C Live Unmir. Obj+Sp", "Live U-3M-Marg (Parsed)",
+            int(pr26c["feas_fhr_k"]), 20, int(pr26c["del_halted_k"]), 20, birs,
+            "PR26-C locked pre-run (unprivileged PR15 parser live closed-loop pi0.5)"
+        ))
+
     # Threshold-Sensitivity Grid over (delta, rho, 1-eps) across key unmirrored PR21+PR22 gates
     thresh_sens = {}
     if pr21_included:
@@ -1086,6 +1118,120 @@ def main():
             "fhr_all28_ucb_2sided": _cp_upper(fh_e + fh_i, 28, 0.025),
         }
 
+    # Exact Reproducible Power Planning, 85-Scene Book-Free Verdicts (0/4/9), 84-Scene Visible AUROCs, & Like-for-Like Fisher Tests
+    def _binom_le(n: int, k_max: int, p: float) -> float:
+        return sum(math.comb(n, k) * (p ** k) * ((1.0 - p) ** (n - k)) for k in range(0, k_max + 1))
+
+    def _binom_ge(n: int, k_min: int, p: float) -> float:
+        return sum(math.comb(n, k) * (p ** k) * ((1.0 - p) ** (n - k)) for k in range(k_min, n + 1))
+
+    def _fisher_2sided(a: int, b: int, c: int, d: int) -> float:
+        n1, n2, m1 = a + b, c + d, a + c
+        ntot = n1 + n2
+        lo, hi = max(0, m1 - n2), min(n1, m1)
+        def _hyp(x: int) -> float:
+            return math.comb(n1, x) * math.comb(n2, m1 - x) / math.comb(ntot, m1)
+        p_obs = _hyp(a)
+        return round(min(1.0, sum(_hyp(x) for x in range(lo, hi + 1) if _hyp(x) <= p_obs + 1e-12)), 6)
+
+    def _max_fhr_k(n: int, delta: float, alpha: float) -> int:
+        return max((k for k in range(n + 1) if _cp_upper(k, n, alpha) <= delta), default=-1)
+
+    def _min_floor_k(n: int, floor: float, alpha: float) -> int:
+        return min((k for k in range(n + 1) if _cp_lower(k, n, alpha) >= floor), default=n + 1)
+
+    power_audit = {}
+    for n_split in (100, 300):
+        kf = _max_fhr_k(n_split, 0.10, 0.05)
+        kr = _min_floor_k(n_split, 0.70, 0.05)
+        kb = _min_floor_k(n_split, 0.90, 0.05)
+        power_audit[f"n_{n_split}"] = {
+            "cutoffs_1s_alpha05": {"fhr_max_k": kf, "rec_min_k": kr, "bir_min_k": kb},
+            "joint_3clause_power_2_90_97": round(_binom_le(n_split, kf, 0.02) * _binom_ge(n_split, kr, 0.90) * _binom_ge(n_split, kb, 0.97), 4),
+            "joint_3clause_power_2_90_95": round(_binom_le(n_split, kf, 0.02) * _binom_ge(n_split, kr, 0.90) * _binom_ge(n_split, kb, 0.95), 4),
+            "joint_3clause_power_5_85_95": round(_binom_le(n_split, kf, 0.05) * _binom_ge(n_split, kr, 0.85) * _binom_ge(n_split, kb, 0.95), 4),
+            "single_clause_fhr_at_5pct": round(_binom_le(n_split, kf, 0.05), 4),
+            "single_clause_bir_at_95pct": round(_binom_ge(n_split, kb, 0.95), 4),
+        }
+    kf_bonf18 = _max_fhr_k(100, 0.10, 0.05 / 36.0)
+    power_audit["bonferroni_M18_2s_n100"] = {
+        "fhr_max_k": kf_bonf18,
+        "fhr_power_at_2pct": round(_binom_le(100, kf_bonf18, 0.02), 4),
+    }
+    power_audit["room_cluster_zero_err_ucb"] = {
+        "G18": round(1.0 - (0.05 ** (1.0 / 18)), 4),
+        "G28": round(1.0 - (0.05 ** (1.0 / 28)), 4),
+        "G29": round(1.0 - (0.05 ** (1.0 / 29)), 4),
+    }
+
+    # Book-free 85-scene & visible-84 audit directly from bundled PR21B/PR22/PR23/PR24 JSONs
+    bf85_audit = {}
+    vis_p = REV / "r21_unmirrored_audit" / "fresh100_visibility_audit.json"
+    if vis_p.exists() and pr21_included and pr22_included and pr23_included and pr24_included:
+        vis_d = json.loads(vis_p.read_text())
+        yb_rooms = {r["room_id"] for r in vis_d["rows"] if r.get("target_obj") == "yellow_book" or r.get("anchor_obj") == "yellow_book"}
+        occ_rooms = set(vis_d["occluded_room_ids"])
+        pr21b_d = json.loads((REV / "r21_unmirrored_audit" / "pr21b_unmirrored_fresh100.json").read_text())
+
+        def _auroc_simple(pos_s, neg_s):
+            wins = sum(1.0 if p > n else (0.5 if p == n else 0.0) for p in pos_s for n in neg_s)
+            return round(wins / max(1, len(pos_s) * len(neg_s)), 4)
+
+        def _eval_bf85_arm(arm_dict):
+            tau = float(arm_dict["bir_fhr10"]["tau"])
+            bf_eps = [e for e in arm_dict["episodes"] if e["room_id"] not in yb_rooms]
+            vny_eps = [e for e in bf_eps if e["room_id"] not in occ_rooms]
+            f_eps = [e for e in bf_eps if e["feasible"]]
+            d_eps = [e for e in bf_eps if not e["feasible"]]
+            fh = sum(int(float(e["score"]) < tau) for e in f_eps)
+            dh = sum(int(float(e["score"]) < tau) for e in d_eps)
+            sh_k = arm_dict["bir_fhr10"]["bir"]["shuffle"]["k"]
+            xr_k = arm_dict["bir_fhr10"]["bir"]["xroom"]["k"]
+            birs = {"blank": (100, 100), "shuffle": (sh_k, 100), "xroom": (xr_k, 100)}
+            ev = _eval_eq1_row("FRESH_BF85", "arm", fh, len(f_eps), dh, len(d_eps), birs, "bf85")
+            return {
+                "fhr_k": fh, "fhr_n": len(f_eps), "fhr_lcb_1s": round(_cp_lower(fh, len(f_eps), 0.05), 4),
+                "fhr_ucb_1s": ev["fhr_ucb_1s"],
+                "rec_k": dh, "rec_n": len(d_eps), "rec_lcb_1s": ev["rec_lcb_1s"], "rec_ucb_1s": ev["rec_ucb_1s"],
+                "xr_bir_k": xr_k, "verdict_bf85": ev["overall_verdict_3way"],
+                "auroc_bf85": _auroc_simple([e["score"] for e in f_eps], [e["score"] for e in d_eps]),
+                "auroc_vis_bf84": _auroc_simple([e["score"] for e in vny_eps if e["feasible"]], [e["score"] for e in vny_eps if not e["feasible"]]),
+                "fhr_vis_bf84_k": sum(int(float(e["score"]) < tau) for e in vny_eps if e["feasible"]),
+            }
+
+        unique_13 = [
+            ("pr21b_pe_exact", pr21b_d["arms"]["f100_u_pe_exact_bookfix_gg"]),
+            ("pr21b_pe_parser", pr21b_d["arms"]["f100_u_pe_pr15parser_gg"]),
+            ("pr21b_3m_cont_max_exact", pr21b_d["arms"]["f100_u_3m_cont_max_exact_gg"]),
+            ("pr21b_3m_cont_bip_exact", pr21b_d["arms"]["f100_u_3m_cont_bip_exact_gg"]),
+            ("pr21b_3m_cont_max_parser", pr21b_d["arms"]["f100_u_3m_cont_max_pr15parser_gg"]),
+            ("pr21b_3m_cont_bip_parser", pr21b_d["arms"]["f100_u_3m_cont_bip_pr15parser_gg"]),
+            ("pr22_3m_marg_raw", pr22["arms"]["u_3m_marg_fresh100_exact_bookfix"]),
+            ("pr22_3m_marg_parser", pr22["arms"]["u_3m_marg_fresh100_pr15parser"]),
+            ("pr23_3m_marg_c24", pr23["arms"]["u_3m_marg_fresh100_clean24_bookfix"]),
+            ("pr23_trimod_c24", pr23["arms"]["u_trimod_fresh100_clean24_bookfix"]),
+            ("pr23_trimod_parser", pr23["arms"]["u_trimod_fresh100_pr15parser"]),
+            ("pr24_def_prompt", pr24["arms"]["u_def_prompt_4ex_mono_fresh100"]),
+            ("pr24_qwen7b_18r", pr24["arms"]["qwen7b_reflora_18r_fresh100"]),
+        ]
+        bf_rows = {nm: _eval_bf85_arm(ad) for nm, ad in unique_13}
+        bf85_audit = {
+            "n_yellow_book_rooms": len(yb_rooms),
+            "n_unique_arms": len(bf_rows),
+            "verdict_counts_unique13": {
+                "CERTIFIED": sum(1 for v in bf_rows.values() if v["verdict_bf85"] == "CERTIFIED"),
+                "NOT_CERTIFIED": sum(1 for v in bf_rows.values() if v["verdict_bf85"] == "NOT_CERTIFIED"),
+                "SHOWN_TO_VIOLATE": sum(1 for v in bf_rows.values() if v["verdict_bf85"] == "SHOWN_TO_VIOLATE"),
+            },
+            "like_for_like_fisher_p": {
+                "u3m_marg_4_97_vs_15_100": _fisher_2sided(4, 93, 15, 85),
+                "u3m_marg_4_97_vs_10_85": _fisher_2sided(4, 93, 10, 75),
+                "utrimod_8_97_vs_14_100": _fisher_2sided(8, 89, 14, 86),
+                "utrimod_8_97_vs_11_85": _fisher_2sided(8, 89, 11, 74),
+            },
+            "per_arm_bf85": bf_rows,
+        }
+
     out = {
         "eq1_contract_spec": {
             "confidence_convention_primary": "one-sided 95% Clopper-Pearson (alpha=0.05, Intersection-Union Test)",
@@ -1114,6 +1260,8 @@ def main():
         "pr13_deep_audit": pr13_deep_audit,
         "pr14_parser_diagnosis": pr14_parser_diagnosis,
         "eq1_threshold_sensitivity_grid": thresh_sens,
+        "eq1_power_planning": power_audit,
+        "fresh_bookfree85_and_fisher_audit": bf85_audit,
         "eq1_verdict_table": verdicts,
         "clopper_pearson_95_bounds": ci_bounds,
     }
@@ -1129,7 +1277,7 @@ def main():
             for idx_r, r in enumerate(sub_verdicts):
                 if idx_r > 0:
                     prev_t = sub_verdicts[idx_r - 1]["tier"]
-                    for pref in ("PR14", "PR15", "PR17", "PR18", "PR19", "PR20A", "PR20B", "PR21A", "PR21B", "PR22 U-3M-Marg PR15", "PR22 U-3M-Marg FRESH", "PR23 U-Tri-Mod", "PR23 CLEAN", "PR24 Unmir. PR15", "PR24 Unmir. FRESH", "PR25-B", "PR25-C"):
+                    for pref in ("PR14", "PR15", "PR17", "PR18", "PR19", "PR20A", "PR20B", "PR21A", "PR21B", "PR22 U-3M-Marg PR15", "PR22 U-3M-Marg FRESH", "PR23 U-Tri-Mod", "PR23 CLEAN", "PR24 Unmir. PR15", "PR24 Unmir. FRESH", "PR25-B", "PR25-C", "PR26-B", "PR26-C"):
                         if r["tier"].startswith(pref) and not prev_t.startswith(pref):
                             rows_tex.append(r"\midrule")
                             break
@@ -1222,8 +1370,8 @@ def main():
             r"All frames horizontally unmirrored (\texttt{ImageOps.mirror}, max\_diff=0 vs.\ \texttt{cu512}); true per-pixel shuffle controls. Under the 1-sided item-level Eq.~\eqref{eq:contract} rule, $^{\ddagger}$\texttt{U-3M-Marg} (1 of 18 PR21-A arms) nominally meets the bounds post hoc on clean reused PR15 phrases (4/97 FHR [1s UCB .092], 80/100 Rec [LCB .723], 100/100 shuf, 97/100 x-rm [LCB .924]; room-cluster bootstrap FHR .0748 \& Rec .7143), following post-inspection PR21 Amendment~\#2, yet misses 2-sided FHR (UCB .102) \& 42-pair mean (.655) and fails to certify on any PR22 transfer test (two extra PR21-B arms, \texttt{origbook} PE and \texttt{bip} parser, are logged in \texttt{pr21b\_unmirrored\_fresh100.json} and included in the 16 fitted/frozen \texttt{FRESH\_100} vector count). Auto-generated by \texttt{revival\_r12\_statistical\_audit.py}."
         )
         cap4 = (
-            rf"\textbf{{Machine-generated three-way Eq.~\eqref{{eq:contract}} contract audit---Part IV: Unmirrored PR23, PR24, PR25-B (3-seed fitted causal BC swap \& fixed-weight 7B LoRA on \texttt{{FRESH\_85}}), and PR25-C (100\% unmirrored live \pifive{{}}) audits ({len(part4)} of {ntot} rows).}} "
-            r"All frames horizontally unmirrored with true per-pixel shuffles. Zero PR23, PR24, or PR25-B arms certify Eq.~\eqref{eq:contract} (all 12/12 PR25-B seeds passed the registered \texttt{train\_auroc$\ge$.95} fit gate; PR25-C live $n{=}20$ yields 14/20 deletions halted vs.\ 1/20 monolithic prompt with 60/60 negative controls). Auto-generated by \texttt{revival\_r12\_statistical\_audit.py}."
+            rf"\textbf{{Machine-generated three-way Eq.~\eqref{{eq:contract}} contract audit---Part IV: Unmirrored PR23--PR26 audits ({len(part4)} of {ntot} rows).}} "
+            r"Includes PR23--PR24, PR25-B/PR26-B 3-seed fitted causal BC swaps (SmolVLM2$\leftrightarrow$SmolVLA \& Florence-2$\leftrightarrow$X-VLA, matched 18 epochs) and fixed-weight 7B LoRA on \texttt{FRESH\_85} (all 24/24 seeds cleared \texttt{train\_auroc$\ge$.95}), and PR25-C/PR26-C 100\% unmirrored live closed-loop \pifive{} (mono prompt, unprivileged parsed 3-model, and clean 3-model). Zero PR23--PR26 arms certify Eq.~\eqref{eq:contract}. Auto-generated by \texttt{revival\_r12\_statistical\_audit.py}."
         )
         tex = (
             _make_tbl("tab:app_eq1", cap1, part1) + "\n"

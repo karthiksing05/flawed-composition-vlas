@@ -310,7 +310,6 @@ def run_serve(args) -> None:
 
 
 def run_summarize(args) -> None:
-    from revival_stats_position import mcnemar_exact
     from revival_r25_a_sample_eff_ladder import _load_ep_successes, _paired_mc, _routing_acc
 
     seeds = [int(s) for s in args.seeds.split(",") if s.strip()]

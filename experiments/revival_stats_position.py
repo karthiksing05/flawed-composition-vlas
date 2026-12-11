@@ -1418,6 +1418,86 @@ def main():
                     "p_raw": _exact_mc_p(b_cnt, c_cnt),
                 },
             ))
+
+    # --- Family 27: Preregistered Round-26 (PR26: Factorized k=5 De-Confounding, Matched-Epoch + 603/604 Florence-2/X-VLA, Parsed Live pi0.5) ---
+    r26a_p = REV / "r26_a_factorized" / "pr26_a_factorized_summary.json"
+    r26b_p = REV / "r26_b_matched_xvla" / "pr26_b_matched_xvla.json"
+    r26c_p = REV / "r26_c_live_parsed" / "pi05_pr26_c_live_parsed.json"
+    if r26a_p.exists() and r26b_p.exists() and r26c_p.exists():
+        r26_fam = families["prereg_r26_deconfounding"] = []
+        d26a, d26b, d26c = load_json(r26a_p), load_json(r26b_p), load_json(r26c_p)
+
+        def _exact_mc_p26(b_cnt: int, c_cnt: int) -> float:
+            m_d = b_cnt + c_cnt
+            if m_d == 0:
+                return 1.0
+            k_min = min(b_cnt, c_cnt)
+            return min(1.0, 2.0 * sum(math.comb(m_d, k) for k in range(k_min + 1)) / (2 ** m_d))
+
+        for ck in (
+            "H_R26_1_det_iso_raw_vs_mono_struct_base_k5",
+            "H_R26_2_det_struct_vs_det_iso_raw_compound_k5",
+            "H_R26_3_det_struct_vs_replay_struct_compound_k5",
+            "H_R26_4_det_struct_vs_mono_struct_compound_k5",
+            "H_R26_5_det_struct_vs_replay_struct_base_k5",
+        ):
+            cv = d26a["paired_contrasts"][ck]
+            b_cnt, c_cnt = int(cv["b"]), int(cv["c"])
+            ra, rb = float(cv["rate_b"]), float(cv["rate_a"])
+            r26_fam.append((
+                f"r26_{ck}",
+                {
+                    "test": "McNemar-Exact",
+                    "n": int(cv["n"]),
+                    "rate_a": round(ra, 4),
+                    "rate_b": round(rb, 4),
+                    "diff": round(rb - ra, 4),
+                    "n10": c_cnt,
+                    "n01": b_cnt,
+                    "p_raw": _exact_mc_p26(b_cnt, c_cnt),
+                },
+            ))
+        for ck in (
+            "H_R26_6_prebc_smolvlm2_vs_postbc_smolvla_nat_e18_bf85",
+            "H_R26_7_prebc_florence2_vs_postbc_xvla_bf85",
+            "H_R26_8_qwen7b_wt_vs_postbc_xvla_bf85",
+        ):
+            cv = d26b["paired_contrasts"][ck]
+            b_cnt, c_cnt = int(cv["b"]), int(cv["c"])
+            ra, rb = float(cv["rate_b"]), float(cv["rate_a"])
+            r26_fam.append((
+                f"r26_{ck}",
+                {
+                    "test": "McNemar-Exact",
+                    "n": int(cv["n"]),
+                    "rate_a": round(ra, 4),
+                    "rate_b": round(rb, 4),
+                    "diff": round(rb - ra, 4),
+                    "n10": c_cnt,
+                    "n01": b_cnt,
+                    "p_raw": _exact_mc_p26(b_cnt, c_cnt),
+                },
+            ))
+        for ck in (
+            "H_R26_9_live_u3mmarg_parsed_vs_raw_del20_noact",
+            "H_R26_10_live_u3mmarg_clean_vs_parsed_acc40",
+        ):
+            cv = d26c["contrasts"][ck]
+            b_cnt, c_cnt = int(cv["b"]), int(cv["c"])
+            ra, rb = float(cv["rate_b"]), float(cv["rate_a"])
+            r26_fam.append((
+                f"r26_{ck}",
+                {
+                    "test": "McNemar-Exact",
+                    "n": int(cv["n"]),
+                    "rate_a": round(ra, 4),
+                    "rate_b": round(rb, 4),
+                    "diff": round(rb - ra, 4),
+                    "n10": c_cnt,
+                    "n01": b_cnt,
+                    "p_raw": _exact_mc_p26(b_cnt, c_cnt),
+                },
+            ))
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
         "r10_H_R10_1_gdino_rgbd_real_vs_rgb_foldwise_bir_all156": "registered_null",
@@ -1481,6 +1561,14 @@ def main():
         "r25_H_R25_7_prebc_smolvlm2_vs_postbc_smolvla_native_bf85": "registered_two_sided_architectural",
         "r25_H_R25_8_prebc_smolvlm2_vs_postbc_smolvla_upright_bf85": "registered_two_sided_architectural",
         "r25_H_R25_9_qwen7b_wt_vs_postbc_smolvla_native_bf85": "registered_two_sided_architectural",
+        "r26_H_R26_2_det_struct_vs_det_iso_raw_compound_k5": "registered_two_sided_architectural",
+        "r26_H_R26_3_det_struct_vs_replay_struct_compound_k5": "registered_two_sided_architectural",
+        "r26_H_R26_4_det_struct_vs_mono_struct_compound_k5": "registered_two_sided_architectural",
+        "r26_H_R26_5_det_struct_vs_replay_struct_base_k5": "registered_two_sided_architectural",
+        "r26_H_R26_6_prebc_smolvlm2_vs_postbc_smolvla_nat_e18_bf85": "registered_two_sided_architectural",
+        "r26_H_R26_7_prebc_florence2_vs_postbc_xvla_bf85": "registered_two_sided_architectural",
+        "r26_H_R26_8_qwen7b_wt_vs_postbc_xvla_bf85": "registered_two_sided_architectural",
+        "r26_H_R26_10_live_u3mmarg_clean_vs_parsed_acc40": "registered_two_sided_architectural",
     }
     FAILED_DIRECTION_EXPLICIT = {
         "r9_H_R9_2_3_e2_modular_both_vs_pi05_n1_n6",
@@ -1541,6 +1629,7 @@ def main():
             "prereg_r23_clean24_fresh100",
             "prereg_r24_learned_refusal",
             "prereg_r25_vla_structure",
+            "prereg_r26_deconfounding",
         ):
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:
                 return "registered_zero_variance"

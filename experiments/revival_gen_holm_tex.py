@@ -315,8 +315,19 @@ LABELS = {
     "r25_H_R25_8_prebc_smolvlm2_vs_postbc_smolvla_upright_bf85": (r"R25 H-R25-8 [2-sided] Post-BC SmolVLA (upr.) $\to$ Pre-BC", r"FRESH\_85 ($n{=}510$)"),
     "r25_H_R25_9_qwen7b_wt_vs_postbc_smolvla_native_bf85": (r"R25 H-R25-9 [2-sided] Post-BC SmolVLA $\to$ Qwen7B-Wt", r"FRESH\_85 ($n{=}510$)"),
     "r25_H_R25_10_live_u_trimod_vs_raw_del20_noact": (r"R25 H-R25-10: Raw \pifive{} $\to$ Live Tri-Mod (no-act)", r"Live del.\ ($n{=}20$)"),
-    "r25_H_R25_11_live_u_trimod_vs_mono_del20_noact": (r"R25 H-R25-11: Live Mono Prompt $\to$ Tri-Mod (no-act)", r"Live del.\ ($n{=}20$)"),
-    "r25_H_R25_12_live_u_trimod_vs_mono_acc40": (r"R25 H-R25-12: Live Mono Prompt $\to$ Tri-Mod (acc)", r"Live all ($n{=}40$)"),
+    "r25_H_R25_11_live_u_trimod_vs_mono_del20_noact": (r"R25 H-R25-11: Live Mono Prompt $\to$ 3M-Marg (no-act)", r"Live del.\ ($n{=}20$)"),
+    "r25_H_R25_12_live_u_trimod_vs_mono_acc40": (r"R25 H-R25-12: Live Mono Prompt $\to$ 3M-Marg (acc)", r"Live all ($n{=}40$)"),
+    # PR26 Factorized k=5 De-Confounding, Matched-Epoch + 603/604 Florence-2/X-VLA, Live Parsed pi0.5 (10 tests)
+    "r26_H_R26_1_det_iso_raw_vs_mono_struct_base_k5": (r"R26 H-R26-1: Mono+Struct $\to$ Detached Iso.\ Raw ($k{=}5$)", r"Base ret.\ ($n{=}60$)"),
+    "r26_H_R26_2_det_struct_vs_det_iso_raw_compound_k5": (r"R26 H-R26-2 [2-sided] Det.\ Iso.\ Raw $\to$ Det.\ Struct.", r"Shift+Para ($n{=}60$)"),
+    "r26_H_R26_3_det_struct_vs_replay_struct_compound_k5": (r"R26 H-R26-3 [2-sided] Replay+Struct $\to$ Det.\ Struct.", r"Shift+Para ($n{=}60$)"),
+    "r26_H_R26_4_det_struct_vs_mono_struct_compound_k5": (r"R26 H-R26-4 [2-sided] Mono+Struct $\to$ Det.\ Struct.", r"Shift+Para ($n{=}60$)"),
+    "r26_H_R26_5_det_struct_vs_replay_struct_base_k5": (r"R26 H-R26-5 [2-sided] Replay+Struct $\to$ Det.\ Struct.", r"Base ret.\ ($n{=}60$)"),
+    "r26_H_R26_6_prebc_smolvlm2_vs_postbc_smolvla_nat_e18_bf85": (r"R26 H-R26-6 [2-sided] SmolVLA (e18) $\to$ Pre-BC (e18)", r"FRESH\_85 ($n{=}510$)"),
+    "r26_H_R26_7_prebc_florence2_vs_postbc_xvla_bf85": (r"R26 H-R26-7 [2-sided] Post-BC X-VLA $\to$ Pre-BC Fl-2", r"FRESH\_85 ($n{=}510$)"),
+    "r26_H_R26_8_qwen7b_wt_vs_postbc_xvla_bf85": (r"R26 H-R26-8 [2-sided] Post-BC X-VLA $\to$ Qwen7B-Wt", r"FRESH\_85 ($n{=}510$)"),
+    "r26_H_R26_9_live_u3mmarg_parsed_vs_raw_del20_noact": (r"R26 H-R26-9: Raw \pifive{} $\to$ Live 3M-Marg Parsed", r"Live del.\ ($n{=}20$)"),
+    "r26_H_R26_10_live_u3mmarg_clean_vs_parsed_acc40": (r"R26 H-R26-10 [2-sided] Live 3M-Marg: Parsed $\to$ Clean", r"Live all ($n{=}40$)"),
 }
 
 
@@ -392,8 +403,9 @@ def main():
         ("prereg_r21_unmirrored_audit", r"Family 22 [PR21, amendments discl.]: Unmirrored PR15/Multi-Model ($N{=}197$) \& FRESH\_100 Visibility/Parser Audit ($N{=}200$)"),
         ("prereg_r22_u3mmarg_transfer", r"Family 23 [PR22, single-primary locked pre-run, 0 amendments]: U-3M-Marg Unpriv.\ ($N{=}197$) \& FRESH\_100 Transfer ($N{=}200$)"),
         ("prereg_r23_clean24_fresh100", r"Family 24 [PR23, locked pre-run, 0 script edits]: CLEAN\_24 Dictionary \& U-Tri-Mod Transfer on PR15 ($N{=}197$) \& FRESH\_100 ($N{=}200$)"),
-        ("prereg_r24_learned_refusal", r"Family 25 [PR24, locked pre-run]: Fair Learned-Refusal Audit (SmolVLA Internal Refusal \& 18-Room 7B LoRA on FRESH\_100, $N{=}200$)"),
+        ("prereg_r24_learned_refusal", r"Family 25 [PR24, locked pre-run]: Unmirrored Def-Prompt \& 18-Room 7B LoRA Audit (SmolVLA Unfitted; FRESH\_100, $N{=}200$)"),
         ("prereg_r25_vla_structure", r"Family 26 [PR25, locked pre-run]: VLA Interconnectedness Ablation (3s $k{=}1,3,5$), 345/345 BC Swap (\texttt{FRESH\_85}) \& Live Unmir.\ \pifive{}"),
+        ("prereg_r26_deconfounding", r"Family 27 [PR26, locked pre-run]: Factorized $k{=}5$ De-Confounding, Matched-Ep.\ + 603/604 X-VLA Swap \& Live Parsed \pifive{}"),
     ]
     part_e_fams = [
         ("fewshot_continual", r"Family 9 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls (R3 base rows compare vs.\ frozen base)"),
@@ -429,7 +441,7 @@ def main():
             _tbl("tab:app_stats_r6", f"Holm-Bonferroni significance table---Part D: Round-6 and Round-7 deduplicated same-room and CAL\\_V2 families ({total} tests globally).", part_d_fams),
             _tbl("tab:app_stats_r89", f"Holm-Bonferroni significance table---Part E: Round-8 through Round-12 (PR9--PR12; {total} tests globally).", part_d2_fams),
             _tbl("tab:app_stats_r13", f"Holm-Bonferroni significance table---Part F1: Round-13 through Round-20 (PR13--PR20; {total} tests globally).", part_d3a_fams),
-            _tbl("tab:app_stats_r21", f"Holm-Bonferroni significance table---Part F2: Round-21 through Round-25 (PR21--PR25; {total} tests globally).", part_d3b_fams),
+            _tbl("tab:app_stats_r21", f"Holm-Bonferroni significance table---Part F2: Round-21 through Round-26 (PR21--PR26; {total} tests globally).", part_d3b_fams),
             _tbl("tab:app_stats_d", f"Holm-Bonferroni significance table---Part G: Retrospective few-shot sequential continual-learning and autonomous router families ({total} tests globally).", part_e_fams),
         ] if t
     )

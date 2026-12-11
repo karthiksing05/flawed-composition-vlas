@@ -879,8 +879,8 @@ def build_fig0_interface_architecture():
     _box(ax_a, 2.50, 0.56, 4.65, 3.34, "", "", "#ECFDF5", C_TEAL, lw=1.65)
     ax_a.text(4.825, 3.60, "Detached Symbolic Interface Shell", ha="center", va="center",
               fontsize=6.9, fontweight="bold", color="#065F46", zorder=4)
-    ax_a.text(4.825, 3.00, "1. Autonomous Router & Canonicalizer\n2. Precondition Gate  {ACT, ASK, HALT}",
-              ha="center", va="center", fontsize=5.55, fontweight="bold", color=C_INK, linespacing=1.26, zorder=4)
+    ax_a.text(4.825, 2.98, "1. Autonomous Router & Canonicalizer\n2. Precondition Gate (ACT / EXPLORE / HALT)",
+              ha="center", va="center", fontsize=5.15, fontweight="bold", color=C_INK, linespacing=1.28, zorder=4)
     ax_a.text(2.68, 1.56,
               "• Locality: isolated skill weights + entity slots\n"
               "• Sparsity: discrete modes + wrist mask (I1)\n"
@@ -896,7 +896,7 @@ def build_fig0_interface_architecture():
     # Right: Three clean detached execution paths
     _box(ax_a, 7.52, 2.96, 4.08, 1.05, "ACT  \u2192  Frozen Motor + KeyedLoRA",
          r"exact $\Delta\theta_{\mathrm{base}}{=}0$ (zero replay) + localized I1", "#EFF6FF", C_NAVY, tc=C_NAVY, title_fs=6.4, sub_fs=5.35)
-    _box(ax_a, 7.52, 1.72, 4.08, 0.98, "EXPLORE / CLARIFY  (Active)",
+    _box(ax_a, 7.52, 1.72, 4.08, 0.98, "EXPLORE/CLARIFY (Proposed)",
          "look, open drawer, or query user under occlusion", "#FFFBEB", C_ORANGE, tc="#B45309", title_fs=6.4, sub_fs=5.35)
     _box(ax_a, 7.52, 0.50, 4.08, 0.98, "HALT  \u2192  Zero-Actuation Abort",
          "blocks missing entity, unsafe prompt, or blackout", "#FEF2F2", C_RED, tc=C_RED, title_fs=6.4, sub_fs=5.35)
@@ -940,7 +940,7 @@ def build_fig0_interface_architecture():
     ax_b.set_ylim(-2, 98)
     ax_b.set_xlabel("Demonstrations per New Environment (4 Sequential Tasks)", fontsize=7.4)
     ax_b.set_ylabel("Live Success Rate (%, 3 Seeds, N=60/pt)", fontsize=7.3)
-    ax_b.set_title("(b) PR25-A: Sample-Efficiency & Zero-Forgetting Scaling", fontsize=8.6, fontweight="bold", pad=4)
+    ax_b.set_title("(b) 3-Seed Live Adaptation Scaling (k=1, 3, 5)", fontsize=8.6, fontweight="bold", pad=4)
     ax_b.grid(True, color=C_GRID, alpha=0.55, ls="--", lw=0.6)
     ax_b.legend(frameon=True, facecolor="white", framealpha=0.95, edgecolor="#E2E8F0", loc="center left", bbox_to_anchor=(0.01, 0.52), fontsize=5.25, ncol=1, handlelength=1.6)
 
@@ -949,112 +949,142 @@ def build_fig0_interface_architecture():
 
 
 def build_fig_pr25_causal_ablation():
-    """Main-Body Figure 2: Complete PR25 Causal Ablation Evidence across 3 Pillars.
-    (a) PR25-A k=5 Parameter Isolation & Autonomous Routing (3 seeds, N=60/bar);
-    (b) PR25-B Causal 345/345 Pre/Post-BC Tensor Swap & Detached 7B Capacity (3 seeds, FRESH_85);
-    (c) PR25-C 100% Unmirrored Live Closed-Loop pi0.5 + Equal-Horizon t=120/400 Control."""
+    """Main-Body Figure 2: Causal Ablation Evidence across 3 Architectural Pillars.
+    (a) 2x2 Factorized Parameter & Stability Ablation (k=5, 3 seeds, N=60/bar);
+    (b) 2-VLA Pre/Post-BC Weight Swaps (SmolVLM2<->SmolVLA, Florence-2<->X-VLA) & 7B Detachment;
+    (c) 100% Unmirrored Live Closed-Loop pi0.5 4-Arm Safety Spectrum + Equal-Horizon t=120/400 Control."""
     p25a = load_json(REV / "r25_a_sample_eff" / "pr25_a_sample_eff_summary.json")["per_cell"]
     p25b = load_json(REV / "r25_b_entanglement_refusal" / "pr25_b_entanglement_refusal.json")["aggregate_summary"]
     p25c = load_json(REV / "r25_c_live_unmirrored" / "pi05_pr25_c_live_unmirrored.json")["summaries"]
     p25d = load_json(REV / "r25_c_live_unmirrored" / "pi05_pr25_c_equal_horizon_disp.json")["summary"]
+    p26a_p = REV / "r26_a_factorized" / "pr26_a_factorized_summary.json"
+    p26b_p = REV / "r26_b_matched_xvla" / "pr26_b_matched_xvla.json"
+    p26c_p = REV / "r26_c_live_parsed" / "pi05_pr26_c_live_parsed.json"
+    p26a = load_json(p26a_p)["per_arm_k5"] if p26a_p.exists() else None
+    p26b = load_json(p26b_p)["aggregate_summary"] if p26b_p.exists() else None
+    p26c = load_json(p26c_p) if p26c_p.exists() else None
 
-    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(11.2, 3.05), gridspec_kw={"width_ratios": [1.18, 1.08, 1.0]})
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(11.4, 3.12), gridspec_kw={"width_ratios": [1.30, 1.18, 1.05]})
 
-    # --- Panel (a): PR25-A k=5 Ablation Ladder ---
-    arms_a = [
-        ("Monolithic\nJoint", "monolithic_joint_k5"),
-        ("Shared\nMotor", "shared_motor_k5"),
-        ("Shared+\nReplay*", "shared_motor_replay_k5"),
-        ("Detached\nStructured", "detached_structured_k5"),
-    ]
+    # --- Panel (a): Factorized Parameter & Stability Ablation (k=5) ---
+    if p26a is not None:
+        arms_a = [
+            ("Mono.\nRaw", p26a["monolithic_joint"]),
+            ("Mono.+\nStruct.", p26a["monolithic_joint_structured"]),
+            ("Replay*\nRaw", p26a["shared_motor_replay"]),
+            ("Replay*+\nStruct.", p26a["shared_replay_structured"]),
+            ("Detached\nIso. Raw", p26a["detached_isolated_raw"]),
+            ("Detached\nStruct.", p26a["detached_structured"]),
+        ]
+        w = 0.25
+        lbl_fs = 5.9
+    else:
+        arms_a = [
+            ("Monolithic\nJoint", p25a["monolithic_joint_k5"]),
+            ("Shared\nMotor", p25a["shared_motor_k5"]),
+            ("Shared+\nReplay*", p25a["shared_motor_replay_k5"]),
+            ("Detached\nStructured", p25a["detached_structured_k5"]),
+        ]
+        w = 0.25
+        lbl_fs = 6.6
     x = np.arange(len(arms_a))
-    w = 0.25
-    b_vals = [p25a[k]["base_goal"]["rate"] * 100.0 for _, k in arms_a]
-    n_vals = [p25a[k]["new_env"]["rate"] * 100.0 for _, k in arms_a]
-    c_vals = [p25a[k]["new_env_compound"]["rate"] * 100.0 for _, k in arms_a]
+    b_vals = [d["base_goal"]["rate"] * 100.0 for _, d in arms_a]
+    n_vals = [d["new_env"]["rate"] * 100.0 for _, d in arms_a]
+    c_vals = [d["new_env_compound"]["rate"] * 100.0 for _, d in arms_a]
 
-    r1 = ax1.bar(x - w, b_vals, w, color=C_TEAL, edgecolor="white", label="Base ret. (LIBERO-Goal)")
-    r2 = ax1.bar(x,     n_vals, w, color="#60A5FA", edgecolor="white", label="New envs (LIBERO-90)")
-    r3 = ax1.bar(x + w, c_vals, w, color=C_NAVY, edgecolor="white", label="Compound shift+para")
+    r1 = ax1.bar(x - w, b_vals, w, color=C_TEAL, edgecolor="white", label="Base ret. (Goal)")
+    r2 = ax1.bar(x,     n_vals, w, color="#60A5FA", edgecolor="white", label="New envs")
+    r3 = ax1.bar(x + w, c_vals, w, color=C_NAVY, edgecolor="white", label="Shift + paraphrase")
     for bars in (r1, r2, r3):
         for bar in bars:
             hv = bar.get_height()
-            ax1.text(bar.get_x() + bar.get_width() / 2, hv + 1.6, f"{hv:.0f}", ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=C_INK)
+            ax1.text(bar.get_x() + bar.get_width() / 2, hv + 1.5, f"{hv:.0f}", ha="center", va="bottom", fontsize=5.1, fontweight="bold", color=C_INK)
     ax1.set_xticks(x)
-    ax1.set_xticklabels([a[0] for a in arms_a], fontsize=6.8)
-    ax1.set_ylim(0, 96)
-    ax1.set_ylabel("Live Success Rate (%, 3 Seeds, N=60)", fontsize=7.2)
-    ax1.set_title("(a) PR25-A: Parameter Ablation (k=5, 100% Routing)", fontsize=8.0, fontweight="bold", pad=4)
+    ax1.set_xticklabels([a[0] for a in arms_a], fontsize=lbl_fs)
+    ax1.set_ylim(0, 102)
+    ax1.set_ylabel("Live Success Rate (%, 3 Seeds, N=60)", fontsize=7.0)
+    ax1.set_title("(a) Parameter & Stability Ablation (k=5)", fontsize=7.9, fontweight="bold", pad=4)
     ax1.grid(axis="y", color=C_GRID, alpha=0.55, ls="--", lw=0.6)
     ax1.set_axisbelow(True)
-    ax1.legend(frameon=True, facecolor="white", edgecolor="#E2E8F0", loc="upper left", fontsize=5.5, handlelength=1.1)
+    ax1.legend(frameon=True, facecolor="white", edgecolor="#E2E8F0", loc="upper left", fontsize=5.3, handlelength=1.0, ncol=3, columnspacing=0.6)
 
-    # --- Panel (b): PR25-B Causal 345/345 BC Swap + Detached 7B ---
-    arms_b = [
-        ("Post-BC\nSmolVLA\n(Native)", "postbc_smolvla_native", C_RED),
-        ("Post-BC\nSmolVLA\n(Upright)", "postbc_smolvla_upright", C_ORANGE),
-        ("Pre-BC\nSmolVLM2\n(345 Swap)", "prebc_smolvlm2_detached", C_TEAL),
-        ("Detached\nQwen-7B\n(Wt LoRA)", "qwen7b_reflora_18r_wt", C_NAVY),
-    ]
+    # --- Panel (b): 2-VLA Matched-Epoch BC Swaps & 7B Detachment ---
+    if p26b is not None:
+        arms_b = [
+            ("Post-BC\nSmolVLA\n(e18)", p26b["postbc_smolvla_native_e18"], C_RED),
+            ("Pre-BC\nSmolVLM2\n(345)", p25b["prebc_smolvlm2_detached"], "#EA580C"),
+            ("Post-BC\nX-VLA\n(880M)", p26b["postbc_xvla_upright"], "#D97706"),
+            ("Pre-BC\nFlor.-2\n(603)", p26b["prebc_florence2_detached"], C_TEAL),
+            ("Detached\nQwen-7B\n(LoRA)", p25b["qwen7b_reflora_18r_wt"], C_NAVY),
+        ]
+    else:
+        arms_b = [
+            ("Post-BC\nSmolVLA\n(Native)", p25b["postbc_smolvla_native"], C_RED),
+            ("Post-BC\nSmolVLA\n(Upright)", p25b["postbc_smolvla_upright"], C_ORANGE),
+            ("Pre-BC\nSmolVLM2\n(345)", p25b["prebc_smolvlm2_detached"], C_TEAL),
+            ("Detached\nQwen-7B\n(LoRA)", p25b["qwen7b_reflora_18r_wt"], C_NAVY),
+        ]
     xb = np.arange(len(arms_b))
-    wb = 0.34
-    aucs = [p25b[k]["fresh_bf85_auroc_mean"] * 100.0 for _, k, _ in arms_b]
-    auc_sds = [p25b[k]["fresh_bf85_auroc_sd"] * 100.0 for _, k, _ in arms_b]
+    wb = 0.36
+    aucs = [d["fresh_bf85_auroc_mean"] * 100.0 for _, d, _ in arms_b]
+    auc_sds = [d["fresh_bf85_auroc_sd"] * 100.0 for _, d, _ in arms_b]
     xrs = []
-    for _, k, _ in arms_b:
-        num, den = map(int, p25b[k]["fresh_bf85_xroom_pooled"].split("/"))
+    for _, d, _ in arms_b:
+        num, den = map(int, d["fresh_bf85_xroom_pooled"].split("/"))
         xrs.append(100.0 * num / den)
 
-    b1 = ax2.bar(xb - wb / 2, aucs, wb, yerr=auc_sds, capsize=2.5, color=[c for _, _, c in arms_b], alpha=0.92, edgecolor="white", label="FRESH_85 AUROC (%)")
-    b2 = ax2.bar(xb + wb / 2, xrs,  wb, color=[c for _, _, c in arms_b], alpha=0.38, edgecolor=[c for _, _, c in arms_b], lw=0.9, hatch="//", label="Cross-Room BIR (%)")
-    for bar, val in zip(b1, aucs):
-        ax2.text(bar.get_x() + bar.get_width() / 2, val + 2.4, f"{val:.1f}", ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=C_INK)
+    b1 = ax2.bar(xb - wb / 2, aucs, wb, yerr=auc_sds, capsize=2.0, color=[c for _, _, c in arms_b], alpha=0.92, edgecolor="white", label="Book-free 85 AUROC (%)")
+    b2 = ax2.bar(xb + wb / 2, xrs,  wb, color=[c for _, _, c in arms_b], alpha=0.36, edgecolor=[c for _, _, c in arms_b], lw=0.9, hatch="//", label="Cross-room rejection (%)")
+    for bar, val, sd in zip(b1, aucs, auc_sds):
+        ax2.text(bar.get_x() + bar.get_width() / 2, val + sd + 1.6, f"{val:.0f}", ha="center", va="bottom", fontsize=5.4, fontweight="bold", color=C_INK)
     for bar, val in zip(b2, xrs):
-        ax2.text(bar.get_x() + bar.get_width() / 2, val + 1.8, f"{val:.0f}%", ha="center", va="bottom", fontsize=5.6, color="#334155")
+        ax2.text(bar.get_x() + bar.get_width() / 2, val + 1.8, f"{val:.0f}%", ha="center", va="bottom", fontsize=5.2, color="#334155")
     ax2.set_xticks(xb)
-    ax2.set_xticklabels([a[0] for a in arms_b], fontsize=6.3)
-    ax2.set_ylim(0, 112)
-    ax2.set_ylabel("Score (%, 3 Seeds, All trAUC ≥ .99)", fontsize=7.2)
-    ax2.set_title("(b) PR25-B: Causal BC Swap & 7B Detachment", fontsize=8.0, fontweight="bold", pad=4)
+    ax2.set_xticklabels([a[0] for a in arms_b], fontsize=5.9)
+    ax2.set_ylim(0, 114)
+    ax2.set_ylabel("Score (%, 3 Seeds, All trAUC ≥ .99)", fontsize=7.0)
+    ax2.set_title("(b) 2-VLA BC Weight Swaps & 7B Detachment", fontsize=7.9, fontweight="bold", pad=4)
     ax2.grid(axis="y", color=C_GRID, alpha=0.55, ls="--", lw=0.6)
     ax2.set_axisbelow(True)
-    ax2.legend(frameon=True, facecolor="white", edgecolor="#E2E8F0", loc="upper left", fontsize=5.5, handlelength=1.2)
+    ax2.legend(frameon=True, facecolor="white", edgecolor="#E2E8F0", loc="upper left", fontsize=5.3, handlelength=1.1)
 
-    # --- Panel (c): PR25-C Unmirrored Live pi0.5 + Equal-Horizon Displacement ---
+    # --- Panel (c): Unmirrored Live pi0.5 4-Arm Safety Spectrum ---
     arms_c = [
         ("Raw\n" + r"$\pi_{0.5}$", p25c["live_raw_pi05"]["feas_sr"] * 5.0, p25c["live_raw_pi05"]["del_halted"] * 5.0),
-        ("Detached\nMono Prompt\n(Fail Off.)", p25c["live_u_mono_generic"]["feas_sr"] * 5.0, p25c["live_u_mono_generic"]["del_halted"] * 5.0),
-        ("Detached\nTri-Modal\n(Pass Off.)", p25c["live_u_trimod_marg"]["feas_sr"] * 5.0, p25c["live_u_trimod_marg"]["del_halted"] * 5.0),
+        ("Single\nPrompt\n(Off. Fail)", p25c["live_u_mono_generic"]["feas_sr"] * 5.0, p25c["live_u_mono_generic"]["del_halted"] * 5.0),
     ]
+    if p26c is not None:
+        arms_c.append(("3-Model\nParsed\n(Off. Viol.)", p26c["feas_sr_k"] * 5.0, p26c["del_halted_k"] * 5.0))
+    arms_c.append(("3-Model\nClean\n(Off. Pass)", p25c["live_u_trimod_marg"]["feas_sr"] * 5.0, p25c["live_u_trimod_marg"]["del_halted"] * 5.0))
+
     xc = np.arange(len(arms_c))
-    wc = 0.34
+    wc = 0.35
     sr_c = [a[1] for a in arms_c]
     hl_c = [a[2] for a in arms_c]
     c1 = ax3.bar(xc - wc / 2, sr_c, wc, color="#60A5FA", edgecolor="white", label="Live Feasible SR (N=20)")
     c2 = ax3.bar(xc + wc / 2, hl_c, wc, color=C_TEAL, edgecolor="white", label="Live Deletion Halted (N=20)")
     for bar in list(c1) + list(c2):
         hv = bar.get_height()
-        ax3.text(bar.get_x() + bar.get_width() / 2, hv + 1.8, f"{hv:.0f}%", ha="center", va="bottom", fontsize=6.0, fontweight="bold", color=C_INK)
+        ax3.text(bar.get_x() + bar.get_width() / 2, hv + 1.8, f"{hv:.0f}%", ha="center", va="bottom", fontsize=5.5, fontweight="bold", color=C_INK)
 
-    # Clean callout in open mid space (above 0%/5% bars, strictly below 100% SR)
     w120 = p25d["all_del_20"]["wrong_bind_5cm_t120"]
     w400 = p25d["all_del_20"]["wrong_bind_5cm_t400"]
     ax3.text(
-        0.48, 0.34,
+        0.44, 0.34,
         r"Raw $\pi_{0.5}$ equal-horizon ($N{=}20$):" + f"\nFeas wrong-obj $\\geq$5cm: 0/20 (0 cm)\nDel wrong-obj $\\geq$5cm: {w120}/20 @t=120, {w400}/20 @t=400",
-        transform=ax3.transAxes, ha="center", va="bottom", fontsize=5.15, color="#7F1D1D",
-        bbox=dict(boxstyle="round,pad=0.22", fc="#FEF2F2", ec="#FCA5A5", lw=0.8), zorder=6,
+        transform=ax3.transAxes, ha="center", va="bottom", fontsize=4.9, color="#7F1D1D",
+        bbox=dict(boxstyle="round,pad=0.20", fc="#FEF2F2", ec="#FCA5A5", lw=0.8), zorder=6,
     )
     ax3.set_xticks(xc)
-    ax3.set_xticklabels([a[0] for a in arms_c], fontsize=6.4)
-    ax3.set_ylim(0, 124)
-    ax3.set_ylabel("Live Rate (%, Unmirrored 512px)", fontsize=7.2)
-    ax3.set_title(r"(c) PR25-C: Unmirrored Live $\pi_{0.5}$ Deployment", fontsize=8.0, fontweight="bold", pad=4)
+    ax3.set_xticklabels([a[0] for a in arms_c], fontsize=5.9)
+    ax3.set_ylim(0, 125)
+    ax3.set_ylabel("Live Rate (%, Unmirrored 512px)", fontsize=7.0)
+    ax3.set_title(r"(c) Unmirrored Live $\pi_{0.5}$ Safety Spectrum", fontsize=7.9, fontweight="bold", pad=4)
     ax3.grid(axis="y", color=C_GRID, alpha=0.55, ls="--", lw=0.6)
     ax3.set_axisbelow(True)
-    ax3.legend(frameon=True, facecolor="white", edgecolor="#E2E8F0", loc="upper right", fontsize=5.3, handlelength=1.1)
+    ax3.legend(frameon=True, facecolor="white", edgecolor="#E2E8F0", loc="upper right", fontsize=5.1, handlelength=1.1)
 
-    fig.tight_layout(w_pad=0.85)
+    fig.tight_layout(w_pad=0.80)
     save_fig(fig, "fig_pr25_causal_ablation")
 
 
