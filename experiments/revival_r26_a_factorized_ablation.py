@@ -220,13 +220,12 @@ def run_train(args) -> None:
 
 
 def run_serve(args) -> None:
-    from lifelong_ood.policy import serve
     from lifelong_ood.policy.backbone import Prefix
-    from lifelong_ood.experts.lora import keys_on
+    from lifelong_ood.policy.parts_flow import ProprioHeld
+    from lifelong_ood.policy.serve import GuidedPolicy, serve, warm
     from revival_ablate_serve import apply_bg_jitter, load_backbone
     from revival_exp1_router import AutonomousVLMRouter
     from revival_fewshot_vla import get_wrist_span, load_banks
-    from revival_mechanisms import ProprioHeld
 
     bk = load_backbone("smolvla", device="cuda")
     ckpt_path = Path(args.out_dir) / f"{args.arm}.pt"
@@ -237,9 +236,10 @@ def run_serve(args) -> None:
     is_isolated = (arm == "detached_isolated_raw")
     use_structured = (arm in ("shared_replay_structured", "monolithic_joint_structured"))
 
-    # Build identical autonomous VLM prototype router for ALL three arms:
+    # Build identical autonomous VLM prototype router for ALL three arms (base weights only):
     # - detached_isolated_raw uses it ONLY for adapter key routing (NO prompt canonicalization!)
     # - shared_replay_structured & monolithic_joint_structured use it ONLY for canonical prompt addressing!
+    state["on"] = frozenset()
     router = AutonomousVLMRouter(bk, "smolvla", k_demos=args.k, seed=args.seed, balanced=True)
 
     class PR26AServeHooks:
@@ -247,25 +247,31 @@ def run_serve(args) -> None:
             self.det = ProprioHeld(tw=0.010, lift=0.010)
             self.last_cmd = -1.0
             self.held = False
-            self.active_key: str | None = None
+            self.active_keys = frozenset()
             self.active_canon_prompt: str | None = None
-            self.ep_step = 0
             self.route_log: List[Dict] = []
 
-        def on_obs(self, obs: dict) -> dict:
+        def rewrite(self, obs, meta_in):
             out = dict(obs)
+            orig_prompt = str(obs["prompt"]).strip().lower()
+            if args.paraphrase and orig_prompt in PARAPHRASE_MAP:
+                out["prompt"] = PARAPHRASE_MAP[orig_prompt]
             if args.bg_jitter:
                 out["observation/image"] = apply_bg_jitter(np.asarray(obs["observation/image"]))
-            orig_prompt = str(out.get("prompt", ""))
-            if args.paraphrase:
-                out["prompt"] = PARAPHRASE_MAP.get(orig_prompt.strip().lower(), orig_prompt)
 
-            if self.ep_step == 0:
+            if meta_in.get("episode_start"):
+                self.det = ProprioHeld(tw=0.010, lift=0.010)
+                self.last_cmd = -1.0
+                self.held = False
+                state["on"] = frozenset()
                 chosen, info = router.route(out)
-                self.active_key = chosen if is_isolated else "shared"
+                if is_isolated:
+                    self.active_keys = frozenset({chosen}) if chosen is not None else frozenset()
+                else:
+                    self.active_keys = frozenset({"shared"})
                 self.active_canon_prompt = router.canonical_prompts.get(chosen) if chosen is not None else None
                 info["orig_prompt"] = orig_prompt
-                info["served_prompt"] = out["prompt"]
+                info["served_prompt"] = str(out["prompt"])
                 info["canonicalized_to"] = self.active_canon_prompt if use_structured else None
                 self.route_log.append(info)
                 if args.route_log:
@@ -275,11 +281,12 @@ def run_serve(args) -> None:
             if use_structured and self.active_canon_prompt is not None:
                 out["prompt"] = self.active_canon_prompt
 
-            self.held = self.det.update(np.asarray(obs["observation/state"], np.float32), self.last_cmd)
-            self.ep_step += 1
+            state["on"] = self.active_keys
+            st = np.asarray(out["observation/state"], dtype=np.float32)
+            self.held = bool(self.det.step(st[6:8], self.last_cmd, st[2]))
             return out
 
-        def on_prefix(self, pre: Prefix, obs: dict) -> Prefix:
+        def transform_prefix(self, pre):
             if use_structured and self.held:
                 ws, we = get_wrist_span(bk, "smolvla", int(pre.pad_masks.shape[1]))
                 if we > ws:
@@ -288,30 +295,18 @@ def run_serve(args) -> None:
                     return Prefix(state=pre.state, pad_masks=pm, kv=pre.kv, n=pre.n)
             return pre
 
-        def on_action(self, act: np.ndarray, obs: dict) -> np.ndarray:
-            self.last_cmd = float(act[-1])
-            return act
+        def observe(self, actions):
+            a = np.asarray(actions, dtype=np.float32)
+            self.last_cmd = float(a[min(4, len(a) - 1), -1])
 
-        def on_reset(self) -> None:
-            self.det.reset()
-            self.last_cmd = -1.0
-            self.held = False
-            self.active_key = None
-            self.active_canon_prompt = None
-            self.ep_step = 0
+        def __call__(self, obs, pre, meta_in):
+            return None, None
 
     hooks = PR26AServeHooks()
-    logging.info(f"[PR26-A] Serving arm={arm} k={args.k} seed={args.seed} bg_jitter={args.bg_jitter} paraphrase={args.paraphrase}")
-
-    orig_sample = bk.sample
-
-    def routed_sample(pre, **kw):
-        ks = {hooks.active_key} if hooks.active_key is not None else set()
-        with keys_on(state, ks)():
-            return orig_sample(pre, **kw)
-
-    bk.sample = routed_sample
-    serve.serve(bk, port=args.port, seed=args.seed, hooks=hooks)
+    policy = GuidedPolicy(bk, hooks=hooks, num_steps=bk.num_steps, seed=args.seed + 13)
+    logging.info(f"[PR26-A serve] arm={arm} k={args.k} seed={args.seed} bg_jitter={args.bg_jitter} paraphrase={args.paraphrase}")
+    warm(policy)
+    serve(policy, args.port)
 
 
 def run_summarize(args) -> None:
