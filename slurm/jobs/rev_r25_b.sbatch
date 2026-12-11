@@ -23,6 +23,7 @@ export PYTHONUNBUFFERED=1
 export PYTHONPATH=$REPO:/coc/flash10/ksingara3/robot/openpi/src:/coc/flash10/ksingara3/robot/openpi/third_party/libero
 
 cd "$REPO"
-echo "=== PR25-B Causal BC Entanglement Refusal Audit start $(date) on $(hostname) ==="
-"$SMOL_PY" -u experiments/revival_r25_b_entanglement_refusal.py --seeds 7,17,27
-echo "=== PR25-B done $(date) ==="
+ARM=${ARM:-all}
+echo "=== PR25-B Causal BC Entanglement Refusal Audit (ARM=$ARM) start $(date) on $(hostname) ==="
+"$SMOL_PY" -u experiments/revival_r25_b_entanglement_refusal.py --seeds 7,17,27 --arm "$ARM"
+echo "=== PR25-B (ARM=$ARM) done $(date) ==="

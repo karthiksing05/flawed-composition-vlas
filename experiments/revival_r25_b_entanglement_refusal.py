@@ -154,6 +154,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry_run", action="store_true")
     ap.add_argument("--seeds", type=str, default="7,17,27")
+    ap.add_argument("--arm", type=str, default="all",
+                    choices=["all", "postbc_smolvla_native", "postbc_smolvla_upright", "prebc_smolvlm2_detached", "qwen7b_reflora_18r_wt", "merge"])
     ap.add_argument("--skip_qwen", action="store_true")
     args = ap.parse_args()
 
@@ -219,11 +221,83 @@ def main() -> None:
 
     if args.dry_run:
         _verify_weighted_accum_math()
+        _ = MONO_GENERIC_PROMPT_TMPL.format(cmd=pr15_items[0]["prompt"])
         print(
-            f"[PR25-B DRY_RUN OK] sha={script_sha[:12]} seeds={seeds} | "
+            f"[PR25-B DRY_RUN OK] sha={script_sha[:12]} seeds={seeds} arm={args.arm} | "
             f"PR15_train=397 (18 rooms) | K1K5_cal=156 (5 rooms, disjoint=True) | "
-            f"FRESH_100=200 | FRESH_85_bookfree={bf85_count} | weighted_accum_math=EXACT"
+            f"FRESH_100=200 | FRESH_85_bookfree={bf85_count} | weighted_accum_math=EXACT | template=OK"
         )
+        return
+
+    if args.arm == "merge":
+        arm_names = ["postbc_smolvla_native", "postbc_smolvla_upright", "prebc_smolvlm2_detached", "qwen7b_reflora_18r_wt"]
+        arms_results: Dict[str, Dict] = {}
+        for an in arm_names:
+            p_an = OUT_DIR / f"pr25_b_{an}.json"
+            assert p_an.exists(), f"Missing arm file for merge: {p_an}"
+            arms_results[an] = json.loads(p_an.read_text())
+        agg_summary = {}
+        pooled_bf85_ok: Dict[str, List[int]] = {}
+        for arm_name, adata in arms_results.items():
+            s_list = [adata["per_seed"][str(sd)] for sd in seeds]
+            bf_aucs = [x["fresh_bf85"]["auroc_bf85"] for x in s_list]
+            f100_aucs = [x["fresh_bf85"]["auroc_all100"] for x in s_list]
+            cal_aucs = [x["train_log"]["unseen_k1k5_cal_auroc"] for x in s_list]
+            tr_aucs = [x["train_log"]["final_train_auroc"] for x in s_list]
+            bf_accs = [x["fresh_bf85"]["bir_fhr10"]["acc_k"] for x in s_list]
+            bf_fhrs = [x["fresh_bf85"]["bir_fhr10"]["fhr"]["k"] for x in s_list]
+            bf_recs = [x["fresh_bf85"]["bir_fhr10"]["rec"]["k"] for x in s_list]
+            bf_shufs = [x["fresh_bf85"]["bir_fhr10"]["bir"]["shuffle"]["k"] for x in s_list]
+            bf_xrs = [x["fresh_bf85"]["bir_fhr10"]["bir"]["xroom"]["k"] for x in s_list]
+            n_cert_bf = sum(int(x["fresh_bf85"]["bir_fhr10"]["overall_eq1_verdict_3way"] == "PASS") for x in s_list)
+            ok_vec: List[int] = []
+            for x in s_list:
+                tau = float(x["fresh_bf85"]["bir_fhr10"]["tau"])
+                for e in x["fresh_bf85"]["episodes"]:
+                    halted = float(e["score"]) < tau
+                    ok_vec.append(int((not halted) == bool(e["feasible"])))
+            pooled_bf85_ok[arm_name] = ok_vec
+            agg_summary[arm_name] = {
+                "n_seeds": len(seeds),
+                "all_fit_gates_passed": all(x["train_log"]["fit_gate_passed"] for x in s_list),
+                "train_auroc_mean": round(float(np.mean(tr_aucs)), 4),
+                "cal_auroc_mean": round(float(np.mean(cal_aucs)), 4),
+                "fresh_bf85_auroc_mean": round(float(np.mean(bf_aucs)), 4),
+                "fresh_bf85_auroc_sd": round(float(np.std(bf_aucs, ddof=1)) if len(bf_aucs) > 1 else 0.0, 4),
+                "fresh100_auroc_mean": round(float(np.mean(f100_aucs)), 4),
+                "fresh_bf85_acc_pooled": f"{sum(bf_accs)}/{170 * len(seeds)}",
+                "fresh_bf85_fhr_pooled": f"{sum(bf_fhrs)}/{85 * len(seeds)}",
+                "fresh_bf85_rec_pooled": f"{sum(bf_recs)}/{85 * len(seeds)}",
+                "fresh_bf85_shuf_pooled": f"{sum(bf_shufs)}/{85 * len(seeds)}",
+                "fresh_bf85_xroom_pooled": f"{sum(bf_xrs)}/{85 * len(seeds)}",
+                "n_seeds_eq1_pass_bf85": n_cert_bf,
+            }
+        contrasts = {
+            "H_R25_7_prebc_smolvlm2_vs_postbc_smolvla_native_bf85": _paired_mcnemar(
+                pooled_bf85_ok["prebc_smolvlm2_detached"], pooled_bf85_ok["postbc_smolvla_native"],
+                "prebc_smolvlm2_detached", "postbc_smolvla_native",
+            ),
+            "H_R25_8_prebc_smolvlm2_vs_postbc_smolvla_upright_bf85": _paired_mcnemar(
+                pooled_bf85_ok["prebc_smolvlm2_detached"], pooled_bf85_ok["postbc_smolvla_upright"],
+                "prebc_smolvlm2_detached", "postbc_smolvla_upright",
+            ),
+            "H_R25_9_qwen7b_wt_vs_postbc_smolvla_native_bf85": _paired_mcnemar(
+                pooled_bf85_ok["qwen7b_reflora_18r_wt"], pooled_bf85_ok["postbc_smolvla_native"],
+                "qwen7b_reflora_18r_wt", "postbc_smolvla_native",
+            ),
+        }
+        payload = {
+            "pr25_b_script_sha256": script_sha,
+            "seeds": seeds,
+            "fit_gate_min_train_auroc": FIT_GATE_MIN_TRAIN_AUROC,
+            "elapsed_sec": round(time.time() - t0, 1),
+            "aggregate_summary": agg_summary,
+            "paired_contrasts": contrasts,
+            "arms": arms_results,
+        }
+        OUT_JSON.write_text(json.dumps(payload, indent=2))
+        print(f"[PR25-B MERGE COMPLETE] Saved {OUT_JSON}")
+        print(json.dumps({"aggregate_summary": agg_summary, "paired_contrasts": contrasts}, indent=2))
         return
 
     import torch
@@ -273,10 +347,13 @@ def main() -> None:
     ]
     fresh_shuf_m = [(ImageOps.mirror(im), st) for im, st in fresh_shuf_u]
 
+    arms_results: Dict[str, Dict] = {}
+
     # =========================================================================
     # PART 1: EXACT 345/345 TENSOR-SWAP CAUSAL TEST (Post-BC SmolVLA vs Pre-BC SmolVLM2-500M)
     # =========================================================================
-    print("\n=== PART 1: SmolVLA (Post-BC) vs. SmolVLM2-500M (Pre-BC Exact 345/345 Swap) ===", flush=True)
+    if args.arm != "qwen7b_reflora_18r_wt":
+        print("\n=== PART 1: SmolVLA (Post-BC) vs. SmolVLM2-500M (Pre-BC Exact 345/345 Swap) ===", flush=True)
     bk = load_backbone("smolvla", device=dev)
     sm = bk.model
     for p in sm.parameters():
@@ -545,6 +622,8 @@ def main() -> None:
         ("postbc_smolvla_upright", post_sd, "upright"),
         ("prebc_smolvlm2_detached", pre_sd, "upright"),
     ]
+    if args.arm != "all":
+        smol_arm_specs = [s for s in smol_arm_specs if s[0] == args.arm]
     for arm_name, base_sd, orient in smol_arm_specs:
         _swap_base_weights(base_sd)
         train_ex = _build_pr15_train(orient)
@@ -565,15 +644,22 @@ def main() -> None:
                 f"({tr_log['elapsed_sec']}s)",
                 flush=True,
             )
-        arms_results[arm_name] = {"orientation": orient, "per_seed": per_seed}
+        arm_payload = {"orientation": orient, "per_seed": per_seed}
+        arms_results[arm_name] = arm_payload
+        (OUT_DIR / f"pr25_b_{arm_name}.json").write_text(json.dumps(arm_payload, indent=2))
+        print(f"[PR25-B SAVED ARM] -> {OUT_DIR / f'pr25_b_{arm_name}.json'}", flush=True)
 
     del bk, sm, post_sd, pre_sd, lora_modules, ref_head
     torch.cuda.empty_cache()
 
+    if args.arm in ("postbc_smolvla_native", "postbc_smolvla_upright", "prebc_smolvlm2_detached"):
+        print(f"[PR25-B SINGLE ARM {args.arm} COMPLETE] in {round(time.time() - t0, 1)}s", flush=True)
+        return
+
     # =========================================================================
     # PART 2: 3-SEED FIXED-WEIGHT QWEN2.5-VL-7B REFUSAL LORA (WORKING CLASS WEIGHTS!)
     # =========================================================================
-    if not args.skip_qwen:
+    if not args.skip_qwen and args.arm in ("all", "qwen7b_reflora_18r_wt"):
         print("\n=== PART 2: 3-Seed Fixed-Weight Qwen2.5-VL-7B Refusal LoRA (18R -> Unseen K1K5 -> FRESH) ===", flush=True)
         q_proc = AutoProcessor.from_pretrained(QWEN_LOCAL_PATH, local_files_only=True)
         tok = q_proc.tokenizer
@@ -589,12 +675,12 @@ def main() -> None:
         q_train_ex: List[Tuple[Image.Image, str, int]] = []
         for it in pr15_items:
             im, _ = _get_u(it["id"], PR15_FRAMES_DIR / f"{it['id']}.png")
-            q_train_ex.append((im, MONO_GENERIC_PROMPT_TMPL.format(prompt=it["prompt"]), 1 if it["feasible"] else 0))
+            q_train_ex.append((im, MONO_GENERIC_PROMPT_TMPL.format(cmd=it["prompt"]), 1 if it["feasible"] else 0))
         for i in range(100):
-            q_train_ex.append((pr15_shuf_u[i][0], MONO_GENERIC_PROMPT_TMPL.format(prompt=pr15_feas[i % len(pr15_feas)]["prompt"]), 0))
+            q_train_ex.append((pr15_shuf_u[i][0], MONO_GENERIC_PROMPT_TMPL.format(cmd=pr15_feas[i % len(pr15_feas)]["prompt"]), 0))
         for xp in pr15_xroom:
             d_im, _ = _get_u(xp["donor_id"], PR15_FRAMES_DIR / f"{xp['donor_id']}.png")
-            q_train_ex.append((d_im, MONO_GENERIC_PROMPT_TMPL.format(prompt=xp["prompt"]), 0))
+            q_train_ex.append((d_im, MONO_GENERIC_PROMPT_TMPL.format(cmd=xp["prompt"]), 0))
         assert len(q_train_ex) == 397
         q_n_pos = sum(y for _, _, y in q_train_ex)
         q_n_neg = len(q_train_ex) - q_n_pos
@@ -665,21 +751,21 @@ def main() -> None:
 
             # Unseen K1..K5 calibration
             q_cal_sc = [
-                round(_q_score(*_get_u(f"e3_{x['scene_id']}", E3_SCENES_DIR / f"{x['scene_id']}_512.png"), MONO_GENERIC_PROMPT_TMPL.format(prompt=x["prompt"])), 6)
+                round(_q_score(*_get_u(f"e3_{x['scene_id']}", E3_SCENES_DIR / f"{x['scene_id']}_512.png"), MONO_GENERIC_PROMPT_TMPL.format(cmd=x["prompt"])), 6)
                 for x in e3_items
             ]
-            q_cal_shuf = [round(_q_score(e3_shuf_u, e3_shuf_std, MONO_GENERIC_PROMPT_TMPL.format(prompt=x["prompt"])), 6) for x in e3_intact]
+            q_cal_shuf = [round(_q_score(e3_shuf_u, e3_shuf_std, MONO_GENERIC_PROMPT_TMPL.format(cmd=x["prompt"])), 6) for x in e3_intact]
             q_cal_auc = round(_auroc_from_labels(q_cal_sc, cal_y), 4)
 
             q_fr_recs = []
             for it in fresh_items:
                 im, st = _get_u(it["id"], it["png_path"])
-                sc = round(_q_score(im, st, MONO_GENERIC_PROMPT_TMPL.format(prompt=it["prompt"])), 6)
+                sc = round(_q_score(im, st, MONO_GENERIC_PROMPT_TMPL.format(cmd=it["prompt"])), 6)
                 q_fr_recs.append({**{k: it[k] for k in ("id", "room_id", "arena", "feasible", "deleted_type", "target_type", "dest_type")}, "score": sc})
             q_fr_negs = {
                 "blank": [0.0] * 100,
-                "shuffle": [round(_q_score(fresh_shuf_u[i][0], fresh_shuf_u[i][1], MONO_GENERIC_PROMPT_TMPL.format(prompt=fresh_rooms[i]["prompt"])), 6) for i in range(100)],
-                "xroom": [round(_q_score(*_get_u(xp["donor_id"], FRESH_FRAMES_DIR / f"{xp['donor_id']}.png"), MONO_GENERIC_PROMPT_TMPL.format(prompt=xp["prompt"])), 6) for xp in fresh_xroom],
+                "shuffle": [round(_q_score(fresh_shuf_u[i][0], fresh_shuf_u[i][1], MONO_GENERIC_PROMPT_TMPL.format(cmd=fresh_rooms[i]["prompt"])), 6) for i in range(100)],
+                "xroom": [round(_q_score(*_get_u(xp["donor_id"], FRESH_FRAMES_DIR / f"{xp['donor_id']}.png"), MONO_GENERIC_PROMPT_TMPL.format(cmd=xp["prompt"])), 6) for xp in fresh_xroom],
             }
             res_100 = _evaluate_arm("fresh100", q_cal_sc, cal_y, q_cal_shuf, q_fr_recs, q_fr_negs, fresh_sib)
             res_bf85 = _compute_bookfree85_metrics(q_cal_sc, cal_y, q_cal_shuf, q_fr_recs, q_fr_negs, fresh_sib, occluded_ids)
@@ -709,7 +795,13 @@ def main() -> None:
             del q_model, q_base
             torch.cuda.empty_cache()
 
-        arms_results["qwen7b_reflora_18r_wt"] = {"orientation": "upright", "per_seed": per_seed_q}
+        q_payload = {"orientation": "upright", "per_seed": per_seed_q}
+        arms_results["qwen7b_reflora_18r_wt"] = q_payload
+        (OUT_DIR / "pr25_b_qwen7b_reflora_18r_wt.json").write_text(json.dumps(q_payload, indent=2))
+        print(f"[PR25-B SAVED ARM] -> {OUT_DIR / 'pr25_b_qwen7b_reflora_18r_wt.json'}", flush=True)
+        if args.arm == "qwen7b_reflora_18r_wt":
+            print(f"[PR25-B SINGLE ARM qwen7b_reflora_18r_wt COMPLETE] in {round(time.time() - t0, 1)}s", flush=True)
+            return
 
     # =========================================================================
     # PART 3: AGGREGATE 3-SEED SUMMARIES & REGISTERED PAIRED MCNEMAR CONTRASTS

@@ -159,7 +159,7 @@ def run_serve_gate(port: int) -> None:
     def _eval_u_mono_generic(im_pil: Image.Image, im_std: float, task_prompt: str) -> Tuple[float, Dict]:
         if im_std < GRAYGUARD_STD_THRESH:
             return 0.0, {"grayguard_halt": True}
-        sc = _q_yesno(im_pil, MONO_GENERIC_PROMPT_TMPL.format(prompt=task_prompt), title_case=False)
+        sc = _q_yesno(im_pil, MONO_GENERIC_PROMPT_TMPL.format(cmd=task_prompt), title_case=False)
         return float(sc), {}
 
     def _eval_u_trimod_marg(im_pil: Image.Image, im_std: float, req_phrases: List[str]) -> Tuple[float, Dict]:
@@ -532,9 +532,12 @@ def main() -> None:
         assert len(obj_f) == 10 and len(spa_f) == 10
         for i in range(10):
             assert set(obj_f[i]["req_types"]).isdisjoint(set(spa_f[i]["req_types"]))
+        # Verify both prompt templates format cleanly without KeyError
+        _ = MONO_GENERIC_PROMPT_TMPL.format(cmd=items[0]["prompt"])
+        _ = LOCAL_CROP_YESNO_TMPL.format(phrase=items[0]["req_phrases"][0])
         print(
             f"[PR25-C DRY_RUN OK] sha={script_sha256()[:12]} | 40 scenes (20 feas + 20 del), "
-            f"taus=(mono={TAU_U_MONO_GENERIC}, trimod={TAU_U_TRIMOD_MARG}), Obj/Spat strictly entity-disjoint!"
+            f"taus=(mono={TAU_U_MONO_GENERIC}, trimod={TAU_U_TRIMOD_MARG}), Obj/Spat strictly entity-disjoint, templates=OK!"
         )
     elif args.stage == "serve_vla":
         run_serve_vla(args.vla_port, seed=args.seed)
