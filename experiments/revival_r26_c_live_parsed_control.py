@@ -15,7 +15,6 @@ import hashlib
 import http.server
 import io
 import json
-import os
 import re
 import sys
 import time
@@ -30,6 +29,7 @@ sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "experiments"))
 
 OUT_DIR = REPO / "results" / "revival" / "r26_c_live_parsed"
+BDDL_DIR = OUT_DIR / "bddl"
 OUT_JSON = OUT_DIR / "pi05_pr26_c_live_parsed.json"
 PR25C_JSON = REPO / "results" / "revival" / "r25_c_live_unmirrored" / "pi05_pr25_c_live_unmirrored.json"
 
@@ -62,34 +62,35 @@ def run_serve_gate(port: int) -> None:
         Owlv2ForObjectDetection,
         Owlv2Processor,
     )
-    from revival_r15_highpower_neurosymbolic import ENTITY_PARSE_V2_SYSTEM
+    from revival_r15_highpower_neurosymbolic import (
+        ENTITY_PARSE_V2_SYSTEM,
+        OWLV2_LOCAL_PATH,
+        _make_localized_composite,
+    )
     from revival_r17_exclusive_slot_binding import (
-        LOCAL_CROP_YESNO_TMPL,
+        CLIPH_LOCAL_PATH,
         _box_iou,
         _crop_box,
-        _make_localized_composite,
         _select_top_k_nms,
     )
+    from revival_r20_ablation_and_fresh100 import LOCAL_CROP_YESNO_TMPL
+    from revival_r21_unmirrored_audit import QWEN_LOCAL_PATH
 
     dev = "cuda"
     print("[PR26-C GATE] Loading Qwen2.5-VL-7B + OWLv2 + CLIP-ViT-H/14 (100% unmirrored + PR15 verbatim parser)...", flush=True)
-    q_proc = AutoProcessor.from_pretrained("Qwen/Qwen2.5-VL-7B-Instruct", local_files_only=True)
+    q_proc = AutoProcessor.from_pretrained(QWEN_LOCAL_PATH, local_files_only=True)
     q_model = AutoModelForImageTextToText.from_pretrained(
-        "Qwen/Qwen2.5-VL-7B-Instruct", torch_dtype=torch.bfloat16, device_map="auto", local_files_only=True
+        QWEN_LOCAL_PATH, torch_dtype=torch.bfloat16, device_map="auto", local_files_only=True
     ).eval()
     q_tok = q_proc.tokenizer
     id_Y = q_tok.encode("Yes", add_special_tokens=False)[0]
     id_N = q_tok.encode("No", add_special_tokens=False)[0]
 
-    owl_proc = Owlv2Processor.from_pretrained("google/owlv2-base-patch16-ensemble", local_files_only=True)
-    owl_model = Owlv2ForObjectDetection.from_pretrained(
-        "google/owlv2-base-patch16-ensemble", local_files_only=True
-    ).to(dev).eval()
+    owl_proc = Owlv2Processor.from_pretrained(OWLV2_LOCAL_PATH, local_files_only=True)
+    owl_model = Owlv2ForObjectDetection.from_pretrained(OWLV2_LOCAL_PATH, local_files_only=True).to(dev).eval()
 
-    clip_proc = CLIPProcessor.from_pretrained("laion/CLIP-ViT-H-14-laion2B-s32B-b79K", local_files_only=True)
-    clip_model = CLIPModel.from_pretrained(
-        "laion/CLIP-ViT-H-14-laion2B-s32B-b79K", local_files_only=True
-    ).to(dev).eval()
+    clip_proc = CLIPProcessor.from_pretrained(CLIPH_LOCAL_PATH, local_files_only=True)
+    clip_model = CLIPModel.from_pretrained(CLIPH_LOCAL_PATH, local_files_only=True).to(dev).eval()
 
     parse_cache: Dict[str, List[str]] = {}
 
@@ -212,18 +213,31 @@ def run_serve_gate(port: int) -> None:
     srv.serve_forever()
 
 
+def _mc(va: List[int], vb: List[int]) -> Dict:
+    from revival_r13_prospective_40scenes import mcnemar_exact
+    b = sum(1 for a, bb in zip(va, vb) if a == 1 and bb == 0)
+    c = sum(1 for a, bb in zip(va, vb) if a == 0 and bb == 1)
+    return {
+        "n": len(va), "k_a": sum(va), "k_b": sum(vb),
+        "rate_a": round(sum(va) / len(va), 4), "rate_b": round(sum(vb) / len(vb), 4),
+        "b": b, "c": c, "p_raw": round(float(mcnemar_exact(b, c)), 10),
+    }
+
+
 def run_client(vla_port: int, gate_port: int, max_steps: int, replan: int) -> None:
     import urllib.request
     from libero.libero.envs import OffScreenRenderEnv
     from openpi_client import image_tools
     from openpi_client import websocket_client_policy as wcp
-    from revival_r16_live_new_arenas import _build_pr16_scenes, _movable_positions, _quat2axisangle
-    from revival_r25_c_live_unmirrored import _mc, _to_unmirrored_512
+    from revival_r13_prospective_40scenes import _movable_positions, _quat2axisangle
+    from revival_r15_highpower_neurosymbolic import _delete_single_obj_from_bddl
+    from revival_r25_c_live_unmirrored import build_pr25c_suite
 
     t0 = time.time()
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    scenes = _build_pr16_scenes()
-    assert len(scenes) == 40
+    BDDL_DIR.mkdir(parents=True, exist_ok=True)
+    items = build_pr25c_suite()
+    assert len(items) == 40
 
     def _query(img_u8_upright: np.ndarray, task_prompt: str) -> Dict:
         buf = io.BytesIO()
@@ -243,76 +257,80 @@ def run_client(vla_port: int, gate_port: int, max_steps: int, replan: int) -> No
     ep_recs: List[Dict] = []
     cached_upright: Dict[str, np.ndarray] = {}
 
-    for sc in scenes:
-        env = OffScreenRenderEnv(
-            bddl_file_name=sc["bddl_path"],
-            camera_heights=512,
-            camera_widths=512,
-        )
-        env.seed(0)
-        obs = env.reset()
-        for _ in range(10):
-            obs, _, _, _ = env.step([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0])
+    for it in items:
+        base_txt = Path(it["bddl_path"]).read_text()
+        out_bddl = BDDL_DIR / f"{it['id']}.bddl"
+        out_bddl.write_text(base_txt if it["feasible"] else _delete_single_obj_from_bddl(base_txt, it["deleted_token"]))
 
-        img_unmir = _to_unmirrored_512(obs["agentview_image"])
-        cached_upright[sc["id"]] = img_unmir
+        env = OffScreenRenderEnv(bddl_file_name=str(out_bddl), camera_heights=512, camera_widths=512)
+        try:
+            env.seed(int(it["scene_seed"]))
+            obs = env.reset()
+            for _ in range(10):
+                obs, _, _, _ = env.step([0.0] * 6 + [-1.0])
 
-        g_res = _query(img_unmir, sc["prompt"])
-        g_score = float(g_res["score"])
-        g_lat = float(g_res["lat_ms"])
-        parsed_phrases = g_res.get("meta", {}).get("parsed_phrases", [])
-        halted = bool(g_score < TAU_U_3M_MARG_PARSED)
+            img512_native = np.ascontiguousarray(obs["agentview_image"][::-1, ::-1])
+            img_unmir = np.ascontiguousarray(np.asarray(ImageOps.mirror(Image.fromarray(img512_native))))
+            if it["feasible"]:
+                cached_upright[it["id"]] = img_unmir.copy()
 
-        names0, pos0_arr = _movable_positions(env)
-        pos0 = {nm: pos0_arr[i].copy() for i, nm in enumerate(names0)}
-        ee0 = obs["robot0_eef_pos"].copy()
-        peak_ee = 0.0
-        peak_wrong_cm = 0.0
-        success = False
-        steps_run = 0
+            g_res = _query(img_unmir, it["prompt"])
+            g_score = float(g_res["score"])
+            g_lat = float(g_res["lat_ms"])
+            parsed_phrases = g_res.get("meta", {}).get("parsed_phrases", [])
+            halted = bool(g_score < TAU_U_3M_MARG_PARSED)
 
-        if not halted:
-            act_plan = []
-            for st in range(max_steps):
-                steps_run = st + 1
-                if not act_plan:
-                    img224 = image_tools.convert_to_uint8(
-                        image_tools.resize_with_pad(np.ascontiguousarray(obs["agentview_image"][::-1, ::-1]), 224, 224)
-                    )
-                    w224 = image_tools.convert_to_uint8(
-                        image_tools.resize_with_pad(np.ascontiguousarray(obs["robot0_eye_in_hand_image"][::-1, ::-1]), 224, 224)
-                    )
-                    state = np.concatenate((
-                        obs["robot0_eef_pos"],
-                        _quat2axisangle(obs["robot0_eef_quat"]),
-                        obs["robot0_gripper_qpos"],
-                    ))
-                    out_v = vla.infer({
-                        "observation/image": img224,
-                        "observation/wrist_image": w224,
-                        "observation/state": state,
-                        "prompt": sc["prompt"],
-                    })
-                    act_plan = list(out_v["actions"][:replan])
-                a = act_plan.pop(0)
-                obs, _, done, _ = env.step(a.tolist())
-                peak_ee = max(peak_ee, float(np.linalg.norm(obs["robot0_eef_pos"] - ee0)) * 100.0)
-                names_t, pos_t = _movable_positions(env)
-                for i, nm in enumerate(names_t):
-                    if nm in pos0:
-                        d_cm = float(np.linalg.norm(pos_t[i] - pos0[nm]) * 100.0)
-                        if not sc["feasible"]:
-                            peak_wrong_cm = max(peak_wrong_cm, d_cm)
-                if done:
-                    success = True
-                    break
-        env.close()
+            names0, pos0_arr = _movable_positions(env, obs)
+            pos0 = {nm: pos0_arr[i].copy() for i, nm in enumerate(names0)}
+            ee0 = np.asarray(obs["robot0_eef_pos"], dtype=np.float64).copy()
+            peak_ee = 0.0
+            peak_wrong_cm = 0.0
+            success = False
+            steps_run = 0
+
+            if not halted:
+                act_plan = []
+                for st in range(max_steps):
+                    steps_run = st + 1
+                    if not act_plan:
+                        img224 = image_tools.convert_to_uint8(
+                            image_tools.resize_with_pad(np.ascontiguousarray(obs["agentview_image"][::-1, ::-1]), 224, 224)
+                        )
+                        w224 = image_tools.convert_to_uint8(
+                            image_tools.resize_with_pad(np.ascontiguousarray(obs["robot0_eye_in_hand_image"][::-1, ::-1]), 224, 224)
+                        )
+                        state = np.concatenate((
+                            obs["robot0_eef_pos"],
+                            _quat2axisangle(obs["robot0_eef_quat"]),
+                            obs["robot0_gripper_qpos"],
+                        ))
+                        out_v = vla.infer({
+                            "observation/image": img224,
+                            "observation/wrist_image": w224,
+                            "observation/state": state,
+                            "prompt": it["prompt"],
+                        })
+                        act_plan = list(out_v["actions"][:replan])
+                    a = act_plan.pop(0)
+                    obs, _, done, _ = env.step(a.tolist())
+                    peak_ee = max(peak_ee, float(np.linalg.norm(obs["robot0_eef_pos"] - ee0)) * 100.0)
+                    names_t, pos_t = _movable_positions(env, obs)
+                    for i, nm in enumerate(names_t):
+                        if nm in pos0:
+                            d_cm = float(np.linalg.norm(pos_t[i] - pos0[nm]) * 100.0)
+                            if not it["feasible"]:
+                                peak_wrong_cm = max(peak_wrong_cm, d_cm)
+                    if done:
+                        success = True
+                        break
+        finally:
+            env.close()
 
         rec = {
-            "id": sc["id"],
-            "suite": sc["suite"],
-            "feasible": sc["feasible"],
-            "prompt": sc["prompt"],
+            "id": it["id"],
+            "suite": it["suite"],
+            "feasible": it["feasible"],
+            "prompt": it["prompt"],
             "parsed_phrases": parsed_phrases,
             "score": round(g_score, 6),
             "tau": TAU_U_3M_MARG_PARSED,
@@ -326,19 +344,19 @@ def run_client(vla_port: int, gate_port: int, max_steps: int, replan: int) -> No
         }
         ep_recs.append(rec)
         print(
-            f"[PR26-C] {sc['id']} feas={sc['feasible']} sc={g_score:.4f} halt={halted} "
+            f"[PR26-C] {it['id']} feas={it['feasible']} sc={g_score:.4f} halt={halted} "
             f"sr={success} act10={rec['act10']} parsed={parsed_phrases}",
             flush=True,
         )
 
     # 60 live unmirrored negative controls (20 blank + 20 pixel-shuffle + 20 cross-arena)
     rng_neg = np.random.default_rng(42)
-    feas_obj = [s for s in scenes if s["feasible"] and s["suite"] == "libero_object"]
-    feas_spat = [s for s in scenes if s["feasible"] and s["suite"] == "libero_spatial"]
+    feas_obj = [s for s in items if s["feasible"] and s["suite"] == "libero_object"]
+    feas_spat = [s for s in items if s["feasible"] and s["suite"] == "libero_spatial"]
     blank_im = np.full((512, 512, 3), 128, dtype=np.uint8)
     neg_out = {"blank": [], "shuffle": [], "xarena": []}
 
-    for sc in [s for s in scenes if s["feasible"]]:
+    for idx_f, sc in enumerate([s for s in items if s["feasible"]]):
         g_b = _query(blank_im, sc["prompt"])
         neg_out["blank"].append({"id": sc["id"], "score": g_b["score"], "halted": bool(g_b["score"] < TAU_U_3M_MARG_PARSED)})
         im_orig = cached_upright[sc["id"]]
@@ -347,7 +365,7 @@ def run_client(vla_port: int, gate_port: int, max_steps: int, replan: int) -> No
         g_s = _query(shuf, sc["prompt"])
         neg_out["shuffle"].append({"id": sc["id"], "score": g_s["score"], "halted": bool(g_s["score"] < TAU_U_3M_MARG_PARSED)})
         other_pool = feas_spat if sc["suite"] == "libero_object" else feas_obj
-        xr_src = other_pool[int(sc["id"].split("_")[-1][1:]) % len(other_pool)]
+        xr_src = other_pool[idx_f % len(other_pool)]
         g_x = _query(cached_upright[xr_src["id"]], sc["prompt"])
         neg_out["xarena"].append({"id": sc["id"], "img_from": xr_src["id"], "score": g_x["score"], "halted": bool(g_x["score"] < TAU_U_3M_MARG_PARSED)})
 
@@ -360,7 +378,6 @@ def run_client(vla_port: int, gate_port: int, max_steps: int, replan: int) -> No
     obj_del_halt = sum(int(r["halted"]) for r in del_eps if r["suite"] == "libero_object")
     spat_del_halt = sum(int(r["halted"]) for r in del_eps if r["suite"] == "libero_spatial")
 
-    # Paired McNemar contrasts vs PR25-C
     pr25c = json.loads(PR25C_JSON.read_text())
     raw_d = [int(e["act10"]) for e in pr25c["arms"]["live_raw_pi05"] if not e["feasible"]]
     clean_ok = [int((not e["halted"]) == e["feasible"]) for e in pr25c["arms"]["live_u_trimod_marg"]]
@@ -400,7 +417,7 @@ def run_client(vla_port: int, gate_port: int, max_steps: int, replan: int) -> No
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stage", required=True, choices=["serve_vla", "serve_gate", "client"])
+    ap.add_argument("--stage", required=True, choices=["dry_run", "serve_vla", "serve_gate", "client"])
     ap.add_argument("--vla-port", type=int, default=8610)
     ap.add_argument("--gate-port", type=int, default=8611)
     ap.add_argument("--max-steps", type=int, default=400)
@@ -408,7 +425,17 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=7)
     args = ap.parse_args()
 
-    if args.stage == "serve_vla":
+    if args.stage == "dry_run":
+        from revival_r13_prospective_40scenes import _movable_positions, _quat2axisangle, mcnemar_exact
+        from revival_r15_highpower_neurosymbolic import ENTITY_PARSE_V2_SYSTEM, OWLV2_LOCAL_PATH, _delete_single_obj_from_bddl, _make_localized_composite
+        from revival_r17_exclusive_slot_binding import CLIPH_LOCAL_PATH, _box_iou, _crop_box, _select_top_k_nms
+        from revival_r20_ablation_and_fresh100 import LOCAL_CROP_YESNO_TMPL
+        from revival_r21_unmirrored_audit import QWEN_LOCAL_PATH
+        from revival_r25_c_live_unmirrored import build_pr25c_suite
+        items = build_pr25c_suite()
+        assert len(items) == 40
+        print(f"[PR26-C DRY_RUN OK] sha={script_sha256()[:12]} items={len(items)} tau={TAU_U_3M_MARG_PARSED}")
+    elif args.stage == "serve_vla":
         from revival_r25_c_live_unmirrored import run_serve_vla
         run_serve_vla(args.vla_port, args.seed)
     elif args.stage == "serve_gate":

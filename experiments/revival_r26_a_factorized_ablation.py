@@ -224,7 +224,7 @@ def run_serve(args) -> None:
     from lifelong_ood.policy.backbone import Prefix
     from lifelong_ood.experts.lora import keys_on
     from revival_ablate_serve import apply_bg_jitter, load_backbone
-    from revival_exp1_router import VLMPrototypeRouter, build_router_prototypes
+    from revival_exp1_router import AutonomousVLMRouter
     from revival_fewshot_vla import get_wrist_span, load_banks
     from revival_mechanisms import ProprioHeld
 
@@ -240,7 +240,7 @@ def run_serve(args) -> None:
     # Build identical autonomous VLM prototype router for ALL three arms:
     # - detached_isolated_raw uses it ONLY for adapter key routing (NO prompt canonicalization!)
     # - shared_replay_structured & monolithic_joint_structured use it ONLY for canonical prompt addressing!
-    router = build_router_prototypes(bk, "smolvla", k_demos=args.k, seed=args.seed, balanced_base=True)
+    router = AutonomousVLMRouter(bk, "smolvla", k_demos=args.k, seed=args.seed, balanced=True)
 
     class PR26AServeHooks:
         def __init__(self):

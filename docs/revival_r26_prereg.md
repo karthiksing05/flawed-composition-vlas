@@ -38,3 +38,4 @@
 
 ## Pre-Result Engineering Fix Disclosure
 - `PR26-A` (`5058577–5058579`) failed at `t=6s` before any training or evaluation ran (`ModuleNotFoundError: No module named 'lifelong_ood.policy.lora'`). Fixed 2 import lines (`lifelong_ood.policy.lora` -> `lifelong_ood.experts.lora`) with zero algorithmic or metric changes.
+- `PR26-A` (`5058763`/`5058765`) and `PR26-C` (`5058766`) pre-result fixes before any JSON was written: (i) fixed `AutonomousVLMRouter` import in `revival_r26_a_factorized_ablation.py` (added `chappie` to `--exclude` after `No CUDA GPUs`), and (ii) fixed `LOCAL_CROP_YESNO_TMPL` / `build_pr25c_suite` imports in `revival_r26_c_live_parsed_control.py` and verified all imports via `--stage dry_run`.

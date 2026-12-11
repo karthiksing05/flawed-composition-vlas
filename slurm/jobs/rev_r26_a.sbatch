@@ -4,7 +4,7 @@
 #SBATCH --account=overcap
 #SBATCH --qos=debug
 #SBATCH --gres=gpu:a40:1
-#SBATCH --exclude=bishop,spd-13,gundam,sky1,sky2
+#SBATCH --exclude=bishop,chappie,spd-13,gundam,sky1,sky2
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=48G
 #SBATCH --time=02:00:00
