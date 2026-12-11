@@ -39,3 +39,6 @@ All 19 `FRESH_100` objects covered by `PR15`'s `TYPE_TO_CLEAN_PHRASE_FIXED` keep
   - `H-R23-3`: `U-Tri-Mod` `PR15` clean vs. `PR15` verbatim parser ($N{=}197$).
   - `H-R23-4`: `U-Tri-Mod` `FRESH_100` `CLEAN_24` vs. `FRESH_100` verbatim parser ($N{=}200$).
 - **Matched-$\tau$ Decomposition & Pixel-Area Strata:** Logs exact fixed-$\tau$ FHR/Rec/Shuffle/X-Room at BOTH clean $\tau$ and parser $\tau$ for `U-3M-Marg` and `U-Tri-Mod`, plus feasible FHR broken down by smaller required-object segmentation area (`<200 px`, `200–800 px`, `>800 px` at 256×256 from `fresh100_visibility_audit.json`), visibility-verified 98-room slice, and 5-arena AUROC.
+
+## 6. Pre-Execution Batch Environment Note (Before Any Python Process Started)
+- Initial Job `5048767` exited at `t=2s` (`FAILED 1:0`, `qt-1`) on `conda activate vla_eval` before Python launched (zero forward passes, zero outputs). Updated `slurm/jobs/rev_r23.sbatch` to invoke the exact `PR22` venv interpreter (`/coc/flash10/ksingara3/robot/smolvla/.venv/bin/python`, amended sbatch `SHA-256 = 9526450889480c2cc1cea8cbe32c20d55868ec0b4e3612bc41dae40078d2df7d`). `experiments/revival_r23_clean24_fresh100.py` (`2d2dfa61...`) is 100% unchanged.
