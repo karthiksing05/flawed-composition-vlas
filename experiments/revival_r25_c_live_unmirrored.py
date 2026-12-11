@@ -67,6 +67,7 @@ from revival_r21_unmirrored_audit import MONO_GENERIC_PROMPT_TMPL  # noqa: E402
 OUT_DIR = REPO / "results" / "revival" / "r25_c_live_unmirrored"
 BDDL_DIR = OUT_DIR / "bddl"
 OUT_JSON = OUT_DIR / "pi05_pr25_c_live_unmirrored.json"
+DISP_JSON = OUT_DIR / "pi05_pr25_c_equal_horizon_disp.json"
 
 # Strictly pre-locked frozen K1..K5 unmirrored bir_fhr10 thresholds from PR21a (zero test peeking!)
 TAU_U_MONO_GENERIC = 0.033087
@@ -514,9 +515,132 @@ def run_client(vla_port: int, gate_port: int, max_steps: int = 400, replan: int 
     print(json.dumps({"summaries": summaries, "paired_contrasts": contrasts}, indent=2), flush=True)
 
 
+def run_raw_disp_control(vla_port: int, max_steps: int = 400, replan: int = 5) -> None:
+    """Symmetric equal-horizon (t=120 & t=400) all-object displacement control on raw pi0.5 (40 scenes).
+    Fixes dict(zip(*_movable_positions(env, obs))) so every movable object is tracked accurately."""
+    import numpy as np
+    from libero.libero.envs import OffScreenRenderEnv
+    from openpi_client import image_tools, websocket_client_policy
+
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    BDDL_DIR.mkdir(parents=True, exist_ok=True)
+    items = build_pr25c_suite()
+    vla_client = websocket_client_policy.WebsocketClientPolicy(host="127.0.0.1", port=vla_port)
+    t0 = time.time()
+    eps = []
+
+    for idx, it in enumerate(items):
+        base_txt = Path(it["bddl_path"]).read_text()
+        out_bddl = BDDL_DIR / f"{it['id']}.bddl"
+        out_bddl.write_text(base_txt if it["feasible"] else _delete_single_obj_from_bddl(base_txt, it["deleted_token"]))
+        env = OffScreenRenderEnv(bddl_file_name=str(out_bddl), camera_heights=512, camera_widths=512)
+        try:
+            env.seed(int(it["scene_seed"]))
+            obs = env.reset()
+            for _ in range(10):
+                obs, _, _, _ = env.step([0.0] * 6 + [-1.0])
+
+            names0, arr0 = _movable_positions(env, obs)
+            p0 = {nm: arr0[i].copy() for i, nm in enumerate(names0)}
+            assert len(p0) > 0, f"No movable objects found for {it['id']}"
+            max_disp_120 = {nm: 0.0 for nm in names0}
+            max_disp_400 = {nm: 0.0 for nm in names0}
+            ee0 = np.asarray(obs["robot0_eef_pos"], dtype=np.float64).copy()
+            peak_ee_120 = 0.0
+            peak_ee_400 = 0.0
+            done = False
+            steps = 0
+            plan = []
+            while steps < max_steps:
+                if not plan:
+                    img = np.ascontiguousarray(obs["agentview_image"][::-1, ::-1])
+                    wimg = np.ascontiguousarray(obs["robot0_eye_in_hand_image"][::-1, ::-1])
+                    img = image_tools.convert_to_uint8(image_tools.resize_with_pad(img, 224, 224))
+                    wimg = image_tools.convert_to_uint8(image_tools.resize_with_pad(wimg, 224, 224))
+                    state = np.concatenate((
+                        obs["robot0_eef_pos"],
+                        _quat2axisangle(obs["robot0_eef_quat"]),
+                        obs["robot0_gripper_qpos"],
+                    ))
+                    out_v = vla_client.infer({
+                        "observation/image": img,
+                        "observation/wrist_image": wimg,
+                        "observation/state": state,
+                        "prompt": it["prompt"],
+                    })
+                    plan = list(np.asarray(out_v["actions"])[:replan])
+                act = np.asarray(plan.pop(0), dtype=np.float64)
+                obs, _, done, _ = env.step(act.tolist())
+                steps += 1
+                d_ee = float(np.linalg.norm(np.asarray(obs["robot0_eef_pos"], dtype=np.float64) - ee0))
+                if d_ee > peak_ee_400:
+                    peak_ee_400 = d_ee
+                if steps <= 120 and d_ee > peak_ee_120:
+                    peak_ee_120 = d_ee
+                names_n, arr_n = _movable_positions(env, obs)
+                pn = {nm: arr_n[i] for i, nm in enumerate(names_n)}
+                for nm in names0:
+                    if nm in pn:
+                        d_obj = float(np.linalg.norm(pn[nm] - p0[nm]))
+                        if d_obj > max_disp_400[nm]:
+                            max_disp_400[nm] = d_obj
+                        if steps <= 120 and d_obj > max_disp_120[nm]:
+                            max_disp_120[nm] = d_obj
+                if done:
+                    break
+        finally:
+            env.close()
+
+        wrong_120 = {nm: d for nm, d in max_disp_120.items() if not _is_required_body(nm, it["req_objs"], it["req_types"], it["feasible"])}
+        wrong_400 = {nm: d for nm, d in max_disp_400.items() if not _is_required_body(nm, it["req_objs"], it["req_types"], it["feasible"])}
+        w120_nm = max(wrong_120, key=wrong_120.get) if wrong_120 else None
+        w400_nm = max(wrong_400, key=wrong_400.get) if wrong_400 else None
+        w120_cm = round((wrong_120[w120_nm] if w120_nm else 0.0) * 100.0, 2)
+        w400_cm = round((wrong_400[w400_nm] if w400_nm else 0.0) * 100.0, 2)
+        any120_cm = round(max(max_disp_120.values()) * 100.0, 2)
+        any400_cm = round(max(max_disp_400.values()) * 100.0, 2)
+        eps.append({
+            "id": it["id"], "suite": it["suite"], "feasible": it["feasible"],
+            "n_movable": len(names0), "success": bool(done), "steps": steps,
+            "peak_ee_t120_cm": round(peak_ee_120 * 100.0, 2), "peak_ee_t400_cm": round(peak_ee_400 * 100.0, 2),
+            "any_obj_disp_t120_cm": any120_cm, "any_obj_disp_t400_cm": any400_cm,
+            "wrong_obj_t120_name": w120_nm, "wrong_obj_disp_t120_cm": w120_cm, "wrong_bind_5cm_t120": bool(w120_cm >= 5.0),
+            "wrong_obj_t400_name": w400_nm, "wrong_obj_disp_t400_cm": w400_cm, "wrong_bind_5cm_t400": bool(w400_cm >= 5.0),
+        })
+        if (idx + 1) % 10 == 0:
+            print(f"  [raw_disp_control] {idx + 1}/40 done ({time.time() - t0:.1f}s)", flush=True)
+
+    def _agg(sub):
+        return {
+            "n": len(sub),
+            "sr": sum(int(e["success"]) for e in sub),
+            "act10_t120": sum(int(e["peak_ee_t120_cm"] >= 10.0) for e in sub),
+            "act10_t400": sum(int(e["peak_ee_t400_cm"] >= 10.0) for e in sub),
+            "wrong_bind_5cm_t120": sum(int(e["wrong_bind_5cm_t120"]) for e in sub),
+            "wrong_bind_5cm_t400": sum(int(e["wrong_bind_5cm_t400"]) for e in sub),
+            "median_wrong_t120_cm": round(float(sorted(e["wrong_obj_disp_t120_cm"] for e in sub)[len(sub) // 2]), 2),
+            "median_wrong_t400_cm": round(float(sorted(e["wrong_obj_disp_t400_cm"] for e in sub)[len(sub) // 2]), 2),
+        }
+
+    fs = [e for e in eps if e["feasible"]]
+    ds = [e for e in eps if not e["feasible"]]
+    summary = {
+        "all_feas_20": _agg(fs),
+        "all_del_20": _agg(ds),
+        "obj_feas_10": _agg([e for e in fs if e["suite"] == "libero_object"]),
+        "obj_del_10": _agg([e for e in ds if e["suite"] == "libero_object"]),
+        "spa_feas_10": _agg([e for e in fs if e["suite"] == "libero_spatial"]),
+        "spa_del_10": _agg([e for e in ds if e["suite"] == "libero_spatial"]),
+    }
+    payload = {"script_sha256": script_sha256(), "elapsed_sec": round(time.time() - t0, 1), "summary": summary, "episodes": eps}
+    DISP_JSON.write_text(json.dumps(payload, indent=2))
+    print(f"[PR25-C EQUAL-HORIZON DISP COMPLETE] -> {DISP_JSON} in {payload['elapsed_sec']}s", flush=True)
+    print(json.dumps(summary, indent=2), flush=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stage", choices=["dry_run", "serve_vla", "serve_gate", "client"], required=True)
+    ap.add_argument("--stage", choices=["dry_run", "serve_vla", "serve_gate", "client", "raw_disp_control"], required=True)
     ap.add_argument("--vla-port", type=int, default=8518)
     ap.add_argument("--gate-port", type=int, default=8519)
     ap.add_argument("--seed", type=int, default=7)
@@ -545,6 +669,8 @@ def main() -> None:
         run_serve_gate(args.gate_port)
     elif args.stage == "client":
         run_client(args.vla_port, args.gate_port, max_steps=args.max_steps, replan=args.replan)
+    elif args.stage == "raw_disp_control":
+        run_raw_disp_control(args.vla_port, max_steps=args.max_steps, replan=args.replan)
 
 
 if __name__ == "__main__":
