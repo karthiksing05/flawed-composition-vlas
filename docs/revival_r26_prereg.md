@@ -35,3 +35,6 @@
 - `slurm/jobs/rev_r26_a.sbatch`: `b218aaacbdf63d7289b4bae120c82baaf5a8609fef9d2d40a01e304b226b273d`
 - `slurm/jobs/rev_r26_b.sbatch`: `01370ac14170b80b37df5b6ea6befb143f53329ed8d9df3cbd894cb8bcbed234`
 - `slurm/jobs/rev_r26_c.sbatch`: `ae80f505164a6b999a7293327d28de4717222184b9f9153ba8b1d626eaac6f6c`
+
+## Pre-Result Engineering Fix Disclosure
+- `PR26-A` (`5058577–5058579`) failed at `t=6s` before any training or evaluation ran (`ModuleNotFoundError: No module named 'lifelong_ood.policy.lora'`). Fixed 2 import lines (`lifelong_ood.policy.lora` -> `lifelong_ood.experts.lora`) with zero algorithmic or metric changes.

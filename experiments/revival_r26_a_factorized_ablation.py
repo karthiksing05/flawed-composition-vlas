@@ -54,7 +54,7 @@ def run_train(args) -> None:
     from lifelong_ood.policy import adapt as AD
     from lifelong_ood.policy import data as D
     from lifelong_ood.policy.backbone import Prefix
-    from lifelong_ood.policy.lora import add_node, keys_on
+    from lifelong_ood.experts.lora import add_node, keys_on
     from revival_ablate_serve import load_backbone
     from revival_fewshot_vla import (
         get_wrist_span,
@@ -222,7 +222,7 @@ def run_train(args) -> None:
 def run_serve(args) -> None:
     from lifelong_ood.policy import serve
     from lifelong_ood.policy.backbone import Prefix
-    from lifelong_ood.policy.lora import keys_on
+    from lifelong_ood.experts.lora import keys_on
     from revival_ablate_serve import apply_bg_jitter, load_backbone
     from revival_exp1_router import VLMPrototypeRouter, build_router_prototypes
     from revival_fewshot_vla import get_wrist_span, load_banks
