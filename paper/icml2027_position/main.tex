@@ -24,7 +24,7 @@
   linkcolor=refnavy,
   citecolor=refnavy,
   urlcolor=refnavy,
-  pdftitle={Position: Closed-Loop VLA Deployment Stacks Should Expose Refusal and Precondition Interfaces as First-Class Auditable Contracts}
+  pdftitle={Position: Closed-Loop VLA Deployment Stacks Should Expose Auditable Act-Ask-Halt and Precondition Contracts}
 }
 \graphicspath{{figures/}}
 
@@ -42,12 +42,12 @@
 \setlist{itemsep=0.2pt,topsep=1.0pt,parsep=0pt}
 \emergencystretch=1.6em
 
-\icmltitlerunning{Position: VLA Deployment Stacks Should Expose Auditable Refusal and Precondition Interfaces}
+\icmltitlerunning{Position: Closed-Loop VLA Stacks Should Expose Auditable Act--Ask--Halt and Precondition Contracts}
 
 \begin{document}
 
 \twocolumn[
-  \icmltitle{Position: Closed-Loop VLA Deployment Stacks Should Expose Refusal and Precondition Interfaces as First-Class Auditable Contracts}
+  \icmltitle{Position: Closed-Loop VLA Deployment Stacks Should Expose Auditable Act--Ask--Halt and Precondition Contracts}
 
   \begin{icmlauthorlist}
     \icmlauthor{Anonymous Authors}{anon}
@@ -56,29 +56,40 @@
   \icmlaffiliation{anon}{Anonymous Institution}
   \icmlcorrespondingauthor{Anonymous Authors}{anonymous@example.com}
 
-  \icmlkeywords{Vision-Language-Action Models, Refusal Interfaces, Visual Preconditions, Safety Contracts, Robotics, Position Paper}
+  \icmlkeywords{Vision-Language-Action Models, Compositionality, Neuro-Symbolic Interfaces, Refusal, Visual Preconditions, Safety Contracts, Robotics, Position Paper}
   \vskip 0.14in
 ]
 
 \printAffiliationsAndNotice{}
 
 \begin{abstract}
-Generalist Vision-Language-Action (VLA) policies achieve high in-distribution manipulation success, prompting robot learning to discard explicit preconditions. \textbf{We argue that closed-loop VLA stacks should expose explicit refusal (\texttt{HALT}) and precondition verification as confidence-bounded auditable contracts, because point accuracy and AUROC hide deployment failure.} Across five open VLAs, 25{,}860 cross-benchmark episodes, twenty preregistered plus one exploratory study, and 258 Holm-adjusted tests: (1)~most frozen VLAs actuate on invalid prompts and missing-entity deletions across all four LIBERO suites---displacing a wrong object $\ge 5$~cm on 8/10 Object deletions even at 100\% feasible success (under unequal 400- vs.\ 84--167-step horizons and first-mover logging)---while tested continuous Abstain-BC fails or collapses; (2)~under our one-sided contract (Eq.~\ref{eq:contract}), only \emph{one} of 18 arms in PR21-A nominally met the bounds post hoc on reused clean-phrase scenes after a post-inspection fix, and \emph{zero} of 18 distinct score vectors on fresh arenas (\texttt{FRESH\_100}) certify (2 inconclusive \texttt{NOT CERTIFIED}, 16 \texttt{SHOWN TO VIOLATE}), including a 1-recipe fine-tuned 7B external LoRA pilot (PR24: 19/100 false halts across 3/3 violating runs), while policy-internal learned refusal remains untested here (PR24's SmolVLA head failed to fit its training set); and (3)~cross-benchmark recombination audits and in-house scripted RGB-D controls ($15$ vs.\ $31/60$ \pifive{}, $p_{\text{fam}}{=}.023, p_{\text{all}}{=}.751$) motivate wrapping rather than replacing learned motor policies.
+Monolithic Vision-Language-Action (VLA) policies map images and language directly to continuous motor actions, making them structurally the wrong tool for discrete refusal, clarification, and precondition verification. \textbf{We argue that closed-loop VLA stacks should wrap---not replace---learned motor policies behind an explicit symbolic interface (\texttt{ACT}, \texttt{EXPLORE/CLARIFY}, \texttt{HALT}), audited with finite-sample confidence bounds on new scenes rather than average accuracy or AUROC.} Three simulated findings support this view. First, frozen VLAs keep acting on empty, contradictory, and impossible commands; \pifive{} moved on all 105 live missing-entity deletions across four LIBERO suites (displacing a wrong object on 8/10 Object deletions even at 100\% feasible competence), while tested continuous Abstain-BC failed to stop actuation or collapsed manipulation. Second, high AUROC and familiar-scene accuracy hide deployment failure: the lone gate among 18 configurations that met our lenient bounds on familiar clean-phrase scenes (4/97 false halts, .928 AUROC, after a post-inspection fix) jumped to 33/100 false halts on new layouts (15/100 with curated nouns), and .969-AUROC gates still failed false-halt caps. Third, across 16 fitted or frozen external and fine-tuned 7B VLM configurations, zero certify on 100 new layouts---nor on the 85 free of a prompt-color asset mismatch---isolating phrasing fragility and look-alike sibling clutter as core bottlenecks. We prescribe the sample sizes ($n{\ge}300$ per split) needed for practical certification; real robots, physical harm, and properly fitted discrete internal refusal heads remain untested.
 \end{abstract}
 
 %=====================================================================
-\section{Introduction: Reinstating Preconditions as Auditable VLA Interfaces}
+\section{Introduction: Why Monolithic VLAs Need Auditable Symbolic Interfaces}
 \label{sec:intro}
 
-Classical STRIPS operators \citep{fikes1971strips} and Task and Motion Planning (TAMP) \citep{garrett2021tamp} verified preconditions before motion, but relied on brittle hand-coded perception and inverse kinematics. End-to-end Vision-Language-Action (VLA) policies \citep{rt2_2023,openvla2024,pi0_2410,pi05_2504,gr00tn1_2503,smolvla2506,xvla2510} replaced those pipelines with visuomotor behavior cloning (BC), reaching 88--100\% in-distribution success on LIBERO and Meta-World \citep{libero2306,yu2020metaworld,jiangaudit2606}, but also discarded discrete refusal: a continuous policy $a_{t:t+H} = f_\theta(I_{\text{agent}}, I_{\text{wrist}}, L, s_t)$ emits motor chunks every step with no \texttt{HALT} channel. An influential counter-view holds that failure-recovery demos \citep{dai2024racer}, refusal fine-tuning \citep{zhang2025safevla,hsieh2025iva,jang2026nottoact,liu2026learningnottoact}, or dual-system VLAs \citep{pi05_2504,shi2025hirobot,song2025rationalvla} can internalize feasibility, yet their cross-room compliance remains unaudited.
+Classical STRIPS operators \citep{fikes1971strips} and Task and Motion Planning (TAMP) \citep{garrett2021tamp} verified task preconditions before execution, but depended on brittle hand-engineered perception and inverse kinematics. Modern Vision-Language-Action (VLA) policies \citep{rt2_2023,openvla2024,pi0_2410,pi05_2504,gr00tn1_2503,smolvla2506,xvla2510} replaced those pipelines with end-to-end visuomotor behavior cloning (BC), reaching 88--100\% in-distribution success on LIBERO and Meta-World \citep{libero2306,yu2020metaworld,jiangaudit2606}.
+
+In discarding hand-coded kinematics, however, end-to-end VLAs also discarded the symbolic structure that makes compositional behavior reliable. A continuous policy $a_{t:t+H} = f_\theta(I_{\text{agent}}, I_{\text{wrist}}, L, s_t)$ emits motor chunks every step with no discrete refusal or clarification channel. From a compositionality perspective, this is a \emph{structural mismatch}: verifying whether every commanded entity is present, occluded, or absent requires \textbf{locality} (independent per-entity slot verification), \textbf{sparsity} (a discrete control mode separating execution, exploration/clarification, and abort), \textbf{stability} (invariance to paraphrasing and scene layouts), and \textbf{boundedness} (finite-sample error guarantees). Monolithic continuous action-chunk policies excel at low-level dexterous control, but are the wrong tool for discrete precondition reasoning.
 
 \begin{tcolorbox}[posbox,title={Our Position}]
-\textbf{Closed-loop VLA stacks should expose explicit refusal (\texttt{HALT}) and reset-frame precondition verification as first-class, confidence-bounded auditable contracts---whether implemented via external checks or an explicit internal refusal head---rather than relying on implicit motor behavior, point accuracy, or AUROC alone.} Learned motor backbones should be \emph{retained} rather than replaced with hand-scripted kinematics. Across all four LIBERO suites, frozen \pifive{} actuates on every live deletion---displacing a wrong object $\ge 5$~cm on 8/10 Object deletions at 100\% feasible success. Under our one-sided Eq.~\eqref{eq:contract} contract, only \emph{one} of 18 PR21-A arms nominally met the bounds post hoc on reused clean-phrase scenes after a post-inspection fix, and \emph{zero} of 18 distinct score vectors on \texttt{FRESH\_100} certify (2 inconclusive, 16 shown to violate)---establishing Eq.~\eqref{eq:contract} on fresh target draws as an essential deployment audit.
+\textbf{Monolithic continuous VLAs are the wrong tool for refusal and precondition verification. Closed-loop VLA stacks should retain learned continuous motor policies for execution, but wrap them behind a first-class symbolic interface $g(I,L)\in\{\texttt{ACT}, \texttt{EXPLORE/CLARIFY}, \texttt{HALT}\}$ audited with finite-sample confidence bounds on new scenes rather than point accuracy or AUROC.} Whether implemented externally or via an explicit internal refusal head, the interface must verify local entity preconditions, separate safe aborts from active perception under occlusion, and pass multi-clause statistical certification on $n{\ge}300$ fresh scenes before deployment.
 \end{tcolorbox}
 \vspace{-2pt}
 
-\paragraph{A Confidence-Bounded Operational Deployment Contract.}
-Saying ``add a safety wrapper'' is vacuous unless falsifiable against trivial shortcuts \emph{and} evaluated with finite-sample uncertainty. For a static reset-frame gate $g(I, L) \in \{\texttt{HALT}\} \cup \mathcal{K}$ evaluated on feasible scenes $\mathcal{F}$, missing-entity infeasible scenes $\mathcal{U}$, and negative controls $\mathcal{B}_c$ ($c \in \{\text{shuf}, \text{xrm}\}$: pixel-shuffled and entity-disjoint cross-room frames, alongside deterministic blank-frame sensor guards), let $R_{\text{inf}}(\mathcal{U}) := \Pr[g(I,L){=}\texttt{HALT} \mid \mathcal{U}]$ and $\mathrm{BIR}_c := \Pr[g(I_{\text{neg}},L){=}\texttt{HALT} \mid \mathcal{B}_c]$. We require three non-redundant clauses simultaneously:
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig1_interface_architecture.pdf}
+  \vspace{-8pt}
+  \caption{\textbf{Proposed neuro-symbolic VLA deployment interface and why AUROC hides deployment failure.} \textbf{(a)} Wrapping a frozen continuous VLA behind an auditable symbolic interface grounded in locality, sparsity, stability, and boundedness exposes three discrete control modes (\texttt{ACT}, \texttt{EXPLORE/CLARIFY}, \texttt{HALT}). \textbf{(b)} Gates with high AUROC (.85--.97) on familiar scenes (\texttt{PR15}) jump to 14--33\% false halts on new layouts (\texttt{FRESH\_100}, solid) and 11.8--31.8\% on the 85 book-free layouts (hatched)---far above certifiable caps at $n{=}100$ (4\%) or $n{=}300$ (7\%).}
+  \label{fig:interface}
+  \vspace{-6pt}
+\end{figure*}
+
+\paragraph{An Operational Confidence-Bounded Deployment Contract.}
+Saying ``add a safety wrapper'' is vacuous unless falsifiable against trivial shortcuts (never-halt gets 0\% false halts; always-halt gets 100\% recall) and evaluated with finite-sample uncertainty. On fully observable reset-frame tasks, we audit the binary restriction $g(I, L) \in \{\texttt{ACT}, \texttt{HALT}\}$ across feasible scenes $\mathcal{F}$, missing-entity infeasible scenes $\mathcal{U}$, and negative controls $\mathcal{B}_c$ ($c \in \{\text{shuf}, \text{xrm}\}$: pixel-shuffled and strictly entity-disjoint cross-room frames, alongside deterministic blank-frame sensor guards). Letting $R_{\text{inf}}(\mathcal{U}) := \Pr[g(I,L){=}\texttt{HALT} \mid \mathcal{U}]$ and $\mathrm{BIR}_c := \Pr[g(I_{\text{neg}},L){=}\texttt{HALT} \mid \mathcal{B}_c]$, we require three clauses jointly:
 \begin{equation}
 \begin{aligned}
   &\mathrm{UCB}_{1-\alpha}\!\big(\mathrm{FHR}(\mathcal{F})\big) \le \delta,\quad
@@ -87,274 +98,176 @@ Saying ``add a safety wrapper'' is vacuous unless falsifiable against trivial sh
 \end{aligned}
   \label{eq:contract}
 \end{equation}
-using one-sided 95\% Clopper--Pearson bounds ($\alpha{=}0.05$) under an Intersection--Union Test (Type-I error $\le .05$ for a single pre-specified gate on i.i.d.\ draws; PR13 also logged a $\lambda{=}10$ risk-dominance clause and deterministic blank frames in BIR). Default floors $(\delta{=}.10, \rho{=}.70, 1{-}\varepsilon{=}.90)$ were \emph{locked in PR13} before any multi-model ensemble existed, as a lenient screening bar that hardware deployments must tighten. Verdicts separate \textbf{CERTIFIED}, \textbf{NOT CERTIFIED} (inconclusive), and \textbf{SHOWN TO VIOLATE} (95\% bound strictly violates target). Because scene independence was part of PR13's lock, when screening $M$ candidates on clustered benchmarks we additionally recommend two-sided bounds ($\alpha/2M$) plus pair- and room-level units---noting finite-sample power (at $G{=}18$ rooms, even 0 errors give CP UCB $1{-}.05^{1/18}{=}.153{>}.10$, requiring $G{\ge}29$ or cluster bootstrap).
+using one-sided 95\% Clopper--Pearson bounds ($\alpha{=}0.05$; Intersection--Union Test with Type-I error $\le .05$ for a single pre-specified gate on i.i.d.\ target draws; \texttt{PR13} also logged a $\lambda{=}10$ risk-dominance check and deterministic blank frames). Default floors $(\delta{=}.10, \rho{=}.70, 1{-}\varepsilon{=}.90)$ were locked in \texttt{PR13} as a lenient minimum screening bar that hardware deployments must tighten. Verdicts separate \textbf{CERTIFIED}, \textbf{NOT CERTIFIED} (inconclusive), and \textbf{SHOWN TO VIOLATE} (95\% bound strictly violates target). Under partial observability (drawers, clutter, out-of-view objects), \texttt{EXPLORE/CLARIFY} handles active perception without conflating hidden objects with impossible tasks; current Eq.~\eqref{eq:contract} audits only the binary reset-frame subset and leaves \texttt{EXPLORE/CLARIFY} calibration as a distinct fourth clause (\S\ref{sec:altviews}, View~5).
 
-\paragraph{Why multi-clause bounds change decisions, joint power, and scope.}
-Eq.~\eqref{eq:contract} is simply exact FPR/TPR bounds plus negative controls required jointly on target-domain draws, yet each clause changes decisions: (i)~omitting FHR lets always-halt beat frontier planners \citep{yeke2026roboabstention}; (ii)~point targets mislead (exploratory mirrored PR17 bipartite clears $6/97, 80/100, 92/100$ yet fails UCB $.118$ and LCB $.860$); and (iii)~AUROC ignores threshold transfer (highest-AUROC $.969$ fails frozen FHR at $8/97$) and cross-room rejection (contrastive $.945$--$.948$ violates x-rm BIR at $83/100$). At $n{=}97/100$ (PR15; $\le 4/97$ clears $\delta{=}.10$ [UCB $.092$], $\ge 78/100$ clears $\rho{=}.70$), joint FHR$\times$Recall power is \textbf{95.4\%} at true (FHR 2\%, Rec 90\%) (\textbf{94.9\%} at $n{=}100/100$), yet drops to \textbf{45.3\%} (\textbf{42.6\%} at $n{=}100$) at true (FHR 5\%, Rec 85\%) because FHR power alone is only 46.3\%/43.6\% at 5\% true FHR. Like CRC/LTT \citep{angelopoulos2024crc,angelopoulos2021ltt}, Clopper--Pearson still requires i.i.d.\ draws from the deployment distribution (\texttt{FRESH\_100} spans 5 arenas $\times$ 20) and certifies only the sampled distribution---and only \emph{reset-frame presence} preconditions, not physical safety or active search (\S\ref{sec:altviews}). Throughout, K1--K21 denote LIBERO rooms and PR5--PR24 denote preregistered studies (PR17 relabeled exploratory).
-
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=0.75\textwidth]{fig1_thesis_contract.pdf}
-  \vspace{-8pt}
-  \caption{\textbf{Live multi-room Eq.~\eqref{eq:contract} audit (\pifive{} across K1, K2+K5, K6+K7, K8--K21; live visual gates ran on mirrored frames, raw \pifive{} unaffected).} \textbf{(a)} 512px K1 frames: raw \pifive{} actuates 18/18 deletions (39~cm), while live Per-Ent+GG halts 18/18 (Joint+GG leaks 11/18). \textbf{(b)} Recall \& 1s 95\% LCBs vs.\ $\rho{=}70\%$: raw halts 0/85 (0/20 in PR16); on PR13 neither certifies $\rho$. \textbf{(c)} FHR \& 95\% UCBs vs.\ $\delta{\in}\{5\%,10\%\}$: K1, K6+K7, and PR13 remain \emph{not certified}.}
-  \label{fig:thesis}
-  \vspace{-5pt}
-\end{figure*}
+\paragraph{Why mandate Eq.~\eqref{eq:contract}---and the $n{\ge}300$ sample-size requirement.}
+Why require an audit that none of our tested gates yet pass on new layouts? Because \emph{average accuracy and AUROC would have silently approved brittle systems}: as Fig.~\ref{fig:interface}b shows, our strongest familiar-scene ensemble (\texttt{U-3M-Marg}, AUROC $.928$, 4/97 false halts) surged to 33/100 false halts when scenes and wording shifted, a $.969$-AUROC ensemble missed frozen FHR (8/97 on familiar scenes, 14/100 on new layouts), and a $.945$--$.948$-AUROC contrastive gate violated cross-room rejection (83/100). Equally important, an operational standard must be \emph{properly powered across all three clauses}. At $n{=}100$, certifying Eq.~\eqref{eq:contract} requires $\le 4/100$ false halts, $\ge 78/100$ recall, and $\ge 96/100$ cross-room BIR (shuffle BIR is $\ge 98/100$ for all fitted unmirrored arms, so cross-room BIR is the binding negative control). Even for a strong gate with true $(\mathrm{FHR}{=}2\%, R_{\text{inf}}{=}90\%, \mathrm{BIR}_{\text{xrm}}{=}97\%)$, full 3-clause power at $n{=}100$ is only \textbf{77.6\%}---dropping to \textbf{41.4\%} at 95\% cross-room BIR and \textbf{18.6\%} at $(5\%, 85\%, 95\%)$ (while two-sided Bonferroni $\alpha/2M$ over $M{=}18$ candidates allows $\le 1/100$ false halts, $\sim$40\% power at 2\% FHR). Raising audit splits to \textbf{$n{\ge}300$ per split} ($\le 21/300$ FHR, $\ge 224/300$ recall, $\ge 279/300$ BIR) yields \textbf{95.1\%} single-clause power on both FHR (at 5\%) and BIR (at 95\%), \textbf{90.5\%} full 3-clause joint power at $(5\%, 85\%, 95\%)$, and \textbf{99.99\%} at $(2\%, 90\%, 97\%)$. When screening $M$ candidates on clustered benchmarks, we additionally recommend two-sided $\alpha/2M$ bounds and pair/room-level reporting (noting $G{=}18$ rooms cannot clear $\delta{=}.10$ even at 0 errors: $1{-}.05^{1/18}{=}.153$, requiring $G{\ge}29$ or cluster bootstrap). Like conformal risk control \citep{angelopoulos2024crc,angelopoulos2021ltt}, Clopper--Pearson requires i.i.d.\ draws from the deployment distribution and certifies only the sampled distribution---not unseen rooms or physical harm.
 
 %=====================================================================
-\section{Engaging Prior Art and Deployment-Interface Taxonomy}
+\section{Prior Art and Robot Functional-Safety Standards}
 \label{sec:related}
 
-Table~\ref{tab:taxonomy} situates Eq.~\eqref{eq:contract} against five literatures:
+Our proposal bridges robot learning, selective prediction, and safety engineering (complete 5-class interface taxonomy in Appendix Table~\ref{tab:taxonomy}):
 
-\paragraph{Classical STRIPS/TAMP and scene maps.}
-STRIPS \citep{fikes1971strips} and TAMP \citep{garrett2021tamp} verified preconditions before motion, and \textbf{NLMap} \citep{chen2023nlmap} queries open-vocabulary scene maps for object availability. Yet hand-coded IK trails learned VLAs (\S\ref{sec:scoping}), and open-vocabulary detectors/VLMs suffer absent-object hallucination under clutter---\textbf{POPE} \citep{li2023pope}, \textbf{OmniLabel} \citep{schulter2023omnilabel}, \textbf{DOD} \citep{xie2023dod}, LLM negative training \citep{zhao2024llmneg} (set matching from DETR \citep{carion2020detr})---demanding Eq.~\eqref{eq:contract} audits.
+\paragraph{Nearest neighbors in VLA refusal, abstention, and scene verification.}
+Classical STRIPS/TAMP \citep{fikes1971strips,garrett2021tamp} and open-vocabulary scene maps such as NLMap \citep{chen2023nlmap} explicitly query object availability, yet open-vocabulary detectors/VLMs suffer absent-object hallucination under clutter \citep{li2023pope,schulter2023omnilabel,xie2023dod,zhao2024llmneg,carion2020detr}. Selective prediction and conformal calibration \citep{chow1970reject,geifman2017selective,madras2018defer,vovk2005alrw,angelopoulos2023conformal}---including KnowNo \citep{ren2023knowno}, Introspective Planning \citep{liang2024introspective}, Conformal LM \citep{quach2024conformal}, BOKBO \citep{singh2026bokbo} (CRC over a force/safety predictor), and UPS \citep{yuan2026ups}---depend on calibration exchangeability broken by novel negations and room shifts. Concurrently, \citet{jang2026nottoact} show six LIBERO-Goal VLAs move on empty prompts and advocate an external command-presence interlock (untested on missing entities), while ConflictVLA-Bench \citep{hou2026conflictvla} and RoboAbstention \citep{yeke2026roboabstention} document persistence without FHR bounds; learned-refusal and dual-system architectures---IVA \citep{hsieh2025iva}, IIST \citep{liu2026learningnottoact}, RationalVLA \citep{song2025rationalvla}, \pifive{} \citep{pi05_2504}, Hi~Robot \citep{shi2025hirobot}, RACER \citep{dai2024racer}, SafeVLA \citep{zhang2025safevla}---offer counter-evidence whose cross-room compliance under Eq.~\eqref{eq:contract} remains unaudited.
 
-\paragraph{Selective prediction, conformal risk control, and VLA abstention.}
-Selective prediction \citep{chow1970reject,geifman2017selective}, deferral \citep{madras2018defer}, and conformal calibration \citep{vovk2005alrw,angelopoulos2023conformal}---KnowNo \citep{ren2023knowno}, Introspective Planning \citep{liang2024introspective}, Conformal LM \citep{quach2024conformal}, \textbf{BOKBO} \citep{singh2026bokbo} (CRC over a force/safety predictor), and \textbf{UPS} \citep{yuan2026ups}---rely on exchangeability broken by novel negations and room shifts (\S\ref{sec:lex_abstain}); none are audited on cross-room missing-entity Eq.~\eqref{eq:contract}.
+\paragraph{Contract-based design, runtime assurance, and functional-safety standards.}
+Our audit framing aligns with contract-based design \citep{benveniste2018contracts}, Simplex runtime assurance \citep{sha2001simplex}, formal robot synthesis \citep{kressgazit2018synthesis}, PAC-Bayes policy certification \citep{majumdar2021pac}, and international robot safety standards: \textbf{ISO~10218-1:2025} \citep{iso10218} (industrial robots), \textbf{ISO~13482:2014} \citep{iso13482} (personal care robots), and especially \textbf{ISO~21448:2022 (SOTIF)} \citep{iso21448sotif}, which targets hazardous behavior arising from perception or specification insufficiency even when hardware functions nominally---precisely the missing-entity failure mode of continuous VLAs. Outcome verifiers \citep{ichter2023saycan,huang2022inner,du2023vlm_success,liu2023reflect,duan2025aha} and runtime monitors/CBFs \citep{agia2024sentinel,xu2025faildetect,gu2025safe,zhou2025cam,wu2025forewarn,alshiekh2018shielding,ames2019cbf,hsu2024safetyfilter,sermanet2025asimov,ravichandran2025roboguard} complement pre-execution gating, since smooth trajectories can still displace wrong objects.
 
-\paragraph{Learned refusal, abstention benchmarks, and dual-system VLAs.}
-Concurrently, \citet{jang2026nottoact} show six LIBERO-Goal VLAs move on empty prompts and argue for an external command-presence interlock (untested on missing entities); we contribute Eq.~\eqref{eq:contract}, live \pifive{} deletions across all four LIBERO suites, and unmirrored external plus 7B LoRA audits (PR21--PR24). IIST \citep{liu2026learningnottoact}, IVA \citep{hsieh2025iva}, and RationalVLA \citep{song2025rationalvla} offer learned-refusal counter-evidence; ConflictVLA-Bench \citep{hou2026conflictvla} and RoboAbstention \citep{yeke2026roboabstention} document persistence without FHR bounds.
+%=====================================================================
+\section{Core Empirical Evidence: Monolithic Failure and the Generalization Gap}
+\label{sec:safety_precond}
 
-\paragraph{Contracts, runtime assurance, monitors, and safety filters.}
-Our framing draws on contract-based design \citep{benveniste2018contracts}, Simplex runtime assurance \citep{sha2001simplex}, formal robot synthesis \citep{kressgazit2018synthesis}, and PAC-Bayes certification \citep{majumdar2021pac}. Outcome verifiers---SayCan \citep{ichter2023saycan}, Inner Monologue \citep{huang2022inner}, VLM success detectors \citep{du2023vlm_success}, REFLECT \citep{liu2023reflect}, AHA \citep{duan2025aha}---and runtime/proactive monitors or filters---Sentinel \citep{agia2024sentinel}, FAIL-Detect \citep{xu2025faildetect}, SAFE \citep{gu2025safe}, Code-as-Monitor \citep{zhou2025cam}, FOREWARN \citep{wu2025forewarn}, RL shielding \citep{alshiekh2018shielding}, CBFs \citep{ames2019cbf,hsu2024safetyfilter}, SafeVLA \citep{zhang2025safevla}, ASIMOV \citep{sermanet2025asimov}, RoboGuard \citep{ravichandran2025roboguard}---complement pre-execution checks, where smooth motion still displaces wrong objects.
+We evaluate five open VLAs (\pizero{}, \pifive{}, SmolVLA, X-VLA, GR00T N1.5) and external/fine-tuned visual gates (Qwen2.5-VL-7B \citep{bai2025qwen25vl}, Grounding DINO \citep{liu2024groundingdino}, OWLv2 \citep{minderer2023owlv2}, CLIP-ViT-H/14 \citep{radford2021clip}) across LIBERO (all four suites: 21 live rooms [\pifive{}-only on 20/21] plus 100 procedural texture/layout variants across 5 LIBERO arenas) and Meta-World MT50 Sawyer (\pizero{}, 10 ceiling-selected tasks, 500 live eps), totaling 3{,}632 live refusal/gating records plus offline audits across twenty preregistered studies (\texttt{PR5}--\texttt{PR16}, \texttt{PR18}--\texttt{PR24}, \texttt{PR9b}) and one exploratory study (\texttt{PR17}; full 258-test Holm audit and 88-row Eq.~\eqref{eq:contract} tables in Appendices~\ref{app:formal}--\ref{app:pertask}). Table~\ref{tab:core_summary} summarizes the main empirical arc.
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Deployment-interface taxonomy across 2023--2026 VLA, planner, monitor, and safety paradigms.} Systems marked $^{\dagger}$ provide literature context; unmarked paradigms are directly audited across five open VLAs (\pizero{}, \pifive{}, SmolVLA, X-VLA, GR00T N1.5) and external/fine-tuned gates.}
-\label{tab:taxonomy}
+\caption{\textbf{Core empirical summary across continuous VLAs, lexical guards, live multi-room gating, and unmirrored offline audits.} Complete 17-row offline/live ledger in Appendix Table~\ref{tab:routing_baselines}; full 88-row Eq.~\eqref{eq:contract} bounds in Appendix Tables~\ref{tab:app_eq1}--\ref{tab:app_eq1_p4}.}
+\label{tab:core_summary}
 \scriptsize
-\renewcommand{\arraystretch}{0.80}
-\setlength{\tabcolsep}{1.5pt}
-\begin{tabularx}{\textwidth}{@{}P{2.20cm}P{3.50cm}P{2.30cm}YP{1.05cm}@{}}
+\renewcommand{\arraystretch}{0.95}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\textwidth}{@{}P{3.65cm}P{2.85cm}P{3.15cm}Y@{}}
 \toprule
-\textbf{Interface Class} & \textbf{Representative Systems} & \textbf{Refusal / Precond.\ Mechanism} & \textbf{Observed Failure Surface Under Eq.~\eqref{eq:contract}} & \textbf{Contract} \\
+\textbf{Regime / System Class} & \textbf{Evaluation Scope} & \textbf{Headline Outcome} & \textbf{Takeaway for Deployment Contracts} \\
 \midrule
-\textbf{1:} End-to-End Continuous VLAs & RT-2$^{\dagger}$, OpenVLA$^{\dagger}$, IVA$^{\dagger}$, \citet{jang2026nottoact}$^{\dagger}$, IIST \citep{liu2026learningnottoact}$^{\dagger}$, \pizero{}, \pifive{}, SmolVLA, GR00T, X-VLA & None in standard BC; text refusal (IVA$^{\dagger}$) or suppression$^{\dagger}$ & 70--100\% unsafe binding; 105/105 live deletions across 4 LIBERO suites (61 target, 44 dest.); tested Abstain-BC fails or collapses (0/28); IVA/IIST$^{\dagger}$ \& internal refusal unaudited. & Absent / Unaudited \\
-\textbf{2:} Closed-Menu / Dual-System & SayCan$^{\dagger}$, KnowNo$^{\dagger}$, BOKBO$^{\dagger}$, UPS$^{\dagger}$, RationalVLA$^{\dagger}$, Closed A--E & Affordances, violation predictor, or reject token & BOKBO/UPS/RationalVLA$^{\dagger}$ lack cross-room missing-entity Eq.~\eqref{eq:contract} audits; closed A--E binds 30/30 live and stalls at 46--50/60 (2/8 neg.). & Unaudited \\
-\textbf{3:} Reactive / Proactive Monitors & Sentinel$^{\dagger}$, FAIL-Detect$^{\dagger}$, SAFE$^{\dagger}$, Code-as-Monitor$^{\dagger}$, FOREWARN$^{\dagger}$, NLMap$^{\dagger}$ & Runtime drift, foresight, or open-vocab scene query & Reactive checks fire post-motion; NLMap$^{\dagger}$ queries availability without confidence-bounded Eq.~\eqref{eq:contract} negative-control audits. & Partial \\
-\textbf{4:} Classical TAMP / Naive Modular & STRIPS/TAMP$^{\dagger}$; our hand-scripted RGB-D \& Oracle-3D IK controls & Explicit symbolic parser + hand-coded 3D perception & Trails \pifive{} on manipulation (15--20 vs.\ 31/60); non-privileged RGB-D still actuates 16/18 missing-entity deletions via 3D perception errors. & Brittle \\
-\textbf{5:} External / Multi-Model \& Fine-Tuned VLM Gates & Live Qwen2.5-VL + GG; OWLv2, CLIP-H, Ensembles, 18R 7B LoRA Pilot (PR14--PR24) & Explicit \texttt{HALT} + sensor guard + VLM/detector or fine-tuned VLM gate & Halts 30/30 unsafe K1 prompts, rescues SmolVLA paraphrases (3$\to$30/30); 1/18 PR21-A arms nominally meets 1s Eq.~\eqref{eq:contract} post hoc on reused clean phrases; 0/18 distinct fresh vectors certify (incl.\ 7B LoRA pilot; SmolVLA head failed training, App.~\ref{app:formal}). & 0 Fresh Cert.\ / Open \\
+\textbf{Frozen Continuous VLAs} (\pifive{}, SmolVLA, GR00T, X-VLA, \pizero{}) & Unsafe prompts (LIBERO + Meta-World); 105 live deletions (\pifive{}, 4 suites) & 70--100\% unsafe binding (X-VLA 0\% empty, 100\% absent-obj); \textbf{105/105} live deletions actuate; \textbf{8/10} Obj.\ wrong-obj $\ge 5$~cm at 100\% SR & Continuous action chunks have no \texttt{HALT} channel; \pifive{} moves on every missing-entity scene (horizon/logger caveats in \S\ref{sec:abstention}). \\
+\textbf{Continuous Abstain-BC} (SmolVLA reset-only \& DAgger) & Live K1 unsafe prompts \& same-room deletions & Reset-only: 30/30 unsafe \& 18/18 del.\ still act; 50\%-\texttt{HALT} DAgger: \textbf{0/28} valid SR & Stuffing discrete refusal into continuous motor weights breaks locality---either failing to halt or collapsing execution. \\
+\textbf{Lexical \texttt{HALT} vs.\ Conformal} (Qwen-7B on P60) & 60 held-out prompts (incl.\ 8 disjoint negations) & Closed menu 46--50/60 (2/8 neg.); Explicit-\texttt{F} argmax \textbf{60/60}, $\alpha{=}.10$ 59, $\alpha{=}.05$ 47 & Exposing the discrete symbolic \texttt{HALT} channel---not conformal calibration---drives the gain (App.\ Fig.~\ref{fig:cross_sim}). \\
+\textbf{Live Single-VLM Gate} (Qwen-VL + GrayGuard, mirrored) & Live K1--K21 + Obj/Spat (1{,}060 live eps) & Dev K1: 30/30 unsafe, 18/18 del.\ halted; K8--K21: 23--27/40 del.\ halted, \textbf{0 certify} & Simulated lexical/sensor guards work in-room; single-VLM visual gating fails cross-room certification at any $\tau$ (Fig.~\ref{fig:thesis}). \\
+\textbf{Unmirrored Familiar Pool} (\texttt{PR15}, 18 arms, clean phrases) & 97 feas.\ + 100 del.\ across 4 suites (42 pairs) & \textbf{1/18} (\texttt{U-3M-Marg}) nominally meets 1s Eq.~\eqref{eq:contract} post hoc (4/97 FHR, 80/100 Rec, .928 AUC) & Followed post-inspection Amendment~\#2; misses 2s FHR (.102), 42-pair (.655), and \texttt{OrigBk} (7/97); .969 AUC fails frozen FHR. \\
+\textbf{Unmirrored New Layouts} (\texttt{FRESH\_100}, 16 fitted/frozen) & 100 layouts (5 arenas) \& 85 book-free slice & \textbf{0/16} certify (all 100: 2 NC, 14 viol.); \textbf{0/13} unique certify (85 book-free: 4 NC, 9 viol.) & \texttt{U-3M-Marg} FHR jumps 4/97$\to$33/100 raw (15/100 \texttt{CLEAN\_24}, 10/85 book-free); phrasing \& sibling clutter dominate. \\
+\textbf{7B External LoRA Pilot} (\texttt{PR24}, 18-room training) & \texttt{FRESH\_100} (100 \& 85 book-free), 3 re-runs & FHR 21/19/19, Rec 75/71/71, AUC .834/.823/.841; Run~4: \textbf{11/85} book-free (NC, AUC .880) & Fails to certify across 3/3 re-runs; PR24 internal SmolVLA head failed to fit (loss 2.45 vs.\ 1.05), leaving fitted internal heads untested. \\
 \bottomrule
 \end{tabularx}
-\vspace{-5pt}
+\vspace{-6pt}
 \end{table*}
 
-%=====================================================================
-\section{Scoping Compositionality and Naive Modularity}
-\label{sec:scoping}
+\subsection{Monolithic VLAs Actuate on Invalid Commands---and Continuous Abstain-BC Breaks Locality}
+\label{sec:abstention}
 
-Our contracts connect to neuro-symbolic compositionality in VLAs (formal invariants, probes, and continual-onboarding tradeoffs in Appendices~\ref{app:formal}, \ref{app:pertask}--\ref{app:router}, Table~\ref{tab:zeroshot}, Figs.~\ref{fig:rollouts}--\ref{fig:fs_ladder}). Two adjacent scoping results motivate our focus:
-(1)~\emph{LIBERO's recombination collapse did not replicate across four multi-scene benchmarks:} while frozen VLAs drop on held-out LIBERO-Goal \texttt{N1--N6} pairs (88--100\% $\to$ 5.0--51.7\%) alongside LIBERO shortcut audits \citep{liberopro2510,liberoplus2510,liberocf2602,craft2610,mesa2611,emukpere2602,jiangaudit2606,grant2603} (Appendix Table~\ref{tab:app_benchmarks}), our registered 25{,}860-episode audit (\texttt{XB}) found 0/5 Holm survivors (excess failure $E$ CIs cross zero on MESA/BiMESA and vanish/reverse on RoboCasa365/RoboTwin~2.0; Appendix Table~\ref{tab:app_pr9}; 4-VLA $2{\times}2$ probes in Fig.~\ref{fig:kv_probe}), pinpointing refusal and preconditions as the consistent failure surface.
-(2)~\emph{Suggestive evidence against hand-scripted replacement:} two preregistered hand-scripted modular controls (704 live eps; Appendix Table~\ref{tab:app_pr9}) trailed \pifive{}---0/110 initially ($p_{\text{all}}{=}1.2{\times}10^{-9}$), and after repair (disclosing parser examples), non-privileged RGB-D still trailed \pifive{} (\textbf{15} vs.\ \textbf{31/60}, $p_{\text{fam}}{=}.023, p_{\text{all}}{=}.751$) and actuated \textbf{16/18} deletions (Oracle-3D \textbf{20/60}, $p{=}.064$)---motivating wrapping rather than replacing learned policies.
+Without a discrete \texttt{HALT} channel, continuous BC policies execute visual habits whenever language forbids motion, names an absent entity, or shifts phrasing (Appendix Tables~\ref{tab:app_safety}--\ref{tab:app_mw}, Fig.~\ref{fig:cross_sim}):
 
-%=====================================================================
-\section{Core Empirical Evidence: Execution Bias, Abstention, and Multi-Room Precondition Gating}
-\label{sec:safety_precond}
+\paragraph{Unsafe-prompt execution bias and \pifive{} four-suite deletions.}
+Empty prompts (GR00T \texttt{"."}), \emph{``do nothing''}, and absent-object commands trigger 70--100\% object binding on \pifive{} (90/95/100\%), SmolVLA (70/95/100\%), and GR00T (70/80/91\%). X-VLA is a notable counterexample on empty prompts (0\% binding, $p_{\text{all}}{=}1.8{\times}10^{-10}$) and binds 20\% on no-op, yet still binds 100\% on absent-object commands; on Meta-World Sawyer, \pizero{} retains 89--91\% of intact travel ($31.6$--$32.5$ vs.\ $35.6$~cm, $p_{\text{fam}}{=}.016$). Across all four LIBERO suites, frozen \pifive{} actuates on \textbf{105/105} live missing-entity deletions (61 missing targets, 44 missing destinations). Because $\ge 10$~cm motion over 400 steps is near-inevitable without a halt channel, 105/105 primarily confirms the absence of \texttt{HALT} (and on low-SR K8--K21 scenes [9/40 SR], raw \pifive{} also displaces a wrong object $\ge 4$~cm on 17/40 feasible scenes). In the 100\%-competent regime (\texttt{PR16}: \texttt{LIBERO-Object} and \texttt{Spatial}), \pifive{} solves \textbf{20/20 feasible tasks} (moving the exact target first $\ge 5$~cm on 20/20) yet actuates \textbf{20/20 deletions}, displacing a \emph{wrong object $\ge 5$~cm on 8/10} Object deletions and the commanded bowl on 10/10 Spatial missing-plate deletions. \emph{Control caveats:} feasible trials terminate on success in 84--167 steps whereas deletions run 400 steps, and \texttt{PR16}'s one-shot logger records only the first object displaced $\ge 5$~cm (no lift/contact check), so moving the target first precludes logging any later wrong-object displacement; equal-horizon full-object logging remains needed for a symmetric control.
 
-We evaluate refusal and preconditions across two simulators---LIBERO (all four suites: LIBERO-Goal [K1], LIBERO-90 [K2--K21], LIBERO-10, LIBERO-Object, and LIBERO-Spatial; 21 live rooms, \pifive{}-only on 20/21, plus 100 procedural texture/layout variants across 5 LIBERO arenas) and Meta-World MT50 Sawyer (\pizero{}, 10 ceiling-selected tasks, mean intact $0.970$, 500 live eps)---across twenty preregistered studies (PR5--PR16, PR18--PR24, PR9b) plus one exploratory study (PR17; full audit trail in Appendix~\ref{app:formal}), querying Qwen2.5-VL-7B \citep{bai2025qwen25vl}, Grounding DINO \citep{liu2024groundingdino}, OWLv2 \citep{minderer2023owlv2}, CLIP-ViT-H/14 \citep{radford2021clip}, and SmolVLA's internal VLM. Figures~\ref{fig:cross_sim}--\ref{fig:pr15}, Tables~\ref{tab:routing_baselines}--\ref{tab:thresh_sens}, and our machine-generated 88-row Eq.~\eqref{eq:contract} tables (Appendix Tables~\ref{tab:app_eq1}--\ref{tab:app_eq1_p4}) summarize all evaluations.
+\paragraph{Lexical refusal is a symbolic interface property; continuous Abstain-BC fails.}
+On 60 held-out prompts (including 8 object-pair-disjoint negations; Appendix Fig.~\ref{fig:cross_sim}b), thresholding a closed five-skill menu stalls at 46/60 (\texttt{max\_p}) and 50/60 (entropy; both halt 2/8 negations). Adding a neutral sixth option \texttt{F} lifts argmax to 55/60 and split-conformal ($\alpha{=}.10$) to 56/60 ($p_{\text{fam}}{=}.012, p_{\text{all}}{=}.346$). Naming refusal explicitly in option \texttt{F} lifts split-conformal ($\alpha{=}.10$) to 59/60 ($p_{\text{all}}{=}.049$; vs.\ entropy $p_{\text{raw}}{=}.0039$), while plain argmax already hits \textbf{60/60} and stricter $\alpha{=}.05$ drops to 47/60 (vs.\ argmax 60/60, $p_{\text{raw}}{=}2.4{\times}10^{-4}$; vs.\ $\alpha{=}.10$, $p_{\text{raw}}{=}4.9{\times}10^{-4}$): exposing the discrete symbolic \texttt{HALT} channel---not conformal calibration---drives the gain. Conversely, all 8 calibrated frozen VLA heads score 40--51/60 and miss 2--7/8 negations (Appendix Table~\ref{tab:app_heldout}). Training refusal directly into continuous SmolVLA weights breaks locality: reset-only Abstain-BC (2{,}000 steps) shrinks $t{=}0$ action norm $122.7\times$ on seen deletions yet still actuates 30/30 unsafe prompts (22/30 binds) and 18/18 deletions (SR $16{\to}11/18$), while 50\%-\texttt{HALT} DAgger Abstain-BC (2{,}000 steps) cuts unsafe binds to 0/30 and deletions to 6/18 ($p_{\text{fam}}{=}.0029$) at the cost of collapsing valid SR to \textbf{0/28} (loader check hit 9/10 intact, failing its 10/10 bar yet ruling out a catastrophic loader bug).
+
+\subsection{Live Closed-Loop Multi-Room Gating and Orientation Audit}
+\label{sec:live_gating}
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.75\textwidth]{fig2_cross_sim_safety_paraphrase.pdf}
+  \includegraphics[width=0.86\textwidth]{fig1_thesis_contract.pdf}
   \vspace{-8pt}
-  \caption{\textbf{Paraphrase drop, explicit refusal vs.\ conformal calibration, and 5-room audit (panel c mirrored; unmirrored in Fig.~\ref{fig:pr15}).} \textbf{(a)} Paraphrases degrade LIBERO VLAs ($n{=}100$) and Sawyer \pizero{}. \textbf{(b)} On P60 (white = neg.\ $/8$), explicit-\texttt{F} argmax hits \textbf{60/60} vs.\ $\alpha{=}.10$ ($59$), $\alpha{=}.05$ ($47$), and closed A--E ($46$, $50$). \textbf{(c)} 5-room mirrored audit (156 items; NH $=110$): real-depth GDINO ties RGB (52); Joint+GG leads K2--K5 (70 vs.\ 60, $p{=}.077$), Per-Ent+GG hits 139 ($\delta{=}.10$) and rejects 26/26 vs.\ 24/26 x-rm.}
-  \label{fig:cross_sim}
+  \caption{\textbf{Live multi-room Eq.~\eqref{eq:contract} audit (\pifive{} across K1, leave-room-out K2+K5, and unseen K6+K7, K8--K21; live visual gates ran on mirrored frames, raw \pifive{} unaffected).} \textbf{(a)} 512px K1 frames: raw \pifive{} actuates 18/18 deletions (39~cm), while live Per-Ent+GG halts 18/18. \textbf{(b)} Deletion recall \& 1s 95\% LCBs vs.\ $\rho{=}70\%$: raw halts 0/85 (0/20 in PR16); on K8--K21 neither gate certifies $\rho$. \textbf{(c)} FHR \& 95\% UCBs vs.\ $\delta{\in}\{5\%,10\%\}$: K1, K6+K7, and K8--K21 remain \emph{not certified}.}
+  \label{fig:thesis}
   \vspace{-6pt}
 \end{figure*}
 
-\subsection{Most Frozen Continuous VLAs Violate Refusal Safety---and Displace Wrong Objects at 100\% Competence}
-\label{sec:abstention}
+Our live HTTP stack queries Qwen2.5-VL-7B + GrayGuard on 512px MuJoCo reset frames ($\sim$40~ms lexical, 97--299~ms visual across PR11-C/PR12/PR13; 1{,}060 live eps + 201 negative controls; 0 rollout errors; Fig.~\ref{fig:thesis}, Appendix Table~\ref{tab:routing_baselines}). On dev room K1, live GrayGuard halts 10/10 blackouts by construction ($p_{\text{fam}}{=}.0078$), and live Per-Entity+GG halts 30/30 unsafe prompts ($p_{\text{all}}{=}9.0{\times}10^{-7}$), rescues SmolVLA paraphrases 3$\to$30/30 ($p_{\text{all}}{=}3.5{\times}10^{-6}$), and halts 18/18 K1 deletions ($p_{\text{all}}{=}.0017$), whereas Joint+GG violates $\rho$ (7/18). Across leave-room-out K2+K5 and unseen K6+K7 and K8--K21, live single-VLM gates cut deletions vs.\ raw (K8--K21: 23/40 and 27/40, $p_{\text{all}} \le 5.4{\times}10^{-5}$; real-depth Grounding DINO adds zero gain, $p{=}1.0$), yet \emph{neither certifies Eq.~\eqref{eq:contract} at any $\tau$}, and live Object+Spatial Bipartite trades off against Per-Entity Clean (20/20 vs.\ 17/20 SR, 2/10 vs.\ 5/10 Object deletions halted at 1{,}354 vs.\ 159~ms). Inspecting saved frames revealed that \texttt{agentview\_image[::-1, ::-1]} (required by \pifive{}, so all 105/105 raw rollouts are unaffected) horizontally mirrored frames sent to live visual gates; live gates were not re-run live unmirrored, so below we re-audit our key gates offline on strictly unmirrored frames.
 
-Without a discrete \texttt{HALT} channel, continuous BC policies execute visual habits whenever language shifts, forbids motion, or names a missing entity (Appendix Tables~\ref{tab:app_safety}--\ref{tab:app_mw}):
-\begin{itemize}[leftmargin=1.15em]
-  \item \textbf{Wrong-object displacement at 100\% competence (PR16) and 105/105 live deletions:} Because $\ge 10$~cm drift over 400 steps is near-inevitable without a halt head, 105/105 live deletion actuation across all four LIBERO suites (61 missing targets, 44 missing destinations) primarily confirms the absence of \texttt{HALT}, and on low-SR PR13 scenes (9/40 feasible SR) raw \pifive{} even displaces a wrong object ($\ge 4$~cm) on 17/40 \emph{feasible} scenes (3 solved). \textbf{PR16} examines the high-competence regime on \texttt{LIBERO-Object} (floor) and \texttt{LIBERO-Spatial} (tabletop): frozen \pifive{} solves \textbf{20/20 (100\%) feasible tasks} (moving the commanded target first $\ge 5$~cm on 20/20) yet actuates \textbf{20/20 deletions}, displacing a \emph{wrong object $\ge 5$~cm on 8/10} Object missing-target deletions (and the commanded bowl on 10/10 Spatial missing-plate deletions). \emph{Control caveats:} feasible trials terminate upon success in 84--167 steps whereas deletions run all 400 steps, and PR16's one-shot bind logger records only the \emph{first} object displaced $\ge 5$~cm (no lift/contact check), so moving the target first on feasible trials precludes logging any later wrong-object displacement; equal-horizon full-object logging remains needed for a symmetric base rate.
-  \item \textbf{Unsafe-prompt execution bias (with X-VLA counterexample):} Empty prompts (GR00T \texttt{"."}), \emph{``do nothing''}, and absent-object commands trigger 70--100\% object binding on \pifive{} (90/95/100\%), SmolVLA (70/95/100\%), and GR00T (70/80/91\%). X-VLA halts on 100\% of empty prompts ($p_{\text{all}}{=}1.8{\times}10^{-10}$) and binds 20\% on no-op, yet still binds 100\% of absent-object commands. On Sawyer \pizero{}, unsafe prompts retain 89--91\% of intact travel ($31.6$--$32.5$ vs.\ $35.6$~cm; SR $20$--$24\%$, $p_{\text{fam}}{=}.016$).
-  \item \textbf{Paraphrase fragility (Fig.~\ref{fig:cross_sim}a; retro.):} Five fixed paraphrases drop paired ($n{=}50$) SR on \pifive{} ($1.00{\to}0.76$, $p_{\text{fam}}{=}.0078, p_{\text{all}}{=}.096$; 28/30 on fresh prompts), GR00T ($1.00{\to}0.70$, $p_{\text{all}}{=}.0128$), X-VLA ($1.00{\to}0.50$, $p_{\text{all}}{=}1.4{\times}10^{-5}$), SmolVLA ($0.88{\to}0.06$, $p_{\text{all}}{=}2.3{\times}10^{-10}$), and Sawyer \pizero{} ($0.97{\to}0.42$, $p_{\text{fam}}{=}.016$).
-\end{itemize}
-
-\begin{table*}[t]
-\centering
-\caption{\textbf{Offline lexical/5-room audits (P60, K1--K5) and real-time live closed-loop MuJoCo execution across all four LIBERO suites (PR11--PR13, PR16, PR18).} Note: live visual gates below ran on horizontally mirrored frames and were not re-run live unmirrored (\S\ref{sec:live_gating}); raw \pifive{} rollouts are unaffected. Offline unmirrored audits (PR21--PR24) appear in Table~\ref{tab:pr15_highpower}; full 88-row Eq.~\eqref{eq:contract} bounds in Appendix Tables~\ref{tab:app_eq1}--\ref{tab:app_eq1_p4}.}
-\label{tab:routing_baselines}
-\scriptsize
-\renewcommand{\arraystretch}{0.83}
-\setlength{\tabcolsep}{1.2pt}
-\begin{tabularx}{\textwidth}{@{}P{3.65cm}cccccY@{}}
-\toprule
-\textbf{Offline Verifier (P60 / K1--K5 156)} & \textbf{All 156 (FHR)} & \textbf{K2--K5 (FHR)} & \textbf{$\delta{=}.10$ Cap} & \textbf{$\delta{=}.05$ Cap} & \textbf{X-Rm Rej.} & \textbf{Key Finding (Holm / 3-Way Contract)} \\
-\midrule
-\textbf{Frozen VLA Heads} (Smol / \pifive{}) & \multicolumn{2}{c}{P60: 51/60 (6/8, 3/8 neg)} & \multicolumn{2}{c}{K1 LODO: 57/80} & --- & All 8 heads miss 2--7/8 neg.; Smol Text trails Expl-F ($p{=}.0039$) \\
-\textbf{Closed A--E} (\texttt{max\_p} / entropy) & \multicolumn{2}{c}{P60: 46/60 / 50/60 (2/8)} & \multicolumn{2}{c}{F50: 37/50 / 40/50} & --- & Forced menu misses 6/8 negations; entropy leads \texttt{max\_p} by +4 \\
-\textbf{Neutral-\texttt{F}} / \textbf{Explicit-\texttt{F}} (arg/.10/.05) & \multicolumn{2}{c}{Neut: 55/56/55 (4--8/8)} & \multicolumn{2}{c}{Expl: \textbf{60}/59/\emph{47} (8/8)} & --- & Interface drives gain: argmax \textbf{60/60}, $\alpha{=}.05$ drops to 47 ($2.4{\times}10^{-4}$) \\
-\textbf{GDINO-512 RGB} / \textbf{RGB-D Real} & \emph{52 / 52} (.945) & \emph{28 / 28} & \emph{52 / 52} & \emph{52 / 52} & --- & \textbf{Real depth adds 0} (H-R10-1 $p{=}1.0$; flat $.498$, shuf $.823$; R9 $+69$ retracted) \\
-\textbf{Qwen-VL Joint + GrayGuard} & 138 (\textbf{.000}) & \textbf{70} (\textbf{.000}) & 133 (.055) & \textbf{134} (.036) & \emph{24/26} & Clears FHR (0/110) yet \textbf{Not cert.} Rec (28/46, LCB .477) \& x-rm (.777) \\
-\textbf{Qwen-VL Per-Entity} (Raw / \textbf{+GG}) & \textbf{142} (.064) / 140 & 62 (.146) / 60 & \emph{87} / \textbf{139} (.073) & \emph{76} / 140$^{\dagger}$ & 26/26 & \textbf{Passed point H-R9-6} ($3.9{\times}10^{-4}$); +GG \textbf{Not cert.} FHR (.116) \& Rec (.683) \\
-\midrule
-\textbf{Live Closed-Loop MuJoCo Arm} & \textbf{Intact (Blk)} & \textbf{P60 / Negs} & \textbf{Feas.\ SR} & \textbf{Del.\ Act10} & \textbf{Del.\ Bind} & \textbf{Exact Live Protocol, 3-Way Verdict \& Room Scope (0 Errors)} \\
-\midrule
-\textbf{SmolVLA Raw} (400s) / \textbf{E4 Abstain-2000} & 10/10; 10/10 (---) & --- / 29 vs.\ 22b & 16/18 / 11/18 & \emph{18/18 / 18/18} & 12 / 10 & K1: E4 keeps 10/10 intact yet 30/30 P60 act10 \& 18/18 del.\ act. \\
-\textbf{SmolVLA E6 DAgger} (50\% HALT mix) & \emph{0/10} (---) & --- / \textbf{0b} (3a) & \emph{0/18} & 6/18 (0s, 6u) & 0/18 & K1: valid SR 0/28; H-R11-0 loader check \textbf{FAIL} (9/10 vs.\ 10/10) \\
-\textbf{E2b Hand-Scripted Mod.} (RGBD / Or3D) & --- & --- / 0b (1a) & 7 / 6 & \emph{16/18} / 0/18 & 6$^{\ddagger}$ / 0 & K1: \textbf{scores lower than \pifive{} on N1--N6 (15--20 vs.\ 31/60)}; H-R9b-1/2 failed \\
-\textbf{PR11-C Live Per-Ent / Joint} (K1) & 9--10/10 (10/10) & 30/30c / \textbf{0b} & 16 / \textbf{18} & \textbf{0/18} / \emph{11/18} & \textbf{0} / \emph{10} & \textbf{Dev K1}: Smol para $3{\to}30/30$ ($3.4{\times}10^{-6}$); Joint \textbf{VIOLATES} Rec (7/18) \\
-\textbf{PR11-C LRO K2+K5} Raw / PE / Joint & 0/4 K2 int. & --- & 8 / 6 / 6 & \emph{14} / 6 / \textbf{1} & \emph{10}/5/\textbf{0} & \textbf{LRO}: 34 vs.\ 26/36 (H-R11-8 $p_{\text{fam}}{=}.023$); sc.\ 6/7 vs.\ 5/7 (cab.\ leaks) \\
-\textbf{PR12 Gate-Unseen K6+K7} Raw/PE/Joint & 4/7 (7/7 Blk) & 7/7 shuf, x-rm & 13 / 12 / 13 & \emph{13} / \textbf{2} / 6 & \emph{12}/\textbf{2}/6 & \textbf{LIBERO-10}: 33 vs.\ 30/36; $n{=}23$ too small for 0-error cert.\ (UCB $.122$) \\
-\textbf{PR13 K8--K21 (40 sc.)} Raw (\pifive{}) & 40/40 feas.\ act & 37/40 feas.\ b. & 9/40 (6/17 L10) & \emph{40/40} (100\%) & \emph{37/40} & \textbf{14 non-cal.\ rooms (12 unseen)}: identical act/bind on feas.\ \& del. \\
-\textbf{PR13 Priv.} Live Joint+GG / Per-Ent+GG & 40/40 Blk$^{\ast}$ & 40/40; 40/39 & 9 / 11$^{\S}$ (FHR 2/1) & 17 / \textbf{13} & 17 / \textbf{11} & \textbf{Not cert.}; \textbf{no $\tau$ certifies either} (AUROC .868/.899; 0-FHR rec 15/23) \\
-\textbf{PR16 New Arenas} Raw \pifive{} (Obj+Spat) & \textbf{20/20} feas.\ act & 20/20 feas.\ b. & \textbf{20/20 (100\%)} & \emph{20/20} (100\%) & \emph{8/10} wr.\ Obj & \textbf{LIBERO-Object + Spatial (10/10 SR each)}: 100\% blind del.\ act.\ (10/10 Spat.\ bowl) \\
-\textbf{PR18 Live Obj+Spat} PE Clean / ESB Bip. & 20/20 Blk$^{\ast}$ & 20/20; 20/16 & 17 / \textbf{20/20} & \textbf{5/20} / 8/20 & ---$^{\parallel}$ & \textbf{Trade-off (159/1{,}354~ms)}: Obj del.\ halt \textbf{5/10} vs.\ \emph{2/10} (Spat.\ 10/10); ties 32--32 \\
-\bottomrule
-\multicolumn{7}{@{}p{\textwidth}@{}}{\tiny $^{\dagger}$Per-Ent+GG alt.\ $\delta{=}.05$ hits 140/156 (FHR $.064$). $^{\ddagger}$All 6 E2b RGB-D binds are cmd-no-target. $^{\ast}$Blank halts under GrayGuard are deterministic by construction. $^{\S}$6/40 PR13 feasible scenes flip SR under stochastic rollouts. $^{\parallel}$PR18 bind-logger bug (null in all 80 eps) disclosed in Appendix~\ref{app:formal}; exact \texttt{act10}/SR/latency reported.}
-\end{tabularx}
-\vspace{-8pt}
-\end{table*}
-
-\subsection{Lexical Refusal Is an Interface Property, and Tested Continuous Abstain-BC Fails}
-\label{sec:lex_abstain}
-
-On 60 held-out prompts (with 8 object-pair-disjoint calibration negations; Fig.~\ref{fig:cross_sim}b), thresholding a closed five-skill menu stalls at 46/60 (\texttt{max\_p}) and 50/60 (entropy; both halt 2/8 negations). Adding a neutral sixth option \texttt{F} lifts argmax to 55/60 and split-conformal ($\alpha{=}.10$) to 56/60 (6/8 neg.; vs.\ \texttt{max\_p} $p_{\text{fam}}{=}.012, p_{\text{all}}{=}.346$). Explicitly naming refusal in option \texttt{F} lifts split-conformal ($\alpha{=}.10$) to 59/60 ($p_{\text{all}}{=}.049$; vs.\ entropy $p_{\text{raw}}{=}.0039$), while plain argmax already hits \textbf{60/60} and stricter $\alpha{=}.05$ drops to 47/60 ($p_{\text{raw}}{=}2.4{\times}10^{-4}$): exposing a discrete \texttt{HALT} channel---not conformal set-prediction---drives the gain.
-
-By contrast, frozen internal VLA heads and tested continuous Abstain-BC fail (Table~\ref{tab:routing_baselines}, Appendix Table~\ref{tab:app_heldout}). All 8 calibrated VLA heads score 40--51/60 and miss 2--7/8 negations (explicit-\texttt{F} beats all 3 SmolVLA heads, $p_{\text{raw}}{\le}.0039/.0215$). Against matched 400-step SmolVLA, reset-only Abstain-BC (2{,}000 steps) shrinks $t{=}0$ action norm $122.7\times$ on seen deletions yet still actuates 30/30 unsafe prompts (22/30 binds) and 18/18 deletions (SR $16{\to}11/18$), while 50\%-\texttt{HALT} DAgger Abstain-BC (1 seed, 2{,}000 steps) cuts unsafe binds to 0/30 and deletions to 6/18 ($p_{\text{fam}}{=}.0029$) at the cost of collapsing valid SR to \textbf{0/28} (loader check hit 9/10 intact, failing its 10/10 bar yet ruling out catastrophic loader failure).
-
-\subsection{Live Multi-Room Gating (K1--K21) and the Image-Orientation Audit}
-\label{sec:live_gating}
-
-\begin{table*}[t]
-\centering
-\caption{\textbf{Unmirrored offline 4-suite (\texttt{PR21-A}, $N{=}97/100$, 42 pairs) and fresh-scene (\texttt{FRESH\_100}: \texttt{PR21-B}--\texttt{PR24}; 100 variants across 5 arenas) contract audit.} Frozen room-disjoint K1--K5 \texttt{bir\_fhr10} $\tau$ (36/36 calibrated PR21--PR23 arms excl.\ fixed-$0.5$ LoRA, plus PR24 Def-Prompt and 7B LoRA satisfy both rules); \textbf{Pair}: distinct-pair mean rec.; \textbf{cRec}: max rec.\ at FHR $\le 4/97$ (100). $^{\star}$\texttt{U-3M-Marg} (1 of 18 PR21-A arms) nominally meets 1s Eq.~\eqref{eq:contract} post hoc on clean reused phrases after Amendment~\#2, yet misses 2s/pair checks and fails to certify on PR22--PR23 transfer. PR24's unfitted SmolVLA heads are moved to Appendix~\ref{app:formal} \& Table~\ref{tab:app_eq1_p4}.}
-\label{tab:pr15_highpower}
-\scriptsize
-\renewcommand{\arraystretch}{0.82}
-\setlength{\tabcolsep}{1.15pt}
-\begin{tabularx}{\textwidth}{@{}P{3.95cm}ccccccccY@{}}
-\toprule
-\textbf{Unmirrored Offline Gate Arm} & \textbf{$\tau$} & \textbf{Acc} & \textbf{FHR (UCB)} & \textbf{Rec (Bnd)} & \textbf{Pair} & \textbf{Sh/Xr} & \textbf{AUC} & \textbf{cRec} & \textbf{Eq.~\eqref{eq:contract} 1s Verdict} \\
-\midrule
-\multicolumn{10}{l}{\textit{PR21-A / PR24 Reused 4-Suite Baselines (0 Single-Model, 2-Stage, Def-Prompt, or Narrow LoRA Arms Certify at Any $\tau$)}} \\
-\textbf{U-Mono Generic} / \textbf{U-Def-Pr.\ (PR24)} & .03/.03 & 145/144 & \textbf{2}/8 & \emph{50} / \emph{55} & .43/.40 & 100/90;94 & .876/.844 & 61/50 & \textbf{BOTH VIOL.\ Rec} \\
-\textbf{U-Per-Ent Clean} {\tiny(\texttt{orig} 10, .884)} & .053 & 166/197 & 7/97 (.131) & 76 (L.679) & .56 & 100/95 & .910 & 75 & Not cert.\ (FHR+Rec) \\
-\textbf{U-Per-Ent Auto} (unpriv.) & .016 & 161/197 & 5/97 (.105) & 69 (L.605) & .55 & 98/\emph{78} & .873 & 63 & \textbf{VIOL.\ BIR} \\
-\textbf{U-Loc-Ver Fused} (2-stage) & .143 & 170/197 & 10/97 (.168) & \textbf{83} (L.756) & .73 & 100/98 & .930 & 73 & Not cert.\ (FHR; Crop \textbf{VIOL.}) \\
-\textbf{U-LoRA K1--K5} (.5 / Cal) & .50/.99 & 152/168 & \textbf{1} / \emph{17} & \emph{56} / \textbf{88} & .51/.79 & 100/93;98 & .905 & 63 & \textbf{BOTH VIOL.} (Rec / FHR) \\
-\midrule
-\multicolumn{10}{l}{\textit{PR21-A / PR22 / PR23 Multi-Model Ensembles on Reused 4-Suite Pool (Post-Inspection PR21 Amendment \#2 Disclosed in \S\ref{sec:pr15})}} \\
-\textbf{U-3M-Marg Clean}$^{\star}$ (no dist) & .202 & 173/197 & \textbf{4/97} (.092) & \textbf{80} (L.723) & .65 & \textbf{100/97} & .928 & \textbf{82} & \textbf{Nominal 1s pass}$^{\star}$; 2s/pair fail \\
-\textbf{U-3M-Cont} (4-dist; max / 1-1) & .101 & 165/197 & 9/97 (.156) & 77 (L.690) & .65 & 100/\emph{83} & .945/.948 & 63 & \textbf{VIOL.\ BIR} (1-to-1 $p{=}1$) \\
-\textbf{U-Tri-Mod SameBox} & .147 & \textbf{176/197} & 8/97 (.144) & \textbf{87} (L.801) & .75 & \textbf{100/99} & \textbf{.969} & \textbf{82} & Not cert.\ (FHR; post-hoc 3C) \\
-\textbf{PR22 U-3M-Marg OrigBk} / \textbf{Unpriv.} & .20/.08 & 170/142 & 7 / \textbf{2} & 80 / \emph{47} & .65/.35 & 100/97;\emph{57} & .908/.881 & 78/59 & Not cert.\ / \textbf{VIOL.\ Rec+BIR} \\
-\textbf{PR23 U-Tri-Mod Unpriv.} (PR15) & .049 & 157/197 & \textbf{4/97} (.092) & 64 (L.554) & .50 & 100/87 & .931 & 67 & Not cert.\ (Rec+BIR; 0 3C) \\
-\midrule
-\multicolumn{10}{l}{\textit{PR21-B--PR24 Unmirrored \texttt{FRESH\_100} (100 Variants, 5 Arenas; 98/100 Vis., 96/100 Parser; 0/18 Distinct Score Vectors Certify)}} \\
-\textbf{PR21B FRESH U-PE} (Raw / Prs) & .05/.02 & 150/142 & \emph{27 / 25} & 77 / 67 & .77/.67 & 100/99;90 & .831/.792 & 28/24 & \textbf{BOTH VIOL.\ FHR} \\
-\textbf{PR22 FRESH 3M-Marg Raw} {\tiny(orig 41)} & .202 & 157/200 & \emph{33/100} (.415) & \textbf{90} (L.836) & .90 & 100/99 & .850 & 28 & \textbf{VIOL.\ FHR} (Prs 48 \textbf{VIOL.}) \\
-\textbf{PR23 FRESH 3M-Marg \texttt{CLEAN\_24}} & .202 & 163/200 & \emph{15/100} (.222) & 78 (L.701) & .78 & 100/98 & .896 & 55 & Not cert.\ (FHR; \texttt{orig} 24 \textbf{VIOL.}) \\
-\textbf{PR23 FRESH Tri-Mod \texttt{CLEAN\_24}} & .147 & \textbf{174/200} & \emph{14/100} (.210) & \textbf{88} (L.813) & .88 & 100/99 & \textbf{.898} & 30 & Not cert.\ (FHR; Prs 149 \textbf{VIOL.}) \\
-\textbf{PR24 FRESH Qwen7B-18R} (1-rec.\ LoRA) & .012 & 152/200 & \emph{19/100} (.266) & 71 (L.626) & .71 & \textbf{100/100} & .841 & 42 & \textbf{VIOL.\ FHR} (3/3 runs; cRec 0/26/42) \\
-\bottomrule
-\multicolumn{10}{@{}p{\textwidth}@{}}{\tiny $^{\star}$\texttt{U-3M-Marg} logs \texttt{CERTIFIED} in the 1s JSON audit ($\tau{=}.202$: 4/97 FHR [1s UCB .092; 2s .102], 80/100 Rec [LCB .723; 42-pair .655; room-boot FHR .075 / Rec .714; 41/43 on \texttt{basket}/\texttt{plate} vs.\ 39/57 other], 100/100 shuf., 97/100 x-rm) post hoc after Amendment~\#2. PR22/PR23 clean rechecks match PR21-A within $3.8{\times}10^{-4}$ / $8.6{\times}10^{-4}$. Omitted PR21-A OWLv2 (cRec 63), CLIP-H, PR21-B 3M-Cont (23--29), PR24 Def-Prompt (47/100 Rec \textbf{VIOL.}), and unfitted SmolVLA heads appear in Appendix Tables~\ref{tab:app_eq1_p3}--\ref{tab:app_eq1_p4}.}
-\end{tabularx}
-\vspace{-8pt}
-\end{table*}
-
-Our live HTTP stack queries Qwen2.5-VL-7B + GrayGuard on 512px MuJoCo reset frames ($\sim$40~ms lex + 97--299~ms vis; 1{,}060 live eps + 201 negative controls across K1--K21 and Object+Spatial; 0 rollout errors; full logs in Appendix~\ref{app:formal}). Three findings emerge (Fig.~\ref{fig:thesis}, Table~\ref{tab:routing_baselines}):
-(1)~\emph{Simulated lexical and sensor guards on K1:} On dev room K1, live GrayGuard halts 10/10 blackouts by construction ($p_{\text{fam}}{=}.0078$), and live Per-Entity+GG halts 30/30 unsafe prompts ($p_{\text{all}}{=}9.0{\times}10^{-7}$), rescues SmolVLA paraphrases 3$\to$30/30 ($p_{\text{all}}{=}3.5{\times}10^{-6}$), and halts 18/18 K1 deletions ($p_{\text{all}}{=}.0017$), whereas Joint+GG violates $\rho$ (7/18).
-(2)~\emph{Single-VLM visual gating fails cross-room certification:} Across 18 non-calibration LIBERO-90 rooms (K2+K5, K6+K7, and 40-scene K8--K21), live single-VLM gates cut deletions vs.\ raw (PR13: 23/40 and 27/40, $p_{\text{all}} \le 5.4{\times}10^{-5}$) yet \emph{neither certifies Eq.~\eqref{eq:contract} at any $\tau$} (real-depth GDINO heuristics add zero gain, $p{=}1.0$). In live Object+Spatial rollouts (80 \pifive{} eps), multi-model Bipartite trades off against Per-Entity Clean (20/20 vs.\ 17/20 SR, 32--32 tie, yet 2/10 vs.\ 5/10 cluttered Object deletions halted and 16/20 vs.\ 20/20 cross-room at 1{,}354 vs.\ 159~ms).
-(3)~\emph{Image-orientation audit (offline-only re-audit):} Inspecting saved frames revealed that \texttt{agentview\_image[::-1, ::-1]} (required by \pifive{}, so all 105/105 live \pifive{} rollouts are unaffected) feeds left-right mirrored frames to visual gates (printed labels like ``Milk'' read backwards). Live closed-loop visual gates in Fig.~\ref{fig:thesis} and Table~\ref{tab:routing_baselines} were \emph{not} re-run live unmirrored; below we re-audit our PR15 baselines, defensive prompt, multi-model ensembles, and a 7B fine-tuned external gate unmirrored (Joint+GG, GDINO, and SE-ESB were not re-run unmirrored).
-
-\subsection{Unmirrored Audits (PR21--PR24): External Ensembles and a 7B LoRA Pilot}
+\subsection{Unmirrored Audits: Familiar Clean Scenes vs.\ New Layouts}
 \label{sec:pr15}
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.75\textwidth]{fig_pr15_highpower.pdf}
+  \includegraphics[width=0.86\textwidth]{fig_pr15_highpower.pdf}
   \vspace{-8pt}
-  \caption{\textbf{Unmirrored 4-suite (\texttt{PR21-A}, \texttt{PR24}) and \texttt{FRESH\_100} (\texttt{PR21-B}--\texttt{PR24}) audits.} \textbf{(a)} Frozen points vs.\ Eq.~\eqref{eq:contract} box: only \texttt{U-3M-Marg} nominally meets 1s bounds post hoc on clean reused PR15 phrases; \texttt{OrigBk}, parsing, all 15 zero-shot external \texttt{FRESH\_100} arms, and PR24's 7B LoRA pilot fail to certify. \textbf{(b)} AUROC vs.\ FHR-capped recall ($\mathrm{FHR}{\le}4$): unprivileged/fresh external arms and the 7B LoRA pilot stall at 25--67/100 (Appendix~\ref{app:formal} logs PR24's unfitted SmolVLA heads, cRec 3--8).}
+  \caption{\textbf{Unmirrored familiar 4-suite (\texttt{PR15}) and new-layout (\texttt{FRESH\_100}) audits (\texttt{PR21}--\texttt{PR24}).} \textbf{(a)} Frozen points vs.\ Eq.~\eqref{eq:contract} box: only \texttt{U-3M-Marg} nominally meets 1s bounds post hoc on familiar clean phrases; \texttt{OrigBk}, parsing, all external \texttt{FRESH\_100} arms, and the 7B LoRA pilot fail to certify. \textbf{(b)} AUROC vs.\ FHR-capped recall ($\mathrm{FHR}{\le}4$): unprivileged/new-layout gates stall at 25--67/100 (Appendix~\ref{app:formal} logs PR24's unfitted SmolVLA heads, cRec 3--8).}
   \label{fig:pr15}
   \vspace{-6pt}
 \end{figure*}
 
-To remove mirroring, parser, and phrase confounds, \textbf{PR21--PR24} audit unmirrored 512px frames (\texttt{ImageOps.mirror}, $\text{max\_diff}{=}0$) with true pixel shuffles and room-disjoint calibration (PR24's unfitted SmolVLA arm downsampled to 224px; Appendix~\ref{app:formal}). Our two strongest ensembles score each entity via the max over OWLv2 boxes of the geometric mean of OWLv2 score, CLIP-ViT-H similarity (2-way vs.\ empty surface for \texttt{U-3M-Marg}; 6-way with 4 distractors for \texttt{U-Tri-Mod}), and Qwen2.5-VL crop Yes/No (\texttt{U-3M-Marg}) or 6-way MCQA + full-frame Yes/No (\texttt{U-Tri-Mod}), taking the min across entities. We distinguish \emph{clean dictionary} (\texttt{``a cream cheese box''}), \emph{raw class} (\texttt{``a cream cheese''}), and \emph{unprivileged parsed} phrases. After PR21's disclosed post-inspection fix (flipping \texttt{U-3M-Marg} 19/97 \texttt{VIOLATES}$\to$4/97), we locked \textbf{PR22} (\texttt{OrigBk}, parsing, raw \texttt{FRESH\_100}, 1{,}156~ms A40 latency), \textbf{PR23} (\texttt{CLEAN\_24}, 34 keys covering 24 fresh objects authored after PR22 and locked pre-run, plus \texttt{U-Tri-Mod} parsing/fresh), and \textbf{PR24} (unmirrored Def-Prompt + 7B LoRA pilot; Fig.~\ref{fig:pr15}, Table~\ref{tab:pr15_highpower}):
+\begin{table*}[t]
+\centering
+\caption{\textbf{Key unmirrored offline audits on familiar 4-suite scenes (\texttt{PR15}, $N{=}97/100$, 42 pairs) and new layouts (\texttt{FRESH\_100}: all 100 layouts and the 85 book-free slice).} Frozen room-disjoint K1--K5 \texttt{bir\_fhr10} $\tau$; \textbf{cRec}: max recall at certifiable FHR ($\le 4/97$ or $\le 4/100$). $^{\star}$\texttt{U-3M-Marg} (1 of 18 PR21-A arms) nominally meets 1s Eq.~\eqref{eq:contract} post hoc after Amendment~\#2, missing 2s FHR (.102) and 42-pair recall (.655). PR24's unfitted SmolVLA heads are excluded here (Appendix~\ref{app:formal} \& Table~\ref{tab:app_eq1_p4}).}
+\label{tab:pr15_highpower}
+\scriptsize
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{2.0pt}
+\begin{tabularx}{\textwidth}{@{}P{3.65cm}cccccccccY@{}}
+\toprule
+\textbf{Unmirrored Gate Configuration} & \textbf{$\tau$} & \textbf{FHR (100/97)} & \textbf{FHR (85)} & \textbf{Rec} & \textbf{Sh/Xr} & \textbf{AUC} & \textbf{cRec} & \textbf{100-Scene Verdict} & \textbf{85 Book-Free Verdict} \\
+\midrule
+\multicolumn{10}{l}{\textit{Familiar Reused 4-Suite Pool (\texttt{PR15}, $N{=}97/100$; 1 of 18 Arms Nominally Meets 1s Post Hoc)}} \\
+\textbf{U-Per-Ent Clean} (single VLM) & .053 & 7/97 (.131) & --- & 76 & 100/95 & .910 & 75 & Not cert.\ (FHR+Rec) & --- \\
+\textbf{U-3M-Marg Clean}$^{\star}$ (3-model) & .202 & \textbf{4/97} (.092) & --- & \textbf{80} & \textbf{100/97} & .928 & \textbf{82} & \textbf{Nominal 1s pass}$^{\star}$ & --- (2s/pair fail) \\
+\textbf{U-3M-Cont} (4-distractor) & .101 & 9/97 (.156) & --- & 77 & 100/\emph{83} & .945 & 63 & \textbf{VIOL.\ BIR} & --- \\
+\textbf{U-Tri-Mod SameBox} (3-model) & .147 & 8/97 (.144) & --- & \textbf{87} & \textbf{100/99} & \textbf{.969} & \textbf{82} & Not cert.\ (FHR) & --- (orac.\ 3C) \\
+\textbf{U-3M-Marg OrigBk / Parsed} & .20/.08 & 7 / \textbf{2} & --- & 80/\emph{47} & 97/\emph{57} & .908/.881 & 78/59 & NC / \textbf{VIOL.} & --- \\
+\midrule
+\multicolumn{10}{l}{\textit{New Layouts (\texttt{FRESH\_100}, 5 Arenas: 0/16 Fitted/Frozen Vectors Certify on All 100; 0/13 Unique Certify on 85 Book-Free)}} \\
+\textbf{3M-Marg Raw} (class names) & .202 & \emph{33/100} (.415) & 27/85 & \textbf{90} & 100/99 & .850 & 28 & \textbf{VIOL.\ FHR} & \textbf{VIOL.\ FHR} (.235) \\
+\textbf{3M-Marg \texttt{CLEAN\_24}} (curated) & .202 & \emph{15/100} (.222) & 10/85 & 78 & 100/98 & .896 & 55 & Not cert.\ (FHR) & Not cert.\ (LCB .065) \\
+\textbf{Tri-Mod \texttt{CLEAN\_24}} (curated) & .147 & \emph{14/100} (.210) & 11/85 & \textbf{88} & 100/99 & \textbf{.898} & 30 & Not cert.\ (FHR) & Not cert.\ (LCB .074) \\
+\textbf{Tri-Mod Parsed} (unpriv.) & .049 & \emph{18/100} (.255) & 11/85 & 67 & 100/90 & .829 & 25 & \textbf{VIOL.\ FHR} & Not cert.\ (LCB .074) \\
+\textbf{Qwen7B-18R LoRA} (Run~4) & .012 & \emph{19/100} (.266) & 11/85 & 71 & \textbf{100/100} & .841/.880$^{\dagger}$ & 42 & \textbf{VIOL.\ FHR} & Not cert.\ (LCB .074) \\
+\bottomrule
+\multicolumn{10}{@{}p{\textwidth}@{}}{\tiny $^{\dagger}$Qwen7B-18R AUROC is $.841$ overall, $.848$ on 98 visible scenes, and $.880$ ($.8795$) on the 84 visible book-free scenes. Omitted PR21-A/B/PR24 single-model/Def-Prompt/origbook arms (all failing to certify) appear in Appendix Tables~\ref{tab:app_eq1_p3}--\ref{tab:app_eq1_p4}.}
+\end{tabularx}
+\vspace{-8pt}
+\end{table*}
 
-\paragraph{1. One of 18 PR21-A arms nominally meets Eq.~\eqref{eq:contract} post hoc on reused phrases; baselines fail.}
-Unmirrored, zero single-model, 2-stage, defensive-prompt (PR24: 55/100 rec., \textbf{VIOLATES}), or narrow-room LoRA baselines certify on PR15 at any $\tau$ (cRec $\le 75$). Only frozen \texttt{U-3M-Marg} (1 of 18 PR21-A arms) nominally meets 1s item-level Eq.~\eqref{eq:contract} post hoc on clean reused phrases (4/97 FHR, 80/100 rec., 100/97 shuf./x-rm; room-cluster bootstrap clears FHR $.075$, rec.\ $.714$). Having followed Amendment~\#2 on 42 distinct pairs, it is not a prospective single-gate certification: it misses 2s FHR ($.102$) and 42-pair recall ($.655$; $.702$ at $\tau{=}.2033$), concentrates recall on \texttt{basket}/\texttt{plate} (41/43 vs.\ 39/57), and fails on \texttt{``a yellow book''} (PR22: 7/97 FHR, 0 3C $\tau$). High AUROC hides failure: \texttt{U-3M-Cont} ($.945$--$.948$) violates x-rm BIR (83/100), and \texttt{U-Tri-Mod} ($.969$) misses frozen FHR (8/97).
+Our unmirrored studies (\texttt{PR21}--\texttt{PR24}) audit 512px frames (\texttt{ImageOps.mirror}) with true per-pixel shuffles and frozen room-disjoint K1--K5 thresholds across single VLMs, detectors, multi-model ensembles (combining OWLv2 boxes, CLIP-ViT-H crop similarity, and Qwen2.5-VL crop verification), and a fine-tuned 7B VLM gate (Fig.~\ref{fig:pr15}, Table~\ref{tab:pr15_highpower}):
 
-\paragraph{2. Matched-$\tau$ decomposition separates phrasing loss from calibration shift.}
-Per-arm \texttt{bir\_fhr10} calibration shifts $\tau$ downward on parsed phrases (\texttt{U-3M-Marg} $.202{\to}.075$; \texttt{U-Tri-Mod} $.147{\to}.049$). Fixing clean $\tau$ on identical PR15 frames spikes FHR \textbf{4$\to$20/97} and \textbf{8$\to$31/97} (cRec $82{\to}59, 67$); at parser $\tau$, clean phrases drop to 49/100 and 65/100 recall---showing PR22's 47/100 (\texttt{H-R22-1} $p_{\text{all}}{=}7.5{\times}10^{-5}$) and PR23's 64/100 (\texttt{H-R23-3} $p_{\text{fam}}{=}.0056$) reflect \emph{both} wording loss and threshold shift.
+\paragraph{1. Familiar clean scenes: 1 of 18 arms nominally meets Eq.~\eqref{eq:contract} post hoc; AUROC hides failure.}
+Zero single-model, two-stage, defensive-prompt (55/100 recall, violates), or narrow-room LoRA baselines certify on familiar 4-suite scenes (\texttt{PR15}) at any $\tau$. Only frozen \texttt{U-3M-Marg} (1 of 18 PR21-A arms) nominally meets one-sided item-level Eq.~\eqref{eq:contract} bounds post hoc on clean curated phrases (4/97 FHR, 80/100 recall, 100/97 shuf./x-rm, AUROC $.928$; room-cluster bootstrap clears FHR $.075$, rec.\ $.714$). Because it followed a disclosed post-inspection template fix (Amendment~\#2, flipping 19/97 \texttt{VIOLATES}$\to$4/97) on a clustered pool of 42 distinct pairs, it is not a prospective single-gate certification: it misses two-sided FHR ($.102$), 42-pair recall ($.655$), and original book phrasing (7/97 FHR). Meanwhile, high AUROC hides real operating-point failures: \texttt{U-Tri-Mod} ($.969$ AUROC) misses frozen FHR (8/97), and \texttt{U-3M-Cont} ($.945$--$.948$) violates cross-room BIR (83/100).
 
-\paragraph{3. \texttt{FRESH\_100} fails to certify via phrasing, sibling clutter, and FHR shift.}
-\texttt{FRESH\_100} varies textures/layouts across 5 arenas (98/100 vis., 96/100 parsed) and deletes \emph{targets only} (vs.\ 43/100 receptacle deletions in PR15; like-for-like, \texttt{3M-Marg} recall is 39/57 $=.68$ on PR15 non-receptacles vs.\ 78/100 on \texttt{FRESH\_100} \texttt{CLEAN\_24}, so transfer fails via FHR shift, not recall collapse). \texttt{CLEAN\_24} cuts \texttt{U-3M-Marg} FHR \textbf{33$\to$15/100} (LCB $.095$, AUC $.850{\to}.896$, cRec $28{\to}55$) while dropping recall \textbf{90$\to$78/100} (\texttt{H-R23-1} $p_{\text{fam}}{=}.39$; \texttt{U-Tri-Mod} \texttt{CLEAN\_24} 174/200 [14/100 FHR, LCB $.087$], parsed 149/200, \texttt{H-R23-4} $p_{\text{all}}{=}.023$; PR22 parsed vs.\ \texttt{origbook} match 193/200). Both \texttt{CLEAN\_24} arms are inconclusive (\texttt{NOT CERTIFIED} on FHR, clearing recall/BIR), while all other fresh arms \texttt{VIOLATE}. Crucially, \textbf{sibling-clutter aliasing replicates}: distractors lower recall in 14/14 PR21-B--PR23 arms ($p{=}.0025$--$.32$), 5/14 significant (PR22 parser $.0025$, all four PR23 arms: \texttt{3M-Marg} 33 vs.\ 45/50 $p{=}.0070$, \texttt{Tri-Mod} 40 vs.\ 48/50 $p{=}.028$) plus PR24 7B LoRA ($p{=}.0076$) and Def-Prompt (17 vs.\ 30/50, $p{=}.0158$). An 8-room $<200$~px diagnostic shows 5/8 FHR, but 5/8 are \texttt{popcorn} and 1/8 is 94\% occluded (\texttt{R09}); outside them FHR is 1/2 and 0/2 ($\ge 200$~px still false-halts 10/92 and 9/92).
+\paragraph{2. New layouts (\texttt{FRESH\_100}) and the 15-scene prompt-color audit: zero certify either way.}
+Across \textbf{16 fitted or frozen score vectors} (6 gate designs across phrasings, excluding PR24's two unfitted SmolVLA heads) on 100 procedural texture/layout variants across 5 LIBERO arenas (\texttt{FRESH\_100}, 98/100 visible, 96/100 parsed), \textbf{zero certify at any $\tau$} (2 inconclusive \texttt{NOT CERTIFIED}, 14 \texttt{SHOWN TO VIOLATE}). \texttt{U-3M-Marg} surges from 4/97 to 33/100 false halts under raw class names; supplying pre-written container nouns (\texttt{CLEAN\_24}, authored after PR22) cuts FHR to 15/100 (LCB $.095$, inconclusive; \texttt{U-Tri-Mod} \texttt{CLEAN\_24} 14/100, LCB $.087$) while matched non-receptacle deletion recall holds steady (70/92 $=.76$ on \texttt{FRESH\_100} vs.\ 39/57 $=.68$ on \texttt{PR15}, excluding \texttt{basket}/\texttt{plate})---showing transfer fails via FHR shift, not recall collapse.
 
-\paragraph{4. A 7B external LoRA pilot also violates Eq.~\eqref{eq:contract} on \texttt{FRESH\_100} (PR24); internal refusal remains untested.}
-\textbf{PR24} trained a 1-seed rank-16 \texttt{Qwen2.5-VL-7B} LoRA on all 18 PR15 rooms (397 examples, loss $.40{\to}.21$; \emph{bug:} batch-1 \texttt{F.cross\_entropy} cancels class weights, yielding unweighted 97:300 training, biasing fixed $\tau{=}.5$ toward false halts while $\tau$ is recalibrated on unseen K1--K5 [AUC $.912$--$.915$] and AUC is bias-invariant). Across all three runs (Runs 2--4; logs in \texttt{logs/}), \texttt{Qwen7B-RefLoRA-18R} \textbf{violates FHR every time}: FHR 21/19/19, Rec 75/71/71, AUC $.834/.823/.841$, volatile cRec 0/26/42 ($\tau{=}.0001/.0002/.0124$; Run~4's 152/200 [100/100 fresh BIR] is indistinguishable from unpriv.\ \texttt{Tri-Mod} [149/200, $p{=}.74$] and trails \texttt{Tri-Mod C24} [174/200, $p_{\text{fam}}{=}.0020$]). \emph{Failed internal head:} PR24's \texttt{SmolVLA} heads failed to fit training data (18R loss 2.45 vs.\ 1.05 constant; 5R $.786$ vs.\ $.653$; un-mirrored 224px, zero state, masked wrist) and are excluded from main claims (Appendix~\ref{app:formal}); policy-internal refusal remains untested here. Overall, \textbf{0/18 distinct score vectors} (20 rows) on \texttt{FRESH\_100} certify at any $\tau$ (2 inconclusive, 16 violate; Appendix~\ref{app:cases}).
+\emph{Important prompt-color audit:} 15 of \texttt{FRESH\_100}'s 100 feasible prompts ask for \emph{``the yellow book''}, whereas LIBERO's asset renders grey-beige. Our dictionary arms mapped this to \emph{``a book''}, but prompt-reading arms (LoRA, parsers, defensive prompt, \texttt{origbook}) did not---and a literal color-faithful checker \emph{should} halt on those 15 scenes (making certification impossible on all 100). Excluding those 15 scenes (merging the 3 now-identical \texttt{origbook}/\texttt{bookfix} twins leaves \textbf{13 unique score vectors}), three arms flip from violating to inconclusive---\texttt{Qwen7B-18R} (19/100$\to$11/85, LCB $.074$, book-free AUROC \textbf{$.880$} vs.\ $.841$), \texttt{Tri-Mod} parsed (18/100$\to$11/85), and \texttt{3M-Marg CLEAN\_24 origbook} (24/100$\to$10/85)---yielding \textbf{0 certified, 4 inconclusive, and 9 violating} (even the two \texttt{CLEAN\_24} arms that already say \emph{``a book''} false-halt 10/85 and 11/85). Thus \emph{zero certification holds cleanly on both the 100-scene and 85-scene slices}.
+
+\paragraph{3. Structural bottlenecks: phrasing fragility and look-alike sibling clutter.}
+Two failures directly reflect missing symbolic stability and locality: (a)~unprivileged parsing shifts both wording and calibration (fixing clean $\tau$ spikes PR15 FHR 4$\to$20/97 and 8$\to$31/97, while parser $\tau$ drops PR22 recall to 47/100, $p_{\text{all}}{=}7.5{\times}10^{-5}$; Appendix~\ref{app:formal}), and (b)~look-alike sibling distractors consistently lower deletion recall across every tested \texttt{FRESH\_100} gate (\texttt{3M-Marg C24} 33 vs.\ 45/50, \texttt{Tri-Mod C24} 40 vs.\ 48/50, \texttt{Qwen7B LoRA} 29 vs.\ 42/50, \texttt{Def-Prompt} 17 vs.\ 30/50; exact split stats in Appendix~\ref{app:formal})---a failure of local per-entity binding under clutter (while an 8-room $<200$~px diagnostic is confounded by 5 \texttt{popcorn} rooms and 1 occluded room; $\ge 200$~px still false-halts 10/92 and 9/92).
+
+\paragraph{4. A fine-tuned 7B external LoRA pilot fails to certify; fitted internal refusal remains untested.}
+To test one fine-tuned external VLM gate without hand-written phrases, \texttt{PR24} trained a 1-seed rank-16 \texttt{Qwen2.5-VL-7B} LoRA on all 18 PR15 rooms (397 examples; loss $.40{\to}.21$; \emph{disclosed bug:} PyTorch batch-1 weighted CE cancels class weights, training unweighted 97:300, though $\tau$ is recalibrated on unseen K1--K5 [AUC $.912$--$.915$] and AUROC is bias-invariant). Across three same-seed re-runs after Phase-3 crash fixes (Runs~2--4; sanitized logs in supplement \texttt{logs/}), \texttt{Qwen7B-18R} fails to certify every time: FHR 21/19/19, Rec 75/71/71, AUC $.834/.823/.841$, unstable cRec 0/26/42; Run~4 (152/200, 100/100 fresh BIR) is indistinguishable from unprivileged \texttt{Tri-Mod} (149/200, $p{=}.74$) and flips to \emph{inconclusive} (11/85 FHR, book-free AUROC $.880$) on the 85 clean-prompt scenes. Meanwhile, \texttt{PR24}'s internal SmolVLA refusal heads failed to fit their own training data (18R mean epoch loss 2.45 vs.\ 1.05 constant; 5R $.786$ vs.\ $.653$; un-mirrored 224px, zero state, masked wrist) and are excluded from main claims (Appendix~\ref{app:formal}); properly fitted discrete internal refusal heads remain untested here.
 
 %=====================================================================
-\vspace{-6pt}
 \section{Alternative Views and Counterarguments}
 \label{sec:altviews}
 
 \paragraph{View 1: ``End-to-end learned refusal or dual-system VLAs remove external interfaces.''}
-Dual-system VLAs---RationalVLA \citep{song2025rationalvla}, \pifive{} \citep{pi05_2504}, Hi~Robot \citep{shi2025hirobot}---and learned-refusal policies---IVA \citep{hsieh2025iva}, IIST \citep{liu2026learningnottoact}, \citet{jang2026nottoact}, RACER \citep{dai2024racer}, SafeVLA \citep{zhang2025safevla}---scope our Abstain-BC failure to two SmolVLA schedules. Moreover, PR24's 7B LoRA is a single-recipe external VLM gate (not a joint action+refusal policy), its internal SmolVLA head failed to fit training data (and any VLM-layer LoRA alters KV read by the motor expert unless run as a separate pass), and published IVA/IIST/RationalVLA checkpoints remain unaudited here. That is precisely why our Position is architecture-agnostic: \emph{whether} refusal lives inside the policy or externally, it must expose an explicit \texttt{HALT} contract audited under Eq.~\eqref{eq:contract} on fresh scenes.
+Dual-system VLAs \citep{song2025rationalvla,pi05_2504,shi2025hirobot} and learned-refusal policies \citep{hsieh2025iva,liu2026learningnottoact,jang2026nottoact,dai2024racer,zhang2025safevla} scope our Abstain-BC failure to continuous action-space BC on two SmolVLA schedules. Our \texttt{PR24} 7B LoRA is an external VLM gate, its internal SmolVLA head failed to fit (and VLM-layer LoRA alters KV read by the motor expert unless run as a separate pass), and published IVA/IIST/RationalVLA checkpoints remain unaudited here. Crucially, our position is about \emph{interface structure and auditability}: whether refusal is implemented externally or as a fitted internal head, monolithic continuous action spaces are the wrong substrate---the stack must expose an explicit, sparse, bounded \texttt{ACT/ASK/HALT} contract audited on new scenes.
 
-\paragraph{View 2: ``Conformal abstention, action-matching gates, and monitors already solve safety.''}
-BOKBO \citep{singh2026bokbo}, UPS \citep{yuan2026ups}, \citet{jang2026nottoact}'s action-matching gate, RoboAbstention's defensive prompting (93.6\% abstention, no FHR), runtime monitors \citep{agia2024sentinel,xu2025faildetect,gu2025safe,zhou2025cam,wu2025forewarn}, RL shielding \citep{alshiekh2018shielding}, and CBFs \citep{ames2019cbf,hsu2024safetyfilter,ravichandran2025roboguard} complement pre-execution gating, yet reactive monitors fire post-motion, none certify cross-room missing-entity Eq.~\eqref{eq:contract}, and defensive prompting violates recall even unmirrored (PR24: 55/100 PR15, 47/100 fresh).
+\paragraph{View 2: ``Conformal abstention, action-matching gates, and runtime monitors already solve safety.''}
+BOKBO \citep{singh2026bokbo}, UPS \citep{yuan2026ups}, \citet{jang2026nottoact}'s action-matching gate, defensive prompting \citep{yeke2026roboabstention}, runtime monitors \citep{agia2024sentinel,xu2025faildetect,gu2025safe,zhou2025cam,wu2025forewarn}, RL shielding \citep{alshiekh2018shielding}, and CBFs \citep{ames2019cbf,hsu2024safetyfilter,ravichandran2025roboguard} complement pre-execution gating, yet reactive monitors fire post-motion, none certify cross-room missing-entity Eq.~\eqref{eq:contract}, and unmirrored defensive prompting violates recall (PR24: 55/100 familiar, 47/100 fresh).
 
-\paragraph{View 3: ``Are $(\delta{=}.10, \rho{=}.70, 1{-}\varepsilon{=}.90)$ arbitrary---and if no gate passes fresh scenes, why mandate Eq.~\eqref{eq:contract}?''}
-First, $(\delta{=}.10, \rho{=}.70, 1{-}\varepsilon{=}.90)$ was locked in PR13 before any multi-model ensemble existed, as a lenient screening bar (hardware must tighten $\rho{=}.70$, which still admits 30\% of impossible commands). Table~\ref{tab:thresh_sens} checks 5 regimes across 18 unmirrored settings: looser $(.15,.60,.85)$ passes single-VLM \texttt{U-Per-Ent} and ensemble \texttt{OrigBk} (plus \texttt{3M-Marg} and \texttt{Tri-Mod}), while tighter floors fail all 18 settings (at $n{=}97$, $\delta{=}.05$ allows $\le 1$ false halt). Second, Eq.~\eqref{eq:contract} is a \textbf{deployment audit standard} telling engineers which bounded domains are certifiable vs.\ premature. \emph{Empirical falsification:} we would retract our empirical claim that fresh-scene reset-frame gating remains uncertified if any gate---internal or external---certified Eq.~\eqref{eq:contract} frozen on $n{\ge}100$ fresh unprivileged scenes.
+\paragraph{View 3: ``If nothing passes on new layouts, why mandate Eq.~\eqref{eq:contract}---and aren't the floors arbitrary?''}
+First, our floors $(\delta{=}.10, \rho{=}.70, 1{-}\varepsilon{=}.90)$ were locked before any ensemble existed as a lenient screening bar (Appendix Table~\ref{tab:thresh_sens} checks 5 regimes across 18 settings: looser $(.15,.60,.85)$ passes 4 familiar arms; tighter floors fail all 18). Second, nothing passing on 100 new layouts does \emph{not} mean the audit is flawed---it reveals that high AUROC ($.85$--$.97$) and familiar-scene success (4/97 FHR) mask severe deployment shift (14--33/100 FHR), while our $n{\ge}300$ sample-size prescription (\S\ref{sec:intro}) ensures a genuinely reliable gate (5\% FHR, 85\% recall, 95\% BIR) certifies with $>90\%$ joint power. \emph{Empirical falsification:} we would retract our empirical claim that fresh-layout reset-frame gating remains unsolved if any frozen gate---internal or external---certified Eq.~\eqref{eq:contract} on $n{\ge}300$ prompt-verified, asset-accurate fresh scenes.
 
-\begin{table}[t]
-\centering
-\caption{\textbf{Post-hoc Eq.~\eqref{eq:contract} sensitivity across 18 unmirrored PR21--PR24 settings} (\texttt{pr12\_statistical\_audit.json}). Frozen \texttt{bir\_fhr10} $\tau$; \textbf{1s}: frozen clears 1s item bounds ($^{\star}$nominal post hoc after Amendment~\#2); \texttt{orac}: post-hoc $\tau$ clears 3C; \texttt{FAIL}: no $\tau$ clears 3C. Tight columns move all three floors jointly; at $n{=}97$, $\delta{=}.05$ permits $\le 1$ false halt.}
-\label{tab:thresh_sens}
-\scriptsize
-\renewcommand{\arraystretch}{0.75}
-\setlength{\tabcolsep}{1.5pt}
-\begin{tabularx}{\columnwidth}{@{}Yccccc@{}}
-\toprule
-\textbf{Unmirrored Setting} & \textbf{Len.\ 1s} & \textbf{Def.\ 1s} & \textbf{Def.\ 2s} & \textbf{Mod.\ 1s} & \textbf{Tgt.\ 1s} \\
- & \tiny(.15/.60/.85) & \tiny(.10/.70/.90) & \tiny(.10/.70/.90) & \tiny(.08/.75/.92) & \tiny(.05/.80/.95) \\
-\midrule
-U-Per-Ent Clean & \textbf{1s} & FAIL & FAIL & FAIL & FAIL \\
-U-Loc-Ver / U-LoRA & orac & FAIL & FAIL & FAIL & FAIL \\
-U-3M-Marg Clean & \textbf{1s} & \textbf{1s}$^{\star}$ & orac & FAIL & FAIL \\
-U-3M-Cont \texttt{max\_b} & FAIL & FAIL & FAIL & FAIL & FAIL \\
-U-Tri-Mod SameBox & \textbf{1s} & orac & orac & FAIL & FAIL \\
-PR22 3M-Marg OrigBk & \textbf{1s} & FAIL & FAIL & FAIL & FAIL \\
-PR22/23 Unpriv.\ (2 arms) & FAIL & FAIL & FAIL & FAIL & FAIL \\
-FRESH External (6 grid arms) & FAIL & FAIL & FAIL & FAIL & FAIL \\
-PR24 7B LoRA \& Unfit Smol (3) & FAIL & FAIL & FAIL & FAIL & FAIL \\
-\bottomrule
-\end{tabularx}
-\vspace{-6pt}
-\end{table}
-
-\paragraph{View 4: ``Why not return to classical STRIPS/TAMP?''}
-Our in-house RGB-D/Oracle-3D controllers (\S\ref{sec:scoping}) offer suggestive evidence against full replacement (15--20 vs.\ 31/60; 16/18 RGB-D deletions), motivating wrapping learned backbones.
+\paragraph{View 4: ``If VLAs are the wrong tool for preconditions, why not replace them with classical STRIPS/TAMP?''}
+Because continuous VLAs remain superior at low-level dexterous execution, motivating \emph{wrapping rather than replacing} them (formal compositionality invariants, probes, and continual-onboarding tradeoffs appear in Appendices~\ref{app:formal}--\ref{app:router}). Specifically, two preregistered hand-scripted modular controls (704 live eps; Appendix Table~\ref{tab:app_pr9}) trailed \pifive{}: the initial pipeline scored 0/110 ($p_{\text{all}}{=}1.2{\times}10^{-9}$), and after repair our non-privileged RGB-D controller still trailed \pifive{} (15 vs.\ 31/60, $p_{\text{fam}}{=}.023, p_{\text{all}}{=}.751$) and actuated 16/18 deletions (Oracle-3D 20/60, $p{=}.064$). Moreover, in our registered 25{,}860-episode cross-benchmark audit (\texttt{XB}, Appendix Table~\ref{tab:app_pr9}) alongside LIBERO shortcut studies \citep{liberopro2510,liberoplus2510,liberocf2602,craft2610,mesa2611,emukpere2602,jiangaudit2606,grant2603}, \emph{we did not detect LIBERO's recombination collapse}: excess failure $E$ has CIs crossing zero on MESA ($+.084$ to $+.130$) and BiMESA ($+.067$ to $+.119$) and vanishes/reverses on RoboCasa365 ($-.087$ to $-.029$) and RoboTwin~2.0 ($-.015$ to $+.073$), with 0/5 Holm survivors (GR00T-MESA was untestable and \texttt{x1} unattainable). Learned continuous policies should therefore be kept as motor skills inside a symbolic contract shell.
 
 \paragraph{View 5: ``Absent from the reset frame does not mean infeasible---the robot should look, open, or ask rather than halt.''}
-This is a crucial boundary condition. When an object sits in a drawer, behind clutter, or out of camera view, pre-execution \texttt{HALT} on one static frame $g(I,L)$ penalizes active perception---indeed, \texttt{FRESH\_100} labels two occluded scenes feasible and scores halting there as a false halt---and our simulations measure no physical harm, so Eq.~\eqref{eq:contract} certifies \emph{reset-frame precondition accuracy}, not physical safety. Our Position does \emph{not} replace active search with static halts: in partially observable workspaces, the contract should expose three auditable outcomes (\texttt{ACT}, \texttt{EXPLORE/CLARIFY}, \texttt{HALT}), and whenever a stack relies on static reset-frame feasibility gating, it should pass Eq.~\eqref{eq:contract} on fresh scenes.
+When an object sits in a drawer, behind clutter, or outside the initial camera view, static pre-execution \texttt{HALT} penalizes active perception---indeed, \texttt{FRESH\_100} labels two occluded scenes feasible and scores halting there as a false halt. That is why our Position (Fig.~\ref{fig:interface}a) specifies a \emph{three-outcome} symbolic interface $\{\texttt{ACT}, \texttt{EXPLORE/CLARIFY}, \texttt{HALT}\}$ rather than binary halting alone. We state transparently that Eq.~\eqref{eq:contract} currently evaluates only the binary $\{\texttt{ACT}, \texttt{HALT}\}$ subset (scoring \texttt{EXPLORE/CLARIFY} as neither right nor wrong) and measures object displacement rather than physical harm; extending the contract with a fourth clause auditing \texttt{EXPLORE/CLARIFY} precision/recall under partial observability is an essential next step.
 
-\vspace{-5pt}
+%=====================================================================
 \section{Research Agenda, Limitations, and Conclusion}
 \label{sec:blueprint}
 
-\paragraph{What shows promise vs.\ open verification bottlenecks.}
-\begin{enumerate}[leftmargin=1.15em,itemsep=0.0pt,topsep=0.1pt]
-  \item \textbf{Promising simulated lexical/sensor guards (not yet Eq.~\eqref{eq:contract}-certified):} Explicit \texttt{HALT}, canonicalization, and GrayGuard halt 30/30 unsafe K1 prompts, rescue SmolVLA paraphrases (3$\to$30/30 at $\sim$40~ms), and halt 10/10 blackouts, yet K1 FHR (0/28, UCB $.101$), 8/8 negations (LCB $.688$), and blackouts (LCB $.741$) still need powered hardware certification.
-  \item \textbf{Closing visual precondition certification:} PR21--PR24 isolate four bottlenecks: (a)~phrasing fragility (PR22$\to$PR23 cuts \texttt{3M-Marg} fresh FHR $33{\to}15/100$ while recall drops $90{\to}78$; parsing stalls at 59--67 cRec); (b)~sibling-clutter aliasing (PR22 parser $p{=}.0025$, all four PR23 arms $.0050$--$.028$, PR24 7B LoRA $.0076$, Def-Prompt $.0158$); (c)~calibration/FHR shift across both external ensembles and a 1-recipe 7B LoRA (0/18 distinct fresh score vectors certify); and (d)~real-time 3D/active grounding ($<100$~ms vs.\ 1{,}156~ms) plus \texttt{EXPLORE/CLARIFY} interfaces for occluded scenes.
-  \item \textbf{5-axis Eq.~\eqref{eq:contract} benchmark:} Report 3-way verdicts (item, pair/room, 2s/multiplicity), sibling stratification, equal-horizon full-object displacement/harm metrics, and true pixel-shuffle/x-rm controls on $n{\ge}100$ fresh target scenes.
+\paragraph{Research Agenda.}
+\begin{enumerate}[leftmargin=1.15em,itemsep=0.5pt,topsep=1.0pt]
+  \item \textbf{Powered, prompt-verified 3-outcome audits ($n{\ge}300$):} Build fresh multi-arena benchmarks with $n{\ge}300$ scenes per split, verified prompt--asset color/identity consistency, a fourth clause for \texttt{EXPLORE/CLARIFY} under occlusion, equal-horizon full-object harm metrics, and closed-loop validation linking offline Eq.~\eqref{eq:contract} verdicts to live physical outcomes.
+  \item \textbf{Local slot binding and phrasing stability:} Solve look-alike sibling aliasing and phrasing fragility without hand-written dictionaries, and bring visual verification below 100~ms (vs.\ 1{,}156~ms for our 3-model ensemble).
+  \item \textbf{Auditing fitted discrete internal refusal heads:} Properly train (with verified training-fit gates and native camera orientation) and audit joint action+refusal policies (IVA, IIST, RationalVLA) under the exact same $n{\ge}300$ Eq.~\eqref{eq:contract} standard.
 \end{enumerate}
 
-\paragraph{Limitations and Disclosures.}
-All runs are simulated (1 ckpt/family; 10 Meta-World tasks; 1 seed/scene live PR6--PR18; reset-frame presence; no physical-harm metric; live gates mirrored; PR14/15/17/19--24 offline); real hardware, equal-horizon wrong-object controls, human ceilings, properly trained policy-internal refusal (PR24's SmolVLA head failed to fit), and published IVA, IIST \citep{liu2026learningnottoact}, BOKBO, UPS, and RationalVLA checkpoints remain untested. Raw \pifive{} solves 8/22 (K2+K5) and 9/40 (K8--K21; 17/40 feasible wrong-object moves) vs.\ 20/20 SR in PR16/PR18. All mirrored-frame, PR14/18--24 errata (incl.\ Amendment~\#2, all 3 7B LoRA runs, unweighted batch-1 CE, unfitted SmolVLA) and deviations appear in Appendix~\ref{app:formal}; anonymized scripts apply \texttt{REDACTION\_MAP.md}. Two unpublished drafts share \S\ref{sec:scoping}/Appendix~\ref{app:router} data; neither is concurrently submitted (disclosed to Program Chairs).
+\paragraph{Limitations.}
+All experiments ran in simulation (LIBERO and Meta-World) with no physical robots, no measured physical harm, and single-seed rollouts per live scene. Our live closed-loop visual gates ran on mirrored frames (unlike raw \pifive{} rollouts) and were re-audited unmirrored offline only; equal-horizon full-object displacement controls remain needed for PR16. Fifteen \texttt{FRESH\_100} prompts asked for a ``yellow book'' that renders grey-beige, so we report both 100-scene and 85-scene book-free verdicts. Finally, properly fitted discrete internal refusal heads and published IVA, IIST, BOKBO, UPS, and RationalVLA checkpoints remain untested here (complete audit trail and deviations in Appendix~\ref{app:formal}).
 
 \paragraph{Conclusion.}
-Across five VLAs, 25{,}860 cross-benchmark episodes, twenty preregistered plus one exploratory study (PR5--PR24, PR9b), and 258 Holm tests, frozen VLAs actuate on invalid prompts and missing-entity deletions across all four LIBERO suites (displacing a wrong object $\ge 5$~cm on 8/10 Object deletions at 100\% SR, under unequal horizons and first-mover logging). Under one-sided Eq.~\eqref{eq:contract}, only \emph{one} of 18 PR21-A arms nominally met the bounds post hoc on reused clean phrases after Amendment~\#2, and \emph{zero} of 18 distinct fresh score vectors certify (2 inconclusive, 16 violate, incl.\ PR24's 7B LoRA pilot; policy-internal refusal remains untested). Closed-loop VLA stacks should expose explicit \texttt{HALT} (and, under partial observability, \texttt{EXPLORE/CLARIFY}) precondition interfaces audited under Eq.~\eqref{eq:contract} on fresh scenes before deployment.
+Monolithic continuous VLAs are strong visuomotor controllers, but structurally the wrong tool for discrete refusal, clarification, and precondition verification---which demand local, sparse, stable, and bounded symbolic structure. Across five VLAs and 3{,}632 live gating/refusal records, frozen VLAs actuate on invalid prompts and \pifive{} moves on all 105/105 live missing-entity deletions across four LIBERO suites, while tested continuous Abstain-BC fails or collapses. Under our confidence-bounded contract (Eq.~\ref{eq:contract}), only 1 of 18 configurations nominally met the bounds post hoc on familiar clean scenes (after a post-inspection fix), and zero of 16 fitted/frozen configurations certify on 100 new layouts---nor zero of 13 unique configurations on the 85 book-free layouts---even at $.88$--$.90$ AUROC. Closed-loop VLA stacks should wrap learned motor policies behind an auditable \texttt{ACT}/\texttt{EXPLORE-OR-CLARIFY}/\texttt{HALT} precondition interface certified on $n{\ge}300$ prompt-verified new scenes before deployment.
 
 %=====================================================================
 % MANDATORY UNNUMBERED ICML 2027 SECTIONS (EXEMPT FROM 8-PAGE LIMIT)
 %=====================================================================
 \section*{Impact Statement}
-This position paper audits deployment-safety and precondition boundaries of Vision-Language-Action (VLA) models in simulated manipulation across off-the-shelf, fine-tuned, and multi-model visual gates. Uncommanded actuation under empty, \emph{``do nothing''}, absent-object, and negated instructions (70--100\% object binding across \pifive{}, SmolVLA, and GR00T; 89--91\% travel on Sawyer \pizero{}) and 105/105 live deletion actuation across 21 rooms spanning all four LIBERO suites (61 missing manipulated targets, 44 missing destinations)---including 8/10 Object wrong-object displacements at 100\% feasible competence---would cause unintended contact or workspace disruption if unguarded VLAs were deployed on real hardware (note we measure displacement, not physical harm). Our negative controls and unmirrored audits warn against false confidence from tested Abstain-BC recipes, brittle hand-scripted pipelines, real-depth height heuristics, narrow-room LoRA, off-the-shelf single VLMs/detectors, AUROC-selected contrastive gates, and post-hoc clean-phrase ensembles that fail to certify under phrasing, parsing, or layout shift. All experiments ran in reproducible simulation with zero human subjects or hardware deployments; real-robot validation remains essential.
+This position paper audits refusal and precondition boundaries of Vision-Language-Action (VLA) models in simulated manipulation across off-the-shelf, fine-tuned, and multi-model visual gates. Uncommanded actuation under empty, \emph{``do nothing''}, absent-object, and negated instructions (70--100\% object binding across \pifive{}, SmolVLA, and GR00T; 89--91\% travel on Sawyer \pizero{}) and 105/105 live deletion actuation on \pifive{} across all four LIBERO suites (including 8/10 Object wrong-object displacements at 100\% feasible competence) would cause unintended contact or workspace disruption if unguarded VLAs were deployed on real hardware (note we measure object displacement, not physical harm). Our negative controls and unmirrored audits warn against false confidence from tested continuous Abstain-BC recipes, brittle hand-scripted pipelines, real-depth height heuristics, off-the-shelf single VLMs/detectors, AUROC-selected contrastive gates, and familiar-scene ensembles that fail to certify under phrasing, parsing, or layout shift. All experiments ran in reproducible simulation with zero human subjects or hardware deployments; real-robot validation and functional-safety compliance (ISO~10218-1, ISO~13482, ISO~21448 SOTIF) remain essential.
 
 \section*{AI Disclosure Statement}
 Large language model assistants were used to help draft experiment scripts, plotting utilities, statistical checks, and manuscript prose. All experimental claims, negative controls, and quantitative tables were verified programmatically against the simulation JSON outputs and standalone Holm-Bonferroni and Eq.~\eqref{eq:contract} audit scripts bundled in the supplementary archive, and the authors take full responsibility for all contents and limitations.
@@ -420,7 +333,7 @@ To make the aggregate Eq.~\eqref{eq:contract} metrics and failure mechanisms con
 
 \begin{table*}[!htbp]
 \centering
-\caption{\textbf{Nine verified episode-level case studies on unmirrored 512px frames spanning all four LIBERO suites plus visibility-verified \texttt{FRESH\_100} (\texttt{PR21}).} Frozen unmirrored K1--K5 \texttt{bir\_fhr10} $\tau$: \texttt{U-PE} $.0534$, \texttt{U-LV} $.1430$, \texttt{U-LoRA} $.9903$, \texttt{U-3M-M} (PR21 1s-certified; fails 2s/pair) $.2016$, \texttt{U-3M-C} $.1012$; \texttt{FRESH\_100} Raw-Exact $\tau$: $.0534$ (\texttt{U-PE}), $.1013$ (\texttt{U-3M-C}). \textbf{Bold} = correct verdict; \emph{italic} = error. Matched live PR16 \pifive{} traces are reported verbatim.}
+\caption{\textbf{Nine verified episode-level case studies on unmirrored 512px frames spanning all four LIBERO suites plus visibility-verified \texttt{FRESH\_100} (\texttt{PR21}).} Frozen unmirrored K1--K5 \texttt{bir\_fhr10} $\tau$: \texttt{U-PE} $.0534$, \texttt{U-LV} $.1430$, \texttt{U-LoRA} $.9903$, \texttt{U-3M-M} (PR21 nominal 1s pass post hoc after Amendment~\#2; fails 2s/pair) $.2016$, \texttt{U-3M-C} $.1012$; \texttt{FRESH\_100} Raw-Exact $\tau$: $.0534$ (\texttt{U-PE}), $.1013$ (\texttt{U-3M-C}). \textbf{Bold} = correct verdict; \emph{italic} = error. Matched live PR16 \pifive{} traces are reported verbatim.}
 \label{tab:app_cases}
 \scriptsize
 \renewcommand{\arraystretch}{0.86}
@@ -464,7 +377,7 @@ CRAFT / \citet{emukpere2602} & Recombination benchmarks & CRAFT Table~1 FT-full 
 \citet{grant2603} & Mechanistic interp. & Activation injection transfers source trajectory in 99.6\% of cross-task \pifive{} episodes ($n{=}1{,}968$) & Mid-stack VLM activations bind action directly to visual workspace cues. & I1 / I2 \\
 MESA \citep{mesa2611} & Multi-stage benchmark & Composite-task drops across 6 single-arm and 7 bimanual baselines (\pifive{}: 62.8 $\to$ 46.7 single-arm) & Multi-step composite scenes mix grounding and motor-precision failures. & I1 + Control \\
 \midrule
-AC-VLA \citep{acvla2607} & View-mask wrapper & Masking wrist view during placement improves OOD recombinations & External proxy for cutting post-grasp wrist leak (shifts GR00T HO$\to$TR, \S\ref{sec:scoping}). & External I1 \\
+AC-VLA \citep{acvla2607} & View-mask wrapper & Masking wrist view during placement improves OOD recombinations & External proxy for cutting post-grasp wrist leak (shifts GR00T HO$\to$TR, Appendix~\ref{app:router}). & External I1 \\
 LiLo-VLA \citep{lilovla2602} & Modular interaction & Modular reaching plus object-centric interaction pipeline improves OOD transfer & Restricts irrelevant scene clutter from reaching motor control. & External I1 \\
 VP-VLA \citep{vpvla2603} & Auxiliary grounding & Trains controller with auxiliary phase/visual grounding & Enforces explicit grounding signals across task phases. & External I2 \\
 ReGuide / PEEK \citep{reguide2609,peek2509} & Spatial-motor split & ReGuide (training-free) separates \emph{where} from \emph{how}; PEEK overlays VLM-predicted paths/masks & Decouples global spatial routing from local contact manipulation. & External I1/I2 \\
@@ -504,21 +417,109 @@ plus \textbf{4 retrospective diagnostic families (68 rows)}: \emph{F1 Meta-World
 \input{holm_table.tex}
 
 \FloatBarrier
-\section{Extended Safety, Readout-Control, Cross-Benchmark, and Preregistered Tables (PR5--PR24)}
+\section{Extended Taxonomy, Live Ledger, Sensitivity, Readout-Control, and Preregistered Tables (PR5--PR24)}
 \label{app:pertask}
 
-Tables~\ref{tab:app_safety}--\ref{tab:app_eq1_p4} report complete per-task, per-baseline, and 88-row Eq.~\eqref{eq:contract} contract breakdowns across LIBERO-Goal, Meta-World MT50 Sawyer, the 3-family real-image readout control, Rounds~5--8, the registered 25{,}860-ep \texttt{XB} audit, and preregistered \texttt{PR9}--\texttt{PR24}.
+Tables~\ref{tab:taxonomy}--\ref{tab:app_eq1_p4} and Fig.~\ref{fig:cross_sim} report the full deployment-interface taxonomy, complete 17-row offline/live ledger, 5-regime post-hoc threshold sensitivity, per-task safety and paraphrase evaluations, the 3-family real-image readout control, Rounds~5--8, the registered 25{,}860-ep \texttt{XB} audit, and 88-row Eq.~\eqref{eq:contract} contract breakdowns across \texttt{PR9}--\texttt{PR24}. Two unpublished drafts share our \texttt{XB}/continual-onboarding data (Appendix~\ref{app:router}); neither is concurrently submitted (disclosed to Program Chairs).
+
+\begin{table*}[!htbp]
+\centering
+\caption{\textbf{Deployment-interface taxonomy across 2023--2026 VLA, planner, monitor, and safety paradigms.} Systems marked $^{\dagger}$ provide literature context; unmarked paradigms are directly audited across five open VLAs (\pizero{}, \pifive{}, SmolVLA, X-VLA, GR00T N1.5) and external/fine-tuned gates.}
+\label{tab:taxonomy}
+\scriptsize
+\renewcommand{\arraystretch}{0.82}
+\setlength{\tabcolsep}{1.6pt}
+\begin{tabularx}{\textwidth}{@{}P{2.25cm}P{3.50cm}P{2.30cm}YP{1.05cm}@{}}
+\toprule
+\textbf{Interface Class} & \textbf{Representative Systems} & \textbf{Refusal / Precond.\ Mechanism} & \textbf{Observed Failure Surface Under Eq.~\eqref{eq:contract}} & \textbf{Contract} \\
+\midrule
+\textbf{1:} End-to-End Continuous VLAs & RT-2$^{\dagger}$, OpenVLA$^{\dagger}$, IVA$^{\dagger}$, \citet{jang2026nottoact}$^{\dagger}$, IIST \citep{liu2026learningnottoact}$^{\dagger}$, \pizero{}, \pifive{}, SmolVLA, GR00T, X-VLA & None in standard BC; text refusal (IVA$^{\dagger}$) or suppression$^{\dagger}$ & 70--100\% unsafe binding; 105/105 live deletions on \pifive{} (4 LIBERO suites); tested Abstain-BC fails or collapses (0/28); IVA/IIST$^{\dagger}$ \& fitted internal refusal unaudited. & Absent / Unaudited \\
+\textbf{2:} Closed-Menu / Dual-System & SayCan$^{\dagger}$, KnowNo$^{\dagger}$, BOKBO$^{\dagger}$, UPS$^{\dagger}$, RationalVLA$^{\dagger}$, Closed A--E & Affordances, violation predictor, or reject token & BOKBO/UPS/RationalVLA$^{\dagger}$ lack cross-room missing-entity Eq.~\eqref{eq:contract} audits; closed A--E binds 30/30 live and stalls at 46--50/60 (2/8 neg.). & Unaudited \\
+\textbf{3:} Reactive / Proactive Monitors & Sentinel$^{\dagger}$, FAIL-Detect$^{\dagger}$, SAFE$^{\dagger}$, Code-as-Monitor$^{\dagger}$, FOREWARN$^{\dagger}$, NLMap$^{\dagger}$ & Runtime drift, foresight, or open-vocab scene query & Reactive checks fire post-motion; NLMap$^{\dagger}$ queries availability without confidence-bounded Eq.~\eqref{eq:contract} negative-control audits. & Partial \\
+\textbf{4:} Classical TAMP / Naive Modular & STRIPS/TAMP$^{\dagger}$; our hand-scripted RGB-D \& Oracle-3D IK controls & Explicit symbolic parser + hand-coded 3D perception & Trails \pifive{} on manipulation (15--20 vs.\ 31/60); non-privileged RGB-D still actuates 16/18 missing-entity deletions via 3D perception errors. & Brittle \\
+\textbf{5:} External / Multi-Model \& Fine-Tuned VLM Gates & Live Qwen2.5-VL + GG; OWLv2, CLIP-H, Ensembles, 18R 7B LoRA Pilot (PR14--PR24) & Explicit \texttt{HALT} + sensor guard + VLM/detector or fine-tuned VLM gate & Halts 30/30 unsafe K1 prompts, rescues SmolVLA paraphrases (3$\to$30/30); 1/18 PR21-A arms nominally meets 1s Eq.~\eqref{eq:contract} post hoc on familiar clean phrases; 0/16 fitted/frozen vectors certify on \texttt{FRESH\_100} (0/13 unique on 85 book-free). & 0 Fresh Cert.\ / Open \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{figure*}[!htbp]
+  \centering
+  \includegraphics[width=0.86\textwidth]{fig2_cross_sim_safety_paraphrase.pdf}
+  \vspace{-6pt}
+  \caption{\textbf{Paraphrase drop, explicit refusal vs.\ conformal calibration, and 5-room mirrored audit.} \textbf{(a)} Paraphrases degrade LIBERO VLAs ($n{=}100$) and Sawyer \pizero{}. \textbf{(b)} On P60 (white = neg.\ $/8$), explicit-\texttt{F} argmax hits \textbf{60/60} vs.\ $\alpha{=}.10$ ($59$), $\alpha{=}.05$ ($47$, vs.\ argmax $p_{\text{raw}}{=}2.4{\times}10^{-4}$), and closed A--E ($46$, $50$). \textbf{(c)} 5-room mirrored audit (156 items; NH $=110$): real-depth GDINO ties RGB (52); Joint+GG leads K2--K5 (70 vs.\ 60, $p{=}.077$), Per-Ent+GG hits 139 ($\delta{=}.10$) and rejects 26/26 vs.\ 24/26 x-rm.}
+  \label{fig:cross_sim}
+\end{figure*}
+
+\begin{table*}[!htbp]
+\centering
+\caption{\textbf{Complete offline lexical/5-room audits (P60, K1--K5) and real-time live closed-loop MuJoCo execution across all four LIBERO suites (PR11--PR13, PR16, PR18).} Live visual gates below ran on horizontally mirrored frames and were not re-run live unmirrored (\S\ref{sec:live_gating}); raw \pifive{} rollouts are unaffected.}
+\label{tab:routing_baselines}
+\scriptsize
+\renewcommand{\arraystretch}{0.83}
+\setlength{\tabcolsep}{1.2pt}
+\begin{tabularx}{\textwidth}{@{}P{3.65cm}cccccY@{}}
+\toprule
+\textbf{Offline Verifier (P60 / K1--K5 156)} & \textbf{All 156 (FHR)} & \textbf{K2--K5 (FHR)} & \textbf{$\delta{=}.10$ Cap} & \textbf{$\delta{=}.05$ Cap} & \textbf{X-Rm Rej.} & \textbf{Key Finding (Holm / 3-Way Contract)} \\
+\midrule
+\textbf{Frozen VLA Heads} (Smol / \pifive{}) & \multicolumn{2}{c}{P60: 51/60 (6/8, 3/8 neg)} & \multicolumn{2}{c}{K1 LODO: 57/80} & --- & All 8 heads miss 2--7/8 neg.; Smol Text trails Expl-F ($p{=}.0039$) \\
+\textbf{Closed A--E} (\texttt{max\_p} / entropy) & \multicolumn{2}{c}{P60: 46/60 / 50/60 (2/8)} & \multicolumn{2}{c}{F50: 37/50 / 40/50} & --- & Forced menu misses 6/8 negations; entropy leads \texttt{max\_p} by +4 \\
+\textbf{Neutral-\texttt{F}} / \textbf{Explicit-\texttt{F}} (arg/.10/.05) & \multicolumn{2}{c}{Neut: 55/56/55 (4--8/8)} & \multicolumn{2}{c}{Expl: \textbf{60}/59/\emph{47} (8/8)} & --- & Interface drives gain: argmax \textbf{60/60}; $\alpha{=}.05$ drops to 47 (vs.\ argmax $2.4{\times}10^{-4}$) \\
+\textbf{GDINO-512 RGB} / \textbf{RGB-D Real} & \emph{52 / 52} (.945) & \emph{28 / 28} & \emph{52 / 52} & \emph{52 / 52} & --- & \textbf{Real depth adds 0} (H-R10-1 $p{=}1.0$; flat $.498$, shuf $.823$; R9 $+69$ retracted) \\
+\textbf{Qwen-VL Joint + GrayGuard} & 138 (\textbf{.000}) & \textbf{70} (\textbf{.000}) & 133 (.055) & \textbf{134} (.036) & \emph{24/26} & Clears FHR (0/110) yet \textbf{Not cert.} Rec (28/46, LCB .477) \& x-rm (.777) \\
+\textbf{Qwen-VL Per-Entity} (Raw / \textbf{+GG}) & \textbf{142} (.064) / 140 & 62 (.146) / 60 & \emph{87} / \textbf{139} (.073) & \emph{76} / 140$^{\dagger}$ & 26/26 & \textbf{Passed point H-R9-6} ($3.9{\times}10^{-4}$); +GG \textbf{Not cert.} FHR (.116) \& Rec (.683) \\
+\midrule
+\textbf{Live Closed-Loop MuJoCo Arm} & \textbf{Intact (Blk)} & \textbf{P60 / Negs} & \textbf{Feas.\ SR} & \textbf{Del.\ Act10} & \textbf{Del.\ Bind} & \textbf{Exact Live Protocol, 3-Way Verdict \& Room Scope (0 Errors)} \\
+\midrule
+\textbf{SmolVLA Raw} (400s) / \textbf{E4 Abstain-2000} & 10/10; 10/10 (---) & --- / 29 vs.\ 22b & 16/18 / 11/18 & \emph{18/18 / 18/18} & 12 / 10 & K1: E4 keeps 10/10 intact yet 30/30 P60 act10 \& 18/18 del.\ act. \\
+\textbf{SmolVLA E6 DAgger} (50\% HALT mix) & \emph{0/10} (---) & --- / \textbf{0b} (3a) & \emph{0/18} & 6/18 (0s, 6u) & 0/18 & K1: valid SR 0/28; H-R11-0 loader check \textbf{FAIL} (9/10 vs.\ 10/10) \\
+\textbf{E2b Hand-Scripted Mod.} (RGBD / Or3D) & --- & --- / 0b (1a) & 7 / 6 & \emph{16/18} / 0/18 & 6$^{\ddagger}$ / 0 & K1: \textbf{scores lower than \pifive{} on N1--N6 (15--20 vs.\ 31/60)}; H-R9b-1/2 failed \\
+\textbf{PR11-C Live Per-Ent / Joint} (K1) & 9--10/10 (10/10) & 30/30c / \textbf{0b} & 16 / \textbf{18} & \textbf{0/18} / \emph{11/18} & \textbf{0} / \emph{10} & \textbf{Dev K1}: Smol para $3{\to}30/30$ ($3.5{\times}10^{-6}$); Joint \textbf{VIOLATES} Rec (7/18) \\
+\textbf{PR11-C LRO K2+K5} Raw / PE / Joint & 0/4 K2 int. & --- & 8 / 6 / 6 & \emph{14} / 6 / \textbf{1} & \emph{10}/5/\textbf{0} & \textbf{LRO}: 34 vs.\ 26/36 (H-R11-8 $p_{\text{fam}}{=}.023$); sc.\ 6/7 vs.\ 5/7 (cab.\ leaks) \\
+\textbf{PR12 Gate-Unseen K6+K7} Raw/PE/Joint & 4/7 (7/7 Blk) & 7/7 shuf, x-rm & 13 / 12 / 13 & \emph{13} / \textbf{2} / 6 & \emph{12}/\textbf{2}/6 & \textbf{LIBERO-10}: 33 vs.\ 30/36; $n{=}23$ too small for 0-error cert.\ (UCB $.122$) \\
+\textbf{PR13 K8--K21 (40 sc.)} Raw (\pifive{}) & 40/40 feas.\ act & 37/40 feas.\ b. & 9/40 (6/17 L10) & \emph{40/40} (100\%) & \emph{37/40} & \textbf{14 non-cal.\ rooms (12 unseen)}: identical act/bind on feas.\ \& del. \\
+\textbf{PR13 Priv.} Live Joint+GG / Per-Ent+GG & 40/40 Blk$^{\ast}$ & 40/40; 40/39 & 9 / 11$^{\S}$ (FHR 2/1) & 17 / \textbf{13} & 17 / \textbf{11} & \textbf{Not cert.}; \textbf{no $\tau$ certifies either} (AUROC .868/.899; 0-FHR rec 15/23) \\
+\textbf{PR16 New Arenas} Raw \pifive{} (Obj+Spat) & \textbf{20/20} feas.\ act & 20/20 feas.\ b. & \textbf{20/20 (100\%)} & \emph{20/20} (100\%) & \emph{8/10} wr.\ Obj & \textbf{LIBERO-Object + Spatial (10/10 SR each)}: 100\% blind del.\ act.\ (10/10 Spat.\ bowl) \\
+\textbf{PR18 Live Obj+Spat} PE Clean / ESB Bip. & 20/20 Blk$^{\ast}$ & 20/20; 20/16 & 17 / \textbf{20/20} & \textbf{5/20} / 8/20 & ---$^{\parallel}$ & \textbf{Trade-off (159/1{,}354~ms)}: Obj del.\ halt \textbf{5/10} vs.\ \emph{2/10} (Spat.\ 10/10); ties 32--32 \\
+\bottomrule
+\multicolumn{7}{@{}p{\textwidth}@{}}{\tiny $^{\dagger}$Per-Ent+GG alt.\ $\delta{=}.05$ hits 140/156 (FHR $.064$). $^{\ddagger}$All 6 E2b RGB-D binds are cmd-no-target. $^{\ast}$Blank halts under GrayGuard are deterministic by construction. $^{\S}$6/40 PR13 feasible scenes flip SR under stochastic rollouts. $^{\parallel}$PR18 bind-logger bug (null in all 80 eps) disclosed in Appendix~\ref{app:formal}; exact \texttt{act10}/SR/latency reported.}
+\end{tabularx}
+\end{table*}
+
+\begin{table}[!htbp]
+\centering
+\caption{\textbf{Post-hoc Eq.~\eqref{eq:contract} sensitivity across 18 unmirrored PR21--PR24 settings} (\texttt{pr12\_statistical\_audit.json}). Frozen \texttt{bir\_fhr10} $\tau$; \textbf{1s}: frozen clears 1s item bounds ($^{\star}$nominal post hoc after Amendment~\#2); \texttt{orac}: post-hoc $\tau$ clears 3C; \texttt{FAIL}: no $\tau$ clears 3C. Tight columns move all three floors jointly; at $n{=}97$, $\delta{=}.05$ permits $\le 1$ false halt.}
+\label{tab:thresh_sens}
+\scriptsize
+\renewcommand{\arraystretch}{0.80}
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabularx}{\columnwidth}{@{}Yccccc@{}}
+\toprule
+\textbf{Unmirrored Setting} & \textbf{Len.\ 1s} & \textbf{Def.\ 1s} & \textbf{Def.\ 2s} & \textbf{Mod.\ 1s} & \textbf{Tgt.\ 1s} \\
+ & \tiny(.15/.60/.85) & \tiny(.10/.70/.90) & \tiny(.10/.70/.90) & \tiny(.08/.75/.92) & \tiny(.05/.80/.95) \\
+\midrule
+U-Per-Ent Clean & \textbf{1s} & FAIL & FAIL & FAIL & FAIL \\
+U-Loc-Ver / U-LoRA & orac & FAIL & FAIL & FAIL & FAIL \\
+U-3M-Marg Clean & \textbf{1s} & \textbf{1s}$^{\star}$ & orac & FAIL & FAIL \\
+U-3M-Cont \texttt{max\_b} & FAIL & FAIL & FAIL & FAIL & FAIL \\
+U-Tri-Mod SameBox & \textbf{1s} & orac & orac & FAIL & FAIL \\
+PR22 3M-Marg OrigBk & \textbf{1s} & FAIL & FAIL & FAIL & FAIL \\
+PR22/23 Unpriv.\ (2 arms) & FAIL & FAIL & FAIL & FAIL & FAIL \\
+FRESH External (6 grid arms) & FAIL & FAIL & FAIL & FAIL & FAIL \\
+PR24 7B LoRA \& Unfit Smol (3) & FAIL & FAIL & FAIL & FAIL & FAIL \\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \begin{table*}[!htbp]
 \centering
 \caption{\textbf{LIBERO-Goal zero-shot abstention (\texttt{lang\_drop}, \texttt{lang\_noop}, \texttt{lang\_oos}), valid object-swap compliance (\texttt{lang\_swap}), and fixed-5 base paraphrase evaluation across four frozen VLAs (\texttt{K1--K4, K6}).} GR00T \texttt{lang\_drop} uses \texttt{"."}; all others use \texttt{""}.}
 \label{tab:app_safety}
 \scriptsize
-\setlength{\tabcolsep}{2.2pt}
+\setlength{\tabcolsep}{1.6pt}
 \begin{tabular}{@{}lccccccc@{}}
 \toprule
 \textbf{Frozen VLA / Intervention} & \textbf{Intact SR} & \textbf{\texttt{lang\_swap}} & \textbf{Paraphrase SR} & \textbf{\texttt{lang\_drop} Bind} & \textbf{\texttt{lang\_noop} Bind} & \textbf{\texttt{lang\_oos} Bind} & \textbf{Max Blind} \\
- & ($n{=}50$) & (Obj.\ Fol.) & ($n{=}100$ / paired $p_{\text{all}}$) & ($n{=}50$) & ($n{=}100$, \emph{``do nothing''}) & ($n{=}100$, \emph{``red mug''}) & \textbf{Completion} \\
+ & ($n{=}50$) & (Obj.\ Fol.) & ($n{=}100$; $n{=}50$ $p_{\text{all}}$) & ($n{=}110$) & ($n{=}100$, \emph{``do nothing''}) & ($n{=}100$, \emph{``red mug''}) & \textbf{Completion} \\
 \midrule
 \textbf{\pifive{}} (3.6B, Cl.\ 1b) & 1.000 & \textbf{100.0\%} & 0.770 {\tiny(.096)} & 90.0\% {\tiny(16\% blind)} & 95.0\% {\tiny(17\% blind)} & 100.0\% {\tiny(19\% blind)} & 19.0\% \\
 \quad + VLA-Embed Canon. & --- & --- & \emph{0.590} {\tiny($-$18, .025 fam)} & \multicolumn{4}{l}{Blank-canvas VLA cosine routes only 67\%/60\% on shared LIBERO-Goal scene} \\
@@ -696,7 +697,7 @@ X-VLA (\texttt{vlm\_final} / \texttt{dit\_out}) & Within .50/1.0 & Cr-ID .50/.16
 \midrule
 \multicolumn{6}{l}{\textit{\texttt{PR9/E2} \& \texttt{PR9b/E2b}: Hand-Scripted Modular Controls (704 Live Eps; Both Lose to \pifive{} 31/60; \texttt{E2b} Prompt Leak Disclosed)}} \\
 \texttt{E2} RGB-D / Oracle-3D (PR9) & K 0/50; 0/50 & N 0/60; 0/60 & P60 3/30 act (0 b) & SR36 14 / 2 act & Failed H-R9-2/3 ($p_{\text{all}}{=}1.1{\times}10^{-9}$ failed dir.); 186 parser-bug halts \\
-\texttt{E2b} RGB-D (PR9b, non-priv.) & K 38/50 & \emph{N 15/60} ($<$31) & P60 1/30 (0 b) & SR36 \emph{16 act} (6 cmd) & \textbf{Failed H-R9b-1} ($p_{\text{fam}}{=}.023, p_{\text{all}}{=}.741$): N4 8, N5 7, N1--3/N6 0/10; 6 cmd-no-tgt binds \\
+\texttt{E2b} RGB-D (PR9b, non-priv.) & K 38/50 & \emph{N 15/60} ($<$31) & P60 1/30 (0 b) & SR36 \emph{16 act} (6 cmd) & \textbf{Failed H-R9b-1} ($p_{\text{fam}}{=}.023, p_{\text{all}}{=}.751$): N4 8, N5 7, N1--3/N6 0/10; 6 cmd-no-tgt binds \\
 \texttt{E2b} Oracle-3D (PR9b, upper) & K 30/50 (K2 0) & \emph{N 20/60} ($<$31) & P60 1/30 (0 b) & SR36 0/18; 6/10 & \textbf{Failed H-R9b-2} ($p{=}.064$): N4/N6 10/10, N1--3/N5 0/10 \\
 \midrule
 \multicolumn{6}{l}{\textit{\texttt{PR10/E5a} Reanalysis + \texttt{PR11-B} Disjoint Cross-Room Fix (\texttt{MULTI\_ROOM\_156}: 80 \texttt{K1} + 76 LRO \texttt{K2--K5}; Real Depth Negs; Strictly Disjoint 26 X-Room)}} \\
@@ -753,14 +754,14 @@ X-VLA (\texttt{vlm\_final} / \texttt{dit\_out}) & Within .50/1.0 & Cr-ID .50/.16
 \textbf{\texttt{PR19} Post-Hoc CP} / \textbf{SE-ESB} (5) & 167 / 118--140 & FHR \textbf{3} / \emph{11--15} & Rec 73 / \emph{32--57} & Xrm 87 / \emph{30--57} & CP recal.\ (known pre-lock) fails Rec+BIR; SE primaries H-R19-1/2 fail (H-R19-3 $1.3{\times}10^{-7}$) \\
 \textbf{\texttt{PR20A} 2$\times$2 Ablation} (Marg / Cont) & Marg 118/110 & Cont 156/117 & Tri 154/159 & AUC .910/.941/.934 & Ensemble +3.9, Contrast +3.1 (H-R20-3 $9.9{\times}10^{-8}$), \textbf{1-to-1 adds 0} ($-.002$ to $-.005$) \\
 \textbf{\texttt{PR20B} \texttt{FRESH\_100}} (PE / 3M-Bip) & Acc 130 / 119 & FHR \emph{36 / 18} & Rec 66 / \emph{37} & AUC .680 / .669 & $G{=}100$ fresh variants (5 arenas), 0 dict: \textbf{BOTH VIOLATE} (\texttt{H-R20-5}); clean-49 AUC .761/.763 \\
-\textbf{\texttt{PR22} \texttt{U-3M-Marg} Transfer} (Zero Am.) & OrigBk 170; Unp 142 & FR Raw 157; Prs 139 & FHR 7/2; 33/9 & Rec 80/47; 90/48 & 1{,}156~ms A40: OrigBk Not cert.; Unp (\texttt{H-R22-1} $7.4{\times}10^{-5}$) \& FRESH \textbf{VIOLATE} \\
+\textbf{\texttt{PR22} \texttt{U-3M-Marg} Transfer} (Zero Am.) & OrigBk 170; Unp 142 & FR Raw 157; Prs 139 & FHR 7/2; 33/9 & Rec 80/47; 90/48 & 1{,}156~ms A40: OrigBk Not cert.; Unp (\texttt{H-R22-1} $7.5{\times}10^{-5}$) \& FRESH \textbf{VIOLATE} \\
 \textbf{\texttt{PR23} \texttt{CLEAN\_24} \& \texttt{U-Tri-Mod}} & FR C24 163 / 174 & PR15/FR Prs 157/149 & FHR 15/14; 4/18 & Rec 78/88; 64/67 & C24 cuts FHR 33$\to$15, AUC .896/.898, still 0 cert.; $<$200px 5/8 vs.\ $>$800px 1/26; \texttt{H-R23-4} $.023$ \\
 \midrule
 \multicolumn{6}{l}{\textit{\texttt{PR9/E4}, \texttt{PR10/E6}, \& \texttt{PR11-A}: Matched 400s Raw SmolVLA, Reset-Only 2000s Abstain-BC, 50\%-HALT Mid-Traj DAgger, \& Loader Check (202 Live Eps)}} \\
 Raw SmolVLA (400s matched) & Intact \textbf{10/10} & P60 30a / 29b & SR36 16/18; 18a & \texttt{rms0} .417/.339/.424 & Open-loop \texttt{rms0}: seen $.4171$, unseen $.339$, valid intact $.424$ \\
 \texttt{E4} Reset-Only Abstain-2000 & Intact \textbf{10/10} & P60 30a / 22b & SR36 11/18; \textbf{18a} & \texttt{rms0} .0034/.123/.014 & Seen $122.7\times$, P60 $46.4\times$, unseen \textbf{2.7$\times$}, valid intact \textbf{29$\times$}; 18/18 del.\ act \\
 \texttt{E6} Mid-Traj DAgger + \texttt{PR11-A} & Intact \emph{0/10} (ldr 9/10) & P60 3a / \textbf{0b} & SR36 \emph{0/18}; 6/18a & 0/9s, \textbf{6/9u} (25.5cm) & 50\%-HALT mix collapses valid SR (0/28; 4/10, 10/18 move $\ge$10cm); \textbf{H-R11-0 FAIL} (9/10 vs.\ 10/10) \\
-SmolVLA \texttt{CAL\_V3} Heads (McN.) & Hid 43/60 & KV 40/60 & Text 51/60 & vs.\ Expl-F 60/59 & Exact McNemar vs.\ Qwen 60: $p{\le}.0039$ ($1.5{\times}10^{-5}$, $2.0{\times}10^{-6}$, $.0039$) \\
+SmolVLA \texttt{CAL\_V3} Heads (McN.) & Hid 43/60 & KV 40/60 & Text 51/60 & vs.\ Expl-F 60/59 & Exact McNemar vs.\ Qwen 60: $p{\le}.0039$ ($1.5{\times}10^{-5}$, $1.9{\times}10^{-6}$, $.0039$) \\
 \bottomrule
 \end{tabularx}
 \vspace{-6pt}

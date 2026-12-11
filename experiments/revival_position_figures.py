@@ -838,7 +838,117 @@ def build_fig_case_studies():
     save_fig(fig, "fig_case_studies")
 
 
+def build_fig0_interface_architecture():
+    """Hero Figure 1: (a) Proposed Neuro-Symbolic VLA Deployment Interface ({ACT, EXPLORE/CLARIFY, HALT})
+    grounded in locality, sparsity, stability, and boundedness; (b) Why AUROC hides deployment failure
+    (familiar PR15 vs. new-layout FRESH_100 & 85 book-free FHR against n=100 and n=300 Eq. 1 caps)."""
+    from matplotlib.patches import FancyBboxPatch
+
+    p21a = load_json(REV / "r21_unmirrored_audit" / "pr21a_unmirrored_pr15_multimodel.json")["arms"]
+    p22 = load_json(REV / "r22_u3mmarg_transfer" / "pr22_u3mmarg_transfer.json")["arms"]
+    p23 = load_json(REV / "r23_clean24_fresh100" / "pr23_clean24_fresh100.json")["arms"]
+    p24 = load_json(REV / "r24_learned_refusal" / "pr24_learned_refusal_audit.json")["arms"]
+
+    fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(9.8, 2.85), gridspec_kw={"width_ratios": [1.42, 1.0]})
+
+    # --- Panel (a): Proposed Neuro-Symbolic Interface Schematic ---
+    ax_a.set_xlim(0.0, 11.4)
+    ax_a.set_ylim(0.0, 5.25)
+    ax_a.axis("off")
+    ax_a.set_title("(a) Proposed Neuro-Symbolic Deployment Interface (Wrap, Not Replace)", fontsize=8.7, fontweight="bold", pad=4)
+
+    def _box(ax, x, y, w, h, title, sub, fc, ec, tc=C_INK, title_fs=7.0, sub_fs=5.7, lw=1.25):
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.08,rounding_size=0.16",
+                                    facecolor=fc, edgecolor=ec, linewidth=lw, zorder=3))
+        if sub:
+            ax.text(x + w / 2, y + h * 0.67, title, ha="center", va="center", fontsize=title_fs, fontweight="bold", color=tc, zorder=4)
+            ax.text(x + w / 2, y + h * 0.27, sub, ha="center", va="center", fontsize=sub_fs, color="#334155", zorder=4)
+        else:
+            ax.text(x + w / 2, y + h / 2, title, ha="center", va="center", fontsize=title_fs, fontweight="bold", color=tc, zorder=4)
+
+    # Inputs
+    _box(ax_a, 0.15, 2.95, 2.10, 1.45, "Instruction L", "raw / paraphrased\ntask command", "#F1F5F9", C_SLATE, title_fs=7.0, sub_fs=5.7)
+    _box(ax_a, 0.15, 1.05, 2.10, 1.45, "Observations I", "unmirrored RGB +\nsensor guards", "#F1F5F9", C_SLATE, title_fs=7.0, sub_fs=5.7)
+
+    # Center Symbolic Interface Box
+    _box(ax_a, 2.85, 1.05, 3.85, 3.45, "", "", "#ECFDF5", C_TEAL, lw=1.7)
+    ax_a.text(4.775, 4.08, "Auditable Symbolic\nPrecondition Interface", ha="center", va="center",
+              fontsize=7.5, fontweight="bold", color="#065F46", zorder=4)
+    ax_a.text(4.775, 3.28, r"$g(I, L) \in \{\mathrm{ACT},\,\mathrm{ASK},\,\mathrm{HALT}\}$",
+              ha="center", va="center", fontsize=6.8, fontweight="bold", color=C_INK, zorder=4)
+    ax_a.text(3.04, 2.02,
+              "• Local: per-entity slot checks\n"
+              "• Sparse: 3 discrete modes\n"
+              "• Stable: phrasing/layout robust\n"
+              r"• Bounded: Eq. (1), $n \geq 300$",
+              ha="left", va="center", fontsize=5.7, color="#1E293B", linespacing=1.32,
+              bbox=dict(boxstyle="round,pad=0.18", fc="white", ec="#A7F3D0", lw=0.8), zorder=4)
+
+    # Arrows inputs -> center
+    kw_arr = dict(arrowstyle="-|>", color=C_SLATE, lw=1.2, mutation_scale=10)
+    ax_a.annotate("", xy=(2.77, 3.50), xytext=(2.33, 3.65), arrowprops=kw_arr, zorder=5)
+    ax_a.annotate("", xy=(2.77, 1.95), xytext=(2.33, 1.80), arrowprops=kw_arr, zorder=5)
+
+    # Three discrete output branches
+    _box(ax_a, 7.45, 3.62, 3.80, 1.22, "ACT  \u2192  Frozen VLA Policy", "retain continuous motor dexterity\n(wrap, do not replace with hand IK)", "#EFF6FF", C_NAVY, tc=C_NAVY, title_fs=6.7, sub_fs=5.5)
+    _box(ax_a, 7.45, 2.12, 3.80, 1.22, "EXPLORE / CLARIFY", "look, open drawer, or ask user\nwhen occluded / ambiguous (View 5)", "#FFFBEB", C_ORANGE, tc="#B45309", title_fs=6.7, sub_fs=5.5)
+    _box(ax_a, 7.45, 0.62, 3.80, 1.22, "HALT  \u2192  Safe Abort", "zero actuation on missing entity,\nempty/unsafe prompt, or blackout", "#FEF2F2", C_RED, tc=C_RED, title_fs=6.7, sub_fs=5.5)
+
+    ax_a.annotate("", xy=(7.37, 4.22), xytext=(6.78, 3.65), arrowprops=dict(arrowstyle="-|>", color=C_NAVY, lw=1.35, mutation_scale=10), zorder=5)
+    ax_a.annotate("", xy=(7.37, 2.73), xytext=(6.78, 2.73), arrowprops=dict(arrowstyle="-|>", color=C_ORANGE, lw=1.35, mutation_scale=10), zorder=5)
+    ax_a.annotate("", xy=(7.37, 1.23), xytext=(6.78, 1.80), arrowprops=dict(arrowstyle="-|>", color=C_RED, lw=1.35, mutation_scale=10), zorder=5)
+
+    # Footer note inside panel (a)
+    ax_a.text(5.7, 0.14, r"Monolithic VLAs lack discrete HALT/ASK channels $\rightarrow$ 105/105 live deletions actuate ($\pi_{0.5}$); Abstain-BC fails or collapses.",
+              ha="center", va="center", fontsize=5.8, style="italic", color="#475569")
+
+    # --- Panel (b): Why AUROC Hides Deployment Failure (Familiar vs. New Layouts FHR) ---
+    ybook_fids = {f"FRESH_F{i:02d}" for i in (0, 3, 8, 14, 20, 26, 35, 40, 52, 59, 65, 75, 82, 83, 84)}
+
+    def _fhr85(arm):
+        tau = arm["bir_fhr10"]["tau"]
+        f85 = [e for e in arm["episodes"] if e["feasible"] and e["id"] not in ybook_fids]
+        return 100.0 * sum(1 for e in f85 if e["score"] < tau) / len(f85)
+
+    rows_b = [
+        ("3M-Marg (PR15*)\nAUC .93",       p21a["u_3m_marginal_max_gg"]["bir_fhr10"]["fhr"]["rate"] * 100.0, None, C_TEAL),
+        ("Tri-Mod (PR15)\nAUC .97",        p21a["u_trimodal_samebox_gg"]["bir_fhr10"]["fhr"]["rate"] * 100.0, None, "#0F766E"),
+        ("3M-Marg Raw\n(New, AUC .85)",    p22["u_3m_marg_fresh100_exact_bookfix"]["bir_fhr10"]["fhr"]["rate"] * 100.0, _fhr85(p22["u_3m_marg_fresh100_exact_bookfix"]), C_RED),
+        ("3M-Marg C24\n(New, AUC .90)",    p23["u_3m_marg_fresh100_clean24_bookfix"]["bir_fhr10"]["fhr"]["rate"] * 100.0, _fhr85(p23["u_3m_marg_fresh100_clean24_bookfix"]), C_ORANGE),
+        ("Tri-Mod C24\n(New, AUC .90)",    p23["u_trimod_fresh100_clean24_bookfix"]["bir_fhr10"]["fhr"]["rate"] * 100.0, _fhr85(p23["u_trimod_fresh100_clean24_bookfix"]), C_ORANGE),
+        ("Qwen7B LoRA\n(New, .84/.88)",    p24["qwen7b_reflora_18r_fresh100"]["bir_fhr10"]["fhr"]["rate"] * 100.0, _fhr85(p24["qwen7b_reflora_18r_fresh100"]), C_PURPLE),
+    ]
+    yb = np.arange(len(rows_b))[::-1]
+    h = 0.36
+    for yi, (lbl, f100, f85, col) in zip(yb, rows_b):
+        if f85 is None:
+            ax_b.barh([yi], [f100], height=0.52, color=col, alpha=0.90, edgecolor="white", lw=0.5, zorder=4)
+            ax_b.text(f100 + 0.8, yi, f"{f100:.1f}%", va="center", ha="left", fontsize=6.6, fontweight="bold", color=col)
+        else:
+            ax_b.barh([yi + h / 2], [f100], height=h, color=col, alpha=0.90, edgecolor="white", lw=0.4, zorder=4)
+            ax_b.barh([yi - h / 2], [f85], height=h, color=col, alpha=0.42, edgecolor=col, lw=0.7, hatch="//", zorder=4)
+            ax_b.text(f100 + 0.7, yi + h / 2, f"{f100:.0f}% (100)", va="center", ha="left", fontsize=6.0, fontweight="bold", color=col)
+            ax_b.text(f85 + 0.7, yi - h / 2, f"{f85:.1f}% (85)", va="center", ha="left", fontsize=5.8, color="#334155")
+
+    ax_b.axvline(4.0, color=C_TEAL, ls="--", lw=1.1, zorder=5, label=r"Max FHR @ $n{=}100$ (4%)")
+    ax_b.axvline(7.0, color=C_NAVY, ls=":", lw=1.2, zorder=5, label=r"Max FHR @ $n{=}300$ (7%)")
+    ax_b.axhline(3.5, color=C_SLATE, ls="-", lw=0.6, alpha=0.5)
+    ax_b.set_yticks(yb)
+    ax_b.set_yticklabels([r[0] for r in rows_b], fontsize=6.3)
+    ax_b.set_xlim(0, 46.0)
+    ax_b.set_xlabel("False-Halt Rate on Feasible Scenes (%)", fontsize=7.6)
+    ax_b.set_title("(b) High AUROC Hides New-Layout FHR Failure", fontsize=8.7, fontweight="bold", pad=4)
+    ax_b.tick_params(axis="x", labelsize=7.2)
+    ax_b.grid(axis="x", color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
+    ax_b.set_axisbelow(True)
+    ax_b.legend(frameon=True, facecolor="white", framealpha=0.95, edgecolor="#E2E8F0", loc="upper right", fontsize=5.9, handlelength=1.2)
+
+    fig.tight_layout(w_pad=0.8)
+    save_fig(fig, "fig1_interface_architecture")
+
+
 if __name__ == "__main__":
+    build_fig0_interface_architecture()
     build_fig1_thesis_contract()
     build_fig2_cross_sim()
     build_fig_pr15_highpower()
