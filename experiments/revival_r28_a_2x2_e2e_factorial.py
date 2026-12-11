@@ -402,9 +402,10 @@ def _ckpt_for(weight_arm: str, seed: int) -> Path:
 
 def run_serve_vla(weight_arm: str, shell_mode: str, port: int, seed: int) -> None:
     """Serve SmolVLA policy for any cell of the 3x2 factorial (verbatim PR27-A/PR27-B hooks)."""
-    from lifelong_ood.policy.backbone import Prefix, load_backbone
+    from lifelong_ood.policy.backbone import Prefix
+    from lifelong_ood.policy.parts_flow import ProprioHeld
     from lifelong_ood.policy.serve import GuidedPolicy, serve, warm
-    from revival_ablate_serve import ProprioHeld
+    from revival_ablate_serve import load_backbone
     from revival_exp1_router import AutonomousVLMRouter
     from revival_fewshot_vla import get_wrist_span, load_banks
 

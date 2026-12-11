@@ -42,3 +42,8 @@ Resolves the two remaining controlled-comparison gaps identified in Round 27 rev
 - Task-clustered 12-block (`3 seeds x 4 tasks`) bootstrap 95% CIs are reported alongside exact McNemar $p$-values for `H-R28-1..7`.
 - Per-episode `gate_reason`, `routing_correct`, `visual_score`, and `parsed_halted` are logged and audited directly from saved JSONs.
 - Exploratory diagnostics (outside Holm Family 29): `qwen7b_pooled_mlp_raw_224` vs. `qwen7b_reflora_18r_wt` (pure readout+resolution effect at 7B), `qwen7b_pooled_mlp_raw_224` vs. `prebc_smolvlm2_detached` (pure 7B vs. 500M scale effect under matched 224px pooled-MLP readout), and threshold-free cross-room AUROC on `FRESH_85`.
+
+## Pre-Result Amendment #1 (Zero Episodes Executed)
+- Initial `PR28-A` shard `5061471` raised `ImportError: cannot import name 'load_backbone' from 'lifelong_ood.policy.backbone'` at $t=0$ before any episode ran; all six `PR28-A` shards (`5061471..5061476`) were cancelled immediately.
+- Fixed the 2-line import in `run_serve_vla` (`ProprioHeld` from `lifelong_ood.policy.parts_flow`, `load_backbone` from `revival_ablate_serve`), matching `revival_r27_b_unified_e2e_stack.py` verbatim.
+- Amended SHA-256 of `experiments/revival_r28_a_2x2_e2e_factorial.py`: `e50288e22847703850ef04a11c9c194d35c897e59ef56adec1bd661d84ac0e05`. No prompt, hypothesis, start state, threshold, or design parameter changed.
