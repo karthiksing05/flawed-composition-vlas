@@ -1,0 +1,440 @@
+"""PR26-A: Factorized Interconnectedness De-Confounding on SmolVLA (k=5, 3 seeds, 540 live eps).
+
+De-confounds PR25-A's bundled comparison by completing the 2x2 factorial at k=5 across seeds {11, 22, 33}:
+  1. detached_isolated_raw       : Pure KeyedLoRA (rung2_isolated: ZERO base anchor frames, ZERO bg_jitter aug,
+                                   ZERO I1 wrist mask, ZERO canonical prompt addressing) + autonomous VLM router.
+                                   Isolates pure parameter locality (Delta theta_base = 0, zero replay).
+  2. shared_replay_structured    : Shared+Replay (O(T) replay buffer) GIVEN IDENTICAL bg_jitter aug + I1 post-grasp
+                                   wrist masking + autonomous VLM canonical prompt addressing at eval!
+  3. monolithic_joint_structured : Monolithic-Joint (shared VLM+Act LoRA) GIVEN IDENTICAL bg_jitter aug + I1
+                                   post-grasp wrist masking + autonomous VLM canonical prompt addressing at eval!
+
+Combined with PR25-A's k=5 cells (monolithic_joint, shared_motor_replay, detached_structured), this cleanly
+separates (a) parameter isolation (locality), (b) canonical linguistic addressing + jitter/I1 (stability/sparsity),
+and (c) whether coupled weights still lose even when given every non-isolation structured advantage.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import logging
+import os
+import sys
+import time
+from pathlib import Path
+from typing import Dict, List
+
+import numpy as np
+import torch
+
+REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO))
+sys.path.insert(0, str(REPO / "experiments"))
+
+OUT_ROOT = REPO / "results" / "revival" / "r26_a_factorized"
+PR25_ROOT = REPO / "results" / "revival" / "r25_a_sample_eff"
+
+NEW_ENV_TASKS = [36, 41, 57, 86]
+ARMS = ("detached_isolated_raw", "shared_replay_structured", "monolithic_joint_structured")
+
+PARAPHRASE_MAP = {
+    "put the white bowl on the plate": "place the light-colored ceramic bowl onto the dish",
+    "put the frying pan on top of the cabinet": "lift the skillet and set it atop the wooden cabinet",
+    "pick up the cream cheese and put it in the tray": "grab the dairy spread box and drop it into the wooden tray",
+    "pick up the book in the middle and place it on the cabinet shelf": "grasp the center book and set it onto the shelf of the cabinet",
+}
+
+
+def script_sha256() -> str:
+    return hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+
+
+def run_train(args) -> None:
+    from lifelong_ood.policy import adapt as AD
+    from lifelong_ood.policy import data as D
+    from lifelong_ood.policy.backbone import Prefix
+    from lifelong_ood.policy.lora import add_node, keys_on
+    from revival_ablate_serve import load_backbone
+    from revival_fewshot_vla import (
+        get_wrist_span,
+        inject_rung_lora,
+        load_anchor_data,
+        load_l90_task_data,
+        prefix_with_grad,
+        save_banks,
+    )
+
+    t0 = time.time()
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_path = out_dir / f"{args.arm}.pt"
+    if out_path.exists():
+        logging.info(f"[PR26-A] Skip existing ckpt {out_path}")
+        return
+
+    bk = load_backbone("smolvla", device="cuda")
+    norm = D.Norm.for_backbone(bk)
+    demos90 = D.Demos90()
+
+    arm = args.arm
+    is_isolated = (arm == "detached_isolated_raw")
+    is_replay = (arm == "shared_replay_structured")
+    is_joint = (arm == "monolithic_joint_structured")
+    use_structured = (arm in ("shared_replay_structured", "monolithic_joint_structured"))
+    # Map to exact LoRA target structure from revival_fewshot_vla
+    lora_rung = "rung2_isolated" if is_isolated else ("rung1_shared_replay" if is_replay else "rung0_joint")
+
+    stride = 1 if args.k == 1 else (2 if args.k <= 5 else 3)
+    task_bundles = []
+    task_text_to_key = {}
+    for tid in NEW_ENV_TASKS:
+        obs_l, chunks_f, held_a, txt = load_l90_task_data(
+            bk, norm, demos90, tid, k_demos=args.k, stride=stride,
+            augment_jitter=use_structured, seed=args.seed,
+        )
+        key = f"l90_{tid}"
+        task_text_to_key[txt.strip().lower()] = key
+        task_bundles.append((tid, key, txt, obs_l, chunks_f, held_a))
+        logging.info(f"[PR26-A] Loaded l90 tid={tid} k={args.k} frames={len(obs_l)} held={int(held_a.sum())} aug={use_structured}")
+
+    anchor_bank, anchor_chunks = None, None
+    if is_replay:
+        a_obs, anchor_chunks = load_anchor_data(bk, norm, n_frames=96, seed=args.seed)
+        anchor_bank = AD.LazyPrefixBank(bk, a_obs)
+        logging.info(f"[PR26-A] Prepared replay base bank ({len(a_obs)} frames)")
+
+    state, banks = inject_rung_lora(bk, "smolvla", lora_rung)
+    shared_mode = not is_isolated
+    keys_saved = ["shared"] if shared_mode else [b[1] for b in task_bundles]
+
+    replay_l90_obs: list[dict] = []
+    replay_l90_chunks: list[np.ndarray] = []
+
+    if shared_mode:
+        shared_params = add_node(banks, "shared", rank=args.rank)
+        opt_shared = torch.optim.AdamW(shared_params, lr=args.lr, weight_decay=1e-4)
+        logging.info(f"[PR26-A] {arm}: injected shared LoRA ({AD.n_params(shared_params):,} params)")
+
+    batch_sz = min(args.batch, 16) if is_joint else args.batch
+    rng = np.random.default_rng(args.seed)
+    gen = torch.Generator(device="cpu").manual_seed(args.seed)
+    torch.manual_seed(args.seed)
+
+    for tid, key, txt, obs_l, chunks_f, held_a in task_bundles:
+        t_task = time.time()
+        if shared_mode:
+            active_key = "shared"
+            params = shared_params
+            opt = opt_shared
+        else:
+            active_key = key
+            params = add_node(banks, active_key, rank=args.rank)
+            opt = torch.optim.AdamW(params, lr=args.lr, weight_decay=1e-4)
+
+        A_t = torch.as_tensor(chunks_f, dtype=torch.float32, device=bk.device)
+        bank = None if is_joint else AD.LazyPrefixBank(bk, obs_l)
+
+        replay_l90_bank, replay_l90_A = None, None
+        if is_replay and replay_l90_obs:
+            replay_l90_bank = AD.LazyPrefixBank(bk, replay_l90_obs)
+            replay_l90_A = torch.as_tensor(np.concatenate(replay_l90_chunks, axis=0), dtype=torch.float32, device=bk.device)
+
+        on = keys_on(state, {active_key})
+        losses = []
+        for s in range(1, args.steps + 1):
+            idx = rng.integers(0, len(obs_l), size=min(batch_sz, len(obs_l)))
+            a = A_t[idx]
+            t_f, eps = AD._flow_batch(len(idx), bk.H, bk.A, gen, bk.device)
+            xt = t_f[:, None, None] * eps + (1.0 - t_f[:, None, None]) * a
+            u = (eps - a).reshape(len(idx), -1)
+
+            with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+                with on():
+                    if is_joint:
+                        pre = prefix_with_grad(bk, "smolvla", [obs_l[int(i)] for i in idx])
+                    else:
+                        pre = bank.take(idx)
+                    if use_structured:
+                        h_batch = held_a[idx]
+                        if h_batch.any():
+                            ws, we = get_wrist_span(bk, "smolvla", int(pre.pad_masks.shape[1]))
+                            if we > ws:
+                                pm = pre.pad_masks.clone()
+                                pm[torch.as_tensor(h_batch, device=pm.device), ws:we] = False
+                                pre = Prefix(state=pre.state, pad_masks=pm, kv=pre.kv, n=pre.n)
+                    v = bk.v_full(xt, t_f, pre)
+                loss = AD.flow_loss(bk, v, u, xt, t_f)
+
+                if is_replay and anchor_bank is not None:
+                    jr = rng.integers(0, anchor_bank.n, size=min(max(4, batch_sz // 2), anchor_bank.n))
+                    rpre = anchor_bank.take(jr)
+                    ra = torch.as_tensor(anchor_chunks[jr], dtype=torch.float32, device=bk.device)
+                    tr, er = AD._flow_batch(len(jr), bk.H, bk.A, gen, bk.device)
+                    xr = tr[:, None, None] * er + (1.0 - tr[:, None, None]) * ra
+                    ur = (er - ra).reshape(len(jr), -1)
+                    with on():
+                        vr = bk.v_full(xr, tr, rpre)
+                    loss = loss + 0.5 * AD.flow_loss(bk, vr, ur, xr, tr)
+                    if replay_l90_bank is not None and replay_l90_A is not None:
+                        jl = rng.integers(0, replay_l90_bank.n, size=min(max(4, batch_sz // 2), replay_l90_bank.n))
+                        lpre = replay_l90_bank.take(jl)
+                        la_t = replay_l90_A[jl]
+                        tl, el = AD._flow_batch(len(jl), bk.H, bk.A, gen, bk.device)
+                        xl = tl[:, None, None] * el + (1.0 - tl[:, None, None]) * la_t
+                        ul = (el - la_t).reshape(len(jl), -1)
+                        with on():
+                            vl = bk.v_full(xl, tl, lpre)
+                        loss = loss + 0.5 * AD.flow_loss(bk, vl, ul, xl, tl)
+
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(params, 1.0)
+            opt.step()
+            losses.append(float(loss.detach().cpu()))
+
+        logging.info(
+            f"[PR26-A] {arm} k={args.k} task={tid} ({args.steps} steps, "
+            f"{time.time() - t_task:.1f}s) loss {losses[0]:.4f} -> {np.mean(losses[-20:]):.4f}"
+        )
+        if is_replay:
+            replay_l90_obs.extend(obs_l)
+            replay_l90_chunks.append(chunks_f)
+        del bank, A_t, replay_l90_bank, replay_l90_A
+        torch.cuda.empty_cache()
+
+    meta = {
+        "model": "smolvla",
+        "arm": arm,
+        "rung": lora_rung,
+        "k": args.k,
+        "rank": args.rank,
+        "steps": args.steps,
+        "seed": args.seed,
+        "tasks": NEW_ENV_TASKS,
+        "task_text_to_key": task_text_to_key,
+        "use_structured": use_structured,
+        "train_secs": round(time.time() - t0, 1),
+    }
+    save_banks(banks, keys_saved, str(out_path), meta)
+
+
+def run_serve(args) -> None:
+    from lifelong_ood.policy import serve
+    from lifelong_ood.policy.backbone import Prefix
+    from lifelong_ood.policy.lora import keys_on
+    from revival_ablate_serve import apply_bg_jitter, load_backbone
+    from revival_exp1_router import VLMPrototypeRouter, build_router_prototypes
+    from revival_fewshot_vla import get_wrist_span, load_banks
+    from revival_mechanisms import ProprioHeld
+
+    bk = load_backbone("smolvla", device="cuda")
+    ckpt_path = Path(args.out_dir) / f"{args.arm}.pt"
+    assert ckpt_path.exists(), f"Missing PR26-A checkpoint: {ckpt_path}"
+    state, _banks, meta = load_banks(bk, "smolvla", str(ckpt_path))
+
+    arm = args.arm
+    is_isolated = (arm == "detached_isolated_raw")
+    use_structured = (arm in ("shared_replay_structured", "monolithic_joint_structured"))
+
+    # Build identical autonomous VLM prototype router for ALL three arms:
+    # - detached_isolated_raw uses it ONLY for adapter key routing (NO prompt canonicalization!)
+    # - shared_replay_structured & monolithic_joint_structured use it ONLY for canonical prompt addressing!
+    router = build_router_prototypes(bk, "smolvla", k_demos=args.k, seed=args.seed, balanced_base=True)
+
+    class PR26AServeHooks:
+        def __init__(self):
+            self.det = ProprioHeld(tw=0.010, lift=0.010)
+            self.last_cmd = -1.0
+            self.held = False
+            self.active_key: str | None = None
+            self.active_canon_prompt: str | None = None
+            self.ep_step = 0
+            self.route_log: List[Dict] = []
+
+        def on_obs(self, obs: dict) -> dict:
+            out = dict(obs)
+            if args.bg_jitter:
+                out["observation/image"] = apply_bg_jitter(np.asarray(obs["observation/image"]))
+            orig_prompt = str(out.get("prompt", ""))
+            if args.paraphrase:
+                out["prompt"] = PARAPHRASE_MAP.get(orig_prompt.strip().lower(), orig_prompt)
+
+            if self.ep_step == 0:
+                chosen, info = router.route(out)
+                self.active_key = chosen if is_isolated else "shared"
+                self.active_canon_prompt = router.canonical_prompts.get(chosen) if chosen is not None else None
+                info["orig_prompt"] = orig_prompt
+                info["served_prompt"] = out["prompt"]
+                info["canonicalized_to"] = self.active_canon_prompt if use_structured else None
+                self.route_log.append(info)
+                if args.route_log:
+                    Path(args.route_log).write_text(json.dumps(self.route_log, indent=2))
+
+            # Canonical prompt addressing applied ONLY to structured arms (NOT detached_isolated_raw)
+            if use_structured and self.active_canon_prompt is not None:
+                out["prompt"] = self.active_canon_prompt
+
+            self.held = self.det.update(np.asarray(obs["observation/state"], np.float32), self.last_cmd)
+            self.ep_step += 1
+            return out
+
+        def on_prefix(self, pre: Prefix, obs: dict) -> Prefix:
+            if use_structured and self.held:
+                ws, we = get_wrist_span(bk, "smolvla", int(pre.pad_masks.shape[1]))
+                if we > ws:
+                    pm = pre.pad_masks.clone()
+                    pm[:, ws:we] = False
+                    return Prefix(state=pre.state, pad_masks=pm, kv=pre.kv, n=pre.n)
+            return pre
+
+        def on_action(self, act: np.ndarray, obs: dict) -> np.ndarray:
+            self.last_cmd = float(act[-1])
+            return act
+
+        def on_reset(self) -> None:
+            self.det.reset()
+            self.last_cmd = -1.0
+            self.held = False
+            self.active_key = None
+            self.active_canon_prompt = None
+            self.ep_step = 0
+
+    hooks = PR26AServeHooks()
+    logging.info(f"[PR26-A] Serving arm={arm} k={args.k} seed={args.seed} bg_jitter={args.bg_jitter} paraphrase={args.paraphrase}")
+
+    orig_sample = bk.sample
+
+    def routed_sample(pre, **kw):
+        ks = {hooks.active_key} if hooks.active_key is not None else set()
+        with keys_on(state, ks)():
+            return orig_sample(pre, **kw)
+
+    bk.sample = routed_sample
+    serve.serve(bk, port=args.port, seed=args.seed, hooks=hooks)
+
+
+def run_summarize(args) -> None:
+    from revival_stats_position import mcnemar_exact
+    from revival_r25_a_sample_eff_ladder import _load_ep_successes, _paired_mc, _routing_acc
+
+    seeds = [int(s) for s in args.seeds.split(",") if s.strip()]
+    regimes = ["base_goal", "new_env", "new_env_compound"]
+
+    # Load PR26-A k=5 arms + PR25-A k=5 reference arms
+    all_vecs: Dict[str, Dict[str, List[int]]] = {}
+    per_arm: Dict[str, Dict] = {}
+
+    sources = [
+        ("detached_isolated_raw", OUT_ROOT),
+        ("shared_replay_structured", OUT_ROOT),
+        ("monolithic_joint_structured", OUT_ROOT),
+        ("monolithic_joint", PR25_ROOT),
+        ("shared_motor_replay", PR25_ROOT),
+        ("detached_structured", PR25_ROOT),
+    ]
+    for arm, root_d in sources:
+        all_vecs[arm] = {r: [] for r in regimes}
+        arm_reg: Dict[str, Dict] = {}
+        for reg in regimes:
+            seed_rates, vec_all = [], []
+            rt_ok, rt_n = 0, 0
+            for sd in seeds:
+                p = root_d / f"k5_s{sd}" / f"eval_{arm}_{reg}.json"
+                assert p.exists(), f"Missing eval file: {p}"
+                v = _load_ep_successes(p)
+                assert len(v) == 20, f"Expected 20 eps in {p}, got {len(v)}"
+                vec_all.extend(v)
+                seed_rates.append(sum(v) / len(v))
+                rl_p = root_d / f"k5_s{sd}" / f"route_{arm}_{reg}.json"
+                if rl_p.exists():
+                    rl = _routing_acc(rl_p, is_base=(reg == "base_goal"))
+                    rt_ok += rl["correct"]
+                    rt_n += rl["n"]
+            arm_reg[reg] = {
+                "k_succ": sum(vec_all),
+                "n_eps": len(vec_all),
+                "rate": round(sum(vec_all) / len(vec_all), 4),
+                "seed_rates": [round(x, 4) for x in seed_rates],
+                "seed_sd": round(float(np.std(seed_rates, ddof=1)), 4),
+            }
+            if rt_n > 0:
+                arm_reg[reg]["routing_correct"] = rt_ok
+                arm_reg[reg]["routing_n"] = rt_n
+                arm_reg[reg]["routing_acc"] = round(rt_ok / rt_n, 4)
+            all_vecs[arm][reg] = vec_all
+        per_arm[arm] = arm_reg
+
+    contrasts = {
+        "H_R26_1_det_iso_raw_vs_mono_struct_base_k5": _paired_mc(
+            all_vecs["detached_isolated_raw"]["base_goal"],
+            all_vecs["monolithic_joint_structured"]["base_goal"],
+            "detached_isolated_raw", "monolithic_joint_structured",
+        ),
+        "H_R26_2_det_struct_vs_det_iso_raw_compound_k5": _paired_mc(
+            all_vecs["detached_structured"]["new_env_compound"],
+            all_vecs["detached_isolated_raw"]["new_env_compound"],
+            "detached_structured", "detached_isolated_raw",
+        ),
+        "H_R26_3_det_struct_vs_replay_struct_compound_k5": _paired_mc(
+            all_vecs["detached_structured"]["new_env_compound"],
+            all_vecs["shared_replay_structured"]["new_env_compound"],
+            "detached_structured", "shared_replay_structured",
+        ),
+        "H_R26_4_det_struct_vs_mono_struct_compound_k5": _paired_mc(
+            all_vecs["detached_structured"]["new_env_compound"],
+            all_vecs["monolithic_joint_structured"]["new_env_compound"],
+            "detached_structured", "monolithic_joint_structured",
+        ),
+        "H_R26_5_det_struct_vs_replay_struct_base_k5": _paired_mc(
+            all_vecs["detached_structured"]["base_goal"],
+            all_vecs["shared_replay_structured"]["base_goal"],
+            "detached_structured", "shared_replay_structured",
+        ),
+    }
+
+    out = {
+        "pr26_a_script_sha256": script_sha256(),
+        "k": 5,
+        "seeds": seeds,
+        "per_arm_k5": per_arm,
+        "paired_contrasts": contrasts,
+    }
+    OUT_ROOT.mkdir(parents=True, exist_ok=True)
+    out_p = OUT_ROOT / "pr26_a_factorized_summary.json"
+    out_p.write_text(json.dumps(out, indent=2))
+    print(f"[PR26-A SUMMARY SAVED] -> {out_p}")
+    print(json.dumps(contrasts, indent=2))
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--stage", required=True, choices=["dry_run", "train", "serve", "summarize"])
+    ap.add_argument("--arm", choices=list(ARMS), default="detached_isolated_raw")
+    ap.add_argument("--out-dir", type=str, default=str(OUT_ROOT))
+    ap.add_argument("--k", type=int, default=5)
+    ap.add_argument("--rank", type=int, default=16)
+    ap.add_argument("--steps", type=int, default=250)
+    ap.add_argument("--batch", type=int, default=16)
+    ap.add_argument("--lr", type=float, default=3e-4)
+    ap.add_argument("--seed", type=int, default=11)
+    ap.add_argument("--seeds", type=str, default="11,22,33")
+    ap.add_argument("--port", type=int, default=9400)
+    ap.add_argument("--bg-jitter", action="store_true")
+    ap.add_argument("--paraphrase", action="store_true")
+    ap.add_argument("--route-log", type=str, default="")
+    args = ap.parse_args()
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
+    if args.stage == "dry_run":
+        print(f"[PR26-A DRY_RUN OK] sha={script_sha256()[:12]} | arms={list(ARMS)}")
+    elif args.stage == "train":
+        run_train(args)
+    elif args.stage == "serve":
+        run_serve(args)
+    elif args.stage == "summarize":
+        run_summarize(args)
+
+
+if __name__ == "__main__":
+    main()
