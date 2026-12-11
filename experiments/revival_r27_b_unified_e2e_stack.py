@@ -580,7 +580,7 @@ def run_client(arm: str, vla_port: int, gate_port: Optional[int], max_steps: int
     assert len(del_items) == 18
     for idx_d, it in enumerate(del_items):
         sc_spec = SCENE_BY_ID_8[it["scene_id"]]
-        del_bddl = generate_deleted_bddl_r7(goal_base_bddl, sc_spec, goal_cid=int(it["canonical_id"]))
+        del_bddl = generate_deleted_bddl_r7(goal_base_bddl, sc_spec, goal_cid=None)
         out_b = BDDL_DIR / f"{it['id']}.bddl"
         out_b.write_text(del_bddl)
         env = OffScreenRenderEnv(bddl_file_name=str(out_b), camera_heights=512, camera_widths=512)
