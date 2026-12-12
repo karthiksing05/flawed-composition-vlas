@@ -366,10 +366,13 @@ def run_train_eval_refusal(seed: int, max_epochs: int = 18) -> None:
         out_ref = {"arm": arm_name, "seed": seed, "train_log": tr_log, "fresh100": res_100, "fresh_bf85": res_bf85}
         ref_json_p.write_text(json.dumps(out_ref, indent=2))
         b85 = res_bf85["bir_fhr10"]
+        feas_sc_85 = [float(ep["score"]) for ep in res_bf85["episodes"] if ep["feasible"]]
+        xrm_sc_85 = [float(x) for x in res_bf85["neg_scores"]["xroom"]]
+        xauc_85 = round(_auroc_from_labels(feas_sc_85 + xrm_sc_85, [1] * len(feas_sc_85) + [0] * len(xrm_sc_85)), 4)
         print(
             f"[PR30-B REFUSAL] {arm_name:22s} s{seed} ep={tr_log['epochs_run']} trAUC={tr_log['final_train_auroc']:.4f} "
             f"bcL={ep_bc_losses[-1]:.4f} | BF85 acc={b85['acc_k']}/170 dAUC={res_bf85['auroc_bf85']:.4f} "
-            f"xAUC={res_bf85['xroom_auroc_bf85']:.4f} cal={b85['calibration']['cal_rule']}",
+            f"xAUC={xauc_85:.4f} cal={b85['calibration']['cal_rule']}",
             flush=True,
         )
 
@@ -508,6 +511,7 @@ def run_client(arm_name: str, seed: int, vla_port: int) -> None:
 
 def run_summarize() -> None:
     from scipy.stats import binomtest
+    from revival_r25_b_entanglement_refusal import _auroc_from_labels
 
     seeds = [7, 17, 27]
     live_by_arm: Dict[str, List[Dict]] = {}
@@ -595,7 +599,15 @@ def run_summarize() -> None:
             "fresh85_rec_pooled": f"{sum(d['fresh_bf85']['bir_fhr10']['rec']['k'] for d in rlist)}/255",
             "fresh85_xrm_pooled": f"{sum(d['fresh_bf85']['bir_fhr10']['bir']['xroom']['k'] for d in rlist)}/255",
             "fresh85_del_auroc_mean": round(float(np.mean([d["fresh_bf85"]["auroc_bf85"] for d in rlist])), 4),
-            "fresh85_xrm_auroc_mean": round(float(np.mean([d["fresh_bf85"]["xroom_auroc_bf85"] for d in rlist])), 4),
+            "fresh85_xrm_auroc_mean": round(float(np.mean([
+                _auroc_from_labels(
+                    [float(ep["score"]) for ep in d["fresh_bf85"]["episodes"] if ep["feasible"]]
+                    + [float(x) for x in d["fresh_bf85"]["neg_scores"]["xroom"]],
+                    [1] * sum(int(ep["feasible"]) for ep in d["fresh_bf85"]["episodes"])
+                    + [0] * len(d["fresh_bf85"]["neg_scores"]["xroom"]),
+                )
+                for d in rlist
+            ])), 4),
             "train_auroc_mean": round(float(np.mean([d["train_log"]["final_train_auroc"] for d in rlist])), 4),
             "cal_rules": [d["fresh_bf85"]["bir_fhr10"]["calibration"]["cal_rule"] for d in rlist],
             "n_cert_eq1": sum(int(d["fresh_bf85"]["bir_fhr10"]["overall_eq1_verdict_3way"] == "PASS") for d in rlist),
