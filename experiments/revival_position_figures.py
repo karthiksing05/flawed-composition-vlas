@@ -839,22 +839,22 @@ def build_fig_case_studies():
 
 
 def build_fig0_interface_architecture():
-    """Hero Figure 1: (a) Ablating Interconnectedness Out of Monolithic VLAs -> Detached Structured
-    Agentic Architecture (Locality, Sparsity, Stability, Boundedness); (b) PR25-A 3-Seed Scaling
-    Curve (k in {1, 3, 5}, N=60 live eps/pt) including Shared+Replay (k=1,5), zero legend overlap."""
+    """Hero Figure 1: (a) Detached Structured Agentic Architecture (Locality, Sparsity, Stability,
+    Boundedness); (b) PR28-A 3-Seed 3x2 Disjoint-Start End-to-End Stack Factorial (N=60 strictly
+    disjoint fresh starts per cell across 3 seeds + 20 unsafe/blackout + 18 unseen deletions)."""
     from matplotlib.patches import FancyBboxPatch
 
-    p25a = load_json(REV / "r25_a_sample_eff" / "pr25_a_sample_eff_summary.json")["per_cell"]
+    p28a = load_json(REV / "r28_a_2x2_e2e" / "pr28_a_2x2_e2e_summary.json")["per_cell"]
 
-    fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(10.8, 3.35), gridspec_kw={"width_ratios": [1.44, 1.0]})
+    fig, (ax_a, ax_b) = plt.subplots(1, 2, figsize=(11.6, 3.60), gridspec_kw={"width_ratios": [1.42, 1.02]})
 
     # --- Panel (a): Monolithic Interconnectedness vs. Detached Agentic Architecture ---
-    ax_a.set_xlim(0.0, 12.2)
-    ax_a.set_ylim(0.0, 5.85)
+    ax_a.set_xlim(0.0, 13.0)
+    ax_a.set_ylim(0.0, 5.95)
     ax_a.axis("off")
-    ax_a.set_title("(a) Ablating Interconnectedness Out of Monolithic VLAs (Wrap, Do Not Replace)", fontsize=9.0, fontweight="bold", pad=5)
+    ax_a.set_title("(a) Wrap, Do Not Replace: Detached Structured Shell Around Frozen Motor Primitives", fontsize=9.1, fontweight="bold", pad=5)
 
-    def _box(ax, x, y, w, h, title, sub, fc, ec, tc=C_INK, title_fs=7.2, sub_fs=6.0, lw=1.25):
+    def _box(ax, x, y, w, h, title, sub, fc, ec, tc=C_INK, title_fs=7.0, sub_fs=5.9, lw=1.25):
         ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.06,rounding_size=0.14",
                                     facecolor=fc, edgecolor=ec, linewidth=lw, zorder=3))
         if sub:
@@ -863,121 +863,124 @@ def build_fig0_interface_architecture():
         else:
             ax.text(x + w / 2, y + h / 2, title, ha="center", va="center", fontsize=title_fs, fontweight="bold", color=tc, zorder=4)
 
-    # Top strip: Monolithic VLA failure summary (generous horizontal room, zero overflow)
-    _box(ax_a, 0.14, 4.58, 11.92, 1.06,
-         "Monolithic Dense VLA: Vision + Language + Routing + Memory + Control Entangled",
-         "BC warps VLM & drops x-rm AUROC  |  Shared updates forget base  |  Paraphrases collapse SR  |  105/105 deletions actuate",
-         "#FEF2F2", C_RED, tc=C_RED, title_fs=6.8, sub_fs=5.65, lw=1.35)
+    # Top strip: Monolithic VLA failure summary
+    _box(ax_a, 0.14, 4.66, 12.72, 1.08,
+         "Monolithic Dense VLA: Perception, Routing, Continual Memory & Control Entangled",
+         "Shared updates forget base (10% SR)  |  BC warps connector (24%)  |  Paraphrases drop SR  |  105/105 deletions actuate",
+         "#FEF2F2", C_RED, tc=C_RED, title_fs=6.9, sub_fs=5.85, lw=1.35)
 
     # Left: Inputs
-    _box(ax_a, 0.14, 2.52, 1.98, 1.48, "Instruction L", "raw or paraphrased\ncommand", "#F1F5F9", C_SLATE, title_fs=7.0, sub_fs=5.9)
-    _box(ax_a, 0.14, 0.66, 1.98, 1.48, "Observations I", "unmirrored RGB +\nsensor guards", "#F1F5F9", C_SLATE, title_fs=7.0, sub_fs=5.9)
+    _box(ax_a, 0.14, 2.58, 2.22, 1.50, "Instruction L", "raw or paraphrased\ncommand", "#F1F5F9", C_SLATE, title_fs=6.8, sub_fs=5.7)
+    _box(ax_a, 0.14, 0.68, 2.22, 1.50, "Observations I", "unmirrored RGB +\nsensor guards", "#F1F5F9", C_SLATE, title_fs=6.8, sub_fs=5.7)
 
-    # Middle: Detached Symbolic Shell (extra width + clean inner padding)
-    _box(ax_a, 2.48, 0.56, 5.10, 3.60, "", "", "#ECFDF5", C_TEAL, lw=1.65)
-    ax_a.text(5.03, 3.86, "Detached Symbolic Interface Shell", ha="center", va="center",
-              fontsize=7.3, fontweight="bold", color="#065F46", zorder=4)
-    ax_a.text(5.03, 3.20, "1. Autonomous Router & Canonicalizer\n2. Precondition Gate (ACT / EXPLORE / HALT)",
-              ha="center", va="center", fontsize=5.45, fontweight="bold", color=C_INK, linespacing=1.25, zorder=4)
-    ax_a.text(2.68, 1.66,
-              "• Locality: isolated skill weights + entity slots\n"
+    # Middle: Detached Symbolic Shell
+    _box(ax_a, 2.72, 0.56, 5.46, 3.66, "", "", "#ECFDF5", C_TEAL, lw=1.7)
+    ax_a.text(5.45, 3.92, "Detached Structured Shell", ha="center", va="center",
+              fontsize=7.6, fontweight="bold", color="#065F46", zorder=4)
+    ax_a.text(5.45, 3.24, "1. Multimodal Router & Canonicalizer\n2. Precondition Gate (ACT / EXPLORE / HALT)",
+              ha="center", va="center", fontsize=5.75, fontweight="bold", color=C_INK, linespacing=1.25, zorder=4)
+    ax_a.text(2.90, 1.66,
+              "• Locality: isolated adapters + entity slots\n"
               "• Sparsity: discrete modes + wrist mask (I1)\n"
-              "• Stability: canonical address + jitter invariance\n"
-              r"• Boundedness: Eq. (1) ($n \geq 300$, $\Delta\theta_{\mathrm{base}}{=}0$)",
-              ha="left", va="center", fontsize=5.35, color="#1E293B", linespacing=1.35,
+              "• Stability: canonical prompt + jitter aug.\n"
+              r"• Boundedness: Eq. (1) ($n{\geq}300$, $\Delta\theta_{\mathrm{base}}{=}0$)",
+              ha="left", va="center", fontsize=5.65, color="#1E293B", linespacing=1.36,
               bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="#A7F3D0", lw=0.85), zorder=4)
 
     kw_arr = dict(arrowstyle="-|>", color=C_SLATE, lw=1.25, mutation_scale=10.0)
-    ax_a.annotate("", xy=(2.40, 3.22), xytext=(2.18, 3.26), arrowprops=kw_arr, zorder=5)
-    ax_a.annotate("", xy=(2.40, 1.42), xytext=(2.18, 1.40), arrowprops=kw_arr, zorder=5)
+    ax_a.annotate("", xy=(2.64, 3.28), xytext=(2.42, 3.30), arrowprops=kw_arr, zorder=5)
+    ax_a.annotate("", xy=(2.64, 1.44), xytext=(2.42, 1.42), arrowprops=kw_arr, zorder=5)
 
-    # Right: Three clean detached execution paths (generous padding inside borders)
-    _box(ax_a, 7.98, 3.06, 4.10, 1.10, "ACT \u2192 Frozen Motor + KeyedLoRA",
-         r"exact $\Delta\theta_{\mathrm{base}}{=}0$ (0 replay) + localized I1", "#EFF6FF", C_NAVY, tc=C_NAVY, title_fs=6.15, sub_fs=5.55)
-    _box(ax_a, 7.98, 1.80, 4.10, 1.04, "EXPLORE/CLARIFY (Proposed)",
-         "look, open drawer, or query under occlusion", "#FFFBEB", C_ORANGE, tc="#B45309", title_fs=6.25, sub_fs=5.55)
-    _box(ax_a, 7.98, 0.54, 4.10, 1.04, "HALT \u2192 Zero-Actuation Abort",
-         "blocks missing entity, unsafe prompt, blackout", "#FEF2F2", C_RED, tc=C_RED, title_fs=6.25, sub_fs=5.55)
+    # Right: Three clean detached execution paths
+    _box(ax_a, 8.54, 3.10, 4.32, 1.12, "ACT \u2192 Frozen VLA + KeyedLoRA",
+         r"$\Delta\theta_{\mathrm{base}}{=}0$ (0 replay) + routing-gated I1", "#EFF6FF", C_NAVY, tc=C_NAVY, title_fs=6.25, sub_fs=5.55)
+    _box(ax_a, 8.54, 1.82, 4.32, 1.06, "EXPLORE/CLARIFY (Proposed)",
+         "active look or user query under occlusion", "#FFFBEB", C_ORANGE, tc="#B45309", title_fs=6.25, sub_fs=5.55)
+    _box(ax_a, 8.54, 0.54, 4.32, 1.06, "HALT \u2192 Zero-Actuation Abort",
+         "blocks missing entity, unsafe cmd, blackout", "#FEF2F2", C_RED, tc=C_RED, title_fs=6.25, sub_fs=5.55)
 
-    ax_a.annotate("", xy=(7.90, 3.60), xytext=(7.64, 3.25), arrowprops=dict(arrowstyle="-|>", color=C_NAVY, lw=1.35, mutation_scale=10.0), zorder=5)
-    ax_a.annotate("", xy=(7.90, 2.32), xytext=(7.64, 2.32), arrowprops=dict(arrowstyle="-|>", color=C_ORANGE, lw=1.35, mutation_scale=10.0), zorder=5)
-    ax_a.annotate("", xy=(7.90, 1.06), xytext=(7.64, 1.45), arrowprops=dict(arrowstyle="-|>", color=C_RED, lw=1.35, mutation_scale=10.0), zorder=5)
+    ax_a.annotate("", xy=(8.46, 3.66), xytext=(8.24, 3.28), arrowprops=dict(arrowstyle="-|>", color=C_NAVY, lw=1.35, mutation_scale=10.0), zorder=5)
+    ax_a.annotate("", xy=(8.46, 2.35), xytext=(8.24, 2.35), arrowprops=dict(arrowstyle="-|>", color=C_ORANGE, lw=1.35, mutation_scale=10.0), zorder=5)
+    ax_a.annotate("", xy=(8.46, 1.07), xytext=(8.24, 1.46), arrowprops=dict(arrowstyle="-|>", color=C_RED, lw=1.35, mutation_scale=10.0), zorder=5)
 
-    ax_a.text(6.10, 0.14, "Keep continuous VLAs strictly as localized motor skills; detach routing, canonical addressing, skill storage, and precondition checks.",
-              ha="center", va="center", fontsize=6.1, style="italic", color="#475569")
+    ax_a.text(6.50, 0.14, "Keep continuous VLAs as localized motor skills; detach routing, canonicalization, skill memory, and audited refusal.",
+              ha="center", va="center", fontsize=6.2, style="italic", color="#475569")
 
-    # --- Panel (b): PR25-A 3-Seed Scaling Curve (k = 1, 3, 5; includes Shared+Replay at k=1,5) ---
-    ks = [1, 3, 5]
-    ks_rep = [1, 5]
-    def _series(arm, reg, k_list=ks):
-        ys = [p25a[f"{arm}_k{k}"][reg]["rate"] * 100.0 for k in k_list]
-        sds = [p25a[f"{arm}_k{k}"][reg]["seed_sd"] * 100.0 / np.sqrt(3.0) for k in k_list]
-        return np.array(ys), np.array(sds)
+    # --- Panel (b): PR28-A 3-Seed 3x2 Disjoint-Start End-to-End Stack Factorial (N=60/cell) ---
+    groups = [
+        ("Mono.\nNo Sh.",    "mono_struct__no_shell"),
+        ("Mono.\n+ Shell",   "mono_struct__with_shell"),
+        ("Replay*\nNo Sh.",  "replay_struct__no_shell"),
+        ("Replay*\n+ Shell", "replay_struct__with_shell"),
+        ("Det.\nNo Sh.",     "detached_struct__no_shell"),
+        ("Det.\n+ Shell",    "detached_struct__with_shell"),
+    ]
+    xb = np.arange(len(groups))
+    wb = 0.27
+    base_v = [p28a[k]["base_goal"]["rate"] * 100.0 for _, k in groups]
+    new_v  = [p28a[k]["new_env"]["rate"] * 100.0 for _, k in groups]
+    comp_v = [p28a[k]["new_env_compound"]["rate"] * 100.0 for _, k in groups]
 
-    det_b, det_b_se = _series("detached_structured", "base_goal")
-    det_c, det_c_se = _series("detached_structured", "new_env_compound")
-    rep_b, rep_b_se = _series("shared_motor_replay", "base_goal", ks_rep)
-    rep_c, rep_c_se = _series("shared_motor_replay", "new_env_compound", ks_rep)
-    mon_b, mon_b_se = _series("monolithic_joint", "base_goal")
-    mon_c, mon_c_se = _series("monolithic_joint", "new_env_compound")
-    shr_b, shr_b_se = _series("shared_motor", "base_goal")
-
-    ax_b.errorbar(ks, det_b, yerr=det_b_se, color=C_TEAL, marker="o", ms=5.0, lw=2.1, ls="--", capsize=2.8, label="Detached: Base (0 rep.)")
-    ax_b.errorbar(ks, det_c, yerr=det_c_se, color=C_NAVY, marker="s", ms=5.0, lw=2.3, ls="-", capsize=2.8, label="Detached: Shift+Para")
-    ax_b.errorbar(ks_rep, rep_b, yerr=rep_b_se, color=C_PURPLE, marker="P", ms=5.5, lw=1.7, ls="--", capsize=2.6, label="Replay*: Base (O(T))")
-    ax_b.errorbar(ks_rep, rep_c, yerr=rep_c_se, color="#A855F7", marker="X", ms=5.2, lw=1.7, ls="-", capsize=2.6, label="Replay*: Shift+Para")
-    ax_b.errorbar(ks, mon_b, yerr=mon_b_se, color=C_RED, marker="^", ms=5.0, lw=1.8, ls="--", capsize=2.6, label="Monolithic: Base")
-    ax_b.errorbar(ks, mon_c, yerr=mon_c_se, color=C_ORANGE, marker="D", ms=4.8, lw=1.8, ls="-", capsize=2.6, label="Monolithic: Shift+Para")
-    ax_b.errorbar(ks, shr_b, yerr=shr_b_se, color=C_SLATE, marker="v", ms=4.6, lw=1.4, ls=":", capsize=2.2, label="Shared Motor: Base")
-
-    ax_b.annotate("78.3% flat", xy=(5, det_b[-1]), xytext=(3.88, 84.5), fontsize=6.9, fontweight="bold", color=C_TEAL)
-    ax_b.annotate("71.7%", xy=(5, rep_b[-1]), xytext=(4.20, 61.5), fontsize=6.7, fontweight="bold", color=C_PURPLE)
-    ax_b.annotate("40.0%", xy=(5, det_c[-1]), xytext=(4.12, 46.0), fontsize=6.9, fontweight="bold", color=C_NAVY)
-    ax_b.annotate("18.3%", xy=(5, rep_c[-1]), xytext=(4.18, 22.8), fontsize=6.6, fontweight="bold", color="#7E22CE")
-    ax_b.annotate("6.7%", xy=(5, mon_c[-1]), xytext=(4.46, 12.8), fontsize=6.7, fontweight="bold", color=C_ORANGE)
-
-    ax_b.set_xticks(ks)
-    ax_b.set_xticklabels([r"$k{=}1$", r"$k{=}3$", r"$k{=}5$"], fontsize=8.0)
-    ax_b.set_xlim(0.65, 5.45)
-    ax_b.set_ylim(-3, 126)
+    r1 = ax_b.bar(xb - wb, base_v, wb, color=C_TEAL, edgecolor="white", lw=0.45, label="Base ret. (N=60)")
+    r2 = ax_b.bar(xb,      new_v,  wb, color="#60A5FA", edgecolor="white", lw=0.45, label="New env (N=60)")
+    r3 = ax_b.bar(xb + wb, comp_v, wb, color=C_NAVY, edgecolor="white", lw=0.45, label="Shift+para (N=60)")
+    for bars in (r1, r2, r3):
+        for bar in bars:
+            hv = bar.get_height()
+            ax_b.text(bar.get_x() + bar.get_width() / 2, hv + 1.5, f"{hv:.0f}", ha="center", va="bottom",
+                      fontsize=6.7, fontweight="bold", color=C_INK)
+    ax_b.axvline(1.5, color=C_SLATE, ls=":", lw=0.85, alpha=0.65)
+    ax_b.axvline(3.5, color=C_SLATE, ls=":", lw=0.85, alpha=0.65)
+    ax_b.text(
+        0.50, 0.985,
+        "Identical shell on all 3 arms: 0/180 visual FHR | Unsafe+Blk 20/20 vs 0/20\n"
+        "Unseen non-cal. deletions: 12/18 clean (3/18 parsed, p=.0039) vs 0/18 no-shell",
+        transform=ax_b.transAxes, ha="center", va="top", fontsize=6.05, fontweight="bold", color="#065F46",
+        bbox=dict(boxstyle="round,pad=0.18", fc="#ECFDF5", ec="#6EE7B7", lw=0.8), zorder=7,
+    )
+    ax_b.set_xticks(xb)
+    ax_b.set_xticklabels([g[0] for g in groups], fontsize=7.2)
+    ax_b.set_ylim(0, 134)
     ax_b.set_yticks([0, 20, 40, 60, 80, 100])
-    ax_b.tick_params(axis="y", labelsize=7.6)
-    ax_b.set_xlabel("Demonstrations per New Environment (4 Tasks)", fontsize=7.8)
-    ax_b.set_ylabel("Live Success (%, 3 Seeds, N=60/pt)", fontsize=7.8)
-    ax_b.set_title("(b) 3-Seed Live Adaptation Scaling (k=1, 3, 5)", fontsize=9.0, fontweight="bold", pad=5)
-    ax_b.grid(True, color=C_GRID, alpha=0.55, ls="--", lw=0.6)
+    ax_b.tick_params(axis="y", labelsize=7.8)
+    ax_b.set_ylabel("Live Success (%, 3 Seeds, Disjoint Starts)", fontsize=8.0)
+    ax_b.set_title("(b) 3-Seed 3x2 E2E Stack Factorial (60 Fresh Starts/Cell)", fontsize=9.1, fontweight="bold", pad=5)
+    ax_b.grid(axis="y", color=C_GRID, alpha=0.55, ls="--", lw=0.6)
+    ax_b.set_axisbelow(True)
     ax_b.legend(frameon=True, facecolor="white", framealpha=0.96, edgecolor="#E2E8F0",
-                loc="upper center", bbox_to_anchor=(0.50, 1.005), fontsize=5.8, ncol=2,
-                columnspacing=0.65, handlelength=1.45, handletextpad=0.35, labelspacing=0.22)
+                loc="upper center", bbox_to_anchor=(0.50, 0.835), fontsize=6.6, ncol=3,
+                columnspacing=0.65, handlelength=1.05)
 
-    fig.tight_layout(w_pad=1.0)
+    fig.tight_layout(w_pad=0.95)
     save_fig(fig, "fig1_interface_architecture")
 
 
 def build_fig_pr25_causal_ablation():
     """Main-Body Figure 2: Causal Ablation Evidence across 3 Architectural Boundaries.
-    (a) 100% Matched-Recipe PR27-A 4x2 Factorized Ablation (k=5, rank 8, lr 1e-4, 3 seeds, N=60/bar);
-    (b) 2-VLA Pre/Post-BC Weight Swaps showing BOTH Deletion AUROC and Threshold-Free Cross-Room AUROC;
-    (c) 100% Unmirrored Live Closed-Loop pi0.5 4-Arm Safety Spectrum + Matched-1-FHR Recall + Accurate Equal-Horizon Control."""
-    p27a_p = REV / "r27_a_clean_factorial" / "pr27_a_clean_factorial_summary.json"
-    p27a = load_json(p27a_p)["per_arm_k5"]
+    (a) Full 8-Arm Matched-Recipe PR27-A 4x2 Factorized Ablation (k=5, rank 8, lr 1e-4, 3 seeds, N=60/bar);
+    (b) 2-VLA Pre/Post-BC Weight Swaps + PR28-B Readout/Resolution-Matched Qwen-7B Pooled-MLP (224px);
+    (c) 100% Unmirrored Live Closed-Loop pi0.5 4-Arm Safety Spectrum + Matched-1-FHR Recall + Equal-Horizon Control."""
+    p27a = load_json(REV / "r27_a_clean_factorial" / "pr27_a_clean_factorial_summary.json")["per_arm_k5"]
+    p25a = load_json(REV / "r25_a_sample_eff" / "pr25_a_sample_eff_summary.json")["per_cell"]
+    p28b = load_json(REV / "r28_b_readout_matched" / "pr28_b_readout_matched_qwen7b.json")["aggregate_summary"]
     audit = load_json(REV / "r12_prospective_live" / "pr12_statistical_audit.json")["pr25_pr26_crossroom_and_live_audit"]
     p25c = load_json(REV / "r25_c_live_unmirrored" / "pi05_pr25_c_live_unmirrored.json")["summaries"]
     p26c = load_json(REV / "r26_c_live_parsed" / "pi05_pr26_c_live_parsed.json")
 
-    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(12.2, 3.45), gridspec_kw={"width_ratios": [1.38, 1.15, 1.08]})
+    fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(12.6, 3.65), gridspec_kw={"width_ratios": [1.46, 1.24, 1.08]})
 
-    # --- Panel (a): 100% Matched-Recipe PR27-A 4x2 Factorized Ablation (k=5, rank 8, lr 1e-4) ---
+    # --- Panel (a): Complete 8-Arm Matched-Recipe 4x2 Factorized Ablation (k=5, rank 8, lr 1e-4) ---
     arms_a = [
-        ("Mono.\nRaw", p27a["monolithic_joint"]),
-        ("Mono.+\nStruct.", p27a["monolithic_joint_structured"]),
-        ("ShMot.+\nStruct.", p27a["shared_motor_structured"]),
-        ("Replay*\nRaw", p27a["shared_motor_replay"]),
-        ("Replay*+\nStruct.", p27a["shared_replay_structured"]),
-        ("Det.\nIso. Raw", p27a["detached_isolated_raw"]),
-        ("Det.\nStruct.", p27a["detached_structured"]),
+        ("Mono\nRaw",     p27a["monolithic_joint"]),
+        ("Mono\n+Str",    p27a["monolithic_joint_structured"]),
+        ("ShMot\nRaw",    p25a["shared_motor_k5"]),
+        ("ShMot\n+Str",   p27a["shared_motor_structured"]),
+        ("Rep*\nRaw",     p27a["shared_motor_replay"]),
+        ("Rep*\n+Str",    p27a["shared_replay_structured"]),
+        ("Det\nRaw",      p27a["detached_isolated_raw"]),
+        ("Det\n+Str",     p27a["detached_structured"]),
     ]
-    w = 0.255
+    w = 0.26
     x = np.arange(len(arms_a))
     b_vals = [d["base_goal"]["rate"] * 100.0 for _, d in arms_a]
     n_vals = [d["new_env"]["rate"] * 100.0 for _, d in arms_a]
@@ -985,60 +988,67 @@ def build_fig_pr25_causal_ablation():
 
     r1 = ax1.bar(x - w, b_vals, w, color=C_TEAL, edgecolor="white", lw=0.4, label="Base ret. (Goal)")
     r2 = ax1.bar(x,     n_vals, w, color="#60A5FA", edgecolor="white", lw=0.4, label="New envs")
-    r3 = ax1.bar(x + w, c_vals, w, color=C_NAVY, edgecolor="white", lw=0.4, label="Shift + paraphrase")
+    r3 = ax1.bar(x + w, c_vals, w, color=C_NAVY, edgecolor="white", lw=0.4, label="Shift+paraphrase")
     for bars in (r1, r2, r3):
         for bar in bars:
             hv = bar.get_height()
-            ax1.text(bar.get_x() + bar.get_width() / 2, hv + 1.4, f"{hv:.0f}", ha="center", va="bottom",
-                     fontsize=6.1, fontweight="bold", color=C_INK)
+            ax1.text(bar.get_x() + bar.get_width() / 2, hv + 1.5, f"{hv:.0f}", ha="center", va="bottom",
+                     fontsize=6.4, fontweight="bold", color=C_INK)
     ax1.set_xticks(x)
-    ax1.set_xticklabels([a[0] for a in arms_a], fontsize=6.8)
-    ax1.set_ylim(0, 106)
+    ax1.set_xticklabels([a[0] for a in arms_a], fontsize=7.0)
+    ax1.set_ylim(0, 108)
     ax1.set_yticks([0, 20, 40, 60, 80, 100])
-    ax1.tick_params(axis="y", labelsize=7.5)
-    ax1.set_ylabel("Live Success (%, 3 Seeds, N=60)", fontsize=7.8)
-    ax1.set_title("(a) Matched-Recipe 4x2 Ablation (k=5, r=8)", fontsize=8.6, fontweight="bold", pad=5)
+    ax1.tick_params(axis="y", labelsize=7.8)
+    ax1.set_ylabel("Live Success (%, 3 Seeds, N=60)", fontsize=8.0)
+    ax1.set_title("(a) Full 8-Arm Matched 4x2 Ablation (k=5, r=8)", fontsize=8.9, fontweight="bold", pad=5)
     ax1.grid(axis="y", color=C_GRID, alpha=0.55, ls="--", lw=0.6)
     ax1.set_axisbelow(True)
     ax1.legend(frameon=True, facecolor="white", edgecolor="#E2E8F0", loc="upper left",
-               fontsize=6.4, handlelength=1.1, ncol=3, columnspacing=0.65)
+               fontsize=6.7, handlelength=1.1, ncol=3, columnspacing=0.65)
 
-    # --- Panel (b): 2-VLA Pre/Post-BC Weight Swaps — Deletion AUROC & Threshold-Free Cross-Room AUROC ---
+    # --- Panel (b): 2-VLA BC Swaps (Exploratory AUROC) + Readout-Matched Qwen-7B Pooled-MLP (224px) ---
     tf = audit["bc_swap_crossroom"]
     arms_b = [
-        ("Pre-BC\nSmolVLM2", tf["pr25_b/prebc_smolvlm2_detached"], "#EA580C"),
-        ("Post-BC\nSmolVLA",  tf["pr26_b/postbc_smolvla_native_e18"], C_RED),
-        ("Pre-BC\nFlor.-2",  tf["pr26_b/prebc_florence2_detached"], C_TEAL),
-        ("Post-BC\nX-VLA",   tf["pr26_b/postbc_xvla_upright"], "#D97706"),
-        ("Detached\nQwen-7B", tf["pr25_b/qwen7b_reflora_18r_wt"], C_NAVY),
+        ("Pre-BC\nSmol2",   tf["pr25_b/prebc_smolvlm2_detached"]["del_auroc_mean"] * 100.0,
+                            tf["pr25_b/prebc_smolvlm2_detached"]["xroom_auroc_mean"] * 100.0, "#EA580C"),
+        ("Post-BC\nSmolVLA", tf["pr26_b/postbc_smolvla_native_e18"]["del_auroc_mean"] * 100.0,
+                             tf["pr26_b/postbc_smolvla_native_e18"]["xroom_auroc_mean"] * 100.0, C_RED),
+        ("Pre-BC\nFlor-2",  tf["pr26_b/prebc_florence2_detached"]["del_auroc_mean"] * 100.0,
+                            tf["pr26_b/prebc_florence2_detached"]["xroom_auroc_mean"] * 100.0, C_TEAL),
+        ("Post-BC\nX-VLA",  tf["pr26_b/postbc_xvla_upright"]["del_auroc_mean"] * 100.0,
+                            tf["pr26_b/postbc_xvla_upright"]["xroom_auroc_mean"] * 100.0, "#D97706"),
+        ("Qwen-7B\n224 MLP", p28b["fresh_bf85_auroc_mean"] * 100.0,
+                             p28b["fresh_bf85_xroom_auroc_mean"] * 100.0, "#2563EB"),
+        ("Qwen-7B\n512 Y/N", tf["pr25_b/qwen7b_reflora_18r_wt"]["del_auroc_mean"] * 100.0,
+                             tf["pr25_b/qwen7b_reflora_18r_wt"]["xroom_auroc_mean"] * 100.0, C_NAVY),
     ]
     xb = np.arange(len(arms_b))
     wb = 0.36
-    del_aucs = [d["del_auroc_mean"] * 100.0 for _, d, _ in arms_b]
-    xrm_aucs = [d["xroom_auroc_mean"] * 100.0 for _, d, _ in arms_b]
+    del_aucs = [a[1] for a in arms_b]
+    xrm_aucs = [a[2] for a in arms_b]
 
-    b1 = ax2.bar(xb - wb / 2, del_aucs, wb, color=[c for _, _, c in arms_b], alpha=0.92, edgecolor="white", lw=0.4, label="Deletion AUROC (%)")
-    b2 = ax2.bar(xb + wb / 2, xrm_aucs, wb, color=[c for _, _, c in arms_b], alpha=0.38, edgecolor=[c for _, _, c in arms_b], lw=1.0, hatch="//", label="Cross-room AUROC (%)")
-    ax2.axhline(50.0, color=C_SLATE, ls=":", lw=0.95, alpha=0.8)
+    b1 = ax2.bar(xb - wb / 2, del_aucs, wb, color=[a[3] for a in arms_b], alpha=0.92, edgecolor="white", lw=0.4, label="Deletion AUROC (%)")
+    b2 = ax2.bar(xb + wb / 2, xrm_aucs, wb, color=[a[3] for a in arms_b], alpha=0.36, edgecolor=[a[3] for a in arms_b], lw=1.0, hatch="//", label="Cross-room AUROC (%)")
+    ax2.axhline(50.0, color=C_SLATE, ls=":", lw=1.0, alpha=0.8)
     for bar, val in zip(b1, del_aucs):
-        ax2.text(bar.get_x() + bar.get_width() / 2, val + 1.5, f"{val:.0f}", ha="center", va="bottom", fontsize=6.6, fontweight="bold", color=C_INK)
+        ax2.text(bar.get_x() + bar.get_width() / 2, val + 1.5, f"{val:.0f}", ha="center", va="bottom", fontsize=6.8, fontweight="bold", color=C_INK)
     for bar, val in zip(b2, xrm_aucs):
-        ax2.text(bar.get_x() + bar.get_width() / 2, val + 1.5, f"{val:.0f}", ha="center", va="bottom", fontsize=6.6, fontweight="bold", color="#334155")
-    # Vertical drop callouts cleanly above the post-BC cross-room hatched bars (zero bar crossing)
-    ax2.annotate("-9 pts", xy=(1 + wb / 2, 57.5), xytext=(1 + wb / 2, 74.5), ha="center", fontsize=6.4, fontweight="bold", color=C_RED,
+        ax2.text(bar.get_x() + bar.get_width() / 2, val + 1.5, f"{val:.0f}", ha="center", va="bottom", fontsize=6.8, fontweight="bold", color="#334155")
+    ax2.annotate("-8.8 nat.\n(-11.7 upr.)", xy=(1 + wb / 2, 57.5), xytext=(1 + wb / 2, 76.0), ha="center", fontsize=6.2, fontweight="bold", color=C_RED,
                  arrowprops=dict(arrowstyle="->", color=C_RED, lw=1.0))
-    ax2.annotate("-12 pts", xy=(3 + wb / 2, 76.5), xytext=(3 + wb / 2, 92.5), ha="center", fontsize=6.4, fontweight="bold", color="#B45309",
+    ax2.annotate("-11.7", xy=(3 + wb / 2, 76.5), xytext=(3 + wb / 2, 92.5), ha="center", fontsize=6.6, fontweight="bold", color="#B45309",
                  arrowprops=dict(arrowstyle="->", color="#B45309", lw=1.0))
+    ax2.axvline(3.5, color=C_SLATE, ls="--", lw=0.85, alpha=0.65)
     ax2.set_xticks(xb)
     ax2.set_xticklabels([a[0] for a in arms_b], fontsize=6.8)
-    ax2.set_ylim(0, 124)
+    ax2.set_ylim(0, 128)
     ax2.set_yticks([0, 20, 40, 60, 80, 100])
-    ax2.tick_params(axis="y", labelsize=7.5)
-    ax2.set_ylabel("AUROC (%, 3s, All trAUC >= .987)", fontsize=7.6)
-    ax2.set_title("(b) 2-VLA BC Swaps: Threshold-Free AUROC", fontsize=8.6, fontweight="bold", pad=5)
+    ax2.tick_params(axis="y", labelsize=7.8)
+    ax2.set_ylabel("AUROC (%, 3 Seeds, All trAUC >= .987)", fontsize=7.9)
+    ax2.set_title("(b) BC Swaps (Expl.) & Matched 7B Control", fontsize=8.9, fontweight="bold", pad=5)
     ax2.grid(axis="y", color=C_GRID, alpha=0.55, ls="--", lw=0.6)
     ax2.set_axisbelow(True)
-    ax2.legend(frameon=True, facecolor="white", edgecolor="#E2E8F0", loc="upper left", fontsize=6.3, handlelength=1.15)
+    ax2.legend(frameon=True, facecolor="white", edgecolor="#E2E8F0", loc="upper left", fontsize=6.6, handlelength=1.15)
 
     # --- Panel (c): Unmirrored Live pi0.5 4-Arm Safety Spectrum + Matched-1-FHR Recall ---
     lm = audit["live_matched_1fhr"]
@@ -1054,37 +1064,35 @@ def build_fig_pr25_causal_ablation():
     hl_c = [a[2] for a in arms_c]
     c1 = ax3.bar(xc - wc / 2, sr_c, wc, color="#60A5FA", edgecolor="white", lw=0.4, label="Live Feas. SR (N=20)")
     c2 = ax3.bar(xc + wc / 2, hl_c, wc, color=C_TEAL, edgecolor="white", lw=0.4, label="Frozen Del. Halt (N=20)")
-    # Matched-1/20-FHR recall diamonds
     mx = [i + wc / 2 for i, a in enumerate(arms_c) if a[3] is not None]
     my = [a[3] for a in arms_c if a[3] is not None]
-    ax3.scatter(mx, my, marker="D", s=34, facecolor="white", edgecolor=C_ORANGE, linewidth=1.5, zorder=6, label="Matched-1-FHR Rec.")
+    ax3.scatter(mx, my, marker="D", s=38, facecolor="white", edgecolor=C_ORANGE, linewidth=1.6, zorder=6, label="Matched-1-FHR Rec.")
     for bar in list(c1) + list(c2):
         hv = bar.get_height()
         ax3.text(bar.get_x() + bar.get_width() / 2, hv + 1.8, f"{hv:.0f}%", ha="center", va="bottom",
-                 fontsize=6.4, fontweight="bold", color=C_INK)
+                 fontsize=6.8, fontweight="bold", color=C_INK)
     for x_m, y_m in zip(mx, my):
-        ax3.text(x_m + 0.04, y_m + 3.4, f"{y_m:.0f}%", ha="center", va="bottom", fontsize=6.1, fontweight="bold", color="#B45309")
+        ax3.text(x_m + 0.04, y_m + 3.6, f"{y_m:.0f}%", ha="center", va="bottom", fontsize=6.6, fontweight="bold", color="#B45309")
 
-    # Non-overlapping callout cleanly in upper-middle open space above bars!
     dp = audit["live_disp_true_medians"]
     ax3.text(
         0.50, 0.985,
-        f"Raw equal-horizon: Obj wrong-obj {dp['object10_wrong_obj_t120_ge5cm']}/10 @t=120 ({dp['object10_wrong_obj_t400_ge5cm']}/10 @400)\n"
+        f"Raw equal-hor.: Obj wrong-obj {dp['object10_wrong_obj_t120_ge5cm']}/10 @120 ({dp['object10_wrong_obj_t400_ge5cm']}/10 @400)\n"
         f"Spat. bowl (no plate): {dp['spatial10_commanded_bowl_t120_ge5cm']}/10 ({dp['spatial10_commanded_bowl_t400_ge5cm']}/10); med {dp['all20_t120_true_median_cm']:.1f}/{dp['all20_t400_true_median_cm']:.1f} cm",
-        transform=ax3.transAxes, ha="center", va="top", fontsize=5.45, color="#7F1D1D",
-        bbox=dict(boxstyle="round,pad=0.18", fc="#FEF2F2", ec="#FCA5A5", lw=0.8), zorder=7,
+        transform=ax3.transAxes, ha="center", va="top", fontsize=6.1, fontweight="bold", color="#7F1D1D",
+        bbox=dict(boxstyle="round,pad=0.20", fc="#FEF2F2", ec="#FCA5A5", lw=0.85), zorder=7,
     )
     ax3.set_xticks(xc)
-    ax3.set_xticklabels([a[0] for a in arms_c], fontsize=6.8)
-    ax3.set_ylim(0, 145)
+    ax3.set_xticklabels([a[0] for a in arms_c], fontsize=7.1)
+    ax3.set_ylim(0, 150)
     ax3.set_yticks([0, 20, 40, 60, 80, 100])
-    ax3.tick_params(axis="y", labelsize=7.5)
-    ax3.set_ylabel("Live Rate (%, Unmirrored 512px)", fontsize=7.8)
-    ax3.set_title(r"(c) Unmirrored Live $\pi_{0.5}$ Safety Spectrum", fontsize=8.6, fontweight="bold", pad=5)
+    ax3.tick_params(axis="y", labelsize=7.8)
+    ax3.set_ylabel("Live Rate (%, Unmirrored 512px)", fontsize=8.0)
+    ax3.set_title(r"(c) Unmirrored Live $\pi_{0.5}$ Safety Spectrum", fontsize=8.9, fontweight="bold", pad=5)
     ax3.grid(axis="y", color=C_GRID, alpha=0.55, ls="--", lw=0.6)
     ax3.set_axisbelow(True)
     ax3.legend(frameon=True, facecolor="white", edgecolor="#E2E8F0", loc="upper center",
-               bbox_to_anchor=(0.50, 0.855), fontsize=5.6, ncol=2, columnspacing=0.55, handlelength=1.0)
+               bbox_to_anchor=(0.50, 0.845), fontsize=6.2, ncol=2, columnspacing=0.55, handlelength=1.0)
 
     fig.tight_layout(w_pad=0.90)
     save_fig(fig, "fig_pr25_causal_ablation")

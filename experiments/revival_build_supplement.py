@@ -90,6 +90,8 @@ SCRIPTS = [
     "experiments/revival_r26_c_live_parsed_control.py",
     "experiments/revival_r27_a_clean_factorial.py",
     "experiments/revival_r27_b_unified_e2e_stack.py",
+    "experiments/revival_r28_a_2x2_e2e_factorial.py",
+    "experiments/revival_r28_b_readout_matched_qwen7b.py",
     "experiments/revival_stats_position.py",
     "experiments/revival_gen_holm_tex.py",
     "experiments/revival_position_figures.py",
@@ -185,6 +187,8 @@ GLOB_PATTERNS = [
     "results/revival/r27_a_clean_factorial/k*/eval_*.json",
     "results/revival/r27_a_clean_factorial/k*/route_*.json",
     "results/revival/r27_b_unified_e2e/*.json",
+    "results/revival/r28_a_2x2_e2e/*.json",
+    "results/revival/r28_b_readout_matched/*.json",
     "results/revival/qwen_live_gate/*.json",
 ]
 
@@ -192,10 +196,10 @@ README_TXT = """# ICML 2027 Position Paper Supplementary Archive (Anonymized)
 
 ## Contents
 - `rollout_gallery.html`: Self-contained offline 16-rollout dual-camera video gallery (zero external URLs).
-- `REVIVAL_PROVENANCE.md`: Complete experiment inventory, Round-5 through Round-27 + `XB` deviation, retraction & pre-eval fix disclosures, and file-to-claim mapping.
+- `REVIVAL_PROVENANCE.md`: Complete experiment inventory, Round-5 through Round-28 + `XB` deviation, retraction & pre-eval fix disclosures, and file-to-claim mapping.
 - `REDACTION_MAP.md`: Exact anonymization substitutions applied to bundled scripts, SLURM batch files, and preregistration logs (explaining why anonymized script SHA-256 digests differ from the raw cluster SHA-256 digests recorded in `prereg/`).
-- `prereg/`: Preregistration documents with exact SHA-256 hashes (`revival_r5_prereg.md` through `revival_r27_prereg.md`, plus `xb_pred.txt`).
-- `sbatch/`: Anonymized SLURM execution scripts for Rounds 6--27.
+- `prereg/`: Preregistration documents with exact SHA-256 hashes (`revival_r5_prereg.md` through `revival_r28_prereg.md`, plus `xb_pred.txt`).
+- `sbatch/`: Anonymized SLURM execution scripts for Rounds 6--28.
 - `logs/`: Anonymized stdout/stderr logs for all four PR24 runs (`pr24_run{1..4}_{out,err}.txt`), documenting the three pre-JSON crashes, all three Qwen7B-RefLoRA-18R outcomes, and the final 23m15s completion.
 - `vla_eval_pkg/policy/`: Minimal anonymized policy-hook package (`backbone.py`, `serve.py`) imported by live evaluation scripts.
 - `scripts/`: All anonymized evaluation, factorial, verifier-frontier, same-room deletion, multi-room fold-wise BIR (`E3`/`E5a`/`PR11-B`), offline-gated (`E5b`) and 100% real-time live gated MuJoCo (`PR11-C` leave-room-out, `PR12` gate-unseen `K6+K7`, `PR13` powered 40-scene suite across 14 untouched rooms `K8..K21`, `PR16`/`PR18` new arenas, `PR25-C` 100% unmirrored live `pi0.5` + equal-horizon displacement control), powered 4-suite / ablation / fresh-room / unmirrored / transfer / learned-refusal / VLA interconnectedness-ablation audits (`PR14`--`PR25`), 2x2 transfer (`E1`), modular control (`E2`/`E2b`), Abstain-BC & loader check (`E4`/`E6`/`PR11-A`), statistical, Eq. (1) audit, and figure scripts. Note: locked pre-run script docstrings retain their original pre-run wording for hash fidelity (see `REVIVAL_PROVENANCE.md` for full disclosures).
@@ -207,13 +211,13 @@ python3 scripts/revival_stats_position.py
 python3 scripts/revival_r9_calibration_and_stats.py
 python3 scripts/revival_r12_statistical_audit.py
 ```
-The first command recomputes all 291 deduplicated tests across all 28 study and retrospective families (with explicit per-row `reg_status`, `direction_matches_hypothesis`, `independent_supportive`, and `zero_variance_tie` flags) directly from the bundled `results/` directory and writes `results/stats_position_holm.json`. The second recomputes the strict 8-fold LOSO scalar calibration, blank-image collision counts, 10,000-resample bootstrap 95% CIs, and extra `PREREG60` McNemar contrasts into `results/r9_loso_calibration_analysis.json`. The third reproduces the assertion-verified pooled `K1..K5` BIR `+GrayGuard` thresholds, exact scene-level McNemar tests (`K2+K5` and `K6+K7`), 99-row three-way Eq. (1) certification verdicts + 18-arm 5-regime post-hoc Eq. (1) threshold-sensitivity grid + exact `n=100/300` power planning, 85-scene book-free verdicts (`0/4/9`), visible-84 AUROCs (`.928/.935`), like-for-like Fisher tests, and reproducible threshold-free cross-room AUROCs & matched-1-FHR live recall (including `PR14`--`PR26`) into `results/r12_prospective_live/pr12_statistical_audit.json`.
+The first command recomputes all 301 deduplicated tests across all 29 study and retrospective families (with explicit per-row `reg_status`, `direction_matches_hypothesis`, `independent_supportive`, and `zero_variance_tie` flags) directly from the bundled `results/` directory and writes `results/stats_position_holm.json`. The second recomputes the strict 8-fold LOSO scalar calibration, blank-image collision counts, 10,000-resample bootstrap 95% CIs, and extra `PREREG60` McNemar contrasts into `results/r9_loso_calibration_analysis.json`. The third reproduces the assertion-verified pooled `K1..K5` BIR `+GrayGuard` thresholds, exact scene-level McNemar tests (`K2+K5` and `K6+K7`), 99-row three-way Eq. (1) certification verdicts + 18-arm 5-regime post-hoc Eq. (1) threshold-sensitivity grid + exact `n=100/300` power planning, 85-scene book-free verdicts (`0/4/9`), visible-84 AUROCs (`.928/.935`), like-for-like Fisher tests, and reproducible threshold-free cross-room AUROCs & matched-1-FHR live recall (including `PR14`--`PR26`) into `results/r12_prospective_live/pr12_statistical_audit.json`.
 """
 
 REDACTION_MAP_MD = """# Anonymization & SHA-256 Redaction Map
 
 To preserve double-blind anonymity for ICML 2027 review while maintaining 100% standalone
-reproducibility of all 291 Holm-Bonferroni tests (`scripts/revival_stats_position.py`),
+reproducibility of all 301 Holm-Bonferroni tests (`scripts/revival_stats_position.py`),
 held-out LOSO calibration analyses (`scripts/revival_r9_calibration_and_stats.py`), and
 99-row pooled-threshold / scene-level / Clopper-Pearson + power / book-free-85 / 18-arm threshold-sensitivity audits (`scripts/revival_r12_statistical_audit.py`), the
 archive builder applies deterministic literal string substitutions to text files (`scripts/`,
@@ -278,8 +282,8 @@ def anonymize_text(txt: str) -> str:
     txt = re.sub(r"\btail-lab\b", "<LAB_PARTITION>", txt, flags=re.IGNORECASE)
     txt = re.sub(r"\bbishop\b", "<EXCLUDED_NODE_A>", txt)
     txt = re.sub(r"\bspd-\d+\b", "<EXCLUDED_NODE_B>", txt)
-    txt = re.sub(r"\b(?:502373[89]|502374[01]|5026359|502636[012]|5026672|5032698|5034\d{3}|5035\d{3}|5036\d{3}|5037\d{3}|5038\d{3}|5039\d{3}|5040\d{3}|5044\d{3}|5045\d{3}|5046\d{3}|5047\d{3}|5048\d{3}|5051\d{3}|5052\d{3}|5053\d{3}|5058\d{3}|5059\d{3}|5060\d{3})\b", "<JOB_ID>", txt)
-    txt = re.sub(r"\b(?:f1db29f27|124d29f2c|81709fe68|b4d2531b5|3b1bca904|2df6bb5c2|d913b921c|cf2feb60e|2b198725c|f05f6f291|4ca9ae26b|80e90c6c8|63890b8bd|c9c7fa5f9|d9c7ed807|e6a2b9a13|4a698bd61|bcc314408|2fe839c85|a04d59736|c91f0cf75|3ee42cb06|6a159cfbd|9409150fc|73bed4eab|46ea99309|486ca946e|40f26ec85|4f7698c51|89b8d91d4|09de98bd0|4cb35ac5a|aac40d911|82dc256bb|199854dfc|cc0abeb02|d1156618d|d1603ef95|08af634b1|772144cf3|d14a9fa88|11c8272a7|cc22794cd|f94b9433f|5fba6cb11|e3c773baf|27295103e|e55bc567a|70abc7c98|483d686bf|e86a91848|56f0718c1|959b5e91c|a789d7b49|d7860aeac|086550a3a|7cb2ca24e|f6ead4922|f940aaafb|297858710|b563c906b|77a9ee921|a40a2e0a6|d407232c9|b4573cb05|f3e866f23)\b", "<COMMIT_HASH>", txt)
+    txt = re.sub(r"\b(?:502373[89]|502374[01]|5026359|502636[012]|5026672|5032698|5034\d{3}|5035\d{3}|5036\d{3}|5037\d{3}|5038\d{3}|5039\d{3}|5040\d{3}|5044\d{3}|5045\d{3}|5046\d{3}|5047\d{3}|5048\d{3}|5051\d{3}|5052\d{3}|5053\d{3}|5058\d{3}|5059\d{3}|5060\d{3}|5061\d{3}|5062\d{3})\b", "<JOB_ID>", txt)
+    txt = re.sub(r"\b(?:f1db29f27|124d29f2c|81709fe68|b4d2531b5|3b1bca904|2df6bb5c2|d913b921c|cf2feb60e|2b198725c|f05f6f291|4ca9ae26b|80e90c6c8|63890b8bd|c9c7fa5f9|d9c7ed807|e6a2b9a13|4a698bd61|bcc314408|2fe839c85|a04d59736|c91f0cf75|3ee42cb06|6a159cfbd|9409150fc|73bed4eab|46ea99309|486ca946e|40f26ec85|4f7698c51|89b8d91d4|09de98bd0|4cb35ac5a|aac40d911|82dc256bb|199854dfc|cc0abeb02|d1156618d|d1603ef95|08af634b1|772144cf3|d14a9fa88|11c8272a7|cc22794cd|f94b9433f|5fba6cb11|e3c773baf|27295103e|e55bc567a|70abc7c98|483d686bf|e86a91848|56f0718c1|959b5e91c|a789d7b49|d7860aeac|086550a3a|7cb2ca24e|f6ead4922|f940aaafb|297858710|b563c906b|77a9ee921|a40a2e0a6|d407232c9|b4573cb05|f3e866f23|1c2453b6a|96ba09d2e|7ae29c309|bb924f5b0)\b", "<COMMIT_HASH>", txt)
     txt = re.sub(r"\b(?:zhurong|crushinator|chappie|voltron|heistotron|baymax|ig-88|deebot|cyborg|gundam|hk47|conroy|grom|randotron|brainiac|qt-1|puma|vicki|consu|cheetah|samantha|sky1|sky2)(?:\.cc\.gatech\.edu)?\b", "<CLUSTER_NODE>", txt, flags=re.IGNORECASE)
     txt = re.sub(r"\b[a-z0-9_-]+\.cc\.gatech\.edu\b", "<CLUSTER_NODE>", txt, flags=re.IGNORECASE)
     txt = txt.replace("on `spot`", "on `<CLUSTER_NODE>`")
@@ -361,7 +365,7 @@ def main():
                 zf.writestr(f"prereg/{pname}", anonymize_text(prereg.read_text()))
                 added.add(f"prereg/{pname}")
 
-        for doc_name in ("revival_r20_prereg.md", "revival_r21_prereg.md", "revival_r22_prereg.md", "revival_r23_prereg.md", "revival_r24_prereg.md", "revival_r25_prereg.md", "revival_r26_prereg.md", "revival_r27_prereg.md"):
+        for doc_name in ("revival_r20_prereg.md", "revival_r21_prereg.md", "revival_r22_prereg.md", "revival_r23_prereg.md", "revival_r24_prereg.md", "revival_r25_prereg.md", "revival_r26_prereg.md", "revival_r27_prereg.md", "revival_r28_prereg.md"):
             pdoc = ROOT / "docs" / doc_name
             if pdoc.exists():
                 zf.writestr(f"prereg/{doc_name}", anonymize_text(pdoc.read_text()))
@@ -474,8 +478,8 @@ def main():
                 r"\bovercap\b",
                 r"\btail-lab\b",
                 r"\bgundam\b|\bbaymax\b|\bhk47\b|\bconroy\b|\bzhurong\b|\bgrom\b|\big-88\b|\bdeebot\b|\bcyborg\b|\bcrushinator\b|\bchappie\b|\bvoltron\b|\bheistotron\b|\brandotron\b|\bbrainiac\b|\bqt-1\b|\bpuma\b|\bvicki\b|\bconsu\b|\bcheetah\b|\bsamantha\b|\bsky1\b|\bsky2\b|on `spot`",
-                r"\b(?:502373[89]|502374[01]|5026359|502636[012]|5026672|5032698|5034\d{3}|5035\d{3}|5036\d{3}|5040\d{3}|5044\d{3}|5045\d{3}|5046\d{3}|5047\d{3}|5048\d{3}|5051\d{3}|5052\d{3}|5053\d{3}|5058\d{3}|5059\d{3}|5060\d{3})\b",
-                r"\b(?:199854dfc|cc0abeb02|d1156618d|d1603ef95|08af634b1|772144cf3|d14a9fa88|11c8272a7|cc22794cd|f94b9433f|5fba6cb11|e3c773baf|27295103e|e55bc567a|56f0718c1|959b5e91c|a789d7b49|d7860aeac|086550a3a|7cb2ca24e|f6ead4922|f940aaafb|297858710|b563c906b|77a9ee921|a40a2e0a6|d407232c9|b4573cb05|f3e866f23)\b",
+                r"\b(?:502373[89]|502374[01]|5026359|502636[012]|5026672|5032698|5034\d{3}|5035\d{3}|5036\d{3}|5040\d{3}|5044\d{3}|5045\d{3}|5046\d{3}|5047\d{3}|5048\d{3}|5051\d{3}|5052\d{3}|5053\d{3}|5058\d{3}|5059\d{3}|5060\d{3}|5061\d{3}|5062\d{3})\b",
+                r"\b(?:199854dfc|cc0abeb02|d1156618d|d1603ef95|08af634b1|772144cf3|d14a9fa88|11c8272a7|cc22794cd|f94b9433f|5fba6cb11|e3c773baf|27295103e|e55bc567a|56f0718c1|959b5e91c|a789d7b49|d7860aeac|086550a3a|7cb2ca24e|f6ead4922|f940aaafb|297858710|b563c906b|77a9ee921|a40a2e0a6|d407232c9|b4573cb05|f3e866f23|1c2453b6a|96ba09d2e|7ae29c309|bb924f5b0)\b",
             ):
                 if re.search(pat, txt, flags=re.IGNORECASE):
                     leaks.append((name, pat))

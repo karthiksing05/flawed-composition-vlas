@@ -1562,6 +1562,68 @@ def main():
                         "p_raw": _exact_mc_p27(b_cnt, c_cnt),
                     },
                 ))
+
+    # --- Family 29: Preregistered Round-28 (PR28-A 3x2 Multi-Seed E2E Stack Factorial on 60 Disjoint Fresh Starts + 18 Unseen Del + PR28-B Readout/Res-Matched Qwen-7B Pooled-MLP; m=10) ---
+    r28a_p = REV / "r28_a_2x2_e2e" / "pr28_a_2x2_e2e_summary.json"
+    r28b_p = REV / "r28_b_readout_matched" / "pr28_b_readout_matched_qwen7b.json"
+    if r28a_p.exists() and r28b_p.exists():
+        r28_fam = families["prereg_r28_2x2_e2e_and_readout"] = []
+        d28a = load_json(r28a_p)["paired_contrasts"]
+        d28b = load_json(r28b_p)["paired_contrasts"]
+
+        def _exact_mc_p28(b_cnt: int, c_cnt: int) -> float:
+            m_tot = b_cnt + c_cnt
+            if m_tot == 0:
+                return 1.0
+            k_min = min(b_cnt, c_cnt)
+            return float(min(1.0, 2.0 * sum(math.comb(m_tot, i) for i in range(k_min + 1)) * (0.5 ** m_tot)))
+
+        for ck, rk in (
+            ("H_R28_1_det_vs_mono_base_with_shell",       "r28_H_R28_1_det_vs_mono_base_with_shell"),
+            ("H_R28_2_det_vs_replay_base_with_shell",     "r28_H_R28_2_det_vs_replay_base_with_shell"),
+            ("H_R28_3_det_vs_mono_compound_with_shell",   "r28_H_R28_3_det_vs_mono_compound_with_shell"),
+            ("H_R28_4_det_vs_replay_compound_with_shell", "r28_H_R28_4_det_vs_replay_compound_with_shell"),
+            ("H_R28_5_shell_lift_mono_compound",          "r28_H_R28_5_shell_lift_mono_compound"),
+            ("H_R28_6_shell_lift_replay_compound",        "r28_H_R28_6_shell_lift_replay_compound"),
+            ("H_R28_7_shell_lift_detached_compound",      "r28_H_R28_7_shell_lift_detached_compound"),
+            ("H_R28_8_unseen_del18_clean_vs_parsed",      "r28_H_R28_8_unseen_del18_clean_vs_parsed"),
+        ):
+            cv = d28a[ck]
+            b_cnt, c_cnt = int(cv["b"]), int(cv["c"])
+            ra, rb = float(cv["rate_b"]), float(cv["rate_a"])
+            r28_fam.append((
+                rk,
+                {
+                    "test": "McNemar-Exact",
+                    "n": int(cv["n"]),
+                    "rate_a": round(ra, 4),
+                    "rate_b": round(rb, 4),
+                    "diff": round(rb - ra, 4),
+                    "n10": c_cnt,
+                    "n01": b_cnt,
+                    "p_raw": _exact_mc_p28(b_cnt, c_cnt),
+                },
+            ))
+        for ck, rk in (
+            ("H_R28_9_qwen7b_mlp_vs_postbc_smolvla_native_e18", "r28_H_R28_9_qwen7b_mlp_vs_postbc_smolvla_native_e18"),
+            ("H_R28_10_qwen7b_mlp_vs_postbc_xvla_upright",      "r28_H_R28_10_qwen7b_mlp_vs_postbc_xvla_upright"),
+        ):
+            cv = d28b[ck]
+            b_cnt, c_cnt = int(cv["b"]), int(cv["c"])
+            ra, rb = float(cv["rate_b"]), float(cv["rate_a"])
+            r28_fam.append((
+                rk,
+                {
+                    "test": "McNemar-Exact",
+                    "n": int(cv["n"]),
+                    "rate_a": round(ra, 4),
+                    "rate_b": round(rb, 4),
+                    "diff": round(rb - ra, 4),
+                    "n10": c_cnt,
+                    "n01": b_cnt,
+                    "p_raw": _exact_mc_p28(b_cnt, c_cnt),
+                },
+            ))
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
         "r10_H_R10_1_gdino_rgbd_real_vs_rgb_foldwise_bir_all156": "registered_null",
@@ -1624,6 +1686,10 @@ def main():
         "r24_H_R24_4_qwen7b_18r_vs_pr23_trimod_prs_fresh200": "registered_two_sided_architectural",
         "r25_H_R25_1_detached_vs_monolithic_base_k135": "registered_repeated_base_pool",
         "r25_H_R25_2_detached_vs_shared_base_k135": "registered_repeated_base_pool",
+        "r25_H_R25_3_detached_vs_monolithic_new_k135": "registered_repeated_start_pool",
+        "r25_H_R25_4_detached_vs_monolithic_compound_k135": "registered_repeated_start_pool",
+        "r25_H_R25_5_detached_vs_shared_compound_k135": "registered_repeated_start_pool",
+        "r25_H_R25_6_detached_vs_replay_compound_k15": "registered_repeated_start_pool",
         "r25_H_R25_7_prebc_smolvlm2_vs_postbc_smolvla_native_bf85": "registered_two_sided_architectural",
         "r25_H_R25_8_prebc_smolvlm2_vs_postbc_smolvla_upright_bf85": "registered_two_sided_architectural",
         "r25_H_R25_9_qwen7b_wt_vs_postbc_smolvla_native_bf85": "registered_two_sided_architectural",
@@ -1640,6 +1706,15 @@ def main():
         "r27_H_R27_4_det_struct_vs_shared_motor_struct_compound_k5": "registered_two_sided_architectural",
         "r27_H_R27_5_det_struct_vs_replay_struct_base_k5": "registered_two_sided_architectural",
         "r27_H_R27_6_det_struct_vs_replay_struct_compound_k5": "registered_two_sided_architectural",
+        "r28_H_R28_2_det_vs_replay_base_with_shell": "registered_two_sided_architectural",
+        "r28_H_R28_3_det_vs_mono_compound_with_shell": "registered_two_sided_architectural",
+        "r28_H_R28_4_det_vs_replay_compound_with_shell": "registered_two_sided_architectural",
+        "r28_H_R28_5_shell_lift_mono_compound": "registered_two_sided_architectural",
+        "r28_H_R28_6_shell_lift_replay_compound": "registered_two_sided_architectural",
+        "r28_H_R28_7_shell_lift_detached_compound": "registered_two_sided_architectural",
+        "r28_H_R28_8_unseen_del18_clean_vs_parsed": "registered_two_sided_architectural",
+        "r28_H_R28_9_qwen7b_mlp_vs_postbc_smolvla_native_e18": "registered_two_sided_architectural",
+        "r28_H_R28_10_qwen7b_mlp_vs_postbc_xvla_upright": "registered_two_sided_architectural",
     }
     FAILED_DIRECTION_EXPLICIT = {
         "r9_H_R9_2_3_e2_modular_both_vs_pi05_n1_n6",
@@ -1656,6 +1731,7 @@ def main():
         "registered_two_sided_architectural",
         "exploratory_architectural_contrast",
         "registered_repeated_base_pool",
+        "registered_repeated_start_pool",
         "superseded_rank16_recipe",
     }
     SAME_OUTCOME_DUPLICATES = {
@@ -1704,6 +1780,7 @@ def main():
             "prereg_r25_vla_structure",
             "prereg_r26_deconfounding",
             "prereg_r27_clean_factorial_and_e2e",
+            "prereg_r28_2x2_e2e_and_readout",
         ):
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:
                 return "registered_zero_variance"

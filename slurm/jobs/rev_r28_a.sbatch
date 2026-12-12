@@ -74,7 +74,7 @@ if [ "$SHELL_MODE" = "with_shell" ]; then
 fi
 
 idx=1
-for WARM in mono_struct replay_struct detached_struct; do
+for WARM in ${WARMS:-mono_struct replay_struct detached_struct}; do
   VLA_PORT=$((BASE_PORT + idx))
   idx=$((idx + 1))
   echo "--- Running ${WARM}__${SHELL_MODE} (seed=${SEED}, vla_port=${VLA_PORT}) ---"
