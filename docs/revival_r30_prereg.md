@@ -55,3 +55,9 @@
 - **`H-R30-10` (Directional, high-$\lambda$ motor degradation):** `detached_refusal` beats `coupled_joint_lam50` on live LIBERO-Goal base SR (`N=60`, exact McNemar + exact 12-block permutation).
 
 **Symmetric Falsification:** If any coupled arm (`coupled_refusal_on_vla` or `coupled_joint_lam*`) simultaneously matches `detached_refusal` on BOTH live LIBERO-Goal base SR (within 5 pts / n.s.) AND `FRESH_85` refusal accuracy/AUROC (within 3 pts / n.s.), then control--refusal coupling does NOT impose a fixed-scale trade-off on SmolVLA and we will state that plainly.
+
+---
+
+## 3. Pre-Result Engineering Amendments (Zero Outputs Existed Prior to Fix)
+- **Amendment #1 (`PR30-B` list iteration + faulty GPU node exclusion + 4h walltime):** Initial `PR30-A` (`s22, s33`) and `PR30-B` (`s7`) jobs landed on faulty GPU slots reporting `No CUDA GPUs are available` before epoch 1, while `PR30-B` (`s17, s27`) raised `AttributeError: 'list' object has no attribute 'values'` on `act_banks` before epoch 1 (zero checkpoints or JSONs written). Fixed `act_banks` iteration (`list` instead of `dict`) in `revival_r30_b_fixed_scale_detachment.py` (`SHA256=f8fcd91f9eb6e8178a1781c429ace9e36dad5ec2b823cd18129e599b7bdb860b`), excluded the faulty GPU node, enabled overflow partition scheduling, and raised walltime from 2h to 4h in `rev_r30_a.sbatch` (`2623a7ca...`) and `rev_r30_b.sbatch` (`f40744ac...`) prior to resubmission. `PR30-A` script (`810c5f40...`) ran verbatim with zero edits.
+

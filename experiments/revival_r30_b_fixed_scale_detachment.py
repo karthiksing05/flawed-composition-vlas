@@ -225,8 +225,8 @@ def run_train_eval_refusal(seed: int, max_epochs: int = 18) -> None:
             elif isinstance(m, nn.LayerNorm):
                 nn.init.ones_(m.weight)
                 nn.init.zeros_(m.bias)
-        # Reset action-expert rank-8 LoRA cleanly (A/B are nn.Linear modules)
-        for bank in act_banks.values():
+        # Reset action-expert rank-8 LoRA cleanly (act_banks is a list of KeyedLoRA modules)
+        for bank in act_banks:
             nn.init.kaiming_uniform_(bank.A["shared"].weight, a=math.sqrt(5))
             nn.init.zeros_(bank.B["shared"].weight)
 
@@ -235,13 +235,10 @@ def run_train_eval_refusal(seed: int, max_epochs: int = 18) -> None:
             "arm": arm_name,
             "seed": seed,
             "vlm_loras": [(lm.lora_A.detach().cpu(), lm.lora_B.detach().cpu()) for lm in vlm_loras],
-            "act_banks": {
-                k: {
-                    "A": bank.A["shared"].weight.detach().cpu(),
-                    "B": bank.B["shared"].weight.detach().cpu(),
-                }
-                for k, bank in act_banks.items()
-            },
+            "act_banks": [
+                (bank.A["shared"].weight.detach().cpu(), bank.B["shared"].weight.detach().cpu())
+                for bank in act_banks
+            ],
             "ref_head": {k: v.detach().cpu() for k, v in ref_head.state_dict().items()},
             "script_sha256": script_sha256(),
         }
@@ -409,9 +406,9 @@ def run_serve_vla(arm_name: str, seed: int, port: int) -> None:
         if arm_name.startswith("coupled_joint_"):
             act_state, act_banks = inject_rung_lora(bk, "smolvla", "rung1_shared")
             add_node(act_banks, "shared", rank=8)
-            for k, bank in act_banks.items():
-                bank.A["shared"].weight.data.copy_(payload["act_banks"][k]["A"].to(bank.A["shared"].weight.device))
-                bank.B["shared"].weight.data.copy_(payload["act_banks"][k]["B"].to(bank.B["shared"].weight.device))
+            for bank, (aa, bb) in zip(act_banks, payload["act_banks"]):
+                bank.A["shared"].weight.data.copy_(aa.to(bank.A["shared"].weight.device))
+                bank.B["shared"].weight.data.copy_(bb.to(bank.B["shared"].weight.device))
             act_state["on"] = frozenset({"shared"})
 
     class PassthroughHooks:
