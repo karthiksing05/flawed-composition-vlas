@@ -327,13 +327,11 @@ def run_serve_router(port: int, seed: int) -> None:
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
     device = "cuda"
 
-    # 1. Load Qwen2.5-VL-7B multimodal router
-    q_dir = "/coc/flash10/ksingara3/robot/data/hf/home/hub/models--Qwen--Qwen2.5-VL-7B-Instruct/snapshots"
-    snaps = sorted(Path(q_dir).glob("*")) if Path(q_dir).exists() else []
-    q_id = str(snaps[-1]) if snaps else "Qwen/Qwen2.5-VL-7B-Instruct"
-    q_proc = AutoProcessor.from_pretrained(q_id, local_files_only=True)
+    # 1. Load Qwen2.5-VL-7B multimodal router (local offline cache path)
+    from revival_r25_c_live_unmirrored import QWEN_LOCAL_PATH
+    q_proc = AutoProcessor.from_pretrained(QWEN_LOCAL_PATH, local_files_only=True)
     q_model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
-        q_id, torch_dtype=torch.bfloat16, device_map="cuda", local_files_only=True,
+        QWEN_LOCAL_PATH, torch_dtype=torch.bfloat16, device_map="cuda", local_files_only=True,
     ).eval()
 
     letters = [s["letter"] for s in SKILL_LIBRARY] + ["O"]
