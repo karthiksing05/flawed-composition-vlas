@@ -3,7 +3,7 @@
 **Status:** Locked prior to any `PR32` training or evaluation run.
 **Code SHA-256 Digests:**
 - `experiments/revival_r32_a_routed_scaled_continual.py`: `6bde1c5cafdce18f171ce44e1bc9dbebb6a9711c0eb90fe8b741ba6c6b853622`
-- `experiments/revival_r32_b_cognitive_erosion_and_oft.py`: `2bc0cb4bed74a1c606cbc4cf0e104fd4cc5ac3c348e96f05942fd237920587b5` *(Amendment 1 prior to any Stage-0 output: added standard `timm.layers.resample_abs_pos_embed` 518px→224px interpolation for DINOv2 `pos_embed` `[1,1369,1024]→[1,256,1024]` after initial jobs 5079610–5079613 exited on shape assertion before scoring; original SHA `ca1dcae59bdc856563164145f565782d8471eeb4e4fb3a9dccdd8f30ba4da669`.)*
+- `experiments/revival_r32_b_cognitive_erosion_and_oft.py`: `aae09a6f01957c34a68eb43433daaaa15528c0944adf984d0367454a97718cdc` *(Amendment 1 prior to Stage-0 output: standard `timm.layers.resample_abs_pos_embed` 518→224px DINOv2 `pos_embed` interpolation, SHA `2bc0cb4b...`; Amendment 2 prior to any live motor-drop run: wrap `srv.accept()` in a persistent loop so SLURM 0-byte readiness probes do not exit the TCP server before client connect; original SHA `ca1dcae5...`.)*
 
 ---
 

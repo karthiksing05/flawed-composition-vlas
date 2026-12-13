@@ -666,31 +666,39 @@ def run_serve_openvla_motor(port: int, lora_ckpt: Optional[str]) -> None:
     srv.listen(1)
     print(f"[PR32-B MOTOR SERVER] Listening on 127.0.0.1:{port}", flush=True)
 
-    conn, _ = srv.accept()
     try:
-        while True:
-            raw = _recv_msg(conn)
-            req = json.loads(raw.decode("utf-8"))
-            if req.get("cmd") == "shutdown":
-                _send_msg(conn, b'{"ok":true}')
-                break
-            import base64, io
-            img = Image.open(io.BytesIO(base64.b64decode(req["png_b64"]))).convert("RGB")
-            # Exact OpenVLA LIBERO center-crop (area=0.9 -> side=sqrt(0.9)) then 224x224 BICUBIC
-            w, h = img.size
-            cw, ch = int(round(w * math.sqrt(0.9))), int(round(h * math.sqrt(0.9)))
-            x0, y0 = (w - cw) // 2, (h - ch) // 2
-            img = img.crop((x0, y0, x0 + cw, y0 + ch)).resize((224, 224), Image.BICUBIC)
-            ptxt = f"In: What action should the robot take to {req['prompt']}?\nOut:"
-            inp = proc(ptxt, img).to("cuda", dtype=torch.bfloat16)
-            with torch.no_grad():
-                act = model.predict_action(**inp, unnorm_key="libero_goal", do_sample=False)
-            act = np.asarray(act, dtype=np.float64).tolist()
-            # OpenVLA LIBERO gripper convention: invert + binarize to {-1, +1}
-            act[-1] = -1.0 if act[-1] >= 0.5 else 1.0
-            _send_msg(conn, json.dumps({"action": act}).encode("utf-8"))
+        running = True
+        while running:
+            conn, _ = srv.accept()
+            try:
+                while True:
+                    try:
+                        raw = _recv_msg(conn)
+                    except ConnectionError:
+                        break
+                    req = json.loads(raw.decode("utf-8"))
+                    if req.get("cmd") == "shutdown":
+                        _send_msg(conn, b'{"ok":true}')
+                        running = False
+                        break
+                    import base64, io
+                    img = Image.open(io.BytesIO(base64.b64decode(req["png_b64"]))).convert("RGB")
+                    # Exact OpenVLA LIBERO center-crop (area=0.9 -> side=sqrt(0.9)) then 224x224 BICUBIC
+                    w, h = img.size
+                    cw, ch = int(round(w * math.sqrt(0.9))), int(round(h * math.sqrt(0.9)))
+                    x0, y0 = (w - cw) // 2, (h - ch) // 2
+                    img = img.crop((x0, y0, x0 + cw, y0 + ch)).resize((224, 224), Image.BICUBIC)
+                    ptxt = f"In: What action should the robot take to {req['prompt']}?\nOut:"
+                    inp = proc(ptxt, img).to("cuda", dtype=torch.bfloat16)
+                    with torch.no_grad():
+                        act = model.predict_action(**inp, unnorm_key="libero_goal", do_sample=False)
+                    act = np.asarray(act, dtype=np.float64).tolist()
+                    # OpenVLA LIBERO gripper convention: invert + binarize to {-1, +1}
+                    act[-1] = -1.0 if act[-1] >= 0.5 else 1.0
+                    _send_msg(conn, json.dumps({"action": act}).encode("utf-8"))
+            finally:
+                conn.close()
     finally:
-        conn.close()
         srv.close()
 
 

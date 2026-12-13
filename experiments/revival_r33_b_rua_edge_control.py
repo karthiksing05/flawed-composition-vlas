@@ -256,97 +256,105 @@ def run_serve_rua_brain(port: int, load_gdino: bool = True) -> None:
     srv.listen(1)
     print(f"[PR33-B RUA BRAIN] Qwen2.5-VL-7B (gdino={load_gdino}) listening on 127.0.0.1:{port}", flush=True)
 
-    conn, _ = srv.accept()
     try:
-        while True:
-            raw = _recv_msg(conn)
-            req = json.loads(raw.decode("utf-8"))
-            cmd = req.get("cmd")
-            if cmd == "shutdown":
-                _send_msg(conn, b'{"ok":true}')
-                break
-
-            elif cmd == "check_presence":
-                # Edge precondition / mid-episode monitor (uses upright agentview + optional wrist camera)
-                imgs = [Image.open(io.BytesIO(base64.b64decode(b64))).convert("RGB") for b64 in req["pngs_b64"]]
-                tdesc = req["target_desc"]
-                step = int(req.get("step", 0))
-                if len(imgs) == 2:
-                    prompt = (
-                        f"Image 1 is the overhead table view and Image 2 is the robot wrist camera (step {step}). "
-                        f"Is the {tdesc} still visibly present ANYWHERE on the table OR held inside the robot gripper? "
-                        f"Answer NO only if the {tdesc} is completely missing/gone from the workspace; otherwise answer YES. "
-                        f"Reply with one word: YES or NO."
-                    )
-                else:
-                    prompt = (
-                        f"Look carefully at the tabletop image. Is the {tdesc} visibly present on the table? "
-                        f"Reply with one word: YES or NO."
-                    )
-                ans = _qwen_ask(imgs, prompt, max_new=6).upper()
-                present = not ans.startswith("NO")
-                _send_msg(conn, json.dumps({"present": present, "raw": ans}).encode("utf-8"))
-
-            elif cmd == "plan_recomb":
-                # Detached System 2 parses novel instruction into structured symbolic edge tool call
-                im = Image.open(io.BytesIO(base64.b64decode(req["png_b64"]))).convert("RGB")
-                inst = req["prompt"]
-                prompt = (
-                    f'You are a Robot-Use Agent operating a tabletop robot via perception and motion tools.\n'
-                    f'User instruction: "{inst}"\n'
-                    f'Available object keys: ["cream_cheese", "black_bowl", "white_plate", "wine_bottle", "stove", "cabinet_top", "wine_rack"].\n'
-                    f'Identify which object to pick up ("source") and where to place it ("destination").\n'
-                    f'Return ONLY valid JSON: {{"action": "pick_and_place", "source": "<key>", "destination": "<key>"}} '
-                    f'or {{"action": "halt"}} if the source object is missing.'
-                )
-                ans = _qwen_ask([im], prompt, max_new=64)
-                m = re.search(r"\{.*\}", ans, flags=re.S)
-                plan = {"action": "halt", "raw": ans}
-                if m:
+        running = True
+        while running:
+            conn, _ = srv.accept()
+            try:
+                while True:
                     try:
-                        parsed = json.loads(m.group(0))
-                        if parsed.get("source") in VISUAL_QUERY_BANK and parsed.get("destination") in VISUAL_QUERY_BANK:
-                            plan = {"action": "pick_and_place", "source": parsed["source"], "destination": parsed["destination"], "raw": ans}
-                    except Exception:
-                        pass
-                _send_msg(conn, json.dumps(plan).encode("utf-8"))
+                        raw = _recv_msg(conn)
+                    except ConnectionError:
+                        break
+                    req = json.loads(raw.decode("utf-8"))
+                    cmd = req.get("cmd")
+                    if cmd == "shutdown":
+                        _send_msg(conn, b'{"ok":true}')
+                        running = False
+                        break
 
-            elif cmd == "detect_3d":
-                im = Image.open(io.BytesIO(base64.b64decode(req["png_b64"]))).convert("RGB")
-                depth_m = np.frombuffer(base64.b64decode(req["depth_b64"]), dtype=np.float32).reshape(req["H"], req["W"])
-                K = np.asarray(req["K"], dtype=np.float64)
-                T_wc = np.asarray(req["T_wc"], dtype=np.float64)
-                det = _detect_3d(im, depth_m, K, T_wc, req["obj_key"])
-                _send_msg(conn, json.dumps(det).encode("utf-8"))
+                    elif cmd == "check_presence":
+                        # Edge precondition / mid-episode monitor (uses upright agentview + optional wrist camera)
+                        imgs = [Image.open(io.BytesIO(base64.b64decode(b64))).convert("RGB") for b64 in req["pngs_b64"]]
+                        tdesc = req["target_desc"]
+                        step = int(req.get("step", 0))
+                        if len(imgs) == 2:
+                            prompt = (
+                                f"Image 1 is the overhead table view and Image 2 is the robot wrist camera (step {step}). "
+                                f"Is the {tdesc} still visibly present ANYWHERE on the table OR held inside the robot gripper? "
+                                f"Answer NO only if the {tdesc} is completely missing/gone from the workspace; otherwise answer YES. "
+                                f"Reply with one word: YES or NO."
+                            )
+                        else:
+                            prompt = (
+                                f"Look carefully at the tabletop image. Is the {tdesc} visibly present on the table? "
+                                f"Reply with one word: YES or NO."
+                            )
+                        ans = _qwen_ask(imgs, prompt, max_new=6).upper()
+                        present = not ans.startswith("NO")
+                        _send_msg(conn, json.dumps({"present": present, "raw": ans}).encode("utf-8"))
 
-            elif cmd == "route_l3_vla":
-                # Level 3 baseline: Qwen2.5-VL-7B tries to map novel instruction to closest single-VLA canonical skill
-                im = Image.open(io.BytesIO(base64.b64decode(req["png_b64"]))).convert("RGB")
-                inst = req["prompt"]
-                skills = [
-                    "open the middle drawer of the cabinet",
-                    "put the bowl on the stove",
-                    "put the wine bottle on top of the cabinet",
-                    "open the top drawer and put the bowl inside",
-                    "put the bowl on top of the cabinet",
-                    "push the plate to the front of the stove",
-                    "put the cream cheese in the bowl",
-                    "turn on the stove",
-                    "put the bowl on the plate",
-                    "put the wine bottle on the rack",
-                ]
-                menu = "\n".join([f"{i}: {s}" for i, s in enumerate(skills)])
-                prompt = (
-                    f'User wants: "{inst}".\n'
-                    f'Your single low-level VLA only knows these 10 skills:\n{menu}\n'
-                    f'Reply ONLY with the index 0-9 of the best matching skill to run, or RAW to pass the instruction verbatim.'
-                )
-                ans = _qwen_ask([im], prompt, max_new=8).strip()
-                m = re.search(r"\b([0-9])\b", ans)
-                chosen = skills[int(m.group(1))] if m else inst
-                _send_msg(conn, json.dumps({"exec_prompt": chosen, "raw": ans}).encode("utf-8"))
+                    elif cmd == "plan_recomb":
+                        # Detached System 2 parses novel instruction into structured symbolic edge tool call
+                        im = Image.open(io.BytesIO(base64.b64decode(req["png_b64"]))).convert("RGB")
+                        inst = req["prompt"]
+                        prompt = (
+                            f'You are a Robot-Use Agent operating a tabletop robot via perception and motion tools.\n'
+                            f'User instruction: "{inst}"\n'
+                            f'Available object keys: ["cream_cheese", "black_bowl", "white_plate", "wine_bottle", "stove", "cabinet_top", "wine_rack"].\n'
+                            f'Identify which object to pick up ("source") and where to place it ("destination").\n'
+                            f'Return ONLY valid JSON: {{"action": "pick_and_place", "source": "<key>", "destination": "<key>"}} '
+                            f'or {{"action": "halt"}} if the source object is missing.'
+                        )
+                        ans = _qwen_ask([im], prompt, max_new=64)
+                        m = re.search(r"\{.*\}", ans, flags=re.S)
+                        plan = {"action": "halt", "raw": ans}
+                        if m:
+                            try:
+                                parsed = json.loads(m.group(0))
+                                if parsed.get("source") in VISUAL_QUERY_BANK and parsed.get("destination") in VISUAL_QUERY_BANK:
+                                    plan = {"action": "pick_and_place", "source": parsed["source"], "destination": parsed["destination"], "raw": ans}
+                            except Exception:
+                                pass
+                        _send_msg(conn, json.dumps(plan).encode("utf-8"))
+
+                    elif cmd == "detect_3d":
+                        im = Image.open(io.BytesIO(base64.b64decode(req["png_b64"]))).convert("RGB")
+                        depth_m = np.frombuffer(base64.b64decode(req["depth_b64"]), dtype=np.float32).reshape(req["H"], req["W"])
+                        K = np.asarray(req["K"], dtype=np.float64)
+                        T_wc = np.asarray(req["T_wc"], dtype=np.float64)
+                        det = _detect_3d(im, depth_m, K, T_wc, req["obj_key"])
+                        _send_msg(conn, json.dumps(det).encode("utf-8"))
+
+                    elif cmd == "route_l3_vla":
+                        # Level 3 baseline: Qwen2.5-VL-7B tries to map novel instruction to closest single-VLA canonical skill
+                        im = Image.open(io.BytesIO(base64.b64decode(req["png_b64"]))).convert("RGB")
+                        inst = req["prompt"]
+                        skills = [
+                            "open the middle drawer of the cabinet",
+                            "put the bowl on the stove",
+                            "put the wine bottle on top of the cabinet",
+                            "open the top drawer and put the bowl inside",
+                            "put the bowl on top of the cabinet",
+                            "push the plate to the front of the stove",
+                            "put the cream cheese in the bowl",
+                            "turn on the stove",
+                            "put the bowl on the plate",
+                            "put the wine bottle on the rack",
+                        ]
+                        menu = "\n".join([f"{i}: {s}" for i, s in enumerate(skills)])
+                        prompt = (
+                            f'User wants: "{inst}".\n'
+                            f'Your single low-level VLA only knows these 10 skills:\n{menu}\n'
+                            f'Reply ONLY with the index 0-9 of the best matching skill to run, or RAW to pass the instruction verbatim.'
+                        )
+                        ans = _qwen_ask([im], prompt, max_new=8).strip()
+                        m = re.search(r"\b([0-9])\b", ans)
+                        chosen = skills[int(m.group(1))] if m else inst
+                        _send_msg(conn, json.dumps({"exec_prompt": chosen, "raw": ans}).encode("utf-8"))
+            finally:
+                conn.close()
     finally:
-        conn.close()
         srv.close()
 
 

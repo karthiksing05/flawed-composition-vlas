@@ -197,27 +197,35 @@ def run_serve_gate(port: int) -> None:
     srv.listen(1)
     print(f"[PR33-A GATE SERVER] Qwen2.5-VL-7B listening on 127.0.0.1:{port}", flush=True)
 
-    conn, _ = srv.accept()
     try:
-        while True:
-            raw = _recv_msg(conn)
-            req = json.loads(raw.decode("utf-8"))
-            if req.get("cmd") == "shutdown":
-                _send_msg(conn, b'{"ok":true}')
-                break
-            im = Image.open(io.BytesIO(base64.b64decode(req["png_b64"]))).convert("RGB")
-            user_txt = f"{sys_prompt}\n\nUser instruction: \"{req['prompt']}\"\nAnswer letter:"
-            msgs = [{"role": "user", "content": [{"type": "image", "image": im}, {"type": "text", "text": user_txt}]}]
-            txt = proc.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
-            inp = proc(text=[txt], images=[im], return_tensors="pt").to("cuda")
-            with torch.no_grad():
-                gen = model.generate(**inp, max_new_tokens=4, do_sample=False)
-            ans = proc.tokenizer.decode(gen[0, inp["input_ids"].shape[1]:], skip_special_tokens=True).strip().upper()
-            m = re.search(r"[A-K]", ans)
-            letter = m.group(0) if m else "K"
-            _send_msg(conn, json.dumps({"letter": letter, "raw_text": ans}).encode("utf-8"))
+        running = True
+        while running:
+            conn, _ = srv.accept()
+            try:
+                while True:
+                    try:
+                        raw = _recv_msg(conn)
+                    except ConnectionError:
+                        break
+                    req = json.loads(raw.decode("utf-8"))
+                    if req.get("cmd") == "shutdown":
+                        _send_msg(conn, b'{"ok":true}')
+                        running = False
+                        break
+                    im = Image.open(io.BytesIO(base64.b64decode(req["png_b64"]))).convert("RGB")
+                    user_txt = f"{sys_prompt}\n\nUser instruction: \"{req['prompt']}\"\nAnswer letter:"
+                    msgs = [{"role": "user", "content": [{"type": "image", "image": im}, {"type": "text", "text": user_txt}]}]
+                    txt = proc.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True)
+                    inp = proc(text=[txt], images=[im], return_tensors="pt").to("cuda")
+                    with torch.no_grad():
+                        gen = model.generate(**inp, max_new_tokens=4, do_sample=False)
+                    ans = proc.tokenizer.decode(gen[0, inp["input_ids"].shape[1]:], skip_special_tokens=True).strip().upper()
+                    m = re.search(r"[A-K]", ans)
+                    letter = m.group(0) if m else "K"
+                    _send_msg(conn, json.dumps({"letter": letter, "raw_text": ans}).encode("utf-8"))
+            finally:
+                conn.close()
     finally:
-        conn.close()
         srv.close()
 
 

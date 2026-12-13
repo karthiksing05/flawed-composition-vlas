@@ -2,8 +2,8 @@
 
 **Status:** Locked prior to any `PR33` execution.
 **Code SHA-256 Digests:**
-- `experiments/revival_r33_a_openvla7b_live_ood.py`: `bfadaefbabf4a9eaef35d4534ee2a06cbdfa9d8e58dae276a552693eb342b524`
-- `experiments/revival_r33_b_rua_edge_control.py`: `417b85959fe88c73ec69a6100d48e84dc359209af87b49dc9c45bb2e7863a193`
+- `experiments/revival_r33_a_openvla7b_live_ood.py`: `c7e021e796fa59b13e3bfa3d55bc0c6d9f77a1d2453442e4fcd5c7e6ea55f311` *(Amendment 1 prior to any PR33 episode: persistent `srv.accept()` loop so SLURM 0-byte port readiness probes do not close the TCP server before client connect; original SHA `bfadaefb...`.)*
+- `experiments/revival_r33_b_rua_edge_control.py`: `8d74ea97d13e18579220cf81e5f0eac893193a35434cf27562e88f1ae23be5a4` *(Amendment 1 prior to any PR33 episode: persistent `srv.accept()` loop for SLURM readiness probes; original SHA `417b8595...`.)*
 
 ---
 
