@@ -96,14 +96,19 @@ def _load_stage_vla_model(model_stage: str):
         sig_raw = safetensors.torch.load_file(TIMM_SIGLIP_SAFETENSORS)
         sig_sd = {k[len("visual.trunk."):]: v for k, v in sig_raw.items() if k.startswith("visual.trunk.")}
 
-        # Map timm LayerScale `.gamma` -> OpenVLA patched `.scale_factor`
+        # Map timm LayerScale `.gamma` -> OpenVLA patched `.scale_factor` and resample DINOv2 518->224 pos_embed
+        from timm.layers import resample_abs_pos_embed
         feat_cur = model.vision_backbone.featurizer.state_dict()
         feat_new, n_dino = {}, 0
         for k, cur_v in feat_cur.items():
             src_k = k.replace(".scale_factor", ".gamma") if k.endswith(".scale_factor") else k
             assert src_k in dino_sd, f"Missing DINOv2 key {src_k} (for {k})"
-            assert dino_sd[src_k].shape == cur_v.shape, f"Shape mismatch {k}: {dino_sd[src_k].shape} vs {cur_v.shape}"
-            feat_new[k] = dino_sd[src_k].to(dtype=cur_v.dtype)
+            src_v = dino_sd[src_k]
+            if k == "pos_embed" and src_v.shape != cur_v.shape:
+                g = int(round(math.sqrt(cur_v.shape[1])))
+                src_v = resample_abs_pos_embed(src_v.float(), new_size=(g, g), num_prefix_tokens=0)
+            assert src_v.shape == cur_v.shape, f"Shape mismatch {k}: {src_v.shape} vs {cur_v.shape}"
+            feat_new[k] = src_v.to(dtype=cur_v.dtype)
             n_dino += 1
         model.vision_backbone.featurizer.load_state_dict(feat_new, strict=True)
 
