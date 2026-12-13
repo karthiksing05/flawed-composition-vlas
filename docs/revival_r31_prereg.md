@@ -36,3 +36,8 @@
 - `slurm/jobs/rev_r31_a.sbatch`: `2bb143461881dd2cbdf457cd8872ea5764492e32ebd449b0676df1db7d2166cf`
 - `slurm/jobs/rev_r31_b_ovla.sbatch`: `22c368ce94cde328afc3cf824bafa8352f830ddd02a4c1c24e314e46ddf138e3`
 - `slurm/jobs/rev_r31_b_lat.sbatch`: `dc51d00ddc00363cfa34319cf70c7c8acb82af809c23c0bdb91238a86bc306c2`
+
+## Pre-Result Amendment #1 (2026-12-12, zero PR31-A or latency_ladder results observed)
+1. **PR31-A LIBERO-90 local cache prefetch:** Initial `rev_pr31_a` jobs (`5073521`–`5073523`) exited in 17–24 s under `HF_HUB_OFFLINE=1` because 9 files (3 episodes of `KITCHEN_SCENE4`) were not yet in the local dataset cache. Those 9 files were prefetched into the existing local cache without changing any line of `experiments/revival_r31_a_matched_cap_same_room.py` (`b149a626...`) or `slurm/jobs/rev_r31_a.sbatch`.
+2. **PR31-B latency_ladder API fix:** Initial `rev_pr31_b_lat` job (`5073527`) exited in 14 s with `AttributeError: 'SmolVLABackbone' object has no attribute 'infer'` because `infer(obs)` is exposed on `GuidedPolicy(bk, num_steps=bk.num_steps, seed=13)`, not directly on `bk`. Wrapped `bk` in `GuidedPolicy` inside `run_latency_ladder()` only (no change to `OpenVLA-7B` training/eval or any hypothesis). Updated SHA-256:
+   - `experiments/revival_r31_b_openvla7b_and_latency.py`: `42d0d94d03c99474a54078c358ed337e0d30cd5bfcadc0a2438a68d89b8386f0`

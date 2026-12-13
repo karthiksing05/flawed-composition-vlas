@@ -434,6 +434,7 @@ def run_latency_ladder() -> None:
     """Measure synchronized CUDA control-rate latency for SmolVLA, X-VLA, GR00T N1.5, and detached Qwen2.5-VL-7B."""
     import torch
     from transformers import AutoProcessor, Qwen2_5_VLForConditionalGeneration
+    from lifelong_ood.policy.serve import GuidedPolicy
     from revival_ablate_serve import load_backbone
     from revival_r25_c_live_unmirrored import QWEN_LOCAL_PATH
 
@@ -456,16 +457,17 @@ def run_latency_ladder() -> None:
         ("groot_3b", "groot", 3.0, 5),
     ):
         bk = load_backbone(mname, device="cuda")
+        pol = GuidedPolicy(bk, num_steps=bk.num_steps, seed=13)
         for _ in range(5):
             with torch.no_grad():
-                _ = bk.infer(obs)
+                _ = pol.infer(obs)
         torch.cuda.synchronize()
         ms_list = []
         for _ in range(50):
             torch.cuda.synchronize()
             t0 = time.perf_counter()
             with torch.no_grad():
-                _ = bk.infer(obs)
+                _ = pol.infer(obs)
             torch.cuda.synchronize()
             ms_list.append((time.perf_counter() - t0) * 1000.0)
         med_call = float(np.median(ms_list))
@@ -480,7 +482,7 @@ def run_latency_ladder() -> None:
             "raw_call_ms": [round(x, 2) for x in ms_list],
         }
         print(f"[PR31-B LATENCY {key}]", {k: v for k, v in results[key].items() if k != "raw_call_ms"}, flush=True)
-        del bk
+        del pol, bk
         torch.cuda.empty_cache()
 
     # Detached 7B Qwen2.5-VL one-shot reset verifiers (224px pooled-MLP & 512px Yes/No)
