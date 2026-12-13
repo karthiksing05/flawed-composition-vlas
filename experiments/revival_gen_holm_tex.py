@@ -362,6 +362,14 @@ LABELS = {
     "r30_H_R30_10_det_vs_coupled_lam50_live60": (r"R30 H-R30-10 [FAIL]: Coupled $\lambda{=}5$ $\to$ Det.", r"Live base ($n{=}60$)"),
     "r30_H_R30_8_det_vs_coupled_lam10_refusal_maj170": (r"R30 H-R30-8 [FAIL]: Coupled $\lambda{=}1$ $\to$ Det.\ (Maj.)", r"FRESH\_85 ($n{=}170$)"),
     "r30_H_R30_9_det_vs_coupled_lam02_refusal_maj170": (r"R30 H-R30-9 [FAIL]: Coupled $\lambda{=}0.2$ $\to$ Det.\ (Maj.)", r"FRESH\_85 ($n{=}170$)"),
+    # PR31 Matched-Capacity 8-Task Same-Room (PR31-A) & Matched-Scale 7.5B OpenVLA-7B + CUDA Latency (PR31-B) (7 tests)
+    "r31_H_R31_1_det_vs_replay_matched_r64_same8": (r"R31 H-R31-1 [Primary]: Replay-r64 $\to$ Det.-8$\times$r8 (13.66M)", r"Same-rm8 ($n{=}120$)"),
+    "r31_H_R31_2_det_vs_replay_tuned_r64_same8": (r"R31 H-R31-2 [Primary]: Replay-Tuned (2$\times$) $\to$ Det.-8$\times$r8", r"Same-rm8 ($n{=}120$)"),
+    "r31_H_R31_3_det_vs_mono_matched_r64_same8": (r"R31 H-R31-3: Mono-r64 $\to$ Det.-8$\times$r8 (13.66M)", r"Same-rm8 ($n{=}120$)"),
+    "r31_H_R31_4_det_vs_replay_matched_r64_base60": (r"R31 H-R31-4 [2-sided]: Replay-r64 $\to$ Det.-8$\times$r8", r"Base ret.\ ($n{=}60$)"),
+    "r31_H_R31_5_det_vs_replay_tuned_r64_base60": (r"R31 H-R31-5 [2-sided]: Replay-Tuned (2$\times$) $\to$ Det.-8$\times$r8", r"Base ret.\ ($n{=}60$)"),
+    "r31_H_R31_6_qwen7b_224_vs_openvla7b_refusal_maj170": (r"R31 H-R31-6 [Primary]: OpenVLA-7B $\to$ Qwen-7B (224px MLP)", r"FRESH\_85 ($n{=}170$)"),
+    "r31_H_R31_7_openvla7b_vs_smolvla_step_latency": (r"R31 H-R31-7 [2-sided]: SmolVLA $\to$ OpenVLA-7B (s/step)", r"A40 CUDA ($n{=}50$)"),
 }
 
 
@@ -446,6 +454,7 @@ def main():
         ("prereg_r27_clean_factorial_and_e2e", r"Family 28 [PR27, locked pre-run]: Matched-Recipe $4{\times}2$ Factorial (rank 8, lr $10^{-4}$, $N{=}60$) \& Unified E2E SmolVLA Stack ($N{=}98$)"),
         ("prereg_r28_2x2_e2e_and_readout", r"Family 29 [PR28, locked pre-run]: 3-Seed $3{\times}2$ Disjoint-Start E2E Stack ($N{=}60$; 18 Unseen Del.) \& 224px Pooled-MLP Qwen-7B ($N{=}510$)"),
         ("prereg_r30_same_room_and_fixed_scale", r"Family 30 [PR30, locked pre-run]: Same-Room Non-Scene-Keyed Continual (\texttt{LIVING\_ROOM\_SCENE3}, $N{=}120$) \& Fixed-Scale 450M Causal Detachment ($N{=}60$/$170$)"),
+        ("prereg_r31_matched_cap_and_openvla7b", r"Family 31 [PR31, locked pre-run]: Matched-Cap 8-Task Same-Room (13.66M) \& 7.5B OpenVLA-7B Refusal/Latency"),
     ]
     part_e_fams = [
         ("fewshot_continual", r"Family 9 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls (R3 base rows compare vs.\ frozen base)"),
@@ -481,7 +490,7 @@ def main():
             _tbl("tab:app_stats_r6", f"Holm-Bonferroni significance table---Part D: Round-6 and Round-7 deduplicated same-room and CAL\\_V2 families ({total} tests globally).", part_d_fams),
             _tbl("tab:app_stats_r89", f"Holm-Bonferroni significance table---Part E: Round-8 through Round-12 (PR9--PR12; {total} tests globally).", part_d2_fams),
             _tbl("tab:app_stats_r13", f"Holm-Bonferroni significance table---Part F1: Round-13 through Round-20 (PR13--PR20; {total} tests globally).", part_d3a_fams),
-            _tbl("tab:app_stats_r21", f"Holm-Bonferroni significance table---Part F2: Round-21 through Round-30 (PR21--PR30; {total} tests globally).", part_d3b_fams),
+            _tbl("tab:app_stats_r21", f"Holm-Bonferroni significance table---Part F2: Round-21 through Round-31 (PR21--PR31; {total} tests globally).", part_d3b_fams),
             _tbl("tab:app_stats_d", f"Holm-Bonferroni significance table---Part G: Retrospective few-shot sequential continual-learning and autonomous router families ({total} tests globally).", part_e_fams),
         ] if t
     )

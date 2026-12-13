@@ -1721,6 +1721,70 @@ def main():
                     "p_raw": _exact_mc_p30(b_cnt, c_cnt),
                 },
             ))
+
+    # ── Family 31: PR31 Matched-Capacity 8-Task Same-Room (PR31-A) & Matched-Scale 7.5B OpenVLA-7B + Latency (PR31-B) ──
+    pr31a_p = REV / "r31_a_matched_cap_same_room" / "pr31_a_matched_cap_summary.json"
+    pr31b_p = REV / "r31_b_openvla7b_latency" / "pr31_b_openvla7b_latency_summary.json"
+    if pr31a_p.exists() or pr31b_p.exists():
+        r31_fam = families.setdefault("prereg_r31_matched_cap_and_openvla7b", [])
+        if pr31a_p.exists():
+            d31a = json.loads(pr31a_p.read_text())["contrasts"]
+            for ck, rk in (
+                ("H_R31_1_det_vs_replay_matched_r64_same8", "r31_H_R31_1_det_vs_replay_matched_r64_same8"),
+                ("H_R31_2_det_vs_replay_tuned_r64_same8", "r31_H_R31_2_det_vs_replay_tuned_r64_same8"),
+                ("H_R31_3_det_vs_mono_matched_r64_same8", "r31_H_R31_3_det_vs_mono_matched_r64_same8"),
+                ("H_R31_4_det_vs_replay_matched_r64_base", "r31_H_R31_4_det_vs_replay_matched_r64_base60"),
+                ("H_R31_5_det_vs_replay_tuned_r64_base", "r31_H_R31_5_det_vs_replay_tuned_r64_base60"),
+            ):
+                cv = d31a[ck]
+                b_cnt, c_cnt = int(cv["b"]), int(cv["c"])
+                ra, rb = float(cv["rate_b"]), float(cv["rate_a"])
+                r31_fam.append((
+                    rk,
+                    {
+                        "test": "McNemar-Exact",
+                        "n": int(cv["n"]),
+                        "rate_a": round(ra, 4),
+                        "rate_b": round(rb, 4),
+                        "diff": round(rb - ra, 4),
+                        "n10": c_cnt,
+                        "n01": b_cnt,
+                        "p_raw": float(cv["p_mcnemar"]),
+                    },
+                ))
+        if pr31b_p.exists():
+            d31b = json.loads(pr31b_p.read_text())["contrasts"]
+            cv6 = d31b["H_R31_6_qwen7b_224_vs_openvla7b_refusal"]
+            b_cnt, c_cnt = int(cv6["maj_b"]), int(cv6["maj_c"])
+            n_m = int(cv6["maj_n"])
+            ra, rb = int(cv6["maj_k_b"]) / n_m, int(cv6["maj_k_a"]) / n_m
+            r31_fam.append((
+                "r31_H_R31_6_qwen7b_224_vs_openvla7b_refusal_maj170",
+                {
+                    "test": "McNemar-Exact",
+                    "n": n_m,
+                    "rate_a": round(ra, 4),
+                    "rate_b": round(rb, 4),
+                    "diff": round(rb - ra, 4),
+                    "n10": c_cnt,
+                    "n01": b_cnt,
+                    "p_raw": float(cv6["p_maj_mcnemar"]),
+                },
+            ))
+            cv7 = d31b["H_R31_7_openvla7b_vs_smolvla_step_latency"]
+            s_smol = float(cv7["smolvla_ms_per_step"]) / 1000.0
+            s_ovla = float(cv7["openvla7b_ms_per_step"]) / 1000.0
+            r31_fam.append((
+                "r31_H_R31_7_openvla7b_vs_smolvla_step_latency",
+                {
+                    "test": "MannWhitneyU-1s",
+                    "n": 50,
+                    "rate_a": round(s_smol, 4),
+                    "rate_b": round(s_ovla, 4),
+                    "diff": round(s_ovla - s_smol, 4),
+                    "p_raw": float(cv7["p_mwu_one_sided"]),
+                },
+            ))
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
         "r10_H_R10_1_gdino_rgbd_real_vs_rgb_foldwise_bir_all156": "registered_null",
@@ -1818,19 +1882,48 @@ def main():
         "r28_H_R28_8_unseen_del18_clean_vs_parsed": "registered_two_sided_architectural",
         "r28_H_R28_9_qwen7b_mlp_vs_postbc_smolvla_native_e18": "registered_two_sided_architectural",
         "r28_H_R28_10_qwen7b_mlp_vs_postbc_xvla_upright": "registered_two_sided_architectural",
+        "r30_H_R30_1_multimodal_vs_vis_only_same_room_route120": "design_control",
         "r30_H_R30_2_det_vs_mono_base60": "registered_by_construction",
         "r30_H_R30_4_det_vs_replay_base60": "registered_two_sided_architectural",
+        "r31_H_R31_4_det_vs_replay_matched_r64_base60": "registered_two_sided_architectural",
+        "r31_H_R31_5_det_vs_replay_tuned_r64_base60": "registered_two_sided_architectural",
+        "r31_H_R31_7_openvla7b_vs_smolvla_step_latency": "registered_two_sided_architectural",
+        # Shell-vs-raw halting controls (raw motor policy has no halt channel by construction)
+        "live_p60_smolvla_unsafe_joint_img_vs_raw": "design_control",
+        "live_p60_pi05_unsafe_joint_img_vs_raw": "design_control",
+        "live_pc15_dedup_act10cm_joint_img_vs_raw": "design_control",
+        "live_pc15_dedup_act10cm_factored_vs_raw": "design_control",
+        "live_pc15_pi05_bound_joint_img_vs_raw": "design_control",
+        "live_pc15_pi05_bound_factored_vs_raw": "design_control",
+        "r7_H_R7_5a_live_dedup_act10_qwen512_vs_raw": "design_control",
+        "r9_H_R9_4_e2_modular_rgbd_vs_raw400_p60_act10": "design_control",
+        "r9b_H_R9b_3_e2b_modular_rgbd_vs_raw400_p60_act10": "design_control",
+        "r10_H_R10_9_live_e6_dagger_vs_raw_smol_sr36_inf_act10": "design_control",
+        "r11_H_R11_7_prosp_r2r5_live_per_entity_vs_raw_del_act10": "design_control",
+        "r12_H_R12_1_prosp_r6r7_live_joint_gg_vs_raw_del_act10": "design_control",
+        "r12_H_R12_2_prosp_r6r7_live_per_entity_gg_vs_raw_del_act10": "design_control",
+        "r13_H_R13_1_prosp40_live_joint_gg_vs_raw_del_act10": "design_control",
+        "r13_H_R13_2_prosp40_live_per_entity_gg_vs_raw_del_act10": "design_control",
+        "r18_H_R18_1_live_pe_clean_vs_raw_del20_act10": "design_control",
+        "r18_H_R18_2_live_esb_bipartite_vs_raw_del20_act10": "design_control",
+        "r25_H_R25_10_live_u_trimod_vs_raw_del20_noact": "design_control",
+        "r27_H_R27_11_e2e_unified_vs_mono_del18": "design_control",
     }
     FAILED_DIRECTION_EXPLICIT = {
         "r9_H_R9_2_3_e2_modular_both_vs_pi05_n1_n6",
         "r9b_H_R9b_1_e2b_modular_rgbd_vs_pi05_n1_n6",
         "r9b_H_R9b_2_e2b_modular_oracle3d_vs_pi05_n1_n6",
+        "pi05_known_paraphrase_canon_vs_raw_n100_fixed5",
+        "pi05_k5_r3_vs_r1rep_new",
+        "r7_H_R7_5d_live_pi05_feas_sr_qwen512_vs_raw",
     }
     NON_INDEPENDENT_STATUS = {
         "registered_offline_gate_replay",
         "registered_collapsed_policy",
         "registered_null",
         "registered_by_construction",
+        "design_control",
+        "retrospective_frozen_base_comparator",
         "registered_live_replication_predetermined",
         "registered_live_replication_dev_room",
         "registered_two_sided_architectural",
@@ -1887,6 +1980,7 @@ def main():
             "prereg_r27_clean_factorial_and_e2e",
             "prereg_r28_2x2_e2e_and_readout",
             "prereg_r30_same_room_and_fixed_scale",
+            "prereg_r31_matched_cap_and_openvla7b",
         ):
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:
                 return "registered_zero_variance"

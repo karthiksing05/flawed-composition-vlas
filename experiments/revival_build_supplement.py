@@ -95,6 +95,8 @@ SCRIPTS = [
     "experiments/revival_r30_a_same_room_continual.py",
     "experiments/revival_r30_b_fixed_scale_detachment.py",
     "experiments/revival_r30_clustered_stats.py",
+    "experiments/revival_r31_a_matched_cap_same_room.py",
+    "experiments/revival_r31_b_openvla7b_and_latency.py",
     "experiments/revival_stats_position.py",
     "experiments/revival_gen_holm_tex.py",
     "experiments/revival_position_figures.py",
@@ -195,6 +197,8 @@ GLOB_PATTERNS = [
     "results/revival/r28_b_readout_matched/*.json",
     "results/revival/r30_a_same_room/*.json",
     "results/revival/r30_b_fixed_scale/*.json",
+    "results/revival/r31_a_matched_cap_same_room/*.json",
+    "results/revival/r31_b_openvla7b_latency/*.json",
     "results/revival/qwen_live_gate/*.json",
 ]
 
@@ -202,14 +206,14 @@ README_TXT = """# ICML 2027 Position Paper Supplementary Archive (Anonymized)
 
 ## Contents
 - `rollout_gallery.html`: Self-contained offline 16-rollout dual-camera video gallery (zero external URLs).
-- `REVIVAL_PROVENANCE.md`: Complete experiment inventory, Round-5 through Round-30 + `XB` deviation, retraction & pre-eval fix disclosures, and file-to-claim mapping.
+- `REVIVAL_PROVENANCE.md`: Complete experiment inventory, Round-5 through Round-31 + `XB` deviation, retraction & pre-eval fix disclosures, and file-to-claim mapping.
 - `REDACTION_MAP.md`: Exact anonymization substitutions applied to bundled scripts, SLURM batch files, and preregistration logs (explaining why anonymized script SHA-256 digests differ from the raw cluster SHA-256 digests recorded in `prereg/`). Note that inside this standalone archive, repository paths `docs/` and `experiments/` are packaged under `prereg/` and `scripts/`, respectively.
-- `prereg/`: Preregistration documents with exact SHA-256 hashes (`revival_r5_prereg.md` through `revival_r30_prereg.md`, plus `xb_pred.txt`).
-- `sbatch/`: Anonymized SLURM execution scripts for Rounds 6--30.
+- `prereg/`: Preregistration documents with exact SHA-256 hashes (`revival_r5_prereg.md` through `revival_r31_prereg.md`, plus `xb_pred.txt`).
+- `sbatch/`: Anonymized SLURM execution scripts for Rounds 6--31.
 - `logs/`: Anonymized stdout/stderr logs for all four PR24 runs (`pr24_run{1..4}_{out,err}.txt`), documenting the three pre-JSON crashes, all three Qwen7B-RefLoRA-18R outcomes, and the final 23m15s completion.
 - `vla_eval_pkg/policy/`: Minimal anonymized policy-hook package (`backbone.py`, `serve.py`) imported by live evaluation scripts.
 - `scripts/`: All anonymized evaluation, factorial, verifier-frontier, same-room deletion, multi-room fold-wise BIR (`E3`/`E5a`/`PR11-B`), offline-gated (`E5b`) and 100% real-time live gated MuJoCo (`PR11-C` leave-room-out, `PR12` gate-unseen `K6+K7`, `PR13` powered 40-scene suite across 14 untouched rooms `K8..K21`, `PR16`/`PR18` new arenas, `PR25-C` 100% unmirrored live `pi0.5` + equal-horizon displacement control), powered 4-suite / ablation / fresh-room / unmirrored / transfer / learned-refusal / VLA interconnectedness-ablation audits (`PR14`--`PR25`), 2x2 transfer (`E1`), modular control (`E2`/`E2b`), Abstain-BC & loader check (`E4`/`E6`/`PR11-A`), statistical, Eq. (1) audit, and figure scripts. Note: locked pre-run script docstrings retain their original pre-run wording for hash fidelity (see `REVIVAL_PROVENANCE.md` for full disclosures).
-- `results/`: All verified JSON summaries (including `results/bench/xb/read_main_fix2.json`, `r9_e1..e4`, `r9_e2b`, `r10_e5a/e5b/e6`, `r11_e6_loader_check`, `r11_e5a_xroom_fixed.json`, `r11_true_live_gate`, `r12_prospective_live`, `r13_prospective_40scenes`, `r14`--`r25` incl. `pr25_a_sample_eff_summary.json`, `pr25_b_entanglement_refusal.json`, and `pi05_pr25_c_{live_unmirrored,equal_horizon_disp}.json`), per-episode logs, route logs, and GR00T phase-track arrays.
+- `results/`: All verified JSON summaries (including `results/bench/xb/read_main_fix2.json`, `r9_e1..e4`, `r9_e2b`, `r10_e5a/e5b/e6`, `r11_e6_loader_check`, `r11_e5a_xroom_fixed.json`, `r11_true_live_gate`, `r12_prospective_live`, `r13_prospective_40scenes`, `r14`--`r31` incl. `r30_clustered_stats.json`, `r30_a_same_room/`, `r30_b_fixed_scale/`, `r31_a_matched_cap_same_room/`, and `r31_b_openvla7b_latency/`), per-episode logs, route logs, and GR00T phase-track arrays.
 
 ## Reproducing the Complete Holm Audit, Held-Out LOSO Calibration, Clustered Permutations & Eq. (1) Statistical Audit
 ```bash
@@ -218,13 +222,13 @@ python3 scripts/revival_r9_calibration_and_stats.py
 python3 scripts/revival_r12_statistical_audit.py
 python3 scripts/revival_r30_clustered_stats.py
 ```
-The first command recomputes all 311 deduplicated tests across all 30 study and retrospective families (with explicit per-row `reg_status`, `direction_matches_hypothesis`, `independent_supportive`, and `zero_variance_tie` flags) directly from the bundled `results/` directory and writes `results/stats_position_holm.json`. The second recomputes the strict 8-fold LOSO scalar calibration, blank-image collision counts, 10,000-resample bootstrap 95% CIs, and extra `PREREG60` McNemar contrasts into `results/r9_loso_calibration_analysis.json`. The third reproduces the assertion-verified pooled `K1..K5` BIR `+GrayGuard` thresholds, exact scene-level McNemar tests (`K2+K5` and `K6+K7`), the complete 104-row three-way Eq. (1) certification verdicts + 18-arm 5-regime post-hoc Eq. (1) threshold-sensitivity grid + exact `n=100/300` power planning, 85-scene book-free verdicts (`0/4/9`), visible-84 AUROCs (`.928/.935`), like-for-like Fisher tests, and reproducible threshold-free cross-room AUROCs & matched-1-FHR live recall (including `PR14`--`PR30`) into `results/r12_prospective_live/pr12_statistical_audit.json`. The fourth reproduces the exact 12-block (`seed x task`) permutations, per-item majority-vote ($N=170$) and 85-room permutations, clean-vs-parsed matched-$\tau$ & AUROC decomposition, non-cheese-box breakdown, calibration fallback audit, and exact McNemar checks into `results/r30_clustered_stats.json`.
+The first command recomputes all 318 deduplicated tests across all 31 study and retrospective families (with explicit per-row `reg_status`, `direction_matches_hypothesis`, `independent_supportive`, and `zero_variance_tie` flags) directly from the bundled `results/` directory and writes `results/stats_position_holm.json`. The second recomputes the strict 8-fold LOSO scalar calibration, blank-image collision counts, 10,000-resample bootstrap 95% CIs, and extra `PREREG60` McNemar contrasts into `results/r9_loso_calibration_analysis.json`. The third reproduces the assertion-verified pooled `K1..K5` BIR `+GrayGuard` thresholds, exact scene-level McNemar tests (`K2+K5` and `K6+K7`), the complete 105-row three-way Eq. (1) certification verdicts + 18-arm 5-regime post-hoc Eq. (1) threshold-sensitivity grid + exact `n=100/300` power planning, 85-scene book-free verdicts (`0/4/9`), visible-84 AUROCs (`.928/.935`), like-for-like Fisher tests, and reproducible threshold-free cross-room AUROCs & matched-1-FHR live recall (including `PR14`--`PR31`) into `results/r12_prospective_live/pr12_statistical_audit.json`. The fourth reproduces the exact 12-block (`seed x task`) permutations, per-item majority-vote ($N=170$) and 85-room permutations, clean-vs-parsed matched-$\tau$ & AUROC decomposition, non-cheese-box breakdown, `PR30-A` per-task counts, `PR30-B` paired TOST (`±10`/`±5` pts) + `7/12` fallback audit, calibration fallback audit, and exact McNemar checks into `results/r30_clustered_stats.json`.
 """
 
 REDACTION_MAP_MD = """# Anonymization & SHA-256 Redaction Map
 
 To preserve double-blind anonymity for ICML 2027 review while maintaining 100% standalone
-reproducibility of all 311 Holm-Bonferroni tests (`scripts/revival_stats_position.py`),
+reproducibility of all 318 Holm-Bonferroni tests (`scripts/revival_stats_position.py`),
 held-out LOSO calibration analyses (`scripts/revival_r9_calibration_and_stats.py`),
 clustered permutation / majority-vote audits (`scripts/revival_r30_clustered_stats.py`), and
 pooled-threshold / scene-level / Clopper-Pearson + power / book-free-85 / 18-arm threshold-sensitivity audits (`scripts/revival_r12_statistical_audit.py`), the
@@ -290,8 +294,11 @@ def anonymize_text(txt: str) -> str:
     txt = re.sub(r"\btail-lab\b", "<LAB_PARTITION>", txt, flags=re.IGNORECASE)
     txt = re.sub(r"\bbishop\b", "<EXCLUDED_NODE_A>", txt)
     txt = re.sub(r"\bspd-\d+\b", "<EXCLUDED_NODE_B>", txt)
-    txt = re.sub(r"\b(?:502373[89]|502374[01]|5026359|502636[012]|5026672|5032698|5034\d{3}|5035\d{3}|5036\d{3}|5037\d{3}|5038\d{3}|5039\d{3}|5040\d{3}|5044\d{3}|5045\d{3}|5046\d{3}|5047\d{3}|5048\d{3}|5051\d{3}|5052\d{3}|5053\d{3}|5058\d{3}|5059\d{3}|5060\d{3}|5061\d{3}|5062\d{3}|5070\d{3}|5071\d{3})\b", "<JOB_ID>", txt)
-    txt = re.sub(r"\b(?:f1db29f27|124d29f2c|81709fe68|b4d2531b5|3b1bca904|2df6bb5c2|d913b921c|cf2feb60e|2b198725c|f05f6f291|4ca9ae26b|80e90c6c8|63890b8bd|c9c7fa5f9|d9c7ed807|e6a2b9a13|4a698bd61|bcc314408|2fe839c85|a04d59736|c91f0cf75|3ee42cb06|6a159cfbd|9409150fc|73bed4eab|46ea99309|486ca946e|40f26ec85|4f7698c51|89b8d91d4|09de98bd0|4cb35ac5a|aac40d911|82dc256bb|199854dfc|cc0abeb02|d1156618d|d1603ef95|08af634b1|772144cf3|d14a9fa88|11c8272a7|cc22794cd|f94b9433f|5fba6cb11|e3c773baf|27295103e|e55bc567a|70abc7c98|483d686bf|e86a91848|56f0718c1|959b5e91c|a789d7b49|d7860aeac|086550a3a|7cb2ca24e|f6ead4922|f940aaafb|297858710|b563c906b|77a9ee921|a40a2e0a6|d407232c9|b4573cb05|f3e866f23|1c2453b6a|96ba09d2e|7ae29c309|bb924f5b0|dd68cca63|7f1f7099b|746d1601a|b06a67c56|1e1b0194d)\b", "<COMMIT_HASH>", txt)
+    txt = re.sub(r"\b2026-12-\d+[a-z]?_review\.md\b", "<INTERNAL_AUDIT_NOTE>", txt)
+    txt = re.sub(r"--gres=gpu:(?:a40|l40s|a100|h100|a5000):1", "--gres=gpu:<GPU_48GB>:1", txt, flags=re.IGNORECASE)
+    txt = re.sub(r"\b(?:NVIDIA\s+)?(?:A40|L40S|A5000)\b", "48GB-GPU", txt, flags=re.IGNORECASE)
+    txt = re.sub(r"\b(?:502373[89]|502374[01]|5026359|502636[012]|5026672|5032698|5034\d{3}|5035\d{3}|5036\d{3}|5037\d{3}|5038\d{3}|5039\d{3}|5040\d{3}|5044\d{3}|5045\d{3}|5046\d{3}|5047\d{3}|5048\d{3}|5051\d{3}|5052\d{3}|5053\d{3}|5058\d{3}|5059\d{3}|5060\d{3}|5061\d{3}|5062\d{3}|5070\d{3}|5071\d{3}|5073\d{3}|5074\d{3}|5075\d{3})\b", "<JOB_ID>", txt)
+    txt = re.sub(r"\b(?:f1db29f27|124d29f2c|81709fe68|b4d2531b5|3b1bca904|2df6bb5c2|d913b921c|cf2feb60e|2b198725c|f05f6f291|4ca9ae26b|80e90c6c8|63890b8bd|c9c7fa5f9|d9c7ed807|e6a2b9a13|4a698bd61|bcc314408|2fe839c85|a04d59736|c91f0cf75|3ee42cb06|6a159cfbd|9409150fc|73bed4eab|46ea99309|486ca946e|40f26ec85|4f7698c51|89b8d91d4|09de98bd0|4cb35ac5a|aac40d911|82dc256bb|199854dfc|cc0abeb02|d1156618d|d1603ef95|08af634b1|772144cf3|d14a9fa88|11c8272a7|cc22794cd|f94b9433f|5fba6cb11|e3c773baf|27295103e|e55bc567a|70abc7c98|483d686bf|e86a91848|56f0718c1|959b5e91c|a789d7b49|d7860aeac|086550a3a|7cb2ca24e|f6ead4922|f940aaafb|297858710|b563c906b|77a9ee921|a40a2e0a6|d407232c9|b4573cb05|f3e866f23|1c2453b6a|96ba09d2e|7ae29c309|bb924f5b0|dd68cca63|7f1f7099b|746d1601a|b06a67c56|1e1b0194d|797ad3bce|91d1bd680|c4dd06219|57e3589bc|cb6d7e039|3d02d23e5|28f618615)\b", "<COMMIT_HASH>", txt)
     txt = re.sub(r"\b(?:zhurong|crushinator|chappie|voltron|heistotron|baymax|ig-88|deebot|cyborg|gundam|hk47|conroy|grom|randotron|brainiac|qt-1|puma|vicki|consu|cheetah|samantha|sky1|sky2|glados|dendrite|synapse|clippy|robby|zima)(?:\.cc\.gatech\.edu)?\b", "<CLUSTER_NODE>", txt, flags=re.IGNORECASE)
     txt = re.sub(r"\b[a-z0-9_-]+\.cc\.gatech\.edu\b", "<CLUSTER_NODE>", txt, flags=re.IGNORECASE)
     txt = txt.replace("on `spot`", "on `<CLUSTER_NODE>`")
@@ -373,7 +380,7 @@ def main():
                 zf.writestr(f"prereg/{pname}", anonymize_text(prereg.read_text()))
                 added.add(f"prereg/{pname}")
 
-        for doc_name in ("revival_r20_prereg.md", "revival_r21_prereg.md", "revival_r22_prereg.md", "revival_r23_prereg.md", "revival_r24_prereg.md", "revival_r25_prereg.md", "revival_r26_prereg.md", "revival_r27_prereg.md", "revival_r28_prereg.md", "revival_r30_prereg.md"):
+        for doc_name in ("revival_r20_prereg.md", "revival_r21_prereg.md", "revival_r22_prereg.md", "revival_r23_prereg.md", "revival_r24_prereg.md", "revival_r25_prereg.md", "revival_r26_prereg.md", "revival_r27_prereg.md", "revival_r28_prereg.md", "revival_r30_prereg.md", "revival_r31_prereg.md"):
             pdoc = ROOT / "docs" / doc_name
             if pdoc.exists():
                 zf.writestr(f"prereg/{doc_name}", anonymize_text(pdoc.read_text()))

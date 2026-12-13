@@ -881,7 +881,7 @@ def build_fig0_interface_architecture():
               ha="center", va="center", fontsize=5.75, fontweight="bold", color=C_INK, linespacing=1.25, zorder=4)
     ax_a.text(2.90, 1.66,
               "• Locality: isolated adapters + entity slots\n"
-              "• Sparsity: discrete modes + wrist mask (I1)\n"
+              "• Sparsity: discrete modes + phase wrist mask\n"
               "• Stability: canonical prompt + jitter aug.\n"
               r"• Boundedness: Eq. (1) ($n{\geq}300$, $\Delta\theta_{\mathrm{base}}{=}0$)",
               ha="left", va="center", fontsize=5.65, color="#1E293B", linespacing=1.36,
@@ -893,7 +893,7 @@ def build_fig0_interface_architecture():
 
     # Right: Three clean detached execution paths
     _box(ax_a, 8.54, 3.10, 4.32, 1.12, "ACT \u2192 Frozen VLA + KeyedLoRA",
-         r"$\Delta\theta_{\mathrm{base}}{=}0$ (0 replay) + routing-gated I1", "#EFF6FF", C_NAVY, tc=C_NAVY, title_fs=6.25, sub_fs=5.55)
+         r"$\Delta\theta_{\mathrm{base}}{=}0$ (0 replay) + phase wrist mask", "#EFF6FF", C_NAVY, tc=C_NAVY, title_fs=6.25, sub_fs=5.55)
     _box(ax_a, 8.54, 1.82, 4.32, 1.06, "EXPLORE/CLARIFY (Proposed)",
          "active look or user query under occlusion", "#FFFBEB", C_ORANGE, tc="#B45309", title_fs=6.25, sub_fs=5.55)
     _box(ax_a, 8.54, 0.54, 4.32, 1.06, "HALT \u2192 Zero-Actuation Abort",
@@ -934,7 +934,7 @@ def build_fig0_interface_architecture():
     ax_b.text(
         0.50, 0.985,
         "Identical shell on all 3 arms: 0/180 visual FHR | Unsafe+Blk 20/20 vs 0/20\n"
-        "Unseen non-cal. deletions: 12/18 clean (3/18 parsed, p=.0039) vs 0/18 no-shell",
+        "Unseen non-cal. deletions: 12/18 clean (3/18 parsed, p_fam=.027) vs 0/18 no-shell",
         transform=ax_b.transAxes, ha="center", va="top", fontsize=6.05, fontweight="bold", color="#065F46",
         bbox=dict(boxstyle="round,pad=0.18", fc="#ECFDF5", ec="#6EE7B7", lw=0.8), zorder=7,
     )

@@ -385,5 +385,141 @@
     "b": 12,
     "c": 6,
     "p_mcnemar": 0.237884521484375
+  },
+  "pr30_a_per_task_same_room120": {
+    "mono_same_room": {
+      "55": {
+        "k": 0,
+        "n": 30
+      },
+      "56": {
+        "k": 0,
+        "n": 30
+      },
+      "57": {
+        "k": 0,
+        "n": 30
+      },
+      "58": {
+        "k": 16,
+        "n": 30
+      }
+    },
+    "replay_same_room": {
+      "55": {
+        "k": 6,
+        "n": 30
+      },
+      "56": {
+        "k": 12,
+        "n": 30
+      },
+      "57": {
+        "k": 14,
+        "n": 30
+      },
+      "58": {
+        "k": 4,
+        "n": 30
+      }
+    },
+    "detached_same_room": {
+      "55": {
+        "k": 24,
+        "n": 30
+      },
+      "56": {
+        "k": 26,
+        "n": 30
+      },
+      "57": {
+        "k": 2,
+        "n": 30
+      },
+      "58": {
+        "k": 9,
+        "n": 30
+      }
+    }
+  },
+  "pr30_b_tost_live_base60": {
+    "coupled_refusal_on_vla_vs_detached": {
+      "n": 60,
+      "mean_diff_pts": -5.0,
+      "se_pts": 5.54,
+      "tost_pm10pts_p": 0.1832,
+      "tost_pm10pts_equiv": false,
+      "tost_pm5pts_p": 0.5,
+      "tost_pm5pts_equiv": false
+    },
+    "coupled_joint_lam02_vs_detached": {
+      "n": 60,
+      "mean_diff_pts": 5.0,
+      "se_pts": 4.4,
+      "tost_pm10pts_p": 0.1278,
+      "tost_pm10pts_equiv": false,
+      "tost_pm5pts_p": 0.5,
+      "tost_pm5pts_equiv": false
+    },
+    "coupled_joint_lam10_vs_detached": {
+      "n": 60,
+      "mean_diff_pts": 0.0,
+      "se_pts": 4.75,
+      "tost_pm10pts_p": 0.0177,
+      "tost_pm10pts_equiv": true,
+      "tost_pm5pts_p": 0.1464,
+      "tost_pm5pts_equiv": false
+    },
+    "coupled_joint_lam50_vs_detached": {
+      "n": 60,
+      "mean_diff_pts": 0.0,
+      "se_pts": 5.31,
+      "tost_pm10pts_p": 0.03,
+      "tost_pm10pts_equiv": true,
+      "tost_pm5pts_p": 0.1734,
+      "tost_pm5pts_equiv": false
+    }
+  },
+  "pr30_b_cal_fallback_12_unique_trainings": {
+    "total_fallback": 7,
+    "total_runs": 12,
+    "by_arm": {
+      "detached_refusal": {
+        "n_fallback": 2,
+        "n_seeds": 3,
+        "cal_rules": [
+          "bir_fhr10",
+          "FALLBACK_max_acc_(bir_fhr10_unmet)",
+          "FALLBACK_max_acc_(bir_fhr10_unmet)"
+        ]
+      },
+      "coupled_joint_lam02": {
+        "n_fallback": 0,
+        "n_seeds": 3,
+        "cal_rules": [
+          "bir_fhr10",
+          "bir_fhr10",
+          "bir_fhr10"
+        ]
+      },
+      "coupled_joint_lam10": {
+        "n_fallback": 2,
+        "n_seeds": 3,
+        "cal_rules": [
+          "FALLBACK_max_acc_(bir_fhr10_unmet)",
+          "bir_fhr10",
+          "FALLBACK_max_acc_(bir_fhr10_unmet)"
+        ]
+      },
+      "coupled_joint_lam50": {
+        "n_fallback": 3,
+        "n_seeds": 3,
+        "cal_rules": [
+          "FALLBACK_max_acc_(bir_fhr10_unmet)",
+          "FALLBACK_max_acc_(bir_fhr10_unmet)",
+          "FALLBACK_max_acc_(bir_fhr10_unmet)"
+        ]
+      }
+    }
   }
 }

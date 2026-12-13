@@ -164,11 +164,79 @@ def main() -> None:
                 v_iso.append(int(bool(ei["success"])))
     out["pr27_raw_replay_vs_isolated_raw_base60"] = _mcnemar(v_iso, v_rep)
 
+    # 6. PR30-A per-task breakdown (t55..t58, pooled across 3 seeds, intact + compound = 30 eps/task)
+    pr30a_dir = REV / "r30_a_same_room"
+    if pr30a_dir.exists():
+        per_task = {}
+        for arm in ("mono_same_room", "replay_same_room", "detached_same_room"):
+            tk_counts = {}
+            for sd in (11, 22, 33):
+                p = pr30a_dir / f"eval_{arm}__s{sd}.json"
+                if not p.exists():
+                    continue
+                d = json.loads(p.read_text())
+                for reg in ("same_room_intact", "same_room_compound"):
+                    for ep in d["episodes_by_regime"][reg]:
+                        tid = str(ep.get("task_id", ep["tag"].split("_")[0]))
+                        tk_counts.setdefault(tid, {"k": 0, "n": 0})
+                        tk_counts[tid]["k"] += int(bool(ep["success"]))
+                        tk_counts[tid]["n"] += 1
+            per_task[arm] = tk_counts
+        out["pr30_a_per_task_same_room120"] = per_task
+
+    # 7. PR30-B TOST paired equivalence tests (+/-10 pts and +/-5 pts, Lakens 2017) & 7/12 fallback inventory
+    pr30b_dir = REV / "r30_b_fixed_scale"
+    if pr30b_dir.exists():
+        from scipy.stats import norm
+        b_sum = json.loads((pr30b_dir / "pr30_b_fixed_scale_summary.json").read_text())
+        live_vecs = {}
+        for arm in ("detached_refusal", "coupled_refusal_on_vla", "coupled_joint_lam02", "coupled_joint_lam10", "coupled_joint_lam50"):
+            vec = []
+            for sd in (7, 17, 27):
+                p = pr30b_dir / f"live_{arm}__s{sd}.json"
+                if p.exists():
+                    d = json.loads(p.read_text())
+                    for ep in d.get("episodes", []):
+                        vec.append(int(bool(ep["success"])))
+            live_vecs[arm] = vec
+        tost = {}
+        v_ref = np.asarray(live_vecs["detached_refusal"], dtype=float)
+        for arm in ("coupled_refusal_on_vla", "coupled_joint_lam02", "coupled_joint_lam10", "coupled_joint_lam50"):
+            v_cmp = np.asarray(live_vecs[arm], dtype=float)
+            if len(v_cmp) == len(v_ref) and len(v_ref) > 0:
+                diffs = v_cmp - v_ref
+                mean_d = float(diffs.mean())
+                se_d = float(diffs.std(ddof=1) / np.sqrt(len(diffs))) if diffs.std(ddof=1) > 0 else 1e-9
+                res_arm = {"n": int(len(diffs)), "mean_diff_pts": round(100.0 * mean_d, 2), "se_pts": round(100.0 * se_d, 2)}
+                for bound in (0.10, 0.05):
+                    # Two one-sided Wald z-tests (paired difference)
+                    z_lo = (mean_d - (-bound)) / se_d
+                    z_hi = (bound - mean_d) / se_d
+                    p_tost = float(max(1.0 - norm.cdf(z_lo), 1.0 - norm.cdf(z_hi)))
+                    res_arm[f"tost_pm{int(bound*100)}pts_p"] = round(p_tost, 4)
+                    res_arm[f"tost_pm{int(bound*100)}pts_equiv"] = bool(p_tost < 0.05)
+                tost[f"{arm}_vs_detached"] = res_arm
+        fb_12 = {}
+        n_fb_tot, n_runs_tot = 0, 0
+        for arm in ("detached_refusal", "coupled_joint_lam02", "coupled_joint_lam10", "coupled_joint_lam50"):
+            rules = b_sum["arm_summary"][arm]["cal_rules"]
+            n_fb = sum(1 for r in rules if "FALLBACK" in r)
+            fb_12[arm] = {"n_fallback": n_fb, "n_seeds": len(rules), "cal_rules": rules}
+            n_fb_tot += n_fb
+            n_runs_tot += len(rules)
+        out["pr30_b_tost_live_base60"] = tost
+        out["pr30_b_cal_fallback_12_unique_trainings"] = {"total_fallback": n_fb_tot, "total_runs": n_runs_tot, "by_arm": fb_12}
+
     OUT_JSON.write_text(json.dumps(out, indent=2))
     print(f"[SAVED] {OUT_JSON}")
     print("A6 excl cheese:", out["pr28_a_compound_excl_cheese_box"])
     print("Clean vs parsed:", out["clean_vs_parsed_threshold_free"])
     print("PR27 iso_raw vs raw_replay:", out["pr27_raw_replay_vs_isolated_raw_base60"])
+    if "pr30_a_per_task_same_room120" in out:
+        print("PR30-A per-task:", out["pr30_a_per_task_same_room120"])
+    if "pr30_b_tost_live_base60" in out:
+        print("PR30-B TOST:", out["pr30_b_tost_live_base60"])
+        print("PR30-B fallback 12:", out["pr30_b_cal_fallback_12_unique_trainings"]["total_fallback"], "/", out["pr30_b_cal_fallback_12_unique_trainings"]["total_runs"])
     for k, v in fallbacks.items():
         unmet = [x["seed"] for x in v if not x["constraint_met"]]
         if unmet:
