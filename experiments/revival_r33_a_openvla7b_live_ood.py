@@ -158,8 +158,8 @@ def _make_deleted_bddl(orig_bddl: str, obj_name: str, out_path: Path) -> Path:
             continue
         kept.append(ln)
     new_txt = "\n".join(kept) + "\n"
-    # If (:goal (And ...)) became empty, insert a valid unachieved predicate so BDDL parses cleanly
-    new_txt = re.sub(r"\(:goal\s*\(And\s*\)\s*\)", "(:goal\n    (And (Turnon flat_stove_1))\n  )", new_txt, flags=re.S)
+    # Replace stripped/empty (:goal ...) block with a valid unachieved fixture predicate so BDDL parses cleanly
+    new_txt = re.sub(r"\(:goal\s*(?:\(And\s*\)\s*)?\)", "(:goal\n    (And (Turnon flat_stove_1))\n  )", new_txt, flags=re.S)
     out_path.write_text(new_txt)
     return out_path
 

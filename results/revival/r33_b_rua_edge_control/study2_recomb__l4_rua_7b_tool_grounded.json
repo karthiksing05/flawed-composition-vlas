@@ -1,0 +1,2275 @@
+{
+  "study": "zero_shot_recomb",
+  "arm": "l4_rua_7b_tool_grounded",
+  "script_sha256": "6e7cc835f63947f7f8bf85d1c727f68c72ef1a63699a31c6ae94e100a23f3b8b",
+  "success_k": 16,
+  "total_n": 30,
+  "success_rate": 0.5333,
+  "per_task": {
+    "cream_cheese_on_plate": 3,
+    "cream_cheese_on_stove": 3,
+    "cream_cheese_on_cabinet_top": 2,
+    "wine_bottle_on_plate": 0,
+    "wine_bottle_on_stove": 5,
+    "bowl_on_wine_rack": 3
+  },
+  "elapsed_sec": 390.4,
+  "episodes": [
+    {
+      "arm": "l4_rua_7b_tool_grounded",
+      "rid": 0,
+      "name": "cream_cheese_on_plate",
+      "prompt": "put the cream cheese on the plate",
+      "start_idx": 0,
+      "success": 1,
+      "meta": {
+        "plan": {
+          "action": "pick_and_place",
+          "source": "cream_cheese",
+          "destination": "white_plate",
+          "raw": "```json\n{\"action\": \"pick_and_place\", \"source\": \"cream_cheese\", \"destination\": \"white_plate\"}\n```"
+        },
+        "det_attempt_0": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.602,
+            "label": "blue white carton",
+            "box": [
+              330.2,
+              303.4,
+              365.5,
+              350.9
+            ],
+            "xyz": [
+              -0.0254,
+              0.1331,
+              0.9194
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.859,
+            "label": "white plate",
+            "box": [
+              199.9,
+              323.2,
+              294.0,
+              394.6
+            ],
+            "xyz": [
+              0.0252,
+              0.006,
+              0.9089
+            ]
+          }
+        },
+        "grip_span_0": 0.0422
+      }
+    },
+    {
+      "arm": "l4_rua_7b_tool_grounded",
+      "rid": 0,
+      "name": "cream_cheese_on_plate",
+      "prompt": "put the cream cheese on the plate",
+      "start_idx": 1,
+      "success": 0,
+      "meta": {
+        "plan": {
+          "action": "pick_and_place",
+          "source": "black_bowl",
+          "destination": "white_plate",
+          "raw": "```json\n{\"action\": \"pick_and_place\", \"source\": \"black_bowl\", \"destination\": \"white_plate\"}\n```"
+        },
+        "det_attempt_0": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.843,
+            "label": "black bowl",
+            "box": [
+              212.3,
+              256.6,
+              281.5,
+              312.3
+            ],
+            "xyz": [
+              -0.1378,
+              -0.0187,
+              0.9253
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.875,
+            "label": "white plate",
+            "box": [
+              201.7,
+              331.3,
+              297.0,
+              405.0
+            ],
+            "xyz": [
+              0.0417,
+              0.0103,
+              0.9089
+            ]
+          }
+        },
+        "grip_span_0": 0.0059,
+        "det_attempt_1": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.835,
+            "label": "black bowl",
+            "box": [
+              226.8,
+              252.3,
+              296.2,
+              307.1
+            ],
+            "xyz": [
+              -0.1488,
+              0.0069,
+              0.9252
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.878,
+            "label": "white plate",
+            "box": [
+              201.7,
+              331.3,
+              297.0,
+              405.0
+            ],
+            "xyz": [
+              0.0417,
+              0.0103,
+              0.9089
+            ]
+          }
+        },
+        "grip_span_1": 0.0045
+      }
+    },
+    {
+      "arm": "l4_rua_7b_tool_grounded",
+      "rid": 0,
+      "name": "cream_cheese_on_plate",
+      "prompt": "put the cream cheese on the plate",
+      "start_idx": 2,
+      "success": 0,
+      "meta": {
+        "plan": {
+          "action": "pick_and_place",
+          "source": "black_bowl",
+          "destination": "white_plate",
+          "raw": "```json\n{\"action\": \"pick_and_place\", \"source\": \"black_bowl\", \"destination\": \"white_plate\"}\n```"
+        },
+        "det_attempt_0": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.848,
+            "label": "black bowl",
+            "box": [
+              213.5,
+              264.3,
+              284.0,
+              321.2
+            ],
+            "xyz": [
+              -0.1173,
+              -0.0151,
+              0.9253
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.872,
+            "label": "white plate",
+            "box": [
+              198.1,
+              332.7,
+              293.6,
+              406.7
+            ],
+            "xyz": [
+              0.0468,
+              0.0044,
+              0.9089
+            ]
+          }
+        },
+        "grip_span_0": 0.001,
+        "det_attempt_1": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.865,
+            "label": "black bowl",
+            "box": [
+              208.6,
+              274.6,
+              280.4,
+              333.1
+            ],
+            "xyz": [
+              -0.0909,
+              -0.0214,
+              0.9241
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.877,
+            "label": "white plate",
+            "box": [
+              198.1,
+              333.1,
+              293.4,
+              406.6
+            ],
+            "xyz": [
+              0.0468,
+              0.0044,
+              0.9089
+            ]
+          }
+        },
+        "grip_span_1": 0.0062
+      }
+    },
+    {
+      "arm": "l4_rua_7b_tool_grounded",
+      "rid": 0,
+      "name": "cream_cheese_on_plate",
+      "prompt": "put the cream cheese on the plate",
+      "start_idx": 3,
+      "success": 1,
+      "meta": {
+        "plan": {
+          "action": "pick_and_place",
+          "source": "cream_cheese",
+          "destination": "white_plate",
+          "raw": "```json\n{\"action\": \"pick_and_place\", \"source\": \"cream_cheese\", \"destination\": \"white_plate\"}\n```"
+        },
+        "det_attempt_0": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.655,
+            "label": "blue white carton",
+            "box": [
+              314.2,
+              287.8,
+              347.7,
+              333.0
+            ],
+            "xyz": [
+              -0.0637,
+              0.1112,
+              0.9194
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.872,
+            "label": "white plate",
+            "box": [
+              203.5,
+              329.9,
+              299.2,
+              403.6
+            ],
+            "xyz": [
+              0.0398,
+              0.0132,
+              0.9089
+            ]
+          }
+        },
+        "grip_span_0": 0.0422,
+        "det_attempt_1": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.533,
+            "label": "blue white carton",
+            "box": [
+              248.8,
+              319.7,
+              281.5,
+              373.6
+            ],
+            "xyz": [
+              0.0167,
+              0.012,
+              0.9345
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.785,
+            "label": "white plate",
+            "box": [
+              203.7,
+              330.4,
+              299.0,
+              403.4
+            ],
+            "xyz": [
+              0.0582,
+              0.0117,
+              0.9282
+            ]
+          }
+        },
+        "grip_span_1": 0.0422
+      }
+    },
+    {
+      "arm": "l4_rua_7b_tool_grounded",
+      "rid": 0,
+      "name": "cream_cheese_on_plate",
+      "prompt": "put the cream cheese on the plate",
+      "start_idx": 4,
+      "success": 1,
+      "meta": {
+        "plan": {
+          "action": "pick_and_place",
+          "source": "cream_cheese",
+          "destination": "white_plate",
+          "raw": "```json\n{\"action\": \"pick_and_place\", \"source\": \"cream_cheese\", \"destination\": \"white_plate\"}\n```"
+        },
+        "det_attempt_0": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.599,
+            "label": "blue white carton",
+            "box": [
+              333.3,
+              302.0,
+              369.3,
+              349.5
+            ],
+            "xyz": [
+              -0.0297,
+              0.1397,
+              0.9194
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.871,
+            "label": "white plate",
+            "box": [
+              188.2,
+              332.7,
+              283.7,
+              406.7
+            ],
+            "xyz": [
+              0.0476,
+              -0.0103,
+              0.9089
+            ]
+          }
+        },
+        "grip_span_0": 0.0422
+      }
+    },
+    {
+      "arm": "l4_rua_7b_tool_grounded",
+      "rid": 1,
+      "name": "cream_cheese_on_stove",
+      "prompt": "put the cream cheese on the stove",
+      "start_idx": 0,
+      "success": 1,
+      "meta": {
+        "plan": {
+          "action": "pick_and_place",
+          "source": "cream_cheese",
+          "destination": "stove",
+          "raw": "```json\n{\"action\": \"pick_and_place\", \"source\": \"cream_cheese\", \"destination\": \"stove\"}\n```"
+        },
+        "det_attempt_0": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.602,
+            "label": "blue white carton",
+            "box": [
+              330.2,
+              303.4,
+              365.5,
+              350.9
+            ],
+            "xyz": [
+              -0.0254,
+              0.1331,
+              0.9194
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.48,
+            "label": "stove burner",
+            "box": [
+              329.7,
+              210.7,
+              401.6,
+              256.9
+            ],
+            "xyz": [
+              -0.2643,
+              0.2014,
+              0.9317
+            ]
+          }
+        },
+        "grip_span_0": 0.0422
+      }
+    },
+    {
+      "arm": "l4_rua_7b_tool_grounded",
+      "rid": 1,
+      "name": "cream_cheese_on_stove",
+      "prompt": "put the cream cheese on the stove",
+      "start_idx": 1,
+      "success": 0,
+      "meta": {
+        "plan": {
+          "action": "pick_and_place",
+          "source": "black_bowl",
+          "destination": "stove",
+          "raw": "```json\n{\"action\": \"pick_and_place\", \"source\": \"black_bowl\", \"destination\": \"stove\"}\n```"
+        },
+        "det_attempt_0": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.843,
+            "label": "black bowl",
+            "box": [
+              212.3,
+              256.6,
+              281.5,
+              312.3
+            ],
+            "xyz": [
+              -0.1378,
+              -0.0187,
+              0.9253
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.464,
+            "label": "stove burner",
+            "box": [
+              333.3,
+              209.5,
+              404.3,
+              255.5
+            ],
+            "xyz": [
+              -0.2674,
+              0.209,
+              0.9317
+            ]
+          }
+        },
+        "grip_span_0": 0.0059,
+        "det_attempt_1": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.835,
+            "label": "black bowl",
+            "box": [
+              226.8,
+              252.3,
+              296.2,
+              307.1
+            ],
+            "xyz": [
+              -0.1488,
+              0.0069,
+              0.9252
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.467,
+            "label": "stove burner",
+            "box": [
+              333.3,
+              209.4,
+              404.3,
+              255.5
+            ],
+            "xyz": [
+              -0.2674,
+              0.2088,
+              0.9317
+            ]
+          }
+        },
+        "grip_span_1": 0.0045
+      }
+    },
+    {
+      "arm": "l4_rua_7b_tool_grounded",
+      "rid": 1,
+      "name": "cream_cheese_on_stove",
+      "prompt": "put the cream cheese on the stove",
+      "start_idx": 2,
+      "success": 0,
+      "meta": {
+        "plan": {
+          "action": "pick_and_place",
+          "source": "black_bowl",
+          "destination": "stove",
+          "raw": "```json\n{\"action\": \"pick_and_place\", \"source\": \"black_bowl\", \"destination\": \"stove\"}\n```"
+        },
+        "det_attempt_0": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.848,
+            "label": "black bowl",
+            "box": [
+              213.5,
+              264.3,
+              284.0,
+              321.2
+            ],
+            "xyz": [
+              -0.1173,
+              -0.0151,
+              0.9253
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.452,
+            "label": "stove burner",
+            "box": [
+              328.9,
+              208.5,
+              400.0,
+              254.7
+            ],
+            "xyz": [
+              -0.2674,
+              0.201,
+              0.9317
+            ]
+          }
+        },
+        "grip_span_0": 0.001,
+        "det_attempt_1": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.865,
+            "label": "black bowl",
+            "box": [
+              208.6,
+              274.6,
+              280.4,
+              333.1
+            ],
+            "xyz": [
+              -0.0909,
+              -0.0214,
+              0.9241
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.459,
+            "label": "stove burner",
+            "box": [
+              328.9,
+              208.5,
+              400.0,
+              254.7
+            ],
+            "xyz": [
+              -0.2674,
+              0.201,
+              0.9317
+            ]
+          }
+        },
+        "grip_span_1": 0.0062
+      }
+    },
+    {
+      "arm": "l4_rua_7b_tool_grounded",
+      "rid": 1,
+      "name": "cream_cheese_on_stove",
+      "prompt": "put the cream cheese on the stove",
+      "start_idx": 3,
+      "success": 1,
+      "meta": {
+        "plan": {
+          "action": "pick_and_place",
+          "source": "cream_cheese",
+          "destination": "stove",
+          "raw": "```json\n{\"action\": \"pick_and_place\", \"source\": \"cream_cheese\", \"destination\": \"stove\"}\n```"
+        },
+        "det_attempt_0": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.655,
+            "label": "blue white carton",
+            "box": [
+              314.2,
+              287.8,
+              347.7,
+              333.0
+            ],
+            "xyz": [
+              -0.0637,
+              0.1112,
+              0.9194
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.472,
+            "label": "stove burner",
+            "box": [
+              338.2,
+              207.6,
+              409.1,
+              253.0
+            ],
+            "xyz": [
+              -0.2737,
+              0.219,
+              0.9317
+            ]
+          }
+        },
+        "grip_span_0": 0.0422
+      }
+    },
+    {
+      "arm": "l4_rua_7b_tool_grounded",
+      "rid": 1,
+      "name": "cream_cheese_on_stove",
+      "prompt": "put the cream cheese on the stove",
+      "start_idx": 4,
+      "success": 1,
+      "meta": {
+        "plan": {
+          "action": "pick_and_place",
+          "source": "cream_cheese",
+          "destination": "stove",
+          "raw": "```json\n{\"action\": \"pick_and_place\", \"source\": \"cream_cheese\", \"destination\": \"stove\"}\n```"
+        },
+        "det_attempt_0": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.599,
+            "label": "blue white carton",
+            "box": [
+              333.3,
+              302.0,
+              369.3,
+              349.5
+            ],
+            "xyz": [
+              -0.0297,
+              0.1397,
+              0.9194
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.482,
+            "label": "stove burner",
+            "box": [
+              335.7,
+              209.9,
+              407.3,
+              256.2
+            ],
+            "xyz": [
+              -0.2643,
+              0.213,
+              0.9317
+            ]
+          }
+        },
+        "grip_span_0": 0.0422
+      }
+    },
+    {
+      "arm": "l4_rua_7b_tool_grounded",
+      "rid": 2,
+      "name": "cream_cheese_on_cabinet_top",
+      "prompt": "put the cream cheese on top of the cabinet",
+      "start_idx": 0,
+      "success": 1,
+      "meta": {
+        "plan": {
+          "action": "pick_and_place",
+          "source": "cream_cheese",
+          "destination": "cabinet_top",
+          "raw": "```json\n{\"action\": \"pick_and_place\", \"source\": \"cream_cheese\", \"destination\": \"cabinet_top\"}\n```"
+        },
+        "det_attempt_0": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.602,
+            "label": "blue white carton",
+            "box": [
+              330.2,
+              303.4,
+              365.5,
+              350.9
+            ],
+            "xyz": [
+              -0.0254,
+              0.1331,
+              0.9194
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.811,
+            "label": "wooden cabinet",
+            "box": [
+              0.1,
+              186.8,
+              172.7,
+              428.9
+            ],
+            "xyz": [
+              0.0777,
+              -0.2094,
+              1.1271
+            ]
+          }
+        },
+        "grip_span_0": 0.0422
+      }
+    },
+    {
+      "arm": "l4_rua_7b_tool_grounded",
+      "rid": 2,
+      "name": "cream_cheese_on_cabinet_top",
+      "prompt": "put the cream cheese on top of the cabinet",
+      "start_idx": 1,
+      "success": 0,
+      "meta": {
+        "plan": {
+          "action": "pick_and_place",
+          "source": "black_bowl",
+          "destination": "cabinet_top",
+          "raw": "```json\n{\"action\": \"pick_and_place\", \"source\": \"black_bowl\", \"destination\": \"cabinet_top\"}\n```"
+        },
+        "det_attempt_0": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.843,
+            "label": "black bowl",
+            "box": [
+              212.3,
+              256.6,
+              281.5,
+              312.3
+            ],
+            "xyz": [
+              -0.1378,
+              -0.0187,
+              0.9253
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.737,
+            "label": "wooden cabinet",
+            "box": [
+              0.0,
+              180.2,
+              166.4,
+              418.1
+            ],
+            "xyz": [
+              0.0602,
+              -0.2178,
+              1.1271
+            ]
+          }
+        },
+        "grip_span_0": 0.0056,
+        "det_attempt_1": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.838,
+            "label": "black bowl",
+            "box": [
+              228.5,
+              252.3,
+              298.0,
+              307.6
+            ],
+            "xyz": [
+              -0.1483,
+              0.0094,
+              0.9258
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.741,
+            "label": "wooden cabinet",
+            "box": [
+              0.0,
+              180.2,
+              166.5,
+              418.1
+            ],
+            "xyz": [
+              0.0602,
+              -0.2178,
+              1.1271
+            ]
+          }
+        },
+        "grip_span_1": 0.0047
+      }
+    },
+    {
+      "arm": "l4_rua_7b_tool_grounded",
+      "rid": 2,
+      "name": "cream_cheese_on_cabinet_top",
+      "prompt": "put the cream cheese on top of the cabinet",
+      "start_idx": 2,
+      "success": 0,
+      "meta": {
+        "plan": {
+          "action": "pick_and_place",
+          "source": "black_bowl",
+          "destination": "cabinet_top",
+          "raw": "```json\n{\"action\": \"pick_and_place\", \"source\": \"black_bowl\", \"destination\": \"cabinet_top\"}\n```"
+        },
+        "det_attempt_0": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.848,
+            "label": "black bowl",
+            "box": [
+              213.5,
+              264.3,
+              284.0,
+              321.2
+            ],
+            "xyz": [
+              -0.1173,
+              -0.0151,
+              0.9253
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.708,
+            "label": "wooden cabinet",
+            "box": [
+              0.1,
+              181.7,
+              163.2,
+              420.2
+            ],
+            "xyz": [
+              0.0641,
+              -0.2189,
+              1.1271
+            ]
+          }
+        },
+        "grip_span_0": 0.001,
+        "det_attempt_1": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.869,
+            "label": "black bowl",
+            "box": [
+              208.6,
+              274.6,
+              280.4,
+              333.1
+            ],
+            "xyz": [
+              -0.0909,
+              -0.0214,
+              0.9241
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.712,
+            "label": "wooden cabinet",
+            "box": [
+              0.1,
+              181.6,
+              163.4,
+              420.2
+            ],
+            "xyz": [
+              0.0641,
+              -0.2189,
+              1.1271
+            ]
+          }
+        },
+        "grip_span_1": 0.0049
+      }
+    },
+    {
+      "arm": "l4_rua_7b_tool_grounded",
+      "rid": 2,
+      "name": "cream_cheese_on_cabinet_top",
+      "prompt": "put the cream cheese on top of the cabinet",
+      "start_idx": 3,
+      "success": 0,
+      "meta": {
+        "plan": {
+          "action": "pick_and_place",
+          "source": "black_bowl",
+          "destination": "cabinet_top",
+          "raw": "```json\n{\"action\": \"pick_and_place\", \"source\": \"black_bowl\", \"destination\": \"cabinet_top\"}\n```"
+        },
+        "det_attempt_0": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.834,
+            "label": "black bowl",
+            "box": [
+              228.5,
+              256.1,
+              297.7,
+              311.4
+            ],
+            "xyz": [
+              -0.1397,
+              0.0102,
+              0.9259
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.794,
+            "label": "wooden cabinet",
+            "box": [
+              0.1,
+              183.7,
+              169.4,
+              423.9
+            ],
+            "xyz": [
+              0.069,
+              -0.2131,
+              1.1271
+            ]
+          }
+        },
+        "grip_span_0": 0.0048,
+        "det_attempt_1": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.821,
+            "label": "black bowl",
+            "box": [
+              246.7,
+              242.4,
+              314.2,
+              296.2
+            ],
+            "xyz": [
+              -0.1765,
+              0.042,
+              0.9271
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.804,
+            "label": "wooden cabinet",
+            "box": [
+              0.1,
+              183.6,
+              169.7,
+              423.9
+            ],
+            "xyz": [
+              0.069,
+              -0.2131,
+              1.1271
+            ]
+          }
+        },
+        "grip_span_1": 0.001
+      }
+    },
+    {
+      "arm": "l4_rua_7b_tool_grounded",
+      "rid": 2,
+      "name": "cream_cheese_on_cabinet_top",
+      "prompt": "put the cream cheese on top of the cabinet",
+      "start_idx": 4,
+      "success": 1,
+      "meta": {
+        "plan": {
+          "action": "pick_and_place",
+          "source": "cream_cheese",
+          "destination": "cabinet_top",
+          "raw": "```json\n{\"action\": \"pick_and_place\", \"source\": \"cream_cheese\", \"destination\": \"cabinet_top\"}\n```"
+        },
+        "det_attempt_0": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.599,
+            "label": "blue white carton",
+            "box": [
+              333.3,
+              302.0,
+              369.3,
+              349.5
+            ],
+            "xyz": [
+              -0.0297,
+              0.1397,
+              0.9194
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.8,
+            "label": "wooden cabinet",
+            "box": [
+              0.1,
+              183.7,
+              170.5,
+              423.9
+            ],
+            "xyz": [
+              0.069,
+              -0.2133,
+              1.1271
+            ]
+          }
+        },
+        "grip_span_0": 0.0422
+      }
+    },
+    {
+      "arm": "l4_rua_7b_tool_grounded",
+      "rid": 3,
+      "name": "wine_bottle_on_plate",
+      "prompt": "put the wine bottle on the plate",
+      "start_idx": 0,
+      "success": 0,
+      "meta": {
+        "plan": {
+          "action": "pick_and_place",
+          "source": "wine_bottle",
+          "destination": "white_plate",
+          "raw": "```json\n{\"action\": \"pick_and_place\", \"source\": \"wine_bottle\", \"destination\": \"white_plate\"}\n```"
+        },
+        "det_attempt_0": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.743,
+            "label": "wine bottle",
+            "box": [
+              206.6,
+              185.8,
+              234.0,
+              269.9
+            ],
+            "xyz": [
+              -0.1957,
+              -0.0629,
+              1.0039
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.859,
+            "label": "white plate",
+            "box": [
+              199.9,
+              323.2,
+              294.0,
+              394.6
+            ],
+            "xyz": [
+              0.0252,
+              0.006,
+              0.9089
+            ]
+          }
+        },
+        "grip_span_0": 0.0121,
+        "det_attempt_1": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.635,
+            "label": "wine bottle",
+            "box": [
+              228.8,
+              320.6,
+              275.8,
+              421.5
+            ],
+            "xyz": [
+              0.0628,
+              -0.007,
+              0.9469
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.767,
+            "label": "white plate",
+            "box": [
+              199.6,
+              323.1,
+              293.2,
+              395.2
+            ],
+            "xyz": [
+              0.0587,
+              -0.0043,
+              0.9469
+            ]
+          }
+        },
+        "grip_span_1": 0.0386
+      }
+    },
+    {
+      "arm": "l4_rua_7b_tool_grounded",
+      "rid": 3,
+      "name": "wine_bottle_on_plate",
+      "prompt": "put the wine bottle on the plate",
+      "start_idx": 1,
+      "success": 0,
+      "meta": {
+        "plan": {
+          "action": "pick_and_place",
+          "source": "wine_bottle",
+          "destination": "white_plate",
+          "raw": "```json\n{\"action\": \"pick_and_place\", \"source\": \"wine_bottle\", \"destination\": \"white_plate\"}\n```"
+        },
+        "det_attempt_0": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.718,
+            "label": "wine bottle",
+            "box": [
+              212.7,
+              187.7,
+              240.0,
+              269.7
+            ],
+            "xyz": [
+              -0.1891,
+              -0.0519,
+              1.0048
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.875,
+            "label": "white plate",
+            "box": [
+              201.7,
+              331.3,
+              297.0,
+              405.0
+            ],
+            "xyz": [
+              0.0417,
+              0.0103,
+              0.9089
+            ]
+          }
+        },
+        "grip_span_0": 0.0121,
+        "det_attempt_1": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.566,
+            "label": "wine bottle",
+            "box": [
+              238.1,
+              325.7,
+              275.9,
+              429.5
+            ],
+            "xyz": [
+              0.0738,
+              -0.0014,
+              0.9481
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.796,
+            "label": "white plate",
+            "box": [
+              200.9,
+              332.1,
+              295.5,
+              405.3
+            ],
+            "xyz": [
+              0.0743,
+              -0.0014,
+              0.946
+            ]
+          }
+        },
+        "grip_span_1": 0.0443
+      }
+    },
+    {
+      "arm": "l4_rua_7b_tool_grounded",
+      "rid": 3,
+      "name": "wine_bottle_on_plate",
+      "prompt": "put the wine bottle on the plate",
+      "start_idx": 2,
+      "success": 0,
+      "meta": {
+        "plan": {
+          "action": "pick_and_place",
+          "source": "wine_bottle",
+          "destination": "white_plate",
+          "raw": "```json\n{\"action\": \"pick_and_place\", \"source\": \"wine_bottle\", \"destination\": \"white_plate\"}\n```"
+        },
+        "det_attempt_0": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.754,
+            "label": "wine bottle",
+            "box": [
+              220.8,
+              188.0,
+              248.0,
+              270.9
+            ],
+            "xyz": [
+              -0.1887,
+              -0.0383,
+              1.0047
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.872,
+            "label": "white plate",
+            "box": [
+              198.1,
+              332.7,
+              293.6,
+              406.7
+            ],
+            "xyz": [
+              0.0468,
+              0.0044,
+              0.9089
+            ]
+          }
+        },
+        "grip_span_0": 0.0121,
+        "det_attempt_1": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.629,
+            "label": "wine bottle",
+            "box": [
+              226.4,
+              330.5,
+              276.4,
+              434.7
+            ],
+            "xyz": [
+              0.0842,
+              -0.0083,
+              0.9467
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.794,
+            "label": "white plate",
+            "box": [
+              196.9,
+              332.5,
+              292.2,
+              406.4
+            ],
+            "xyz": [
+              0.0781,
+              -0.0056,
+              0.9474
+            ]
+          }
+        },
+        "grip_span_1": 0.0383
+      }
+    },
+    {
+      "arm": "l4_rua_7b_tool_grounded",
+      "rid": 3,
+      "name": "wine_bottle_on_plate",
+      "prompt": "put the wine bottle on the plate",
+      "start_idx": 3,
+      "success": 0,
+      "meta": {
+        "plan": {
+          "action": "pick_and_place",
+          "source": "wine_bottle",
+          "destination": "white_plate",
+          "raw": "```json\n{\"action\": \"pick_and_place\", \"source\": \"wine_bottle\", \"destination\": \"white_plate\"}\n```"
+        },
+        "det_attempt_0": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.72,
+            "label": "wine bottle",
+            "box": [
+              214.3,
+              186.1,
+              241.9,
+              270.8
+            ],
+            "xyz": [
+              -0.1933,
+              -0.0491,
+              1.0038
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.872,
+            "label": "white plate",
+            "box": [
+              203.5,
+              329.9,
+              299.2,
+              403.6
+            ],
+            "xyz": [
+              0.0398,
+              0.0132,
+              0.9089
+            ]
+          }
+        },
+        "grip_span_0": 0.0121,
+        "det_attempt_1": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.609,
+            "label": "wine bottle",
+            "box": [
+              242.6,
+              322.8,
+              278.1,
+              426.4
+            ],
+            "xyz": [
+              0.0687,
+              0.0042,
+              0.9488
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.767,
+            "label": "white plate",
+            "box": [
+              202.9,
+              331.0,
+              297.6,
+              403.8
+            ],
+            "xyz": [
+              0.072,
+              0.0028,
+              0.9456
+            ]
+          }
+        },
+        "grip_span_1": 0.0443
+      }
+    },
+    {
+      "arm": "l4_rua_7b_tool_grounded",
+      "rid": 3,
+      "name": "wine_bottle_on_plate",
+      "prompt": "put the wine bottle on the plate",
+      "start_idx": 4,
+      "success": 0,
+      "meta": {
+        "plan": {
+          "action": "pick_and_place",
+          "source": "wine_bottle",
+          "destination": "white_plate",
+          "raw": "```json\n{\"action\": \"pick_and_place\", \"source\": \"wine_bottle\", \"destination\": \"white_plate\"}\n```"
+        },
+        "det_attempt_0": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.746,
+            "label": "wine bottle",
+            "box": [
+              210.8,
+              185.4,
+              238.2,
+              269.9
+            ],
+            "xyz": [
+              -0.1964,
+              -0.0558,
+              1.0044
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.871,
+            "label": "white plate",
+            "box": [
+              188.2,
+              332.7,
+              283.7,
+              406.7
+            ],
+            "xyz": [
+              0.0476,
+              -0.0103,
+              0.9089
+            ]
+          }
+        },
+        "grip_span_0": 0.0121,
+        "det_attempt_1": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.556,
+            "label": "wine bottle",
+            "box": [
+              218.8,
+              327.1,
+              262.5,
+              430.9
+            ],
+            "xyz": [
+              0.0769,
+              -0.0239,
+              0.9474
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.809,
+            "label": "white plate",
+            "box": [
+              186.8,
+              332.8,
+              281.6,
+              406.5
+            ],
+            "xyz": [
+              0.0763,
+              -0.0228,
+              0.946
+            ]
+          }
+        },
+        "grip_span_1": 0.0381
+      }
+    },
+    {
+      "arm": "l4_rua_7b_tool_grounded",
+      "rid": 4,
+      "name": "wine_bottle_on_stove",
+      "prompt": "put the wine bottle on the stove",
+      "start_idx": 0,
+      "success": 1,
+      "meta": {
+        "plan": {
+          "action": "pick_and_place",
+          "source": "wine_bottle",
+          "destination": "stove",
+          "raw": "```json\n{\"action\": \"pick_and_place\", \"source\": \"wine_bottle\", \"destination\": \"stove\"}\n```"
+        },
+        "det_attempt_0": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.743,
+            "label": "wine bottle",
+            "box": [
+              206.6,
+              185.8,
+              234.0,
+              269.9
+            ],
+            "xyz": [
+              -0.1957,
+              -0.0629,
+              1.0039
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.48,
+            "label": "stove burner",
+            "box": [
+              329.7,
+              210.7,
+              401.6,
+              256.9
+            ],
+            "xyz": [
+              -0.2643,
+              0.2014,
+              0.9317
+            ]
+          }
+        },
+        "grip_span_0": 0.0121
+      }
+    },
+    {
+      "arm": "l4_rua_7b_tool_grounded",
+      "rid": 4,
+      "name": "wine_bottle_on_stove",
+      "prompt": "put the wine bottle on the stove",
+      "start_idx": 1,
+      "success": 1,
+      "meta": {
+        "plan": {
+          "action": "pick_and_place",
+          "source": "wine_bottle",
+          "destination": "stove",
+          "raw": "```json\n{\"action\": \"pick_and_place\", \"source\": \"wine_bottle\", \"destination\": \"stove\"}\n```"
+        },
+        "det_attempt_0": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.718,
+            "label": "wine bottle",
+            "box": [
+              212.7,
+              187.7,
+              240.0,
+              269.7
+            ],
+            "xyz": [
+              -0.1891,
+              -0.0519,
+              1.0048
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.464,
+            "label": "stove burner",
+            "box": [
+              333.3,
+              209.5,
+              404.3,
+              255.5
+            ],
+            "xyz": [
+              -0.2674,
+              0.209,
+              0.9317
+            ]
+          }
+        },
+        "grip_span_0": 0.0121
+      }
+    },
+    {
+      "arm": "l4_rua_7b_tool_grounded",
+      "rid": 4,
+      "name": "wine_bottle_on_stove",
+      "prompt": "put the wine bottle on the stove",
+      "start_idx": 2,
+      "success": 1,
+      "meta": {
+        "plan": {
+          "action": "pick_and_place",
+          "source": "wine_bottle",
+          "destination": "stove",
+          "raw": "```json\n{\"action\": \"pick_and_place\", \"source\": \"wine_bottle\", \"destination\": \"stove\"}\n```"
+        },
+        "det_attempt_0": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.754,
+            "label": "wine bottle",
+            "box": [
+              220.8,
+              188.0,
+              248.0,
+              270.9
+            ],
+            "xyz": [
+              -0.1887,
+              -0.0383,
+              1.0047
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.452,
+            "label": "stove burner",
+            "box": [
+              328.9,
+              208.5,
+              400.0,
+              254.7
+            ],
+            "xyz": [
+              -0.2674,
+              0.201,
+              0.9317
+            ]
+          }
+        },
+        "grip_span_0": 0.0121
+      }
+    },
+    {
+      "arm": "l4_rua_7b_tool_grounded",
+      "rid": 4,
+      "name": "wine_bottle_on_stove",
+      "prompt": "put the wine bottle on the stove",
+      "start_idx": 3,
+      "success": 1,
+      "meta": {
+        "plan": {
+          "action": "pick_and_place",
+          "source": "wine_bottle",
+          "destination": "stove",
+          "raw": "```json\n{\"action\": \"pick_and_place\", \"source\": \"wine_bottle\", \"destination\": \"stove\"}\n```"
+        },
+        "det_attempt_0": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.72,
+            "label": "wine bottle",
+            "box": [
+              214.3,
+              186.1,
+              241.9,
+              270.8
+            ],
+            "xyz": [
+              -0.1933,
+              -0.0491,
+              1.0038
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.472,
+            "label": "stove burner",
+            "box": [
+              338.2,
+              207.6,
+              409.1,
+              253.0
+            ],
+            "xyz": [
+              -0.2737,
+              0.219,
+              0.9317
+            ]
+          }
+        },
+        "grip_span_0": 0.0121
+      }
+    },
+    {
+      "arm": "l4_rua_7b_tool_grounded",
+      "rid": 4,
+      "name": "wine_bottle_on_stove",
+      "prompt": "put the wine bottle on the stove",
+      "start_idx": 4,
+      "success": 1,
+      "meta": {
+        "plan": {
+          "action": "pick_and_place",
+          "source": "wine_bottle",
+          "destination": "stove",
+          "raw": "```json\n{\"action\": \"pick_and_place\", \"source\": \"wine_bottle\", \"destination\": \"stove\"}\n```"
+        },
+        "det_attempt_0": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.746,
+            "label": "wine bottle",
+            "box": [
+              210.8,
+              185.4,
+              238.2,
+              269.9
+            ],
+            "xyz": [
+              -0.1964,
+              -0.0558,
+              1.0044
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.482,
+            "label": "stove burner",
+            "box": [
+              335.7,
+              209.9,
+              407.3,
+              256.2
+            ],
+            "xyz": [
+              -0.2643,
+              0.213,
+              0.9317
+            ]
+          }
+        },
+        "grip_span_0": 0.0121
+      }
+    },
+    {
+      "arm": "l4_rua_7b_tool_grounded",
+      "rid": 5,
+      "name": "bowl_on_wine_rack",
+      "prompt": "put the bowl on the wine rack",
+      "start_idx": 0,
+      "success": 0,
+      "meta": {
+        "plan": {
+          "action": "pick_and_place",
+          "source": "black_bowl",
+          "destination": "wine_rack",
+          "raw": "```json\n{\"action\": \"pick_and_place\", \"source\": \"black_bowl\", \"destination\": \"wine_rack\"}\n```"
+        },
+        "det_attempt_0": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.815,
+            "label": "black bowl",
+            "box": [
+              227.2,
+              260.6,
+              296.8,
+              316.5
+            ],
+            "xyz": [
+              -0.1277,
+              0.0084,
+              0.925
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.203,
+            "label": "wooden rack",
+            "box": [
+              33.7,
+              50.4,
+              159.7,
+              169.4
+            ],
+            "xyz": [
+              -0.247,
+              -0.2779,
+              1.1939
+            ]
+          }
+        },
+        "grip_span_0": 0.0049,
+        "det_attempt_1": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.836,
+            "label": "black bowl",
+            "box": [
+              246.6,
+              245.7,
+              313.8,
+              299.4
+            ],
+            "xyz": [
+              -0.1679,
+              0.0418,
+              0.9258
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.196,
+            "label": "wooden rack",
+            "box": [
+              33.8,
+              50.5,
+              159.5,
+              169.4
+            ],
+            "xyz": [
+              -0.247,
+              -0.2779,
+              1.1939
+            ]
+          }
+        },
+        "grip_span_1": 0.001
+      }
+    },
+    {
+      "arm": "l4_rua_7b_tool_grounded",
+      "rid": 5,
+      "name": "bowl_on_wine_rack",
+      "prompt": "put the bowl on the wine rack",
+      "start_idx": 1,
+      "success": 1,
+      "meta": {
+        "plan": {
+          "action": "pick_and_place",
+          "source": "black_bowl",
+          "destination": "wine_rack",
+          "raw": "```json\n{\"action\": \"pick_and_place\", \"source\": \"black_bowl\", \"destination\": \"wine_rack\"}\n```"
+        },
+        "det_attempt_0": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.843,
+            "label": "black bowl",
+            "box": [
+              212.3,
+              256.6,
+              281.5,
+              312.3
+            ],
+            "xyz": [
+              -0.1378,
+              -0.0187,
+              0.9253
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.188,
+            "label": "wooden rack",
+            "box": [
+              23.4,
+              50.2,
+              150.7,
+              167.8
+            ],
+            "xyz": [
+              -0.2491,
+              -0.2937,
+              1.1947
+            ]
+          }
+        },
+        "grip_span_0": 0.0056,
+        "det_attempt_1": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.838,
+            "label": "black bowl",
+            "box": [
+              228.5,
+              252.3,
+              298.0,
+              307.6
+            ],
+            "xyz": [
+              -0.1483,
+              0.0094,
+              0.9258
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.195,
+            "label": "wooden rack",
+            "box": [
+              23.3,
+              49.8,
+              151.1,
+              171.1
+            ],
+            "xyz": [
+              -0.2477,
+              -0.2927,
+              1.194
+            ]
+          }
+        },
+        "grip_span_1": 0.0047
+      }
+    },
+    {
+      "arm": "l4_rua_7b_tool_grounded",
+      "rid": 5,
+      "name": "bowl_on_wine_rack",
+      "prompt": "put the bowl on the wine rack",
+      "start_idx": 2,
+      "success": 1,
+      "meta": {
+        "plan": {
+          "action": "pick_and_place",
+          "source": "black_bowl",
+          "destination": "wine_rack",
+          "raw": "```json\n{\"action\": \"pick_and_place\", \"source\": \"black_bowl\", \"destination\": \"wine_rack\"}\n```"
+        },
+        "det_attempt_0": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.848,
+            "label": "black bowl",
+            "box": [
+              213.5,
+              264.3,
+              284.0,
+              321.2
+            ],
+            "xyz": [
+              -0.1173,
+              -0.0151,
+              0.9253
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.217,
+            "label": "wooden rack",
+            "box": [
+              22.0,
+              52.3,
+              151.5,
+              174.8
+            ],
+            "xyz": [
+              -0.2383,
+              -0.2916,
+              1.194
+            ]
+          }
+        },
+        "grip_span_0": 0.001,
+        "det_attempt_1": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.869,
+            "label": "black bowl",
+            "box": [
+              208.6,
+              274.6,
+              280.4,
+              333.1
+            ],
+            "xyz": [
+              -0.0909,
+              -0.0214,
+              0.9241
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.22,
+            "label": "wooden rack",
+            "box": [
+              22.0,
+              52.3,
+              151.3,
+              174.5
+            ],
+            "xyz": [
+              -0.2386,
+              -0.292,
+              1.1943
+            ]
+          }
+        },
+        "grip_span_1": 0.0049
+      }
+    },
+    {
+      "arm": "l4_rua_7b_tool_grounded",
+      "rid": 5,
+      "name": "bowl_on_wine_rack",
+      "prompt": "put the bowl on the wine rack",
+      "start_idx": 3,
+      "success": 0,
+      "meta": {
+        "plan": {
+          "action": "pick_and_place",
+          "source": "black_bowl",
+          "destination": "wine_rack",
+          "raw": "```json\n{\"action\": \"pick_and_place\", \"source\": \"black_bowl\", \"destination\": \"wine_rack\"}\n```"
+        },
+        "det_attempt_0": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.834,
+            "label": "black bowl",
+            "box": [
+              228.5,
+              256.1,
+              297.7,
+              311.4
+            ],
+            "xyz": [
+              -0.1397,
+              0.0102,
+              0.9259
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.2,
+            "label": "wooden rack",
+            "box": [
+              27.3,
+              53.6,
+              155.6,
+              174.4
+            ],
+            "xyz": [
+              -0.2336,
+              -0.2835,
+              1.1943
+            ]
+          }
+        },
+        "grip_span_0": 0.0048,
+        "det_attempt_1": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.821,
+            "label": "black bowl",
+            "box": [
+              246.7,
+              242.4,
+              314.2,
+              296.2
+            ],
+            "xyz": [
+              -0.1765,
+              0.042,
+              0.9271
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.2,
+            "label": "wooden rack",
+            "box": [
+              27.4,
+              53.6,
+              155.6,
+              174.3
+            ],
+            "xyz": [
+              -0.2336,
+              -0.2835,
+              1.1943
+            ]
+          }
+        },
+        "grip_span_1": 0.001
+      }
+    },
+    {
+      "arm": "l4_rua_7b_tool_grounded",
+      "rid": 5,
+      "name": "bowl_on_wine_rack",
+      "prompt": "put the bowl on the wine rack",
+      "start_idx": 4,
+      "success": 1,
+      "meta": {
+        "plan": {
+          "action": "pick_and_place",
+          "source": "black_bowl",
+          "destination": "wine_rack",
+          "raw": "```json\n{\"action\": \"pick_and_place\", \"source\": \"black_bowl\", \"destination\": \"wine_rack\"}\n```"
+        },
+        "det_attempt_0": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.847,
+            "label": "black bowl",
+            "box": [
+              218.5,
+              260.9,
+              288.2,
+              316.7
+            ],
+            "xyz": [
+              -0.1274,
+              -0.0084,
+              0.9254
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.198,
+            "label": "wooden rack",
+            "box": [
+              22.3,
+              53.6,
+              151.8,
+              176.7
+            ],
+            "xyz": [
+              -0.2315,
+              -0.2901,
+              1.1942
+            ]
+          }
+        },
+        "grip_span_0": 0.0056,
+        "det_attempt_1": {
+          "src": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.844,
+            "label": "black bowl",
+            "box": [
+              233.7,
+              255.7,
+              302.9,
+              311.0
+            ],
+            "xyz": [
+              -0.1399,
+              0.0187,
+              0.9257
+            ]
+          },
+          "dst": {
+            "found": true,
+            "in_bounds": true,
+            "score": 0.194,
+            "label": "wooden rack",
+            "box": [
+              22.2,
+              53.6,
+              151.7,
+              176.4
+            ],
+            "xyz": [
+              -0.2315,
+              -0.2901,
+              1.1942
+            ]
+          }
+        },
+        "grip_span_1": 0.0034
+      }
+    }
+  ]
+}

@@ -7,7 +7,7 @@
 #SBATCH --exclude=bishop,spd-13,gundam,chappie,voltron,sky1,sky2
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=48G
-#SBATCH --time=02:30:00
+#SBATCH --time=03:00:00
 #SBATCH --output=/nethome/ksingara3/flash/flawed-composition-vlas/slurm/logs/rev_pr33_a_%j.out
 #SBATCH --error=/nethome/ksingara3/flash/flawed-composition-vlas/slurm/logs/rev_pr33_a_%j.err
 
