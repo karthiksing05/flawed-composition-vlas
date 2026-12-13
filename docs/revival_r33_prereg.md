@@ -2,8 +2,8 @@
 
 **Status:** Locked prior to any `PR33` execution.
 **Code SHA-256 Digests:**
-- `experiments/revival_r33_a_openvla7b_live_ood.py`: `c7e021e796fa59b13e3bfa3d55bc0c6d9f77a1d2453442e4fcd5c7e6ea55f311` *(Amendment 1 prior to any PR33 episode: persistent `srv.accept()` loop so SLURM 0-byte port readiness probes do not close the TCP server before client connect; original SHA `bfadaefb...`.)*
-- `experiments/revival_r33_b_rua_edge_control.py`: `8d74ea97d13e18579220cf81e5f0eac893193a35434cf27562e88f1ae23be5a4` *(Amendment 1 prior to any PR33 episode: persistent `srv.accept()` loop for SLURM readiness probes; original SHA `417b8595...`.)*
+- `experiments/revival_r33_a_openvla7b_live_ood.py`: `b4de7bd5b910207d5e5c4dd52cc7d8c0186fe56079f5a1eb3412e0d3a14e8348` *(Amendment 1: persistent `srv.accept()` loop; Amendment 2 prior to any locked output: render `OffScreenRenderEnv` at native OpenVLA-7B LIBERO-Goal resolution `256×256` instead of `512×512` to eliminate downscale aliasing and ensure maximum baseline competence for L1 OpenVLA-7B; original SHA `bfadaefb...`.)*
+- `experiments/revival_r33_b_rua_edge_control.py`: `4da6d0c3ed0ce3b9f521d8a6cb1b6e77c6c35aaca3f8f6c8cc0fe34eb02b2d45` *(Amendment 1: persistent `srv.accept()` loop; Amendment 2 prior to any locked output: fix `OffScreenRenderEnv` observation refresh via `env.env._get_observations()` after `t=40` object removal, and render OpenVLA-7B arms at native `256×256` while keeping `512×512` RGB-D for `l4_sensor_only_rua_7b`; original SHA `417b8595...`.)*
 
 ---
 

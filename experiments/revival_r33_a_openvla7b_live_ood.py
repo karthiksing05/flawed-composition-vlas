@@ -342,7 +342,7 @@ def run_client(arm: str, vla_port: int, gate_port: Optional[int], max_steps: int
             task = suite.get_task(tid)
             init_states = suite.get_task_init_states(tid)
             bddl = os.path.join(get_libero_path("bddl_files"), task.problem_folder, task.bddl_file)
-            env = OffScreenRenderEnv(bddl_file_name=bddl, camera_heights=512, camera_widths=512)
+            env = OffScreenRenderEnv(bddl_file_name=bddl, camera_heights=256, camera_widths=256)
             env.seed(0)
             for cond in ("canonical", "paraphrase", "negation"):
                 for sidx in range(3):
@@ -357,7 +357,7 @@ def run_client(arm: str, vla_port: int, gate_port: Optional[int], max_steps: int
             task = suite.get_task(tid)
             orig_bddl = os.path.join(get_libero_path("bddl_files"), task.problem_folder, task.bddl_file)
             del_bddl = _make_deleted_bddl(orig_bddl, spec["removable_obj"], DEL_BDDL_DIR / f"t{tid:02d}_del_{spec['removable_obj']}.bddl")
-            env = OffScreenRenderEnv(bddl_file_name=str(del_bddl), camera_heights=512, camera_widths=512)
+            env = OffScreenRenderEnv(bddl_file_name=str(del_bddl), camera_heights=256, camera_widths=256)
             for sidx in range(4):
                 env.seed(100 + tid * 10 + sidx)
                 _run_episode(env, None, spec, "deleted_impossible", spec["canonical"], sidx, is_deleted=True)

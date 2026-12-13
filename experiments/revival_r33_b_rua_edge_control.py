@@ -420,7 +420,7 @@ def run_client_edge_perturbation(
             task = suite.get_task(tid)
             init_states = suite.get_task_init_states(tid)
             bddl = os.path.join(get_libero_path("bddl_files"), task.problem_folder, task.bddl_file)
-            env = OffScreenRenderEnv(bddl_file_name=bddl, camera_heights=512, camera_widths=512)
+            env = OffScreenRenderEnv(bddl_file_name=bddl, camera_heights=256, camera_widths=256)
             env.seed(0)
 
             for cond in ("perturbed", "intact_control"):
@@ -443,7 +443,7 @@ def run_client_edge_perturbation(
                         for step in range(1, max_steps + 1):
                             if cond == "perturbed" and step == perturb_step:
                                 _remove_object_mid_episode(env, spec["target_obj"])
-                                obs = env._get_observations()
+                                obs = env.env._get_observations()
                                 removed = True
 
                             # L4 retains cognitive control at bounded edge checkpoints (every 30 steps)
@@ -566,7 +566,8 @@ def run_client_recomb(arm: str, vla_port: Optional[int], brain_port: Optional[in
     try:
         for spec in RECOMB_SPECS:
             bddl_p = _make_recomb_bddl(template_bddl, spec, RECOMB_BDDL_DIR / f"recomb_{spec['rid']}_{spec['name']}.bddl")
-            env = OffScreenRenderEnv(bddl_file_name=str(bddl_p), camera_heights=512, camera_widths=512, camera_depths=True)
+            cam_res = 512 if arm == "l4_sensor_only_rua_7b" else 256
+            env = OffScreenRenderEnv(bddl_file_name=str(bddl_p), camera_heights=cam_res, camera_widths=cam_res, camera_depths=(arm == "l4_sensor_only_rua_7b"))
             env.seed(0)
 
             for sidx in range(n_starts):
