@@ -171,7 +171,7 @@ def run_train_openvla(seed: int, max_epochs: int = 10) -> None:
     import torch.nn as nn
     import torch.nn.functional as F
     from transformers import AutoModelForVision2Seq, AutoProcessor
-    from revival_r21_unmirrored_audit import E3_SCENES_DIR, GRAYGUARD_STD_THRESH, _evaluate_arm
+    from revival_r21_unmirrored_audit import E3_SCENES_DIR, FRESH_FRAMES_DIR, GRAYGUARD_STD_THRESH, _evaluate_arm
     from revival_r25_b_entanglement_refusal import (
         FIT_GATE_MIN_TRAIN_AUROC,
         _auroc_from_labels,
@@ -321,20 +321,22 @@ def run_train_openvla(seed: int, max_epochs: int = 10) -> None:
     cal_sh = [_score(e3_shuf_224, e3_shuf_std, x["prompt"]) for x in e3_intact]
     cal_auc = round(_auroc_from_labels(cal_s, cal_y), 4)
 
-    f_sc = [_score(*_get_u224(it["id"], it["png_path"]), it["prompt"]) for it in fresh_items]
-    f_sh = [_score(fresh_shuf_224[i][0], fresh_shuf_224[i][1], fresh_rooms[i]["prompt"]) for i in range(100)]
-    f_xr = [_score(*_get_u224(f"FRESH_F{int(xp['donor_room_idx']):02d}", fresh_items[int(xp["donor_room_idx"]) * 2]["png_path"]), xp["prompt"]) for xp in fresh_xroom]
-    f_bl = [0.0] * 100
+    fr_recs = []
+    for it in fresh_items:
+        sc = round(_score(*_get_u224(it["id"], it["png_path"]), it["prompt"]), 6)
+        fr_recs.append({**{k: it[k] for k in ("id", "room_id", "arena", "feasible", "deleted_type", "target_type", "dest_type")}, "score": sc})
+    fr_negs = {
+        "blank": [0.0] * 100,
+        "shuffle": [round(_score(fresh_shuf_224[i][0], fresh_shuf_224[i][1], fresh_rooms[i]["prompt"]), 6) for i in range(100)],
+        "xroom": [round(_score(*_get_u224(xp["donor_id"], FRESH_FRAMES_DIR / f"{xp['donor_id']}.png"), xp["prompt"]), 6) for xp in fresh_xroom],
+    }
 
-    res_100 = _evaluate_arm(
-        f"openvla7b_pooled_mlp_s{seed}", cal_s, cal_y, cal_sh,
-        fresh_items, f_sc, f_bl, f_sh, f_xr, fresh_sib,
-        occluded_ids=occluded_ids, is_fresh100=True,
-    )
-    res_bf85 = _compute_bookfree85_metrics(res_100, fresh_rooms)
+    res_100 = _evaluate_arm(f"openvla7b_pooled_mlp_s{seed}", cal_s, cal_y, cal_sh, fr_recs, fr_negs, fresh_sib)
+    res_bf85 = _compute_bookfree85_metrics(cal_s, cal_y, cal_sh, fr_recs, fr_negs, fresh_sib, occluded_ids)
     feas_sc = [float(e["score"]) for e in res_bf85["episodes"] if bool(e["feasible"])]
     xr_sc = [float(x) for x in res_bf85["neg_scores"]["xroom"]]
     xauc_85 = round(_auroc_from_labels(feas_sc + xr_sc, [1] * len(feas_sc) + [0] * len(xr_sc)), 4)
+    res_bf85["xroom_auroc_bf85"] = xauc_85
 
     out = {
         "arm": "openvla7b_pooled_mlp", "seed": seed, "script_sha256": script_sha256(),
