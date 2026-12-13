@@ -1,0 +1,194 @@
+{
+  "script_sha256": "6c819eae14285f2c83c05f9e0fb61c1c1b0ab3611f9d0733411dcc7a7fcd26a1",
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "arm_summary": {
+    "mono_same_room": {
+      "base_goal": {
+        "n": 60,
+        "sr_k": 14,
+        "sr_rate": 0.2333,
+        "halt_k": 0,
+        "route_ok_k": 60
+      },
+      "same_room_intact": {
+        "n": 60,
+        "sr_k": 8,
+        "sr_rate": 0.1333,
+        "halt_k": 0,
+        "route_ok_k": 60
+      },
+      "same_room_compound": {
+        "n": 60,
+        "sr_k": 8,
+        "sr_rate": 0.1333,
+        "halt_k": 0,
+        "route_ok_k": 53
+      }
+    },
+    "replay_same_room": {
+      "base_goal": {
+        "n": 60,
+        "sr_k": 51,
+        "sr_rate": 0.85,
+        "halt_k": 0,
+        "route_ok_k": 60
+      },
+      "same_room_intact": {
+        "n": 60,
+        "sr_k": 23,
+        "sr_rate": 0.3833,
+        "halt_k": 0,
+        "route_ok_k": 60
+      },
+      "same_room_compound": {
+        "n": 60,
+        "sr_k": 13,
+        "sr_rate": 0.2167,
+        "halt_k": 0,
+        "route_ok_k": 53
+      }
+    },
+    "detached_same_room": {
+      "base_goal": {
+        "n": 60,
+        "sr_k": 55,
+        "sr_rate": 0.9167,
+        "halt_k": 0,
+        "route_ok_k": 60
+      },
+      "same_room_intact": {
+        "n": 60,
+        "sr_k": 32,
+        "sr_rate": 0.5333,
+        "halt_k": 0,
+        "route_ok_k": 60
+      },
+      "same_room_compound": {
+        "n": 60,
+        "sr_k": 29,
+        "sr_rate": 0.4833,
+        "halt_k": 0,
+        "route_ok_k": 53
+      }
+    }
+  },
+  "contrasts": {
+    "H_R30_1_multimodal_vs_vis_only_same_room_route120": {
+      "n": 120,
+      "mm_k": 113,
+      "vis_only_k": 26,
+      "b": 87,
+      "c": 0,
+      "p_mcnemar": 1.2924697071141057e-26,
+      "p_12block_perm": 0.00048828125
+    },
+    "H_R30_2_det_vs_mono_base60": {
+      "n": 60,
+      "arm_a": "detached_same_room",
+      "arm_b": "mono_same_room",
+      "regimes": [
+        "base_goal"
+      ],
+      "k_a": 55,
+      "k_b": 14,
+      "rate_a": 0.9167,
+      "rate_b": 0.2333,
+      "b": 42,
+      "c": 1,
+      "p_mcnemar": 1.000444171950221e-11,
+      "n_blocks": 12,
+      "p_12block_perm": 0.0009765625
+    },
+    "H_R30_3_det_vs_replay_same_room120": {
+      "n": 120,
+      "arm_a": "detached_same_room",
+      "arm_b": "replay_same_room",
+      "regimes": [
+        "same_room_intact",
+        "same_room_compound"
+      ],
+      "k_a": 61,
+      "k_b": 36,
+      "rate_a": 0.5083,
+      "rate_b": 0.3,
+      "b": 43,
+      "c": 18,
+      "p_mcnemar": 0.001868101030975251,
+      "n_blocks": 12,
+      "p_12block_perm": 0.123046875
+    },
+    "H_R30_4_det_vs_replay_base60": {
+      "n": 60,
+      "arm_a": "detached_same_room",
+      "arm_b": "replay_same_room",
+      "regimes": [
+        "base_goal"
+      ],
+      "k_a": 55,
+      "k_b": 51,
+      "rate_a": 0.9167,
+      "rate_b": 0.85,
+      "b": 6,
+      "c": 2,
+      "p_mcnemar": 0.2890625,
+      "n_blocks": 12,
+      "p_12block_perm": 0.5
+    },
+    "H_R30_5_det_vs_mono_same_room120": {
+      "n": 120,
+      "arm_a": "detached_same_room",
+      "arm_b": "mono_same_room",
+      "regimes": [
+        "same_room_intact",
+        "same_room_compound"
+      ],
+      "k_a": 61,
+      "k_b": 16,
+      "rate_a": 0.5083,
+      "rate_b": 0.1333,
+      "b": 55,
+      "c": 10,
+      "p_mcnemar": 1.1753602809018608e-08,
+      "n_blocks": 12,
+      "p_12block_perm": 0.02734375
+    },
+    "expl_det_vs_replay_intact60": {
+      "n": 60,
+      "arm_a": "detached_same_room",
+      "arm_b": "replay_same_room",
+      "regimes": [
+        "same_room_intact"
+      ],
+      "k_a": 32,
+      "k_b": 23,
+      "rate_a": 0.5333,
+      "rate_b": 0.3833,
+      "b": 22,
+      "c": 13,
+      "p_mcnemar": 0.175465248990804,
+      "n_blocks": 12,
+      "p_12block_perm": 0.43359375
+    },
+    "expl_det_vs_replay_compound60": {
+      "n": 60,
+      "arm_a": "detached_same_room",
+      "arm_b": "replay_same_room",
+      "regimes": [
+        "same_room_compound"
+      ],
+      "k_a": 29,
+      "k_b": 13,
+      "rate_a": 0.4833,
+      "rate_b": 0.2167,
+      "b": 21,
+      "c": 5,
+      "p_mcnemar": 0.002493917942047119,
+      "n_blocks": 12,
+      "p_12block_perm": 0.05078125
+    }
+  }
+}

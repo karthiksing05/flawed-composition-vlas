@@ -1027,6 +1027,31 @@ def main():
             "PR28-B locked pre-run (max_epochs=10, converged ep 7-8, 3/3 trAUC>=.9995, 2/3 cal fallback)"
         ))
 
+    # PR30-B (Fixed-Scale 450M SmolVLA Causal Detachment Refusal Arms on FRESH_85)
+    pr30b_p = REV / "r30_b_fixed_scale" / "pr30_b_fixed_scale_summary.json"
+    if pr30b_p.exists():
+        pr30b = json.loads(pr30b_p.read_text())["arm_summary"]
+        for arm_key, lbl in (
+            ("detached_refusal", "SmolVLA 450M Detached Ref. (3s)"),
+            ("coupled_joint_lam02", r"SmolVLA 450M Coupled $\lambda{=}0.2$ (3s)"),
+            ("coupled_joint_lam10", r"SmolVLA 450M Coupled $\lambda{=}1.0$ (3s)"),
+            ("coupled_joint_lam50", r"SmolVLA 450M Coupled $\lambda{=}5.0$ (3s)"),
+        ):
+            agg = pr30b[arm_key]
+            fhr_k, fhr_n = map(int, agg["fresh85_fhr_pooled"].split("/"))
+            rec_k, rec_n = map(int, agg["fresh85_rec_pooled"].split("/"))
+            xr_k, xr_n = map(int, agg["fresh85_xrm_pooled"].split("/"))
+            sh_k = sum(
+                json.loads((REV / "r30_b_fixed_scale" / f"refusal_{arm_key}__s{sd}.json").read_text())["fresh_bf85"]["bir_fhr10"]["bir"]["shuffle"]["k"]
+                for sd in (7, 17, 27)
+            )
+            birs = {"blank": (fhr_n, fhr_n), "shuffle": (sh_k, fhr_n), "xroom": (xr_k, xr_n)}
+            verdicts.append(_eval_eq1_row(
+                r"PR30-B FRESH\_85 (3-seed)", lbl,
+                fhr_k, fhr_n, rec_k, rec_n, birs,
+                f"PR30-B fixed-scale 450M SmolVLA (live base {agg['live_base_sr']}, maj {agg['fresh85_maj_acc']})"
+            ))
+
     # Threshold-Sensitivity Grid over (delta, rho, 1-eps) across key unmirrored PR21+PR22 gates
     thresh_sens = {}
     if pr21_included:

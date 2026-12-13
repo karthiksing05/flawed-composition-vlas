@@ -351,6 +351,17 @@ LABELS = {
     "r28_H_R28_8_unseen_del18_clean_vs_parsed": (r"R28 H-R28-8 [2-sided] Unseen 18 Del.: Parsed $\to$ Clean", r"Live del.\ ($n{=}18$)"),
     "r28_H_R28_9_qwen7b_mlp_vs_postbc_smolvla_native_e18": (r"R28 H-R28-9 [2-sided] Post-BC SmolVLA $\to$ Qwen-7B MLP", r"FRESH\_85 ($n{=}510$)"),
     "r28_H_R28_10_qwen7b_mlp_vs_postbc_xvla_upright": (r"R28 H-R28-10 [2-sided] Post-BC X-VLA $\to$ Qwen-7B MLP", r"FRESH\_85 ($n{=}510$)"),
+    # PR30 Same-Room Non-Scene-Keyed Continual Learning (PR30-A) & Fixed-Scale 450M Causal Detachment (PR30-B) (10 tests)
+    "r30_H_R30_1_multimodal_vs_vis_only_same_room_route120": (r"R30 H-R30-1: Vis-Only $\to$ Multimodal Router (Same-Room)", r"Routing ($n{=}120$)"),
+    "r30_H_R30_2_det_vs_mono_base60": (r"R30 H-R30-2 [by constr.]: Mono+Shell $\to$ Det.+Shell", r"Base ret.\ ($n{=}60$)"),
+    "r30_H_R30_3_det_vs_replay_same_room120": (r"R30 H-R30-3 [Primary]: Replay+Shell $\to$ Det.+Shell", r"Same-rm ($n{=}120$)"),
+    "r30_H_R30_4_det_vs_replay_base60": (r"R30 H-R30-4 [2-sided]: Replay+Shell $\to$ Det.+Shell", r"Base ret.\ ($n{=}60$)"),
+    "r30_H_R30_5_det_vs_mono_same_room120": (r"R30 H-R30-5: Mono+Shell $\to$ Det.+Shell (Same-Room)", r"Same-rm ($n{=}120$)"),
+    "r30_H_R30_6_det_vs_coupled_ref_on_vla_live60": (r"R30 H-R30-6 [Primary, FAIL]: Coupled-Ref-VLA $\to$ Det.", r"Live base ($n{=}60$)"),
+    "r30_H_R30_7_det_vs_coupled_lam10_live60": (r"R30 H-R30-7 [FAIL]: Coupled $\lambda{=}1$ $\to$ Det.", r"Live base ($n{=}60$)"),
+    "r30_H_R30_10_det_vs_coupled_lam50_live60": (r"R30 H-R30-10 [FAIL]: Coupled $\lambda{=}5$ $\to$ Det.", r"Live base ($n{=}60$)"),
+    "r30_H_R30_8_det_vs_coupled_lam10_refusal_maj170": (r"R30 H-R30-8 [FAIL]: Coupled $\lambda{=}1$ $\to$ Det.\ (Maj.)", r"FRESH\_85 ($n{=}170$)"),
+    "r30_H_R30_9_det_vs_coupled_lam02_refusal_maj170": (r"R30 H-R30-9 [FAIL]: Coupled $\lambda{=}0.2$ $\to$ Det.\ (Maj.)", r"FRESH\_85 ($n{=}170$)"),
 }
 
 
@@ -434,6 +445,7 @@ def main():
         ("prereg_r26_deconfounding", r"Family 27 [PR26, locked pre-run; PR26-A rank-16 recipe discl.]: PR26-A (superseded by PR27-A), Matched-Cap + 603/604 X-VLA Swap \& Live Parsed \pifive{}"),
         ("prereg_r27_clean_factorial_and_e2e", r"Family 28 [PR27, locked pre-run]: Matched-Recipe $4{\times}2$ Factorial (rank 8, lr $10^{-4}$, $N{=}60$) \& Unified E2E SmolVLA Stack ($N{=}98$)"),
         ("prereg_r28_2x2_e2e_and_readout", r"Family 29 [PR28, locked pre-run]: 3-Seed $3{\times}2$ Disjoint-Start E2E Stack ($N{=}60$; 18 Unseen Del.) \& 224px Pooled-MLP Qwen-7B ($N{=}510$)"),
+        ("prereg_r30_same_room_and_fixed_scale", r"Family 30 [PR30, locked pre-run]: Same-Room Non-Scene-Keyed Continual (\texttt{LIVING\_ROOM\_SCENE3}, $N{=}120$) \& Fixed-Scale 450M Causal Detachment ($N{=}60$/$170$)"),
     ]
     part_e_fams = [
         ("fewshot_continual", r"Family 9 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls (R3 base rows compare vs.\ frozen base)"),
@@ -469,7 +481,7 @@ def main():
             _tbl("tab:app_stats_r6", f"Holm-Bonferroni significance table---Part D: Round-6 and Round-7 deduplicated same-room and CAL\\_V2 families ({total} tests globally).", part_d_fams),
             _tbl("tab:app_stats_r89", f"Holm-Bonferroni significance table---Part E: Round-8 through Round-12 (PR9--PR12; {total} tests globally).", part_d2_fams),
             _tbl("tab:app_stats_r13", f"Holm-Bonferroni significance table---Part F1: Round-13 through Round-20 (PR13--PR20; {total} tests globally).", part_d3a_fams),
-            _tbl("tab:app_stats_r21", f"Holm-Bonferroni significance table---Part F2: Round-21 through Round-28 (PR21--PR28; {total} tests globally).", part_d3b_fams),
+            _tbl("tab:app_stats_r21", f"Holm-Bonferroni significance table---Part F2: Round-21 through Round-30 (PR21--PR30; {total} tests globally).", part_d3b_fams),
             _tbl("tab:app_stats_d", f"Holm-Bonferroni significance table---Part G: Retrospective few-shot sequential continual-learning and autonomous router families ({total} tests globally).", part_e_fams),
         ] if t
     )

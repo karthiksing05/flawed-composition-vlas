@@ -1624,6 +1624,103 @@ def main():
                     "p_raw": _exact_mc_p28(b_cnt, c_cnt),
                 },
             ))
+
+    # --- Family 30: PR30 Same-Room Non-Scene-Keyed Continual Learning (PR30-A) & Fixed-Scale 450M Causal Detachment (PR30-B) ---
+    pr30a_p = REV / "r30_a_same_room" / "pr30_a_same_room_summary.json"
+    pr30b_p = REV / "r30_b_fixed_scale" / "pr30_b_fixed_scale_summary.json"
+    if pr30a_p.exists() and pr30b_p.exists():
+        d30a = json.loads(pr30a_p.read_text())["contrasts"]
+        d30b = json.loads(pr30b_p.read_text())["contrasts"]
+        r30_fam = families.setdefault("prereg_r30_same_room_and_fixed_scale", [])
+
+        def _exact_mc_p30(b_cnt: int, c_cnt: int) -> float:
+            tot = b_cnt + c_cnt
+            if tot == 0:
+                return 1.0
+            k_min = min(b_cnt, c_cnt)
+            return float(min(1.0, 2.0 * sum(math.comb(tot, i) for i in range(k_min + 1)) * (0.5 ** tot)))
+
+        cv1 = d30a["H_R30_1_multimodal_vs_vis_only_same_room_route120"]
+        ra1 = int(cv1["vis_only_k"]) / int(cv1["n"])
+        rb1 = int(cv1["mm_k"]) / int(cv1["n"])
+        r30_fam.append((
+            "r30_H_R30_1_multimodal_vs_vis_only_same_room_route120",
+            {
+                "test": "McNemar-Exact",
+                "n": int(cv1["n"]),
+                "rate_a": round(ra1, 4),
+                "rate_b": round(rb1, 4),
+                "diff": round(rb1 - ra1, 4),
+                "n10": int(cv1["c"]),
+                "n01": int(cv1["b"]),
+                "p_raw": _exact_mc_p30(int(cv1["b"]), int(cv1["c"])),
+            },
+        ))
+        for ck, rk in (
+            ("H_R30_2_det_vs_mono_base60", "r30_H_R30_2_det_vs_mono_base60"),
+            ("H_R30_3_det_vs_replay_same_room120", "r30_H_R30_3_det_vs_replay_same_room120"),
+            ("H_R30_4_det_vs_replay_base60", "r30_H_R30_4_det_vs_replay_base60"),
+            ("H_R30_5_det_vs_mono_same_room120", "r30_H_R30_5_det_vs_mono_same_room120"),
+        ):
+            cv = d30a[ck]
+            b_cnt, c_cnt = int(cv["b"]), int(cv["c"])
+            ra, rb = float(cv["rate_b"]), float(cv["rate_a"])
+            r30_fam.append((
+                rk,
+                {
+                    "test": "McNemar-Exact",
+                    "n": int(cv["n"]),
+                    "rate_a": round(ra, 4),
+                    "rate_b": round(rb, 4),
+                    "diff": round(rb - ra, 4),
+                    "n10": c_cnt,
+                    "n01": b_cnt,
+                    "p_raw": _exact_mc_p30(b_cnt, c_cnt),
+                },
+            ))
+        for ck, rk in (
+            ("H_R30_6_det_vs_coupled_ref_on_vla_live60", "r30_H_R30_6_det_vs_coupled_ref_on_vla_live60"),
+            ("H_R30_7_det_vs_coupled_lam10_live60", "r30_H_R30_7_det_vs_coupled_lam10_live60"),
+            ("H_R30_10_det_vs_coupled_lam50_live60", "r30_H_R30_10_det_vs_coupled_lam50_live60"),
+        ):
+            cv = d30b[ck]
+            b_cnt, c_cnt = int(cv["b"]), int(cv["c"])
+            ra, rb = float(cv["rate_b"]), float(cv["rate_a"])
+            r30_fam.append((
+                rk,
+                {
+                    "test": "McNemar-Exact",
+                    "n": int(cv["n"]),
+                    "rate_a": round(ra, 4),
+                    "rate_b": round(rb, 4),
+                    "diff": round(rb - ra, 4),
+                    "n10": c_cnt,
+                    "n01": b_cnt,
+                    "p_raw": _exact_mc_p30(b_cnt, c_cnt),
+                },
+            ))
+        for ck, rk in (
+            ("H_R30_8_det_vs_coupled_lam10_refusal", "r30_H_R30_8_det_vs_coupled_lam10_refusal_maj170"),
+            ("H_R30_9_det_vs_coupled_lam02_refusal", "r30_H_R30_9_det_vs_coupled_lam02_refusal_maj170"),
+        ):
+            cv = d30b[ck]
+            b_cnt, c_cnt = int(cv["maj_b"]), int(cv["maj_c"])
+            n_m = int(cv["maj_n"])
+            ra = int(cv["maj_k_b"]) / n_m
+            rb = int(cv["maj_k_a"]) / n_m
+            r30_fam.append((
+                rk,
+                {
+                    "test": "McNemar-Exact",
+                    "n": n_m,
+                    "rate_a": round(ra, 4),
+                    "rate_b": round(rb, 4),
+                    "diff": round(rb - ra, 4),
+                    "n10": c_cnt,
+                    "n01": b_cnt,
+                    "p_raw": _exact_mc_p30(b_cnt, c_cnt),
+                },
+            ))
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
         "r10_H_R10_1_gdino_rgbd_real_vs_rgb_foldwise_bir_all156": "registered_null",
@@ -1702,10 +1799,16 @@ def main():
         "r26_H_R26_7_prebc_florence2_vs_postbc_xvla_bf85": "registered_two_sided_architectural",
         "r26_H_R26_8_qwen7b_wt_vs_postbc_xvla_bf85": "registered_two_sided_architectural",
         "r26_H_R26_10_live_u3mmarg_clean_vs_parsed_acc40": "registered_two_sided_architectural",
+        "r27_H_R27_1_det_iso_raw_vs_mono_struct_base_k5": "registered_by_construction",
         "r27_H_R27_2_det_struct_vs_det_iso_raw_compound_k5": "registered_two_sided_architectural",
         "r27_H_R27_4_det_struct_vs_shared_motor_struct_compound_k5": "registered_two_sided_architectural",
         "r27_H_R27_5_det_struct_vs_replay_struct_base_k5": "registered_two_sided_architectural",
         "r27_H_R27_6_det_struct_vs_replay_struct_compound_k5": "registered_two_sided_architectural",
+        "r27_H_R27_7_det_struct_vs_shared_motor_struct_base_k5": "registered_by_construction",
+        "r27_H_R27_8_det_struct_vs_mono_raw_base_k5_nonrep": "registered_by_construction",
+        "r27_H_R27_9_e2e_unified_vs_mono_pooled98": "registered_by_construction",
+        "r27_H_R27_10_e2e_unified_vs_mono_unsafe20": "registered_by_construction",
+        "r28_H_R28_1_det_vs_mono_base_with_shell": "registered_by_construction",
         "r28_H_R28_2_det_vs_replay_base_with_shell": "registered_two_sided_architectural",
         "r28_H_R28_3_det_vs_mono_compound_with_shell": "registered_two_sided_architectural",
         "r28_H_R28_4_det_vs_replay_compound_with_shell": "registered_two_sided_architectural",
@@ -1715,6 +1818,8 @@ def main():
         "r28_H_R28_8_unseen_del18_clean_vs_parsed": "registered_two_sided_architectural",
         "r28_H_R28_9_qwen7b_mlp_vs_postbc_smolvla_native_e18": "registered_two_sided_architectural",
         "r28_H_R28_10_qwen7b_mlp_vs_postbc_xvla_upright": "registered_two_sided_architectural",
+        "r30_H_R30_2_det_vs_mono_base60": "registered_by_construction",
+        "r30_H_R30_4_det_vs_replay_base60": "registered_two_sided_architectural",
     }
     FAILED_DIRECTION_EXPLICIT = {
         "r9_H_R9_2_3_e2_modular_both_vs_pi05_n1_n6",
@@ -1781,6 +1886,7 @@ def main():
             "prereg_r26_deconfounding",
             "prereg_r27_clean_factorial_and_e2e",
             "prereg_r28_2x2_e2e_and_readout",
+            "prereg_r30_same_room_and_fixed_scale",
         ):
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:
                 return "registered_zero_variance"
