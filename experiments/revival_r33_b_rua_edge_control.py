@@ -173,7 +173,8 @@ def _mujoco_real_depth(sim, depth_buf: np.ndarray) -> np.ndarray:
 def _make_recomb_bddl(template_bddl: str, spec: Dict, out_path: Path) -> Path:
     txt = Path(template_bddl).read_text()
     txt = re.sub(r"\(:language [^\)]+\)", f"(:language {spec['prompt']})", txt)
-    txt = re.sub(r"\(:goal\s*\(And[^\)]*\)\s*\)", f"(:goal\n    (And {spec['goal_pred']})\n  )", txt, flags=re.S)
+    assert "(On cream_cheese_1 akita_black_bowl_1)" in txt
+    txt = txt.replace("(On cream_cheese_1 akita_black_bowl_1)", spec["goal_pred"])
     out_path.write_text(txt)
     return out_path
 
@@ -761,7 +762,7 @@ def main() -> None:
     ap.add_argument("--stage", required=True, choices=["serve_rua_brain", "client_perturb", "client_recomb", "summarize"])
     ap.add_argument("--arm", default="l4_sensor_only_rua_7b")
     ap.add_argument("--vla-port", type=int, default=None)
-    ap.add_argument("--brain-port", type=int, default=10802)
+    ap.add_argument("--brain-port", type=int, default=None)
     ap.add_argument("--no-gdino", action="store_true")
     ap.add_argument("--n-starts", type=int, default=5)
     ap.add_argument("--max-steps", type=int, default=300)

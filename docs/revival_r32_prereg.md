@@ -3,7 +3,7 @@
 **Status:** Locked prior to any `PR32` training or evaluation run.
 **Code SHA-256 Digests:**
 - `experiments/revival_r32_a_routed_scaled_continual.py`: `6bde1c5cafdce18f171ce44e1bc9dbebb6a9711c0eb90fe8b741ba6c6b853622`
-- `experiments/revival_r32_b_cognitive_erosion_and_oft.py`: `aae09a6f01957c34a68eb43433daaaa15528c0944adf984d0367454a97718cdc` *(Amendment 1 prior to Stage-0 output: standard `timm.layers.resample_abs_pos_embed` 518→224px DINOv2 `pos_embed` interpolation, SHA `2bc0cb4b...`; Amendment 2 prior to any live motor-drop run: wrap `srv.accept()` in a persistent loop so SLURM 0-byte readiness probes do not exit the TCP server before client connect; original SHA `ca1dcae5...`.)*
+- `experiments/revival_r32_b_cognitive_erosion_and_oft.py`: `3697a9beb97a85d81ab578dac27a2a683aa42d11b281dd54f677803c16762945` *(Amendment 1: DINOv2 `pos_embed` 518→224px interpolation; Amendment 2: persistent `srv.accept()` loop; Amendment 3 prior to any OFT timing output: load `dataset_statistics.json` into `model.norm_stats` for `unnorm_key="libero_goal_no_noops"`; original SHA `ca1dcae5...`.)*
 
 ---
 

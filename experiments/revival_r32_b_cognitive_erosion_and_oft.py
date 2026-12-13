@@ -821,6 +821,9 @@ def run_latency_oft() -> None:
         OPENVLA_OFT_PATH, torch_dtype=torch.bfloat16, low_cpu_mem_usage=True,
         trust_remote_code=True, local_files_only=True,
     ).to("cuda").eval()
+    ds_stats_p = Path(OPENVLA_OFT_PATH) / "dataset_statistics.json"
+    if ds_stats_p.exists():
+        model.norm_stats.update(json.loads(ds_stats_p.read_text()))
     model.vision_backbone.set_num_images_in_input(2)
 
     # Instantiate exact OpenVLA-OFT ProprioProjector and L1RegressionActionHead matching checkpoint shapes
