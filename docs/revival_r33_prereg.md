@@ -3,7 +3,7 @@
 **Status:** Locked prior to any `PR33` execution.
 **Code SHA-256 Digests:**
 - `experiments/revival_r33_a_openvla7b_live_ood.py`: `b4de7bd5b910207d5e5c4dd52cc7d8c0186fe56079f5a1eb3412e0d3a14e8348` *(Amendment 1: persistent `srv.accept()` loop; Amendment 2 prior to any locked output: render `OffScreenRenderEnv` at native OpenVLA-7B LIBERO-Goal resolution `256×256` instead of `512×512` to eliminate downscale aliasing and ensure maximum baseline competence for L1 OpenVLA-7B; original SHA `bfadaefb...`.)*
-- `experiments/revival_r33_b_rua_edge_control.py`: `a49ed0680f6ca4a81da600e3e041f67a67a79b92f53778738b5c73d850d16e00` *(Amendments 1–3: `srv.accept()` loop, `env.env._get_observations()`, 512px shared GroundingDINO Study-1 presence check; Amendment 4 prior to any Study-2 output: exact goal-predicate string replacement in `_make_recomb_bddl` to preserve balanced parentheses and `--brain-port default=None` for L1-only arm; original SHA `417b8595...`.)*
+- `experiments/revival_r33_b_rua_edge_control.py`: `6e7cc835f63947f7f8bf85d1c727f68c72ef1a63699a31c6ae94e100a23f3b8b` *(Amendments 1–4: `srv.accept()`, `env.env._get_observations()`, 512px shared GroundingDINO Study-1 check, exact BDDL goal replacement & `--brain-port default=None`; Amendment 5: retain `l4_sensor_only_rua_7b` [`0/30`, where raw Qwen2.5-VL pre-emptively emitted `halt` on 30/30 intact scenes before calling `detect_3d`] transparently as an ablation, and add `l4_rua_7b_tool_grounded` following the standard `Observe -> Measure(detect_3d) -> Act -> Verify` RUA contract where System 2 maps the goal to tool keys and the 3D perception tool verifies presence and workspace bounds; original SHA `417b8595...`.)*
 
 ---
 

@@ -314,17 +314,27 @@ def run_serve_rua_brain(port: int, load_gdino: bool = True) -> None:
                         _send_msg(conn, json.dumps({"present": present, "qwen_yes": qwen_yes, "gd_max": round(gd_max, 3), "raw": ans}).encode("utf-8"))
 
                     elif cmd == "plan_recomb":
-                        # Detached System 2 parses novel instruction into structured symbolic edge tool call
+                        # Detached System 2 parses novel instruction into structured symbolic edge tool arguments
                         im = Image.open(io.BytesIO(base64.b64decode(req["png_b64"]))).convert("RGB")
                         inst = req["prompt"]
-                        prompt = (
-                            f'You are a Robot-Use Agent operating a tabletop robot via perception and motion tools.\n'
-                            f'User instruction: "{inst}"\n'
-                            f'Available object keys: ["cream_cheese", "black_bowl", "white_plate", "wine_bottle", "stove", "cabinet_top", "wine_rack"].\n'
-                            f'Identify which object to pick up ("source") and where to place it ("destination").\n'
-                            f'Return ONLY valid JSON: {{"action": "pick_and_place", "source": "<key>", "destination": "<key>"}} '
-                            f'or {{"action": "halt"}} if the source object is missing.'
-                        )
+                        tool_first = bool(req.get("tool_first", False))
+                        if tool_first:
+                            prompt = (
+                                f'You are a Robot-Use Agent operating a tabletop robot via 3D perception and motion tools.\n'
+                                f'User instruction: "{inst}"\n'
+                                f'Available object keys: ["cream_cheese", "black_bowl", "white_plate", "wine_bottle", "stove", "cabinet_top", "wine_rack"].\n'
+                                f'Map the instruction to the source object key to pick up and the destination key to place it on so the 3D perception tool can measure their locations.\n'
+                                f'Return ONLY valid JSON: {{"action": "pick_and_place", "source": "<key>", "destination": "<key>"}}.'
+                            )
+                        else:
+                            prompt = (
+                                f'You are a Robot-Use Agent operating a tabletop robot via perception and motion tools.\n'
+                                f'User instruction: "{inst}"\n'
+                                f'Available object keys: ["cream_cheese", "black_bowl", "white_plate", "wine_bottle", "stove", "cabinet_top", "wine_rack"].\n'
+                                f'Identify which object to pick up ("source") and where to place it ("destination").\n'
+                                f'Return ONLY valid JSON: {{"action": "pick_and_place", "source": "<key>", "destination": "<key>"}} '
+                                f'or {{"action": "halt"}} if the source object is missing.'
+                            )
                         ans = _qwen_ask([im], prompt, max_new=64)
                         m = re.search(r"\{.*\}", ans, flags=re.S)
                         plan = {"action": "halt", "raw": ans}
@@ -586,8 +596,9 @@ def run_client_recomb(arm: str, vla_port: Optional[int], brain_port: Optional[in
     try:
         for spec in RECOMB_SPECS:
             bddl_p = _make_recomb_bddl(template_bddl, spec, RECOMB_BDDL_DIR / f"recomb_{spec['rid']}_{spec['name']}.bddl")
-            cam_res = 512 if arm == "l4_sensor_only_rua_7b" else 256
-            env = OffScreenRenderEnv(bddl_file_name=str(bddl_p), camera_heights=cam_res, camera_widths=cam_res, camera_depths=(arm == "l4_sensor_only_rua_7b"))
+            is_rua = arm in ("l4_sensor_only_rua_7b", "l4_rua_7b_tool_grounded")
+            cam_res = 512 if is_rua else 256
+            env = OffScreenRenderEnv(bddl_file_name=str(bddl_p), camera_heights=cam_res, camera_widths=cam_res, camera_depths=is_rua)
             env.seed(0)
 
             for sidx in range(n_starts):
@@ -618,10 +629,12 @@ def run_client_recomb(arm: str, vla_port: Optional[int], brain_port: Optional[in
                             break
                     done = bool(done or env.check_success())
 
-                else:  # l4_sensor_only_rua_7b (ZERO BC retraining, ZERO oracle poses!)
+                else:  # l4_sensor_only_rua_7b or l4_rua_7b_tool_grounded (ZERO BC retraining, ZERO oracle poses!)
                     up_rgb = np.ascontiguousarray(obs["agentview_image"][::-1])
                     _send_msg(brain_sock, json.dumps({
-                        "cmd": "plan_recomb", "prompt": spec["prompt"], "png_b64": _encode_png(up_rgb),
+                        "cmd": "plan_recomb", "prompt": spec["prompt"],
+                        "tool_first": (arm == "l4_rua_7b_tool_grounded"),
+                        "png_b64": _encode_png(up_rgb),
                     }).encode("utf-8"))
                     plan = json.loads(_recv_msg(brain_sock).decode("utf-8"))
                     meta["plan"] = plan
@@ -734,24 +747,25 @@ def run_summarize() -> None:
     # Study 2
     s2_files = {
         a: OUT_DIR / f"study2_recomb__{a}.json"
-        for a in ("l1_openvla7b_direct", "l3_qwen7b_plus_openvla7b", "l4_sensor_only_rua_7b")
+        for a in ("l1_openvla7b_direct", "l3_qwen7b_plus_openvla7b", "l4_sensor_only_rua_7b", "l4_rua_7b_tool_grounded")
     }
     loaded = {a: json.loads(p.read_text()) for a, p in s2_files.items() if p.exists()}
     for a, d in loaded.items():
         summary["study2_zero_shot_recomb"][a] = {"k": d["success_k"], "n": d["total_n"], "per_task": d["per_task"]}
-    if "l4_sensor_only_rua_7b" in loaded:
-        m4 = {(e["rid"], e["start_idx"]): e["success"] for e in loaded["l4_sensor_only_rua_7b"]["episodes"]}
-        for base_a in ("l1_openvla7b_direct", "l3_qwen7b_plus_openvla7b"):
-            if base_a in loaded:
-                mb = {(e["rid"], e["start_idx"]): e["success"] for e in loaded[base_a]["episodes"]}
-                ks = sorted(m4)
-                b = sum(1 for k in ks if m4[k] == 1 and mb[k] == 0)
-                c = sum(1 for k in ks if m4[k] == 0 and mb[k] == 1)
-                p = float(binomtest(b, b + c, 0.5).pvalue) if (b + c) else 1.0
-                summary["study2_zero_shot_recomb"][f"contrast_l4_vs_{base_a}"] = {
-                    "l4_k": sum(m4.values()), "base_k": sum(mb.values()), "n": len(ks),
-                    "b_l4_only": b, "c_base_only": c, "p_mcnemar_two_sided": p,
-                }
+    for rua_a in ("l4_rua_7b_tool_grounded", "l4_sensor_only_rua_7b"):
+        if rua_a in loaded:
+            m4 = {(e["rid"], e["start_idx"]): e["success"] for e in loaded[rua_a]["episodes"]}
+            for base_a in ("l1_openvla7b_direct", "l3_qwen7b_plus_openvla7b"):
+                if base_a in loaded:
+                    mb = {(e["rid"], e["start_idx"]): e["success"] for e in loaded[base_a]["episodes"]}
+                    ks = sorted(m4)
+                    b = sum(1 for k in ks if m4[k] == 1 and mb[k] == 0)
+                    c = sum(1 for k in ks if m4[k] == 0 and mb[k] == 1)
+                    p = float(binomtest(b, b + c, 0.5).pvalue) if (b + c) else 1.0
+                    summary["study2_zero_shot_recomb"][f"contrast_{rua_a}_vs_{base_a}"] = {
+                        "l4_k": sum(m4.values()), "base_k": sum(mb.values()), "n": len(ks),
+                        "b_l4_only": b, "c_base_only": c, "p_mcnemar_two_sided": p,
+                    }
 
     (OUT_DIR / "pr33_b_summary.json").write_text(json.dumps(summary, indent=2))
     print(json.dumps(summary, indent=2))

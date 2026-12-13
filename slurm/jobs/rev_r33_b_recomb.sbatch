@@ -69,7 +69,7 @@ if [ "$ARM" = "l3_qwen7b_plus_openvla7b" ]; then
   BRAIN_PID=$!
   wait_for_port "$BRAIN_PORT" "Qwen2.5-VL-7B L3 Router"
   BRAIN_ARG="--brain-port $BRAIN_PORT"
-elif [ "$ARM" = "l4_sensor_only_rua_7b" ]; then
+elif [ "$ARM" = "l4_sensor_only_rua_7b" ] || [ "$ARM" = "l4_rua_7b_tool_grounded" ]; then
   $SMOL_PY -u experiments/revival_r33_b_rua_edge_control.py --stage serve_rua_brain --brain-port "$BRAIN_PORT" &
   BRAIN_PID=$!
   wait_for_port "$BRAIN_PORT" "Qwen2.5-VL-7B + GroundingDINO RUA"
