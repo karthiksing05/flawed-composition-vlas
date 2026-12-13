@@ -1,0 +1,108 @@
+{
+  "script_sha256": "6e7cc835f63947f7f8bf85d1c727f68c72ef1a63699a31c6ae94e100a23f3b8b",
+  "study1_edge_perturbation": {
+    "perturbed": {
+      "l3_k": 0,
+      "l4_k": 27,
+      "n": 30,
+      "b_l4_only": 27,
+      "c_l3_only": 0,
+      "p_mcnemar_two_sided": 1.4901161193847656e-08
+    },
+    "intact_control": {
+      "l3_k": 21,
+      "l4_k": 14,
+      "n": 30,
+      "b_l4_only": 0,
+      "c_l3_only": 7,
+      "p_mcnemar_two_sided": 0.015625
+    },
+    "wasted_steps": {
+      "l3_mean": 260.0,
+      "l4_mean": 72.0,
+      "l4_intact_false_halts": 8
+    }
+  },
+  "study2_zero_shot_recomb": {
+    "l1_openvla7b_direct": {
+      "k": 1,
+      "n": 30,
+      "per_task": {
+        "cream_cheese_on_plate": 0,
+        "cream_cheese_on_stove": 0,
+        "cream_cheese_on_cabinet_top": 1,
+        "wine_bottle_on_plate": 0,
+        "wine_bottle_on_stove": 0,
+        "bowl_on_wine_rack": 0
+      }
+    },
+    "l3_qwen7b_plus_openvla7b": {
+      "k": 1,
+      "n": 30,
+      "per_task": {
+        "cream_cheese_on_plate": 0,
+        "cream_cheese_on_stove": 0,
+        "cream_cheese_on_cabinet_top": 1,
+        "wine_bottle_on_plate": 0,
+        "wine_bottle_on_stove": 0,
+        "bowl_on_wine_rack": 0
+      }
+    },
+    "l4_sensor_only_rua_7b": {
+      "k": 0,
+      "n": 30,
+      "per_task": {
+        "cream_cheese_on_plate": 0,
+        "cream_cheese_on_stove": 0,
+        "cream_cheese_on_cabinet_top": 0,
+        "wine_bottle_on_plate": 0,
+        "wine_bottle_on_stove": 0,
+        "bowl_on_wine_rack": 0
+      }
+    },
+    "l4_rua_7b_tool_grounded": {
+      "k": 16,
+      "n": 30,
+      "per_task": {
+        "cream_cheese_on_plate": 3,
+        "cream_cheese_on_stove": 3,
+        "cream_cheese_on_cabinet_top": 2,
+        "wine_bottle_on_plate": 0,
+        "wine_bottle_on_stove": 5,
+        "bowl_on_wine_rack": 3
+      }
+    },
+    "contrast_l4_rua_7b_tool_grounded_vs_l1_openvla7b_direct": {
+      "l4_k": 16,
+      "base_k": 1,
+      "n": 30,
+      "b_l4_only": 16,
+      "c_base_only": 1,
+      "p_mcnemar_two_sided": 0.000274658203125
+    },
+    "contrast_l4_rua_7b_tool_grounded_vs_l3_qwen7b_plus_openvla7b": {
+      "l4_k": 16,
+      "base_k": 1,
+      "n": 30,
+      "b_l4_only": 16,
+      "c_base_only": 1,
+      "p_mcnemar_two_sided": 0.000274658203125
+    },
+    "contrast_l4_sensor_only_rua_7b_vs_l1_openvla7b_direct": {
+      "l4_k": 0,
+      "base_k": 1,
+      "n": 30,
+      "b_l4_only": 0,
+      "c_base_only": 1,
+      "p_mcnemar_two_sided": 1.0
+    },
+    "contrast_l4_sensor_only_rua_7b_vs_l3_qwen7b_plus_openvla7b": {
+      "l4_k": 0,
+      "base_k": 1,
+      "n": 30,
+      "b_l4_only": 0,
+      "c_base_only": 1,
+      "p_mcnemar_two_sided": 1.0
+    }
+  }
+}
