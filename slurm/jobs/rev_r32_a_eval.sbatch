@@ -59,8 +59,8 @@ wait_for_port() {
   exit 1
 }
 
-echo "=== PR32-A Live-Routed Eval (${ARM} s${SEED}, vla=${VLA_PORT} gate=${GATE_PORT}) start $(date) on $(hostname) ==="
-$SMOL_PY -u experiments/revival_r32_a_routed_scaled_continual.py --stage serve_gate --gate-port "$GATE_PORT" &
+echo "=== PR32-A Live-Routed Eval (${ARM} s${SEED}, vla=${VLA_PORT} router=${GATE_PORT}) start $(date) on $(hostname) ==="
+$SMOL_PY -u experiments/revival_r32_a_routed_scaled_continual.py --stage serve_router --router-port "$GATE_PORT" &
 GATE_PID=$!
 wait_for_port "$GATE_PORT" "Qwen2.5-VL-7B Live Router"
 
@@ -70,6 +70,6 @@ VLA_PID=$!
 wait_for_port "$VLA_PORT" "SmolVLA ${ARM} s${SEED}"
 
 $LIBERO_PY -u experiments/revival_r32_a_routed_scaled_continual.py --stage client \
-  --arm "$ARM" --seed "$SEED" --vla-port "$VLA_PORT" --gate-port "$GATE_PORT"
+  --arm "$ARM" --seed "$SEED" --vla-port "$VLA_PORT" --router-port "$GATE_PORT"
 
 echo "=== PR32-A Live-Routed Eval (${ARM} s${SEED}) COMPLETE $(date) ==="

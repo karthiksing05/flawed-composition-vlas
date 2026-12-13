@@ -31,10 +31,10 @@ cd "$REPO"
 echo "=== PR32-A Single-Task Rank-64 Sanity Control start $(date) on $(hostname) ==="
 $SMOL_PY -u experiments/revival_r32_a_routed_scaled_continual.py --stage train_sanity --seed 11
 
-for SARM in sanity_r64_unscaled sanity_r64_rslora; do
+for SARM in sanity_t55_r64_unscaled sanity_t55_r64_rslora; do
   VLA_PORT=$((10400 + (SLURM_JOB_ID % 300) + (${#SARM} % 7)))
   $SMOL_PY -u experiments/revival_r32_a_routed_scaled_continual.py --stage serve_vla \
-    --arm "$SARM" --seed 11 --vla-port "$VLA_PORT" &
+    --arm "$SARM" --seed 11 --vla-port "$VLA_PORT" --sanity &
   VLA_PID=$!
   for i in $(seq 1 90); do
     if $SMOL_PY -c "import socket; s=socket.socket(); s.connect(('127.0.0.1',$VLA_PORT)); s.close()" 2>/dev/null; then
@@ -42,8 +42,8 @@ for SARM in sanity_r64_unscaled sanity_r64_rslora; do
     fi
     sleep 2
   done
-  $LIBERO_PY -u experiments/revival_r32_a_routed_scaled_continual.py --stage client_sanity \
-    --arm "$SARM" --seed 11 --vla-port "$VLA_PORT"
+  $LIBERO_PY -u experiments/revival_r32_a_routed_scaled_continual.py --stage client \
+    --arm "$SARM" --seed 11 --vla-port "$VLA_PORT" --sanity
   kill "$VLA_PID" 2>/dev/null || true
   wait "$VLA_PID" 2>/dev/null || true
 done
