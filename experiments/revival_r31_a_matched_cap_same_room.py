@@ -290,12 +290,13 @@ def run_serve_vla(arm: str, port: int, seed: int) -> None:
             self.held = False
             self.apply_i1 = False
 
+        def reset(self, meta_in=None):
+            self.det = ProprioHeld(tw=0.010, lift=0.010)
+            self.last_grip = -1.0
+            self.held = False
+
         def rewrite(self, obs, meta_in):
             p = obs["prompt"].strip().lower()
-            if meta_in.get("step", 0) == 0:
-                self.det = ProprioHeld(tw=0.010, lift=0.010)
-                self.last_grip = -1.0
-                self.held = False
             key = canon_to_key.get(p)
             if is_isolated:
                 state["on"] = frozenset({key}) if key is not None else frozenset()
@@ -307,7 +308,7 @@ def run_serve_vla(arm: str, port: int, seed: int) -> None:
                 self.held = self.det.step(st[6:8], self.last_grip, float(st[2]))
             return obs
 
-        def on_prefix(self, pre, obs, meta_in):
+        def transform_prefix(self, pre):
             if self.apply_i1 and self.held:
                 ws, we = get_wrist_span(bk, "smolvla", int(pre.pad_masks.shape[1]))
                 if we > ws:
@@ -316,10 +317,12 @@ def run_serve_vla(arm: str, port: int, seed: int) -> None:
                     return Prefix(state=pre.state, pad_masks=pm, kv=pre.kv, n=pre.n)
             return pre
 
-        def on_action(self, act, obs, meta_in):
-            if act is not None and len(act) > 0:
-                self.last_grip = float(act[0, -1]) if act.ndim == 2 else float(act[-1])
-            return act
+        def observe(self, actions):
+            if actions is not None and len(actions) > 0:
+                self.last_grip = float(actions[0, -1]) if actions.ndim == 2 else float(actions[-1])
+
+        def __call__(self, obs, pre, meta_in):
+            return None, None
 
     policy = GuidedPolicy(bk, hooks=PR31Hooks())
     warm(policy)
@@ -388,6 +391,7 @@ def run_client(arm: str, seed: int, vla_port: int) -> None:
                     "observation/wrist_image": img_w_224,
                     "observation/state": state_vec,
                     "prompt": prompt,
+                    "meta/episode_start": (step == 0),
                 }
                 chunk = np.asarray(client.infer(el)["actions"], dtype=np.float64)
                 plan = list(chunk[:5])
