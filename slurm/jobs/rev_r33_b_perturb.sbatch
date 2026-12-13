@@ -58,7 +58,7 @@ $OVLA_PY -u experiments/revival_r32_b_cognitive_erosion_and_oft.py --stage serve
 VLA_PID=$!
 wait_for_port "$VLA_PORT" "OpenVLA-7B"
 
-$SMOL_PY -u experiments/revival_r33_b_rua_edge_control.py --stage serve_rua_brain --brain-port "$BRAIN_PORT" --no-gdino &
+$SMOL_PY -u experiments/revival_r33_b_rua_edge_control.py --stage serve_rua_brain --brain-port "$BRAIN_PORT" &
 BRAIN_PID=$!
 wait_for_port "$BRAIN_PORT" "Qwen2.5-VL-7B Edge Monitor"
 

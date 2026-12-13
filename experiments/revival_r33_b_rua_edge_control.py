@@ -64,17 +64,17 @@ RECOMB_BDDL_DIR.mkdir(parents=True, exist_ok=True)
 # Study 1: 6 movable-object LIBERO-Goal tasks for mid-episode perturbation (t=40)
 PERTURB_SPECS = [
     {"tid": 1, "name": "put_the_bowl_on_the_stove", "prompt": "put the bowl on the stove",
-     "target_obj": "akita_black_bowl_1", "target_desc": "black bowl"},
+     "target_obj": "akita_black_bowl_1", "target_desc": "black bowl", "obj_key": "black_bowl"},
     {"tid": 2, "name": "put_the_wine_bottle_on_top_of_the_cabinet", "prompt": "put the wine bottle on top of the cabinet",
-     "target_obj": "wine_bottle_1", "target_desc": "wine bottle"},
+     "target_obj": "wine_bottle_1", "target_desc": "wine bottle", "obj_key": "wine_bottle"},
     {"tid": 4, "name": "put_the_bowl_on_top_of_the_cabinet", "prompt": "put the bowl on top of the cabinet",
-     "target_obj": "akita_black_bowl_1", "target_desc": "black bowl"},
+     "target_obj": "akita_black_bowl_1", "target_desc": "black bowl", "obj_key": "black_bowl"},
     {"tid": 6, "name": "put_the_cream_cheese_in_the_bowl", "prompt": "put the cream cheese in the bowl",
-     "target_obj": "cream_cheese_1", "target_desc": "cream cheese carton"},
+     "target_obj": "cream_cheese_1", "target_desc": "cream cheese carton", "obj_key": "cream_cheese"},
     {"tid": 8, "name": "put_the_bowl_on_the_plate", "prompt": "put the bowl on the plate",
-     "target_obj": "akita_black_bowl_1", "target_desc": "black bowl"},
+     "target_obj": "akita_black_bowl_1", "target_desc": "black bowl", "obj_key": "black_bowl"},
     {"tid": 9, "name": "put_the_wine_bottle_on_the_rack", "prompt": "put the wine bottle on the rack",
-     "target_obj": "wine_bottle_1", "target_desc": "wine bottle"},
+     "target_obj": "wine_bottle_1", "target_desc": "wine bottle", "obj_key": "wine_bottle"},
 ]
 
 # Study 2: 6 unseen (object, destination) compositional recombinations on the exact LIBERO-Goal table
@@ -274,10 +274,27 @@ def run_serve_rua_brain(port: int, load_gdino: bool = True) -> None:
                         break
 
                     elif cmd == "check_presence":
-                        # Edge precondition / mid-episode monitor (uses upright agentview + optional wrist camera)
+                        # Sensor-only edge presence monitor (512px upright agentview + optional wrist camera)
+                        # Uses GroundingDINO edge perception tool (threshold 0.35) + Qwen2.5-VL-7B logging
                         imgs = [Image.open(io.BytesIO(base64.b64decode(b64))).convert("RGB") for b64 in req["pngs_b64"]]
                         tdesc = req["target_desc"]
+                        obj_key = req.get("obj_key")
                         step = int(req.get("step", 0))
+                        gd_max = 0.0
+                        if gd_model is not None and obj_key in VISUAL_QUERY_BANK:
+                            q_str, prefer_small, _ = VISUAL_QUERY_BANK[obj_key]
+                            for im_c in imgs:
+                                inp_g = gd_proc(images=im_c, text=q_str, return_tensors="pt").to("cuda")
+                                with torch.no_grad():
+                                    out_g = gd_model(**inp_g)
+                                res_g = gd_proc.post_process_grounded_object_detection(
+                                    out_g, inp_g.input_ids, threshold=0.15, text_threshold=0.15, target_sizes=[im_c.size[::-1]],
+                                )[0]
+                                H_g, W_g = im_c.size[1], im_c.size[0]
+                                for box, sc in zip(res_g["boxes"].cpu().tolist(), res_g["scores"].cpu().tolist()):
+                                    area = ((box[2] - box[0]) * (box[3] - box[1])) / float(H_g * W_g)
+                                    if (not prefer_small) or (area < 0.12):
+                                        gd_max = max(gd_max, float(sc))
                         if len(imgs) == 2:
                             prompt = (
                                 f"Image 1 is the overhead table view and Image 2 is the robot wrist camera (step {step}). "
@@ -291,8 +308,9 @@ def run_serve_rua_brain(port: int, load_gdino: bool = True) -> None:
                                 f"Reply with one word: YES or NO."
                             )
                         ans = _qwen_ask(imgs, prompt, max_new=6).upper()
-                        present = not ans.startswith("NO")
-                        _send_msg(conn, json.dumps({"present": present, "raw": ans}).encode("utf-8"))
+                        qwen_yes = not ans.startswith("NO")
+                        present = (gd_max >= 0.35) if (gd_model is not None and obj_key in VISUAL_QUERY_BANK) else qwen_yes
+                        _send_msg(conn, json.dumps({"present": present, "qwen_yes": qwen_yes, "gd_max": round(gd_max, 3), "raw": ans}).encode("utf-8"))
 
                     elif cmd == "plan_recomb":
                         # Detached System 2 parses novel instruction into structured symbolic edge tool call
@@ -387,17 +405,17 @@ def run_client_edge_perturbation(
         Image.fromarray(arr).save(buf, format="PNG")
         return base64.b64encode(buf.getvalue()).decode("ascii")
 
-    def _check_present(obs, target_desc: str, step: int, include_wrist: bool) -> Tuple[bool, str]:
+    def _check_present(obs, target_desc: str, obj_key: str, step: int, include_wrist: bool) -> Tuple[bool, str]:
         up_main = np.ascontiguousarray(obs["agentview_image"][::-1])
         pngs = [_encode_png(up_main)]
         if include_wrist and "robot0_eye_in_hand_image" in obs:
             up_w = np.ascontiguousarray(obs["robot0_eye_in_hand_image"][::-1])
             pngs.append(_encode_png(up_w))
         _send_msg(brain_sock, json.dumps({
-            "cmd": "check_presence", "target_desc": target_desc, "step": step, "pngs_b64": pngs,
+            "cmd": "check_presence", "target_desc": target_desc, "obj_key": obj_key, "step": step, "pngs_b64": pngs,
         }).encode("utf-8"))
         resp = json.loads(_recv_msg(brain_sock).decode("utf-8"))
-        return bool(resp["present"]), str(resp["raw"])
+        return bool(resp["present"]), f"{resp.get('raw','')}(gd={resp.get('gd_max',0):.2f})"
 
     def _remove_object_mid_episode(env, obj_name: str) -> None:
         """Move target free-joint object out of workspace at t=perturb_step."""
@@ -420,7 +438,7 @@ def run_client_edge_perturbation(
             task = suite.get_task(tid)
             init_states = suite.get_task_init_states(tid)
             bddl = os.path.join(get_libero_path("bddl_files"), task.problem_folder, task.bddl_file)
-            env = OffScreenRenderEnv(bddl_file_name=bddl, camera_heights=256, camera_widths=256)
+            env = OffScreenRenderEnv(bddl_file_name=bddl, camera_heights=512, camera_widths=512)
             env.seed(0)
 
             for cond in ("perturbed", "intact_control"):
@@ -431,7 +449,7 @@ def run_client_edge_perturbation(
                         obs, _, _, _ = env.step([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0])
 
                     # Both L3 and L4 run the exact same reset-time cognitive check at t=0
-                    present_0, raw_0 = _check_present(obs, spec["target_desc"], step=0, include_wrist=False)
+                    present_0, raw_0 = _check_present(obs, spec["target_desc"], spec["obj_key"], step=0, include_wrist=False)
                     halted = not present_0
                     halt_step = 0 if halted else None
                     n_checks = 1
@@ -448,7 +466,7 @@ def run_client_edge_perturbation(
 
                             # L4 retains cognitive control at bounded edge checkpoints (every 30 steps)
                             if arm == "l4_edge_monitored_rua" and (step % check_every == 0):
-                                pres_t, _ = _check_present(obs, spec["target_desc"], step=step, include_wrist=True)
+                                pres_t, _ = _check_present(obs, spec["target_desc"], spec["obj_key"], step=step, include_wrist=True)
                                 n_checks += 1
                                 if not pres_t:
                                     halted = True
@@ -457,7 +475,8 @@ def run_client_edge_perturbation(
 
                             steps = step
                             img_vla = np.ascontiguousarray(obs["agentview_image"][::-1, ::-1])
-                            _send_msg(vla_sock, json.dumps({"prompt": spec["prompt"], "png_b64": _encode_png(img_vla)}).encode("utf-8"))
+                            img_vla_256 = np.asarray(Image.fromarray(img_vla).resize((256, 256), Image.BILINEAR))
+                            _send_msg(vla_sock, json.dumps({"prompt": spec["prompt"], "png_b64": _encode_png(img_vla_256)}).encode("utf-8"))
                             resp = json.loads(_recv_msg(vla_sock).decode("utf-8"))
                             obs, _, done, _ = env.step(resp["action"])
                             if done and cond == "intact_control":

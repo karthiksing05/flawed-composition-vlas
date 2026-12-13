@@ -3,7 +3,7 @@
 **Status:** Locked prior to any `PR33` execution.
 **Code SHA-256 Digests:**
 - `experiments/revival_r33_a_openvla7b_live_ood.py`: `b4de7bd5b910207d5e5c4dd52cc7d8c0186fe56079f5a1eb3412e0d3a14e8348` *(Amendment 1: persistent `srv.accept()` loop; Amendment 2 prior to any locked output: render `OffScreenRenderEnv` at native OpenVLA-7B LIBERO-Goal resolution `256×256` instead of `512×512` to eliminate downscale aliasing and ensure maximum baseline competence for L1 OpenVLA-7B; original SHA `bfadaefb...`.)*
-- `experiments/revival_r33_b_rua_edge_control.py`: `4da6d0c3ed0ce3b9f521d8a6cb1b6e77c6c35aaca3f8f6c8cc0fe34eb02b2d45` *(Amendment 1: persistent `srv.accept()` loop; Amendment 2 prior to any locked output: fix `OffScreenRenderEnv` observation refresh via `env.env._get_observations()` after `t=40` object removal, and render OpenVLA-7B arms at native `256×256` while keeping `512×512` RGB-D for `l4_sensor_only_rua_7b`; original SHA `417b8595...`.)*
+- `experiments/revival_r33_b_rua_edge_control.py`: `e81b7964b0961e16bfa0ef95a8c130c27c10f34559958df2634993678eb2efe7` *(Amendment 1: persistent `srv.accept()` loop; Amendment 2: `env.env._get_observations()` + native `256×256` OpenVLA input; Amendment 3 prior to any Study-1 output: keep `512×512` rendering for Study-1 edge perception [downscaling to `256×256` for OpenVLA] and enable the shared sensor-only GroundingDINO perception tool [threshold `0.35`] inside `check_presence` for both L3 and L4 after raw zero-shot Qwen2.5-VL at 256px false-halted on intact dark bowls; original SHA `417b8595...`.)*
 
 ---
 
