@@ -409,17 +409,18 @@ def run_train_arm(arm: str, seed: int) -> None:
 
 def run_serve_vla(arm: str, port: int, seed: int) -> None:
     import torch
-    from lifelong_ood.policy import adapt as AD
-    from lifelong_ood.policy import data as D
-    from revival_ablate_serve import GuidedPolicy, load_backbone
-    from revival_fewshot_vla import add_node, inject_rung_lora
-    from openpi.serving import websocket_policy_server as wps
+    from lifelong_ood.policy.backbone import Prefix
+    from lifelong_ood.policy.parts_flow import ProprioHeld
+    from lifelong_ood.policy.serve import GuidedPolicy, serve, warm
+    from revival_ablate_serve import load_backbone
+    from revival_fewshot_vla import add_node, get_wrist_span, inject_rung_lora
 
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
     ckpt_p = CKPT_DIR / f"{arm}__s{seed}.pt"
+    assert ckpt_p.exists(), f"Missing PR36-C checkpoint: {ckpt_p}"
+
     bk = load_backbone("smolvla", device="cuda")
-    norm = D.Norm.for_backbone(bk)
     is_olora = arm.startswith("olora_")
 
     payload = torch.load(str(ckpt_p), map_location="cpu", weights_only=False)
@@ -438,33 +439,55 @@ def run_serve_vla(arm: str, port: int, seed: int) -> None:
 
     if is_olora:
         all_keys = list(meta["keys_order"])
-        weights_dict = {k: OLORA_SCALE for k in all_keys}
-        pol_tag = f"pr36c_{arm}_s1"
+        weights_dict = {k: float(meta.get("olora_scale", OLORA_SCALE)) for k in all_keys}
     else:
         weights_dict = {"shared": float(meta.get("rslora_scale", math.sqrt(8.0 / 64.0)))}
-        pol_tag = f"pr36c_{arm}_rslora"
 
     class PR36CHooks:
-        def __init__(self):
-            self.held = AD.ProprioHeld()
+        def __init__(self) -> None:
+            self.det = ProprioHeld(tw=0.010, lift=0.010)
+            self.last_grip = -1.0
+            self.held = False
+            self.apply_i1 = False
+            self.active_key: Optional[str] = None
 
-        def reset(self):
-            self.held.reset()
+        def reset(self, meta_in=None):
+            self.det = ProprioHeld(tw=0.010, lift=0.010)
+            self.last_grip = -1.0
+            self.held = False
+            self.active_key = (meta_in or {}).get("adapter_key") or None
 
-        def mask_mode(self, _obs):
-            return "none"
+        def rewrite(self, obs, meta_in):
+            if "adapter_key" in meta_in:
+                rk = meta_in["adapter_key"]
+                self.active_key = rk if (rk and rk != "NONE") else None
+            state["on"] = weights_dict
+            self.apply_i1 = self.active_key is not None
+            st = np.asarray(obs["observation/state"], dtype=np.float32)
+            if len(st) >= 8:
+                self.held = self.det.step(st[6:8], self.last_grip, float(st[2]))
+            return obs
 
-        def on_obs(self, obs):
-            self.held.update(obs["state"])
-            return {"wrist_gray": False}
+        def transform_prefix(self, pre):
+            if self.apply_i1 and self.held:
+                ws, we = get_wrist_span(bk, "smolvla", int(pre.pad_masks.shape[1]))
+                if we > ws:
+                    pm = pre.pad_masks.clone()
+                    pm[:, ws:we] = False
+                    return Prefix(state=pre.state, pad_masks=pm, kv=pre.kv, n=pre.n)
+            return pre
 
-        def lora_weights(self, _obs):
-            return weights_dict
+        def observe(self, actions):
+            if actions is not None and len(actions) > 0:
+                self.last_grip = float(actions[0, -1]) if actions.ndim == 2 else float(actions[-1])
 
-    pol = GuidedPolicy(bk, norm, state, PR36CHooks(), pol_tag, device="cuda")
+        def __call__(self, obs, pre, meta_in):
+            return None, None
+
+    policy = GuidedPolicy(bk, hooks=PR36CHooks())
+    warm(policy)
     print(f"[PR36-C VLA] Serving {arm} s{seed} weights={weights_dict} on 127.0.0.1:{port}", flush=True)
-    srv = wps.WebsocketPolicyServer(policy=pol, host="127.0.0.1", port=port)
-    srv.serve_forever()
+    serve(policy, port, host="127.0.0.1")
 
 
 def run_client(arm: str, seed: int, vla_port: int, router_port: int) -> None:
