@@ -1069,6 +1069,59 @@ def main():
             "PR31-B matched-scale 7.5B monolithic OpenVLA-7B internal refusal head (3/3 trAUC=1.000)"
         ))
 
+    # PR32-B (Exact 3-Stage 7.5B Cognitive Erosion Ladder & Matched/Sub-7B RUA Cognitive Preservation on FRESH_85)
+    pr32b_dir = REV / "r32_b_cognitive_erosion"
+    if all((pr32b_dir / f"lora__stage0_prismatic__s{sd}.json").exists() for sd in (7, 17, 27)):
+        fhr_k = fhr_n = rec_k = rec_n = sh_k = xr_k = 0
+        for sd in (7, 17, 27):
+            b85 = json.loads((pr32b_dir / f"lora__stage0_prismatic__s{sd}.json").read_text())["fresh_bf85"]["bir_fhr10"]
+            fhr_k += int(b85["fhr"]["k"]); fhr_n += int(b85["fhr"]["n"])
+            rec_k += int(b85["rec"]["k"]); rec_n += int(b85["rec"]["n"])
+            sh_k += int(b85["bir"]["shuffle"]["k"])
+            xr_k += int(b85["bir"]["xroom"]["k"])
+        verdicts.append(_eval_eq1_row(
+            r"PR32-B FRESH\_85 (3-seed)", "Pre-BC Prismatic-7B LoRA",
+            fhr_k, fhr_n, rec_k, rec_n, {"blank": (fhr_n, fhr_n), "shuffle": (sh_k, fhr_n), "xroom": (xr_k, fhr_n)},
+            "PR32-B Stage 0 Pre-BC Prismatic-7B rank-16 LoRA (dAUC 0.848, xAUC 0.968)"
+        ))
+    for fn, lbl in (
+        ("frozen_mlp__stage0_prismatic.json", "Stage 0 Prismatic Frozen (3s)"),
+        ("frozen_mlp__stage1_openvla_oxe.json", "Stage 1 OpenVLA-OXE Frz (3s)"),
+        ("frozen_mlp__stage2_openvla_libero.json", "Stage 2 OpenVLA-LIB Frz (3s)"),
+    ):
+        fp = pr32b_dir / fn
+        if fp.exists():
+            ps = json.loads(fp.read_text())["per_seed"]
+            fhr_k = fhr_n = rec_k = rec_n = sh_k = xr_k = 0
+            for sd in ("7", "17", "27"):
+                b85 = ps[sd]["fresh_bf85"]["bir_fhr10"]
+                fhr_k += int(b85["fhr"]["k"]); fhr_n += int(b85["fhr"]["n"])
+                rec_k += int(b85["rec"]["k"]); rec_n += int(b85["rec"]["n"])
+                sh_k += int(b85["bir"]["shuffle"]["k"])
+                xr_k += int(b85["bir"]["xroom"]["k"])
+            verdicts.append(_eval_eq1_row(
+                r"PR32-B FRESH\_85 (0\% drift)", lbl,
+                fhr_k, fhr_n, rec_k, rec_n, {"blank": (fhr_n, fhr_n), "shuffle": (sh_k, fhr_n), "xroom": (xr_k, fhr_n)},
+                f"PR32-B frozen-feature 3-seed MLP readout ({lbl})"
+            ))
+    for fn, lbl in (
+        ("rua_cognitive__fast_rua_4b.json", "Fast-RUA-4B-SFT (ZS 4B)"),
+        ("rua_cognitive__fast_rua_9b.json", "Fast-RUA-9B-SFT (ZS 9B)"),
+        ("rua_cognitive__neso_4b.json", "Neso-4B (ZS 4B RL)"),
+        ("rua_cognitive__qwen25_7b.json", "Qwen2.5-VL-7B (ZS 7.6B)"),
+    ):
+        fp = pr32b_dir / fn
+        if fp.exists():
+            b85 = json.loads(fp.read_text())["zeroshot"]["fresh_bf85"]["bir_fhr10"]
+            fhr_k, fhr_n = int(b85["fhr"]["k"]), int(b85["fhr"]["n"])
+            rec_k, rec_n = int(b85["rec"]["k"]), int(b85["rec"]["n"])
+            sh_k, xr_k = int(b85["bir"]["shuffle"]["k"]), int(b85["bir"]["xroom"]["k"])
+            verdicts.append(_eval_eq1_row(
+                r"PR32-B FRESH\_85 (RUA ZS)", lbl,
+                fhr_k, fhr_n, rec_k, rec_n, {"blank": (fhr_n, fhr_n), "shuffle": (sh_k, fhr_n), "xroom": (xr_k, fhr_n)},
+                f"PR32-B zero-shot cognitive preservation ({lbl})"
+            ))
+
     # Threshold-Sensitivity Grid over (delta, rho, 1-eps) across key unmirrored PR21+PR22 gates
     thresh_sens = {}
     if pr21_included:
@@ -1417,7 +1470,7 @@ def main():
             for idx_r, r in enumerate(sub_verdicts):
                 if idx_r > 0:
                     prev_t = sub_verdicts[idx_r - 1]["tier"]
-                    for pref in ("PR14", "PR15", "PR17", "PR18", "PR19", "PR20A", "PR20B", "PR21A", "PR21B", "PR22 U-3M-Marg PR15", "PR22 U-3M-Marg FRESH", "PR23 U-Tri-Mod", "PR23 CLEAN", "PR24 Unmir. PR15", "PR24 Unmir. FRESH", "PR25-B", "PR25-C", "PR26-B", "PR26-C", "PR28-B", "PR30-B", "PR31-B"):
+                    for pref in ("PR14", "PR15", "PR17", "PR18", "PR19", "PR20A", "PR20B", "PR21A", "PR21B", "PR22 U-3M-Marg PR15", "PR22 U-3M-Marg FRESH", "PR23 U-Tri-Mod", "PR23 CLEAN", "PR24 Unmir. PR15", "PR24 Unmir. FRESH", "PR25-B", "PR25-C", "PR26-B", "PR26-C", "PR28-B", "PR30-B", "PR31-B", "PR32-B"):
                         if r["tier"].startswith(pref) and not prev_t.startswith(pref):
                             rows_tex.append(r"\midrule")
                             break
@@ -1510,8 +1563,8 @@ def main():
             r"All frames horizontally unmirrored (\texttt{ImageOps.mirror}, max\_diff=0 vs.\ \texttt{cu512}); true per-pixel shuffle controls. Under the 1-sided item-level Eq.~\eqref{eq:contract} rule, $^{\ddagger}$\texttt{U-3M-Marg} (1 of 18 PR21-A arms) nominally meets the bounds post hoc on clean reused PR15 phrases (4/97 FHR [1s UCB .092], 80/100 Rec [LCB .723], 100/100 shuf, 97/100 x-rm [LCB .924]; room-cluster bootstrap FHR .0748 \& Rec .7143), following post-inspection PR21 Amendment~\#2, yet misses 2-sided FHR (UCB .102) \& 42-pair mean (.655) and fails to certify on any PR22 transfer test (two extra PR21-B arms, \texttt{origbook} PE and \texttt{bip} parser, are logged in \texttt{pr21b\_unmirrored\_fresh100.json} and included in the 16 fitted/frozen \texttt{FRESH\_100} vector count). Auto-generated by \texttt{revival\_r12\_statistical\_audit.py}."
         )
         cap4 = (
-            rf"\textbf{{Machine-generated three-way Eq.~\eqref{{eq:contract}} contract audit---Part IV: Unmirrored PR23--PR31 audits ({len(part4)} of {ntot} rows).}} "
-            r"Includes PR23--PR24, PR25-B/PR26-B 3-seed fitted causal BC swaps (SmolVLM2$\leftrightarrow$SmolVLA \& Florence-2$\leftrightarrow$X-VLA, matched 18-epoch cap with identical early-stopping rule), PR25-B fixed-weight 512px Qwen-7B LoRA, PR28-B readout-/resolution-matched 224px Qwen-7B pooled-MLP control (max\_epochs=10, converged epochs 7--8, 2/3 seeds used calibration fallback $\tau$), PR30-B fixed-scale 450M SmolVLA detachment controls (12 unique trainings, 7/12 fallback $\tau$), PR31-B matched-scale 7.5B monolithic OpenVLA-7B internal refusal head (3 seeds, 224px pooled-MLP) on \texttt{FRESH\_85} (all 42/42 learned seeds cleared \texttt{train\_auroc$\ge$.95}; range $.987$--$1.000$), and PR25-C/PR26-C 100\% unmirrored live closed-loop \pifive{} (single-prompt detached gate, unprivileged parsed 3-model, and clean 3-model). Zero PR23--PR31 arms certify Eq.~\eqref{eq:contract}. Auto-generated by \texttt{revival\_r12\_statistical\_audit.py}."
+            rf"\textbf{{Machine-generated three-way Eq.~\eqref{{eq:contract}} contract audit---Part IV: Unmirrored PR23--PR32 audits ({len(part4)} of {ntot} rows).}} "
+            r"Includes PR23--PR24, PR25-B/PR26-B 3-seed fitted causal BC swaps (SmolVLM2$\leftrightarrow$SmolVLA \& Florence-2$\leftrightarrow$X-VLA, matched 18-epoch cap with identical early-stopping rule), PR25-B fixed-weight 512px Qwen-7B LoRA, PR28-B readout-/resolution-matched 224px Qwen-7B pooled-MLP control (max\_epochs=10, converged epochs 7--8, 2/3 seeds used calibration fallback $\tau$), PR30-B fixed-scale 450M SmolVLA detachment controls (12 unique trainings, 7/12 fallback $\tau$), PR31-B matched-scale 7.5B monolithic OpenVLA-7B internal refusal head (3 seeds, 224px pooled-MLP), PR32-B exact 3-stage 7.5B cognitive erosion ladder (Pre-BC Prismatic-7B LoRA/Frozen, Stage 1 OXE Frozen, Stage 2 LIBERO Frozen) and LIBERO-post-trained 4B--9B RUA cognitive preservation (\texttt{Fast-RUA-4B/9B-SFT}, \texttt{Neso-4B}, \texttt{Qwen2.5-VL-7B} zero-shot), and PR25-C/PR26-C 100\% unmirrored live closed-loop \pifive{}. Zero PR23--PR32 arms certify Eq.~\eqref{eq:contract} (though \texttt{Fast-RUA-4B} zero-shot certifies FHR at 2/85 [1s UCB .072]). Auto-generated by \texttt{revival\_r12\_statistical\_audit.py}."
         )
         tex = (
             _make_tbl("tab:app_eq1", cap1, part1) + "\n"

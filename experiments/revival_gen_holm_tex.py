@@ -365,11 +365,33 @@ LABELS = {
     # PR31 Matched-Capacity 8-Task Same-Room (PR31-A) & Matched-Scale 7.5B OpenVLA-7B + CUDA Latency (PR31-B) (7 tests)
     "r31_H_R31_1_det_vs_replay_matched_r64_same8": (r"R31 H-R31-1 [Primary]: Replay-r64 $\to$ Det.-8$\times$r8 (13.66M)", r"Same-rm8 ($n{=}120$)"),
     "r31_H_R31_2_det_vs_replay_tuned_r64_same8": (r"R31 H-R31-2 [Primary]: Replay-Tuned (2$\times$) $\to$ Det.-8$\times$r8", r"Same-rm8 ($n{=}120$)"),
-    "r31_H_R31_3_det_vs_mono_matched_r64_same8": (r"R31 H-R31-3: Mono-r64 $\to$ Det.-8$\times$r8 (13.66M)", r"Same-rm8 ($n{=}120$)"),
+    "r31_H_R31_3_det_vs_mono_matched_r64_same8": (r"R31 H-R31-3 [Collapsed unscaled r64]: Mono-r64 $\to$ Det.-8$\times$r8", r"Same-rm8 ($n{=}120$)"),
     "r31_H_R31_4_det_vs_replay_matched_r64_base60": (r"R31 H-R31-4 [2-sided]: Replay-r64 $\to$ Det.-8$\times$r8", r"Base ret.\ ($n{=}60$)"),
     "r31_H_R31_5_det_vs_replay_tuned_r64_base60": (r"R31 H-R31-5 [2-sided]: Replay-Tuned (2$\times$) $\to$ Det.-8$\times$r8", r"Base ret.\ ($n{=}60$)"),
-    "r31_H_R31_6_qwen7b_224_vs_openvla7b_refusal_maj170": (r"R31 H-R31-6 [Primary]: OpenVLA-7B $\to$ Qwen-7B (224px MLP)", r"FRESH\_85 ($n{=}170$)"),
-    "r31_H_R31_7_openvla7b_vs_smolvla_step_latency": (r"R31 H-R31-7 [2-sided]: SmolVLA $\to$ OpenVLA-7B (s/step)", r"A40 CUDA ($n{=}50$)"),
+    "r31_H_R31_6_qwen7b_224_vs_openvla7b_refusal_maj170": (r"R31 H-R31-6 [2-sided]: OpenVLA-7B $\to$ Qwen-7B (224px MLP)", r"FRESH\_85 ($n{=}170$)"),
+    # PR32 Live-Routed rsLoRA Continual Learning (PR32-A) & 3-Stage Cognitive Erosion / RUA Preservation (PR32-B)
+    "r32_H_R32_1_det_routed_vs_replay_rs_taskid_same8": (r"R32 H-R32-1 [Primary]: Live-Routed L3 Replay-r64 (rsLoRA) $\to$ L4-Skills", r"Same-rm8 ($n{=}120$)"),
+    "r32_H_R32_2_det_routed_vs_replay_tuned_rs_taskid_same8": (r"R32 H-R32-2 [Primary]: Live-Routed L3 3$\times$-Replay $\to$ L4-Skills", r"Same-rm8 ($n{=}120$)"),
+    "r32_H_R32_3_det_routed_vs_mono_rs_taskid_same8": (r"R32 H-R32-3 [Primary]: Live-Routed L3 Mono-r64 (rsLoRA) $\to$ L4-Skills", r"Same-rm8 ($n{=}120$)"),
+    "r32_H_R32_4_det_routed_vs_replay_rs_taskid_base60": (r"R32 H-R32-4 [2-sided]: Live-Routed L3 Replay-r64 $\to$ L4-Skills", r"Base ret.\ ($n{=}60$)"),
+    "r32_H_R32_5_det_routed_vs_replay_tuned_rs_taskid_base60": (r"R32 H-R32-5 [2-sided]: Live-Routed L3 3$\times$-Replay $\to$ L4-Skills", r"Base ret.\ ($n{=}60$)"),
+    "r32_H_R32_6_prismatic_lora_vs_openvla_lora_maj170": (r"R32 H-R32-6 [2-sided]: Post-BC OpenVLA-7B LoRA $\to$ Pre-BC Prismatic-7B LoRA", r"FRESH\_85 ($n{=}170$)"),
+    "r32_H_R32_7_frozen_openvla_vs_lora_openvla_maj170": (r"R32 H-R32-7 [2-sided, null]: OpenVLA-7B LoRA $\to$ Frozen OpenVLA-7B MLP", r"FRESH\_85 ($n{=}170$)"),
+    "r32_H_R32_8_zeroshot_prismatic_vs_openvla_libero170": (r"R32 H-R32-8 [2-sided]: Zero-Shot OpenVLA-LIBERO $\to$ Pre-BC Prismatic-7B", r"FRESH\_85 ($n{=}170$)"),
+    "r32_H_R32_9_frozen_prismatic_vs_openvla_libero_maj170": (r"R32 H-R32-9 [2-sided]: Frozen OpenVLA-LIBERO $\to$ Frozen Prismatic-7B MLP", r"FRESH\_85 ($n{=}170$)"),
+    "r32_H_R32_10_live_motor_drop_openvla_lora30": (r"R32 H-R32-10 [2-sided, null]: OpenVLA Refusal-LoRA $\to$ Base OpenVLA Live SR", r"LIBERO-Goal ($n{=}30$)"),
+    "r32_rua_zs_fast_rua_4b_vs_openvla_libero170": (r"R32 RUA [2-sided]: Zero-Shot OpenVLA-7B $\to$ Fast-RUA-4B-SFT (4B)", r"FRESH\_85 ($n{=}170$)"),
+    "r32_rua_zs_fast_rua_9b_vs_openvla_libero170": (r"R32 RUA [2-sided]: Zero-Shot OpenVLA-7B $\to$ Fast-RUA-9B-SFT (9B)", r"FRESH\_85 ($n{=}170$)"),
+    "r32_rua_zs_neso_4b_vs_openvla_libero170": (r"R32 RUA [2-sided]: Zero-Shot OpenVLA-7B $\to$ Neso-4B (4B RL)", r"FRESH\_85 ($n{=}170$)"),
+    # PR33 Live 7.5B OpenVLA-7B OOD Audit (PR33-A) & Cognitive Control at the Edge L4 RUA vs L1/L3 (PR33-B)
+    "r33_H_R33_1_l1_openvla7b_canon_vs_para30": (r"R33 H-R33-1 [2-sided]: L1 OpenVLA-7B Paraphrase $\to$ Canonical Live SR", r"LIBERO-Goal ($n{=}30$)"),
+    "r33_H_R33_2_l3_vs_l1_openvla7b_para30": (r"R33 H-R33-2 [Primary]: L1 OpenVLA-7B $\to$ L3 Qwen7B-Routed Paraphrase", r"LIBERO-Goal ($n{=}30$)"),
+    "r33_H_R33_3_l3_vs_l1_openvla7b_neg_del58": (r"R33 H-R33-3 [Primary]: L1 OpenVLA-7B $\to$ L3 Qwen7B-Routed Neg.+Del.", r"Neg+Del ($n{=}58$)"),
+    "r33_H_R33_4_l4_edge_vs_l3_reset_perturb30": (r"R33 H-R33-4 [Primary]: L3 Reset-Only VLA $\to$ L4 Edge-Monitored RUA", r"Mid-ep.\ del.\ ($n{=}30$)"),
+    "r33_H_R33_5_l4_edge_vs_l3_reset_intact30": (r"R33 H-R33-5 [2-sided, trade-off]: L3 Reset-Only $\to$ L4 Edge-Monitored", r"Intact ctrl ($n{=}30$)"),
+    "r33_H_R33_6_l4_tool_vs_l1_recomb30": (r"R33 H-R33-6 [Primary]: L1 OpenVLA-7B $\to$ L4 Tool-Grounded 7B RUA", r"0-shot recomb ($n{=}30$)"),
+    "r33_H_R33_7_l4_tool_vs_l3_recomb30": (r"R33 H-R33-7 [Same vec as -6]: L3 Qwen7B+VLA $\to$ L4 Tool-Grounded RUA", r"0-shot recomb ($n{=}30$)"),
+    "r33_H_R33_6_ablation_raw_vlm_prehalt_vs_l1_recomb30": (r"R33 Ablation [2-sided]: L1 OpenVLA-7B $\to$ L4 Raw Pre-Tool Halt (0/30)", r"0-shot recomb ($n{=}30$)"),
 }
 
 
@@ -454,7 +476,9 @@ def main():
         ("prereg_r27_clean_factorial_and_e2e", r"Family 28 [PR27, locked pre-run]: Matched-Recipe $4{\times}2$ Factorial (rank 8, lr $10^{-4}$, $N{=}60$) \& Unified E2E SmolVLA Stack ($N{=}98$)"),
         ("prereg_r28_2x2_e2e_and_readout", r"Family 29 [PR28, locked pre-run]: 3-Seed $3{\times}2$ Disjoint-Start E2E Stack ($N{=}60$; 18 Unseen Del.) \& 224px Pooled-MLP Qwen-7B ($N{=}510$)"),
         ("prereg_r30_same_room_and_fixed_scale", r"Family 30 [PR30, locked pre-run]: Same-Room Non-Scene-Keyed Continual (\texttt{LIVING\_ROOM\_SCENE3}, $N{=}120$) \& Fixed-Scale 450M Causal Detachment ($N{=}60$/$170$)"),
-        ("prereg_r31_matched_cap_and_openvla7b", r"Family 31 [PR31, locked pre-run]: Matched-Cap 8-Task Same-Room (13.66M) \& 7.5B OpenVLA-7B Refusal/Latency"),
+        ("prereg_r31_matched_cap_and_openvla7b", r"Family 31 [PR31, locked pre-run; H-R31-7 latency moved descriptive]: Matched-Cap 8-Task Same-Room (13.66M) \& 7.5B OpenVLA-7B Refusal"),
+        ("prereg_r32_routed_scaled_and_cognitive_erosion", r"Family 32 [PR32, locked pre-run]: Live-Routed rsLoRA Continual (L3 vs.\ L4-Skills), 3-Stage 7.5B Cognitive Erosion \& Matched/Sub-7B RUA Preservation"),
+        ("prereg_r33_openvla7b_ood_and_rua_edge_control", r"Family 33 [PR33, locked pre-run]: Live 7.5B OpenVLA-7B OOD Audit (PR33-A) \& Cognitive Control at the Edge L4 RUA vs.\ L1/L3 (PR33-B)"),
     ]
     part_e_fams = [
         ("fewshot_continual", r"Family 9 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls (R3 base rows compare vs.\ frozen base)"),
@@ -490,7 +514,7 @@ def main():
             _tbl("tab:app_stats_r6", f"Holm-Bonferroni significance table---Part D: Round-6 and Round-7 deduplicated same-room and CAL\\_V2 families ({total} tests globally).", part_d_fams),
             _tbl("tab:app_stats_r89", f"Holm-Bonferroni significance table---Part E: Round-8 through Round-12 (PR9--PR12; {total} tests globally).", part_d2_fams),
             _tbl("tab:app_stats_r13", f"Holm-Bonferroni significance table---Part F1: Round-13 through Round-20 (PR13--PR20; {total} tests globally).", part_d3a_fams),
-            _tbl("tab:app_stats_r21", f"Holm-Bonferroni significance table---Part F2: Round-21 through Round-31 (PR21--PR31; {total} tests globally).", part_d3b_fams),
+            _tbl("tab:app_stats_r21", f"Holm-Bonferroni significance table---Part F2: Round-21 through Round-33 (PR21--PR33; {total} tests globally).", part_d3b_fams),
             _tbl("tab:app_stats_d", f"Holm-Bonferroni significance table---Part G: Retrospective few-shot sequential continual-learning and autonomous router families ({total} tests globally).", part_e_fams),
         ] if t
     )

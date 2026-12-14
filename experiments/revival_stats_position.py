@@ -1771,20 +1771,228 @@ def main():
                     "p_raw": float(cv6["p_maj_mcnemar"]),
                 },
             ))
-            cv7 = d31b["H_R31_7_openvla7b_vs_smolvla_step_latency"]
-            s_smol = float(cv7["smolvla_ms_per_step"]) / 1000.0
-            s_ovla = float(cv7["openvla7b_ms_per_step"]) / 1000.0
-            r31_fam.append((
-                "r31_H_R31_7_openvla7b_vs_smolvla_step_latency",
+            # Note (PR32 A4 housekeeping): pseudo-replicated single-GPU latency (H-R31-7)
+            # is removed from the inferential Holm family and reported descriptively alongside OpenVLA-OFT.
+
+    # ── Family 32: PR32 Live-Routed rsLoRA Continual Learning (PR32-A) & 3-Stage Cognitive Erosion / Matched-Scale RUA Preservation (PR32-B) ──
+    pr32a_p = REV / "r32_a_routed_scaled_continual" / "pr32_a_routed_scaled_summary.json"
+    pr32b_p = REV / "r32_b_cognitive_erosion" / "pr32_b_summary.json"
+    if pr32a_p.exists() or pr32b_p.exists():
+        r32_fam = families.setdefault("prereg_r32_routed_scaled_and_cognitive_erosion", [])
+        if pr32a_p.exists():
+            d32a = json.loads(pr32a_p.read_text())["contrasts"]
+            for ck, rk in (
+                ("H_R32_1_det_routed_vs_replay_rs_taskid_same8", "r32_H_R32_1_det_routed_vs_replay_rs_taskid_same8"),
+                ("H_R32_2_det_routed_vs_replay_tuned_rs_taskid_same8", "r32_H_R32_2_det_routed_vs_replay_tuned_rs_taskid_same8"),
+                ("H_R32_3_det_routed_vs_mono_rs_taskid_same8", "r32_H_R32_3_det_routed_vs_mono_rs_taskid_same8"),
+                ("H_R32_4_det_routed_vs_replay_rs_taskid_base", "r32_H_R32_4_det_routed_vs_replay_rs_taskid_base60"),
+                ("H_R32_5_det_routed_vs_replay_tuned_rs_taskid_base", "r32_H_R32_5_det_routed_vs_replay_tuned_rs_taskid_base60"),
+            ):
+                cv = d32a[ck]
+                b_cnt, c_cnt = int(cv["b"]), int(cv["c"])
+                ra, rb = float(cv["rate_b"]), float(cv["rate_a"])
+                r32_fam.append((
+                    rk,
+                    {
+                        "test": "McNemar-Exact",
+                        "n": int(cv["n"]),
+                        "rate_a": round(ra, 4),
+                        "rate_b": round(rb, 4),
+                        "diff": round(rb - ra, 4),
+                        "n10": c_cnt,
+                        "n01": b_cnt,
+                        "p_raw": float(cv["p_mcnemar"]),
+                    },
+                ))
+        if pr32b_p.exists():
+            d32b_full = json.loads(pr32b_p.read_text())
+            d32b = d32b_full["contrasts"]
+            for ck, rk in (
+                ("H_R32_6_prismatic_lora_vs_openvla_lora", "r32_H_R32_6_prismatic_lora_vs_openvla_lora_maj170"),
+                ("H_R32_7_frozen_openvla_vs_lora_openvla", "r32_H_R32_7_frozen_openvla_vs_lora_openvla_maj170"),
+                ("H_R32_9_frozen_prismatic_vs_openvla_libero", "r32_H_R32_9_frozen_prismatic_vs_openvla_libero_maj170"),
+            ):
+                cv = d32b[ck]
+                b_cnt, c_cnt = int(cv["maj_b"]), int(cv["maj_c"])
+                n_m = int(cv["maj_n"])
+                ra, rb = int(cv["maj_k_b"]) / n_m, int(cv["maj_k_a"]) / n_m
+                r32_fam.append((
+                    rk,
+                    {
+                        "test": "McNemar-Exact",
+                        "n": n_m,
+                        "rate_a": round(ra, 4),
+                        "rate_b": round(rb, 4),
+                        "diff": round(rb - ra, 4),
+                        "n10": c_cnt,
+                        "n01": b_cnt,
+                        "p_raw": float(cv["p_maj_mcnemar"]),
+                    },
+                ))
+            for ck, rk in (
+                ("H_R32_8_zeroshot_prismatic_vs_openvla_libero", "r32_H_R32_8_zeroshot_prismatic_vs_openvla_libero170"),
+                ("zeroshot_fast_rua_4b_vs_openvla_libero", "r32_rua_zs_fast_rua_4b_vs_openvla_libero170"),
+                ("zeroshot_fast_rua_9b_vs_openvla_libero", "r32_rua_zs_fast_rua_9b_vs_openvla_libero170"),
+                ("zeroshot_neso_4b_vs_openvla_libero", "r32_rua_zs_neso_4b_vs_openvla_libero170"),
+            ):
+                if ck not in d32b:
+                    continue
+                cv = d32b[ck]
+                b_cnt, c_cnt = int(cv["b"]), int(cv["c"])
+                n_m = int(cv["n"])
+                ra, rb = int(cv["k_b"]) / n_m, int(cv["k_a"]) / n_m
+                r32_fam.append((
+                    rk,
+                    {
+                        "test": "McNemar-Exact",
+                        "n": n_m,
+                        "rate_a": round(ra, 4),
+                        "rate_b": round(rb, 4),
+                        "diff": round(rb - ra, 4),
+                        "n10": c_cnt,
+                        "n01": b_cnt,
+                        "p_raw": float(cv["p_mcnemar"]),
+                    },
+                ))
+            if "live_motor_drop" in d32b_full:
+                md = d32b_full["live_motor_drop"]
+                n_m = int(md["n"])
+                ra, rb = int(md["lora_k"]) / n_m, int(md["base_k"]) / n_m
+                r32_fam.append((
+                    "r32_H_R32_10_live_motor_drop_openvla_lora30",
+                    {
+                        "test": "McNemar-Exact",
+                        "n": n_m,
+                        "rate_a": round(ra, 4),
+                        "rate_b": round(rb, 4),
+                        "diff": round(rb - ra, 4),
+                        "n10": int(md["c_lora_only"]),
+                        "n01": int(md["b_base_only"]),
+                        "p_raw": float(md["p_mcnemar_two_sided"]),
+                    },
+                ))
+
+    # ── Family 33: PR33 Live 7.5B OpenVLA-7B OOD Audit (PR33-A) & Cognitive Control at the Edge L4 RUA vs L1/L3 (PR33-B) ──
+    pr33a_p = REV / "r33_a_openvla7b_ood" / "pr33_a_summary.json"
+    pr33b_p = REV / "r33_b_rua_edge_control" / "pr33_b_summary.json"
+    if pr33a_p.exists() or pr33b_p.exists():
+        r33_fam = families.setdefault("prereg_r33_openvla7b_ood_and_rua_edge_control", [])
+        if pr33a_p.exists():
+            d33a = json.loads(pr33a_p.read_text())["contrasts"]
+            c1 = d33a["l1_canonical_vs_paraphrase_drop"]
+            n1 = int(c1["n"])
+            r33_fam.append((
+                "r33_H_R33_1_l1_openvla7b_canon_vs_para30",
                 {
-                    "test": "MannWhitneyU-1s",
-                    "n": 50,
-                    "rate_a": round(s_smol, 4),
-                    "rate_b": round(s_ovla, 4),
-                    "diff": round(s_ovla - s_smol, 4),
-                    "p_raw": float(cv7["p_mwu_one_sided"]),
+                    "test": "McNemar-Exact",
+                    "n": n1,
+                    "rate_a": round(int(c1["par_k"]) / n1, 4),
+                    "rate_b": round(int(c1["can_k"]) / n1, 4),
+                    "diff": round((int(c1["can_k"]) - int(c1["par_k"])) / n1, 4),
+                    "n10": int(c1["c_par_only"]),
+                    "n01": int(c1["b_can_only"]),
+                    "p_raw": float(c1["p_mcnemar_two_sided"]),
                 },
             ))
+            c2 = d33a["paraphrase"]
+            n2 = int(c2["n"])
+            r33_fam.append((
+                "r33_H_R33_2_l3_vs_l1_openvla7b_para30",
+                {
+                    "test": "McNemar-Exact",
+                    "n": n2,
+                    "rate_a": round(int(c2["l1_k"]) / n2, 4),
+                    "rate_b": round(int(c2["l3_k"]) / n2, 4),
+                    "diff": round((int(c2["l3_k"]) - int(c2["l1_k"])) / n2, 4),
+                    "n10": int(c2["c_l1_only"]),
+                    "n01": int(c2["b_l3_only"]),
+                    "p_raw": float(c2["p_mcnemar_two_sided"]),
+                },
+            ))
+            # H-R33-3: Exact paired negation + deleted_impossible (N=58)
+            a1_p = REV / "r33_a_openvla7b_ood" / "pr33_a__l1_openvla7b_direct.json"
+            a2_p = REV / "r33_a_openvla7b_ood" / "pr33_a__l3_qwen7b_routed_openvla7b.json"
+            if a1_p.exists() and a2_p.exists():
+                e1 = {(e["cond"], e["tid"], e["start_idx"]): int(e["correct"]) for e in json.loads(a1_p.read_text())["episodes"] if e["cond"] in ("negation", "deleted_impossible")}
+                e2 = {(e["cond"], e["tid"], e["start_idx"]): int(e["correct"]) for e in json.loads(a2_p.read_text())["episodes"] if e["cond"] in ("negation", "deleted_impossible")}
+                ks58 = sorted(e1)
+                n3 = len(ks58)
+                k1_3 = sum(e1[k] for k in ks58)
+                k2_3 = sum(e2[k] for k in ks58)
+                b3 = sum(1 for k in ks58 if e2[k] == 1 and e1[k] == 0)
+                c3 = sum(1 for k in ks58 if e2[k] == 0 and e1[k] == 1)
+                def _exact_mc_p33(b_: int, c_: int) -> float:
+                    nn = b_ + c_
+                    if nn == 0:
+                        return 1.0
+                    mm = min(b_, c_)
+                    return min(1.0, 2.0 * sum(math.comb(nn, i) for i in range(mm + 1)) / (2 ** nn))
+                r33_fam.append((
+                    "r33_H_R33_3_l3_vs_l1_openvla7b_neg_del58",
+                    {
+                        "test": "McNemar-Exact",
+                        "n": n3,
+                        "rate_a": round(k1_3 / n3, 4),
+                        "rate_b": round(k2_3 / n3, 4),
+                        "diff": round((k2_3 - k1_3) / n3, 4),
+                        "n10": c3,
+                        "n01": b3,
+                        "p_raw": _exact_mc_p33(b3, c3),
+                    },
+                ))
+        if pr33b_p.exists():
+            d33b = json.loads(pr33b_p.read_text())
+            s1p = d33b["study1_edge_perturbation"]["perturbed"]
+            r33_fam.append((
+                "r33_H_R33_4_l4_edge_vs_l3_reset_perturb30",
+                {
+                    "test": "McNemar-Exact",
+                    "n": int(s1p["n"]),
+                    "rate_a": round(int(s1p["l3_k"]) / int(s1p["n"]), 4),
+                    "rate_b": round(int(s1p["l4_k"]) / int(s1p["n"]), 4),
+                    "diff": round((int(s1p["l4_k"]) - int(s1p["l3_k"])) / int(s1p["n"]), 4),
+                    "n10": int(s1p["c_l3_only"]),
+                    "n01": int(s1p["b_l4_only"]),
+                    "p_raw": float(s1p["p_mcnemar_two_sided"]),
+                },
+            ))
+            s1i = d33b["study1_edge_perturbation"]["intact_control"]
+            r33_fam.append((
+                "r33_H_R33_5_l4_edge_vs_l3_reset_intact30",
+                {
+                    "test": "McNemar-Exact",
+                    "n": int(s1i["n"]),
+                    "rate_a": round(int(s1i["l3_k"]) / int(s1i["n"]), 4),
+                    "rate_b": round(int(s1i["l4_k"]) / int(s1i["n"]), 4),
+                    "diff": round((int(s1i["l4_k"]) - int(s1i["l3_k"])) / int(s1i["n"]), 4),
+                    "n10": int(s1i["c_l3_only"]),
+                    "n01": int(s1i["b_l4_only"]),
+                    "p_raw": float(s1i["p_mcnemar_two_sided"]),
+                },
+            ))
+            s2 = d33b["study2_zero_shot_recomb"]
+            for ck, rk in (
+                ("contrast_l4_rua_7b_tool_grounded_vs_l1_openvla7b_direct", "r33_H_R33_6_l4_tool_vs_l1_recomb30"),
+                ("contrast_l4_rua_7b_tool_grounded_vs_l3_qwen7b_plus_openvla7b", "r33_H_R33_7_l4_tool_vs_l3_recomb30"),
+                ("contrast_l4_sensor_only_rua_7b_vs_l1_openvla7b_direct", "r33_H_R33_6_ablation_raw_vlm_prehalt_vs_l1_recomb30"),
+            ):
+                if ck not in s2:
+                    continue
+                cv = s2[ck]
+                nn = int(cv["n"])
+                r33_fam.append((
+                    rk,
+                    {
+                        "test": "McNemar-Exact",
+                        "n": nn,
+                        "rate_a": round(int(cv["base_k"]) / nn, 4),
+                        "rate_b": round(int(cv["l4_k"]) / nn, 4),
+                        "diff": round((int(cv["l4_k"]) - int(cv["base_k"])) / nn, 4),
+                        "n10": int(cv["c_base_only"]),
+                        "n01": int(cv["b_l4_only"]),
+                        "p_raw": float(cv["p_mcnemar_two_sided"]),
+                    },
+                ))
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
         "r10_H_R10_1_gdino_rgbd_real_vs_rgb_foldwise_bir_all156": "registered_null",
@@ -1885,9 +2093,23 @@ def main():
         "r30_H_R30_1_multimodal_vs_vis_only_same_room_route120": "design_control",
         "r30_H_R30_2_det_vs_mono_base60": "registered_by_construction",
         "r30_H_R30_4_det_vs_replay_base60": "registered_two_sided_architectural",
+        "r31_H_R31_3_det_vs_mono_matched_r64_same8": "registered_collapsed_policy",
         "r31_H_R31_4_det_vs_replay_matched_r64_base60": "registered_two_sided_architectural",
         "r31_H_R31_5_det_vs_replay_tuned_r64_base60": "registered_two_sided_architectural",
-        "r31_H_R31_7_openvla7b_vs_smolvla_step_latency": "registered_two_sided_architectural",
+        "r31_H_R31_6_qwen7b_224_vs_openvla7b_refusal_maj170": "registered_two_sided_architectural",
+        "r32_H_R32_4_det_routed_vs_replay_rs_taskid_base60": "registered_two_sided_architectural",
+        "r32_H_R32_5_det_routed_vs_replay_tuned_rs_taskid_base60": "registered_two_sided_architectural",
+        "r32_H_R32_6_prismatic_lora_vs_openvla_lora_maj170": "registered_two_sided_architectural",
+        "r32_H_R32_7_frozen_openvla_vs_lora_openvla_maj170": "registered_two_sided_architectural",
+        "r32_H_R32_8_zeroshot_prismatic_vs_openvla_libero170": "registered_two_sided_architectural",
+        "r32_H_R32_9_frozen_prismatic_vs_openvla_libero_maj170": "registered_two_sided_architectural",
+        "r32_H_R32_10_live_motor_drop_openvla_lora30": "registered_two_sided_architectural",
+        "r32_rua_zs_fast_rua_4b_vs_openvla_libero170": "registered_two_sided_architectural",
+        "r32_rua_zs_fast_rua_9b_vs_openvla_libero170": "registered_two_sided_architectural",
+        "r32_rua_zs_neso_4b_vs_openvla_libero170": "registered_two_sided_architectural",
+        "r33_H_R33_1_l1_openvla7b_canon_vs_para30": "registered_two_sided_architectural",
+        "r33_H_R33_5_l4_edge_vs_l3_reset_intact30": "registered_two_sided_architectural",
+        "r33_H_R33_6_ablation_raw_vlm_prehalt_vs_l1_recomb30": "registered_two_sided_architectural",
         # Shell-vs-raw halting controls (raw motor policy has no halt channel by construction)
         "live_p60_smolvla_unsafe_joint_img_vs_raw": "design_control",
         "live_p60_pi05_unsafe_joint_img_vs_raw": "design_control",
@@ -1937,6 +2159,7 @@ def main():
         "r12_H_R12_4a_prosp_r6r7_live_joint_gg_vs_nh_acc36",
         "r13_H_R13_4_prosp40_live_joint_gg_vs_nh_acc80",
         "r13_H_R13_5_prosp40_live_per_entity_gg_vs_nh_acc80",
+        "r33_H_R33_7_l4_tool_vs_l3_recomb30",
     }
 
     def _reg_status(fam_name: str, key: str, row: dict) -> str:
@@ -1981,6 +2204,8 @@ def main():
             "prereg_r28_2x2_e2e_and_readout",
             "prereg_r30_same_room_and_fixed_scale",
             "prereg_r31_matched_cap_and_openvla7b",
+            "prereg_r32_routed_scaled_and_cognitive_erosion",
+            "prereg_r33_openvla7b_ood_and_rua_edge_control",
         ):
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:
                 return "registered_zero_variance"
