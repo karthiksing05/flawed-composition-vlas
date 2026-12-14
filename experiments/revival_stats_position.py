@@ -1993,6 +1993,55 @@ def main():
                         "p_raw": float(cv["p_mcnemar_two_sided"]),
                     },
                 ))
+
+    # ── Family 34: PR34 Continuous-Head OpenVLA-OFT Audit, Live 4B RUAs, Occlusion-Aware Edge, 4-Axis Embodied Cognition, & O-LoRA ──
+    pr34a_p = REV / "r34_a_openvla_oft_audit" / "pr34_a_summary.json"
+    pr34b_p = REV / "r34_b_rua4b_and_occlusion_edge" / "pr34_b_summary.json"
+    pr34c_p = REV / "r34_c_embodied_cognition" / "pr34_c_summary.json"
+    pr34d_p = REV / "r34_d_olora_continual" / "pr34_d_summary.json"
+    if any(p.exists() for p in (pr34a_p, pr34b_p, pr34c_p, pr34d_p)):
+        r34_fam = families.setdefault("prereg_r34_rua_thesis_seal", [])
+
+        def _add_r34_mc(name: str, cv: Dict[str, Any]) -> None:
+            nn = int(cv["n"])
+            ra = int(cv["b_k"]) / nn
+            rb = int(cv["a_k"]) / nn
+            r34_fam.append((
+                name,
+                {
+                    "test": "McNemar-Exact",
+                    "n": nn,
+                    "rate_a": round(ra, 4),
+                    "rate_b": round(rb, 4),
+                    "diff": round(rb - ra, 4),
+                    "n10": int(cv["c_b_only"]),
+                    "n01": int(cv["b_a_only"]),
+                    "p_raw": float(cv["p_mcnemar_two_sided"]),
+                },
+            ))
+
+        if pr34a_p.exists():
+            d34a = json.loads(pr34a_p.read_text())
+            _add_r34_mc("r34_H_R34_1_prismatic_vs_oft_lora_maj170", d34a["cognitive_oft"]["H_R34_1_prismatic_vs_oft_lora"])
+            _add_r34_mc("r34_H_R34_2_oft_lora_vs_oft_frozen_maj170", d34a["cognitive_oft"]["H_R34_2_oft_lora_vs_oft_frozen"])
+            _add_r34_mc("r34_H_R34_3_oft_live_canon_vs_para30", d34a["live_ood122"]["H_R34_3_oft_canon_vs_para"])
+            _add_r34_mc("r34_H_R34_4_l4_7b_vs_oft_recomb30", d34a["live_recomb30"]["H_R34_4_l4_7b_vs_oft_recomb"])
+        if pr34b_p.exists():
+            d34b = json.loads(pr34b_p.read_text())
+            _add_r34_mc("r34_H_R34_5_fast_rua_4b_vs_oft_recomb30", d34b["study1_4b_ruas"]["fast_rua_4b"]["vs_openvla_oft_7b"])
+            _add_r34_mc("r34_H_R34_6_neso_4b_vs_l1_l3_openvla7b_recomb30", d34b["study1_4b_ruas"]["neso_4b"]["vs_l1_l3_openvla7b"])
+            _add_r34_mc("r34_H_R34_7_occ_aware_l4_vs_l3_perturb30", d34b["study2_occlusion_aware_edge"]["H_R34_7_occ_vs_l3_perturb"])
+            _add_r34_mc("r34_H_R34_8_occ_aware_l4_vs_naive_l4_intact30", d34b["study2_occlusion_aware_edge"]["H_R34_8_occ_vs_naive_l4_intact"])
+        if pr34c_p.exists():
+            d34c = json.loads(pr34c_p.read_text())["contrasts"]
+            _add_r34_mc("r34_H_R34_9_fast_rua_4b_vs_oft_embodied_cv680", d34c["H_R34_9_fast_rua_4b_vs_oft_cv680"])
+            _add_r34_mc("r34_H_R34_10_prismatic_vs_oft_embodied_cv680", d34c["H_R34_10_prismatic_vs_oft_cv680"])
+        if pr34d_p.exists():
+            d34d = json.loads(pr34d_p.read_text()).get("contrasts", {})
+            if "H_R34_11_l4_vs_olora_same8" in d34d:
+                _add_r34_mc("r34_H_R34_11_l4_skills_vs_olora_same8", d34d["H_R34_11_l4_vs_olora_same8"])
+            if "H_R34_12_l4_vs_olora_replay_same8" in d34d:
+                _add_r34_mc("r34_H_R34_12_l4_skills_vs_olora_replay_same8", d34d["H_R34_12_l4_vs_olora_replay_same8"])
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
         "r10_H_R10_1_gdino_rgbd_real_vs_rgb_foldwise_bir_all156": "registered_null",

@@ -392,6 +392,19 @@ LABELS = {
     "r33_H_R33_6_l4_tool_vs_l1_recomb30": (r"R33 H-R33-6 [Primary]: L1 OpenVLA-7B $\to$ L4 Tool-Grounded 7B RUA", r"0-shot recomb ($n{=}30$)"),
     "r33_H_R33_7_l4_tool_vs_l3_recomb30": (r"R33 H-R33-7 [Same vec as -6]: L3 Qwen7B+VLA $\to$ L4 Tool-Grounded RUA", r"0-shot recomb ($n{=}30$)"),
     "r33_H_R33_6_ablation_raw_vlm_prehalt_vs_l1_recomb30": (r"R33 Ablation [2-sided]: L1 OpenVLA-7B $\to$ L4 Raw Pre-Tool Halt (0/30)", r"0-shot recomb ($n{=}30$)"),
+    # PR34 Continuous-Head OpenVLA-OFT Audit, Live 4B RUAs, Occlusion-Aware Edge, 4-Axis Embodied Cognition, & O-LoRA
+    "r34_H_R34_1_prismatic_vs_oft_lora_maj170": (r"R34 H-R34-1 [Primary]: OpenVLA-OFT LoRA $\to$ Pre-BC Prismatic-7B LoRA", r"FRESH\_85 ($n{=}170$)"),
+    "r34_H_R34_2_oft_lora_vs_oft_frozen_maj170": (r"R34 H-R34-2 [2-sided]: Frozen OpenVLA-OFT $\to$ OpenVLA-OFT LoRA", r"FRESH\_85 ($n{=}170$)"),
+    "r34_H_R34_3_oft_live_canon_vs_para30": (r"R34 H-R34-3 [Primary]: OpenVLA-OFT Paraphrase $\to$ Canonical Live SR", r"LIBERO-Goal ($n{=}30$)"),
+    "r34_H_R34_4_l4_7b_vs_oft_recomb30": (r"R34 H-R34-4 [Primary]: OpenVLA-OFT (7.5B) $\to$ L4 Tool-Grounded 7B RUA", r"0-shot recomb ($n{=}30$)"),
+    "r34_H_R34_5_fast_rua_4b_vs_oft_recomb30": (r"R34 H-R34-5 [Primary]: OpenVLA-OFT (7.5B) $\to$ Fast-RUA-4B (4B) L4", r"0-shot recomb ($n{=}30$)"),
+    "r34_H_R34_6_neso_4b_vs_l1_l3_openvla7b_recomb30": (r"R34 H-R34-6 [Primary]: OpenVLA-7B/L3 (7.5B) $\to$ Neso-4B (4B RL) L4", r"0-shot recomb ($n{=}30$)"),
+    "r34_H_R34_7_occ_aware_l4_vs_l3_perturb30": (r"R34 H-R34-7 [Primary]: L3 Reset-Only $\to$ L4 Occlusion-Aware Edge", r"Mid-ep.\ del.\ ($n{=}30$)"),
+    "r34_H_R34_8_occ_aware_l4_vs_naive_l4_intact30": (r"R34 H-R34-8 [Primary]: Naive L4 Edge (14/30) $\to$ L4 Occlusion-Aware (0 FH)", r"Intact ctrl ($n{=}30$)"),
+    "r34_H_R34_9_fast_rua_4b_vs_oft_embodied_cv680": (r"R34 H-R34-9 [Primary]: OpenVLA-OFT (7.5B) $\to$ Fast-RUA-4B (4B) 5F-CV", r"4-Axis Cog.\ ($n{=}680$)"),
+    "r34_H_R34_10_prismatic_vs_oft_embodied_cv680": (r"R34 H-R34-10 [Primary]: OpenVLA-OFT (7.5B) $\to$ Pre-BC Prismatic 5F-CV", r"4-Axis Cog.\ ($n{=}680$)"),
+    "r34_H_R34_11_l4_skills_vs_olora_same8": (r"R34 H-R34-11 [Primary]: Live-Routed L3 O-LoRA (0-Rep) $\to$ L4-Skills", r"Same-rm8 ($n{=}120$)"),
+    "r34_H_R34_12_l4_skills_vs_olora_replay_same8": (r"R34 H-R34-12 [Primary]: Live-Routed L3 O-LoRA+Replay $\to$ L4-Skills", r"Same-rm8 ($n{=}120$)"),
 }
 
 
@@ -479,6 +492,7 @@ def main():
         ("prereg_r31_matched_cap_and_openvla7b", r"Family 31 [PR31, locked pre-run; H-R31-7 latency moved descriptive]: Matched-Cap 8-Task Same-Room (13.66M) \& 7.5B OpenVLA-7B Refusal"),
         ("prereg_r32_routed_scaled_and_cognitive_erosion", r"Family 32 [PR32, locked pre-run]: Live-Routed rsLoRA Continual (L3 vs.\ L4-Skills), 3-Stage 7.5B Cognitive Erosion \& Matched/Sub-7B RUA Preservation"),
         ("prereg_r33_openvla7b_ood_and_rua_edge_control", r"Family 33 [PR33, locked pre-run]: Live 7.5B OpenVLA-7B OOD Audit (PR33-A) \& Cognitive Control at the Edge L4 RUA vs.\ L1/L3 (PR33-B)"),
+        ("prereg_r34_rua_thesis_seal", r"Family 34 [PR34, locked pre-run]: Continuous-Head OpenVLA-OFT Audit (PR34-A), Live 4B RUAs \& Occlusion-Aware Edge (PR34-B), 4-Axis Embodied Cognition (PR34-C) \& O-LoRA Continual (PR34-D)"),
     ]
     part_e_fams = [
         ("fewshot_continual", r"Family 9 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls (R3 base rows compare vs.\ frozen base)"),
@@ -514,7 +528,7 @@ def main():
             _tbl("tab:app_stats_r6", f"Holm-Bonferroni significance table---Part D: Round-6 and Round-7 deduplicated same-room and CAL\\_V2 families ({total} tests globally).", part_d_fams),
             _tbl("tab:app_stats_r89", f"Holm-Bonferroni significance table---Part E: Round-8 through Round-12 (PR9--PR12; {total} tests globally).", part_d2_fams),
             _tbl("tab:app_stats_r13", f"Holm-Bonferroni significance table---Part F1: Round-13 through Round-20 (PR13--PR20; {total} tests globally).", part_d3a_fams),
-            _tbl("tab:app_stats_r21", f"Holm-Bonferroni significance table---Part F2: Round-21 through Round-33 (PR21--PR33; {total} tests globally).", part_d3b_fams),
+            _tbl("tab:app_stats_r21", f"Holm-Bonferroni significance table---Part F2: Round-21 through Round-34 (PR21--PR34; {total} tests globally).", part_d3b_fams),
             _tbl("tab:app_stats_d", f"Holm-Bonferroni significance table---Part G: Retrospective few-shot sequential continual-learning and autonomous router families ({total} tests globally).", part_e_fams),
         ] if t
     )

@@ -1122,6 +1122,46 @@ def main():
                 f"PR32-B zero-shot cognitive preservation ({lbl})"
             ))
 
+    # PR34-A (Continuous-Head Action-Chunked 7.5B OpenVLA-OFT-7B on FRESH_85: Zero-Shot, Frozen 3-Seed MLP, & 3-Seed LoRA)
+    pr34a_dir = REV / "r34_a_openvla_oft_audit"
+    if (pr34a_dir / "zeroshot__stage2_openvla_oft.json").exists():
+        b85 = json.loads((pr34a_dir / "zeroshot__stage2_openvla_oft.json").read_text())["fresh_bf85"]["bir_fhr10"]
+        fhr_k, fhr_n = int(b85["fhr"]["k"]), int(b85["fhr"]["n"])
+        rec_k, rec_n = int(b85["rec"]["k"]), int(b85["rec"]["n"])
+        sh_k, xr_k = int(b85["bir"]["shuffle"]["k"]), int(b85["bir"]["xroom"]["k"])
+        verdicts.append(_eval_eq1_row(
+            r"PR34-A FRESH\_85 (OFT 0-Sh)", "OpenVLA-OFT-7B (ZS 7.5B)",
+            fhr_k, fhr_n, rec_k, rec_n, {"blank": (fhr_n, fhr_n), "shuffle": (sh_k, fhr_n), "xroom": (xr_k, fhr_n)},
+            "PR34-A continuous-head OpenVLA-OFT zero-shot (YN mass 0.00%, dAUC 0.488, xAUC 0.454)"
+        ))
+    if (pr34a_dir / "frozen_mlp__stage2_openvla_oft.json").exists():
+        frz = json.loads((pr34a_dir / "frozen_mlp__stage2_openvla_oft.json").read_text())
+        fhr_k = fhr_n = rec_k = rec_n = sh_k = xr_k = 0
+        for sd in ("7", "17", "27"):
+            b85 = frz[sd]["fresh_bf85"]["bir_fhr10"]
+            fhr_k += int(b85["fhr"]["k"]); fhr_n += int(b85["fhr"]["n"])
+            rec_k += int(b85["rec"]["k"]); rec_n += int(b85["rec"]["n"])
+            sh_k += int(b85["bir"]["shuffle"]["k"])
+            xr_k += int(b85["bir"]["xroom"]["k"])
+        verdicts.append(_eval_eq1_row(
+            r"PR34-A FRESH\_85 (0\% drift)", "Stage 2-OFT OpenVLA Frz (3s)",
+            fhr_k, fhr_n, rec_k, rec_n, {"blank": (fhr_n, fhr_n), "shuffle": (sh_k, fhr_n), "xroom": (xr_k, fhr_n)},
+            "PR34-A frozen-feature 3-seed MLP readout on OpenVLA-OFT-7B (dAUC 0.692, xAUC 0.555)"
+        ))
+    if all((pr34a_dir / f"lora__stage2_openvla_oft__s{sd}.json").exists() for sd in (7, 17, 27)):
+        fhr_k = fhr_n = rec_k = rec_n = sh_k = xr_k = 0
+        for sd in (7, 17, 27):
+            b85 = json.loads((pr34a_dir / f"lora__stage2_openvla_oft__s{sd}.json").read_text())["fresh_bf85"]["bir_fhr10"]
+            fhr_k += int(b85["fhr"]["k"]); fhr_n += int(b85["fhr"]["n"])
+            rec_k += int(b85["rec"]["k"]); rec_n += int(b85["rec"]["n"])
+            sh_k += int(b85["bir"]["shuffle"]["k"])
+            xr_k += int(b85["bir"]["xroom"]["k"])
+        verdicts.append(_eval_eq1_row(
+            r"PR34-A FRESH\_85 (3-seed)", "OpenVLA-OFT-7B LoRA (3s)",
+            fhr_k, fhr_n, rec_k, rec_n, {"blank": (fhr_n, fhr_n), "shuffle": (sh_k, fhr_n), "xroom": (xr_k, fhr_n)},
+            "PR34-A continuous-head OpenVLA-OFT rank-16 LoRA (dAUC 0.723, xAUC 0.704)"
+        ))
+
     # Threshold-Sensitivity Grid over (delta, rho, 1-eps) across key unmirrored PR21+PR22 gates
     thresh_sens = {}
     if pr21_included:

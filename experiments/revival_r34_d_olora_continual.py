@@ -333,7 +333,7 @@ def run_summarize() -> None:
                 return {}
             d = json.loads(p.read_text())
             for reg in ("base_goal", "same_room_8"):
-                for e in d["episodes"][reg]:
+                for e in d["episodes_by_regime"][reg]:
                     m[(reg, s, int(e["task_id"]), int(e["init_idx"]))] = int(bool(e["success"]))
         return m
 

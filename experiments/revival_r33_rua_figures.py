@@ -1,15 +1,17 @@
 """Generate publication-grade main-body figures for the L1-L4 Robot-Use Agent position paper.
 
-All plotted numbers are loaded directly from locked PR32-A, PR32-B, and PR33-B JSON summaries
+All plotted numbers are loaded directly from locked PR32-A, PR32-B, PR33-B, and PR34-A/B/C/D JSON summaries
 (zero hard-coded experimental numbers):
   - Fig 1 (fig1_l1_l4_rua_architecture.pdf):
       (a) 4-Level Architectural Spine (L1 Monolithic VLA -> L2 Latent-Coupled Dual-System
           -> L3 Detached LLM + Single VLA -> L4 Robot-Use Agent w/ Cognitive Control at the Edge)
-      (b) Exact 3-Stage 7.5B Cognitive Erosion Ladder vs. 4B-9B RUA Cognitive Preservation (PR32-B)
+      (b) 4-Axis General Embodied Cognition (PR34-C, N=680 balanced queries across 85 unseen rooms):
+          5-Fold Room-Grouped CV Frozen Probe vs. Zero-Shot Accuracy across the 7.5B VLA Ladder
+          (Pre-BC Prismatic -> OXE -> LIBERO -> Continuous-Head OFT) vs. Half-Sized 4B-9B RUAs
   - Fig 2 (fig2_l3_vs_l4_edge_control.pdf):
-      (a) Live-Routed rsLoRA Continual Learning at Bit-Identical 13.66M Params (PR32-A, N=720 live eps)
-      (b) Dynamic Mid-Episode Perturbation Halting at t=40 (PR33-B Study 1, N=60 live eps)
-      (c) Zero-Shot Novel (Object, Destination) Recombination (PR33-B Study 2, N=30 live eps)
+      (a) Live-Routed Continual Learning at Bit-Identical 13.66M Params (PR32-A + PR34-D O-LoRA)
+      (b) Mid-Episode Perturbation Pareto Frontier at t=40 (PR33-B + PR34-B Occlusion-Aware L4, 0 FH)
+      (c) Zero-Shot Novel Recombination (PR33-B + PR34-A OFT 0/30 + PR34-B 4B Fast-RUA/Neso 19/30)
 """
 from __future__ import annotations
 
@@ -19,7 +21,6 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import matplotlib.patches as mpatches
 from matplotlib.patches import FancyBboxPatch
 import numpy as np
 
@@ -32,11 +33,11 @@ plt.rcParams.update({
     "font.family": "serif",
     "font.serif": ["Times New Roman", "DejaVu Serif"],
     "font.size": 8.0,
-    "axes.titlesize": 8.8,
-    "axes.labelsize": 8.0,
-    "xtick.labelsize": 7.2,
-    "ytick.labelsize": 7.2,
-    "legend.fontsize": 6.9,
+    "axes.titlesize": 8.6,
+    "axes.labelsize": 7.8,
+    "xtick.labelsize": 6.8,
+    "ytick.labelsize": 7.0,
+    "legend.fontsize": 6.4,
     "axes.spines.top": False,
     "axes.spines.right": False,
     "pdf.fonttype": 42,
@@ -44,11 +45,14 @@ plt.rcParams.update({
 })
 
 C_L1 = "#B83B3B"       # deep crimson (Monolithic VLA)
+C_L1B = "#D96B6B"      # soft crimson (intermediate BC)
 C_L2 = "#C87A2A"       # amber (Latent-Coupled Dual-System)
 C_L3 = "#5C6BC0"       # slate indigo (Detached LLM + Single VLA)
+C_L3B = "#8E99D9"      # light indigo (O-LoRA)
 C_L4 = "#1E7D5C"       # deep teal-green (L4 Robot-Use Agent)
+C_L4B = "#2E9E76"      # bright emerald (4B RUA / Occlusion-aware)
 C_PRE = "#2B6CB0"      # cobalt blue (Pre-BC Parent VLM)
-C_GRAY = "#718096"     # muted gray (ablation / neutral)
+C_GRAY = "#718096"     # muted gray
 C_BG_L1 = "#FDF2F2"
 C_BG_L2 = "#FEF7EC"
 C_BG_L3 = "#F0F2FB"
@@ -56,10 +60,10 @@ C_BG_L4 = "#EDF8F3"
 
 
 def make_fig1() -> None:
-    d32b = json.loads((REV / "r32_b_cognitive_erosion" / "pr32_b_summary.json").read_text())
+    d34c = json.loads((REV / "r34_c_embodied_cognition" / "pr34_c_summary.json").read_text())["models"]
 
-    fig = plt.figure(figsize=(7.6, 2.85), dpi=300)
-    gs = fig.add_gridspec(1, 2, width_ratios=[1.05, 1.05], wspace=0.28)
+    fig = plt.figure(figsize=(7.6, 2.88), dpi=300)
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.02, 1.12], wspace=0.26)
 
     # ── Panel (a): 4-Level Architectural Spine (L1 -> L4) ──
     ax = fig.add_subplot(gs[0, 0])
@@ -67,7 +71,7 @@ def make_fig1() -> None:
     ax.set_ylim(0, 10)
     ax.axis("off")
     ax.set_title("(a) 4-Level Spine: Severing Coupling (L1-L4)",
-                 loc="left", fontweight="bold", pad=5, fontsize=8.5)
+                 loc="left", fontweight="bold", pad=5, fontsize=8.4)
 
     levels = [
         ("L1", "Monolithic VLA / Re-Coupled RUA",
@@ -94,91 +98,66 @@ def make_fig1() -> None:
                                facecolor=edge_c, edgecolor="none")
         ax.add_patch(badge)
         ax.text(0.76, y0 + 1.56, tag, color="white", fontweight="bold",
-                ha="center", va="center", fontsize=7.4)
+                ha="center", va="center", fontsize=7.3)
         ax.text(1.38, y0 + 1.56, title, color="#1A202C", fontweight="bold",
-                ha="left", va="center", fontsize=6.9)
+                ha="left", va="center", fontsize=6.75)
         ax.text(0.35, y0 + 0.60, desc, color="#2D3748",
-                ha="left", va="center", fontsize=5.85, linespacing=1.22)
+                ha="left", va="center", fontsize=5.75, linespacing=1.22)
 
     for y_top in (7.60, 5.15, 2.70):
         ax.annotate("", xy=(0.76, y_top - 0.28), xytext=(0.76, y_top + 0.02),
                     arrowprops=dict(arrowstyle="-|>", color="#4A5568", lw=0.9))
 
-    # ── Panel (b): PR32-B 3-Stage 7.5B Cognitive Erosion vs 4B-9B RUA Preservation ──
+    # ── Panel (b): PR34-C 4-Axis General Embodied Cognition (N=680, 85 Unseen Rooms) ──
     ax2 = fig.add_subplot(gs[0, 1])
-    ax2.set_title("(b) 7.5B VLA Erosion vs. 4B-9B RUA Preservation",
-                  loc="left", fontweight="bold", pad=5, fontsize=8.5)
+    ax2.set_title("(b) 4-Axis Embodied Cognition (N=680, 85 Rooms)",
+                  loc="left", fontweight="bold", pad=5, fontsize=8.4)
 
-    zs = d32b["zeroshot"]
-    frz = d32b["frozen_mlp"]
-    lora = d32b["lora"]
-
-    labels = [
-        "Pre-BC\nPrismatic\n(LoRA)",
-        "Stage 1\nOVLA-OXE\n(Frz MLP)",
-        "Stage 2\nOVLA-LIB\n(LoRA)",
-        "Fast-RUA\n4B-SFT\n(0-Shot)",
-        "Fast-RUA\n9B-SFT\n(0-Shot)",
-        "Neso-4B\nRL\n(0-Shot)",
+    order = [
+        ("stage0_prismatic", "Pre-BC\nPrismatic\n(7.5B)", C_PRE),
+        ("stage1_openvla_oxe", "St. 1\nOVLA-OXE\n(7.5B)", C_L1B),
+        ("stage2_openvla_libero", "St. 2\nOVLA-LIB\n(7.5B)", C_L1),
+        ("stage2_openvla_oft", "St. 2-OFT\nL1 Chunk\n(7.5B)", "#8B1E1E"),
+        ("fast_rua_4b", "Fast-RUA\n4B-SFT\n(4B)", C_L4B),
+        ("neso_4b", "Neso-4B\nRL\n(4B)", "#38A169"),
+        ("fast_rua_9b", "Fast-RUA\n9B-SFT\n(9B)", C_L4),
     ]
-    xauc_vals = [
-        lora["stage0_prismatic"]["xAUC_mean"],
-        frz["stage1_openvla_oxe"]["xAUC_mean"],
-        lora["stage2_openvla_libero_pr31b"]["xAUC_mean"],
-        zs["fast_rua_4b"]["xAUC"],
-        zs["fast_rua_9b"]["xAUC"],
-        zs["neso_4b"]["xAUC"],
-    ]
-    dauc_vals = [
-        lora["stage0_prismatic"]["dAUC_mean"],
-        frz["stage1_openvla_oxe"]["dAUC_mean"],
-        lora["stage2_openvla_libero_pr31b"]["dAUC_mean"],
-        zs["fast_rua_4b"]["dAUC"],
-        zs["fast_rua_9b"]["dAUC"],
-        zs["neso_4b"]["dAUC"],
-    ]
-    yn_labels = [
-        f"YN:{zs['stage0_prismatic']['yn_mass_mean']*100:.0f}%",
-        f"YN:{zs['stage1_openvla_oxe']['yn_mass_mean']*100:.0f}%",
-        f"YN:{zs['stage2_openvla_libero']['yn_mass_mean']*100:.0f}%",
-        f"YN:{zs['fast_rua_4b']['yn_mass_mean']*100:.0f}%",
-        f"YN:{zs['fast_rua_9b']['yn_mass_mean']*100:.0f}%",
-        f"YN:{zs['neso_4b']['yn_mass_mean']*100:.0f}%",
-    ]
-    bar_colors = [C_PRE, "#D97777", C_L1, C_L4, C_L4, "#2F9E78"]
+    cv_vals = [d34c[k]["pooled_cv_acc"] * 100.0 for k, _, _ in order]
+    zs_vals = [d34c[k]["pooled_zs_acc"] * 100.0 for k, _, _ in order]
+    yn_vals = [d34c[k]["mean_yn_mass"] * 100.0 for k, _, _ in order]
+    colors = [c for _, _, c in order]
 
-    x = np.arange(len(labels))
-    w = 0.35
-    bars1 = ax2.bar(x - w/2, xauc_vals, w, color=bar_colors, edgecolor="#1A202C",
-                    linewidth=0.5, label="xAUC (Cross-Room)")
-    bars2 = ax2.bar(x + w/2, dauc_vals, w, color=bar_colors, alpha=0.45,
-                    edgecolor="#1A202C", linewidth=0.5, hatch="///",
-                    label="dAUC (Deletion)")
+    x = np.arange(len(order))
+    w = 0.37
+    b1 = ax2.bar(x - w/2, cv_vals, w, color=colors, edgecolor="#1A202C", linewidth=0.5,
+                 label="5F Room-CV Frozen Probe")
+    b2 = ax2.bar(x + w/2, zs_vals, w, color=colors, alpha=0.42, edgecolor="#1A202C",
+                 linewidth=0.5, hatch="///", label="Zero-Shot Generative")
 
-    ax2.axhline(0.50, color="#718096", linestyle="--", linewidth=0.7, zorder=0)
-    ax2.axvline(2.5, color="#4A5568", linestyle=":", linewidth=0.9)
-    ax2.text(1.0, 1.07, "Same-Family 7.5B VLA", ha="center", va="bottom",
-             fontsize=6.3, fontweight="bold", color=C_L1)
-    ax2.text(4.0, 1.07, "Post-Trained 4B-9B RUAs", ha="center", va="bottom",
-             fontsize=6.3, fontweight="bold", color=C_L4)
+    ax2.axhline(50.0, color="#718096", linestyle="--", linewidth=0.7, zorder=0)
+    ax2.axvline(3.5, color="#4A5568", linestyle=":", linewidth=0.9)
+    ax2.text(1.5, 107.0, "Same-Family 7.5B VLA Ladder", ha="center", va="bottom",
+             fontsize=6.1, fontweight="bold", color=C_L1)
+    ax2.text(5.0, 107.0, "Post-Trained 4B-9B RUAs", ha="center", va="bottom",
+             fontsize=6.1, fontweight="bold", color=C_L4)
 
-    for idx, (b1, b2, xv, dv, ynl) in enumerate(zip(bars1, bars2, xauc_vals, dauc_vals, yn_labels)):
-        ax2.text(b1.get_x() + b1.get_width()/2, xv + 0.015, f".{int(round(xv*1000)):03d}" if xv < 1 else "1.0",
-                 ha="center", va="bottom", fontsize=5.6, fontweight="bold", color="#1A202C")
-        ax2.text(b2.get_x() + b2.get_width()/2, dv + 0.015, f".{int(round(dv*1000)):03d}" if dv < 1 else "1.0",
-                 ha="center", va="bottom", fontsize=5.4, color="#2D3748")
-        yn_col = C_L1 if ynl == "YN:0%" else "#1A202C"
-        ax2.text(idx, 0.03, ynl, ha="center", va="bottom", fontsize=5.3,
+    for idx, (bi1, bi2, cv, zv, yn) in enumerate(zip(b1, b2, cv_vals, zs_vals, yn_vals)):
+        ax2.text(bi1.get_x() + bi1.get_width()/2, cv + 1.5, f"{cv:.0f}%",
+                 ha="center", va="bottom", fontsize=5.3, fontweight="bold", color="#1A202C")
+        ax2.text(bi2.get_x() + bi2.get_width()/2, zv + 1.5, f"{zv:.0f}%",
+                 ha="center", va="bottom", fontsize=5.0, color="#2D3748")
+        yn_col = C_L1 if yn < 1.0 else "#1A202C"
+        ax2.text(idx, 3.5, f"YN:{yn:.0f}%", ha="center", va="bottom", fontsize=4.9,
                  fontweight="bold", color=yn_col,
-                 bbox=dict(boxstyle="round,pad=0.10", facecolor="white", edgecolor="none", alpha=0.85))
+                 bbox=dict(boxstyle="round,pad=0.08", facecolor="white", edgecolor="none", alpha=0.85))
 
     ax2.set_xticks(x)
-    ax2.set_xticklabels(labels, fontsize=5.9)
-    ax2.set_ylabel("AUROC on FRESH_85", fontsize=7.6)
-    ax2.set_ylim(0.0, 1.24)
-    ax2.set_yticks([0.0, 0.25, 0.50, 0.75, 1.00])
+    ax2.set_xticklabels([lbl for _, lbl, _ in order], fontsize=5.4)
+    ax2.set_ylabel("Accuracy (%, 4 Axes Pooled)", fontsize=7.4)
+    ax2.set_ylim(0, 125)
+    ax2.set_yticks([0, 25, 50, 75, 100])
     ax2.legend(loc="upper center", ncol=2, frameon=True, framealpha=0.94,
-               bbox_to_anchor=(0.50, 1.01), fontsize=5.8, handlelength=1.2, columnspacing=0.8)
+               bbox_to_anchor=(0.50, 1.01), fontsize=5.6, handlelength=1.1, columnspacing=0.7)
 
     fig.subplots_adjust(left=0.01, right=0.99, top=0.88, bottom=0.19)
     out = FIG_DIR / "fig1_l1_l4_rua_architecture.pdf"
@@ -190,104 +169,120 @@ def make_fig1() -> None:
 def make_fig2() -> None:
     d32a = json.loads((REV / "r32_a_routed_scaled_continual" / "pr32_a_routed_scaled_summary.json").read_text())
     d33b = json.loads((REV / "r33_b_rua_edge_control" / "pr33_b_summary.json").read_text())
+    d34a = json.loads((REV / "r34_a_openvla_oft_audit" / "pr34_a_summary.json").read_text())
+    d34b = json.loads((REV / "r34_b_rua4b_and_occlusion_edge" / "pr34_b_summary.json").read_text())
+    p34d = REV / "r34_d_olora_continual" / "pr34_d_summary.json"
+    d34d = json.loads(p34d.read_text()) if p34d.exists() else {}
 
-    fig, axes = plt.subplots(1, 3, figsize=(7.6, 2.45), dpi=300,
-                             gridspec_kw={"width_ratios": [1.22, 0.88, 1.05], "wspace": 0.30})
+    fig, axes = plt.subplots(1, 3, figsize=(7.6, 2.52), dpi=300,
+                             gridspec_kw={"width_ratios": [1.30, 0.94, 1.18], "wspace": 0.28})
 
-    # ── Panel (a): PR32-A Live-Routed rsLoRA Continual Learning (13.66M bit-identical) ──
+    # ── Panel (a): Live-Routed Continual Learning (PR32-A + PR34-D O-LoRA, 13.66M bit-identical) ──
     ax = axes[0]
-    ax.set_title("(a) Live-Routed Continual (13.66M)", loc="left", fontweight="bold", pad=5, fontsize=8.3)
+    ax.set_title("(a) Live-Routed Continual (13.66M)", loc="left", fontweight="bold", pad=5, fontsize=8.1)
     arms_a = [
-        ("mono_r64_rs_taskid", "L3 Mono\n(r64 rs)", C_L1),
-        ("replay_r64_rs_taskid", "L3 Rep.\n(1x)", C_L3),
-        ("replay_tuned_r64_rs_taskid", "L3 Rep.\n(3x)", "#3F51B5"),
-        ("detached_iso_r8_routed", "L4-Skills\n(8xr8)", C_L4),
+        ("L3 Mono\n(r64)", d32a["arm_summary"]["mono_r64_rs_taskid"]["same_room_8"]["sr_rate"] * 100.0,
+         d32a["arm_summary"]["mono_r64_rs_taskid"]["base_goal"]["sr_rate"] * 100.0, C_L1),
     ]
-    same8 = [d32a["arm_summary"][k]["same_room_8"]["sr_rate"] * 100.0 for k, _, _ in arms_a]
-    base60 = [d32a["arm_summary"][k]["base_goal"]["sr_rate"] * 100.0 for k, _, _ in arms_a]
+    if "olora_r64_rs_taskid" in d34d.get("arms", {}):
+        oa = d34d["arms"]["olora_r64_rs_taskid"]
+        arms_a.append(("L3 O-LoRA\n(0-Rep)", oa["same8_k"] / oa["same8_n"] * 100.0,
+                       oa["base_k"] / oa["base_n"] * 100.0, C_L2))
+    arms_a.append(("L3 Rep\n(1x)", d32a["arm_summary"]["replay_r64_rs_taskid"]["same_room_8"]["sr_rate"] * 100.0,
+                   d32a["arm_summary"]["replay_r64_rs_taskid"]["base_goal"]["sr_rate"] * 100.0, C_L3B))
+    if "olora_replay_r64_rs_taskid" in d34d.get("arms", {}):
+        ob = d34d["arms"]["olora_replay_r64_rs_taskid"]
+        arms_a.append(("L3 O-LoRA\n+Rep", ob["same8_k"] / ob["same8_n"] * 100.0,
+                       ob["base_k"] / ob["base_n"] * 100.0, "#7986CB"))
+    arms_a.extend([
+        ("L3 Rep\n(3x)", d32a["arm_summary"]["replay_tuned_r64_rs_taskid"]["same_room_8"]["sr_rate"] * 100.0,
+         d32a["arm_summary"]["replay_tuned_r64_rs_taskid"]["base_goal"]["sr_rate"] * 100.0, C_L3),
+        ("L4-Skills\n(8xr8)", d32a["arm_summary"]["detached_iso_r8_routed"]["same_room_8"]["sr_rate"] * 100.0,
+         d32a["arm_summary"]["detached_iso_r8_routed"]["base_goal"]["sr_rate"] * 100.0, C_L4),
+    ])
+
     x = np.arange(len(arms_a))
-    w = 0.36
-    b_s = ax.bar(x - w/2, same8, w, color=[c for _, _, c in arms_a],
-                 edgecolor="#1A202C", linewidth=0.5, label="Same-8 (N=120)")
-    b_b = ax.bar(x + w/2, base60, w, color=[c for _, _, c in arms_a], alpha=0.40,
-                 edgecolor="#1A202C", linewidth=0.5, hatch="///", label="Base (N=60)")
+    w = 0.37
+    same8 = [a[1] for a in arms_a]
+    base60 = [a[2] for a in arms_a]
+    cols_a = [a[3] for a in arms_a]
+    b_s = ax.bar(x - w/2, same8, w, color=cols_a, edgecolor="#1A202C", linewidth=0.45, label="Same-8 (N=120)")
+    b_b = ax.bar(x + w/2, base60, w, color=cols_a, alpha=0.40, edgecolor="#1A202C", linewidth=0.45,
+                 hatch="///", label="Base (N=60)")
     for bi, val in zip(b_s, same8):
-        ax.text(bi.get_x() + bi.get_width()/2, val + 2.0, f"{val:.1f}%",
-                ha="center", va="bottom", fontsize=5.6, fontweight="bold")
+        ax.text(bi.get_x() + bi.get_width()/2, val + 1.8, f"{val:.0f}%",
+                ha="center", va="bottom", fontsize=4.9, fontweight="bold")
     for bi, val in zip(b_b, base60):
-        ax.text(bi.get_x() + bi.get_width()/2, val + 2.0, f"{val:.0f}%",
-                ha="center", va="bottom", fontsize=5.4, color="#2D3748")
+        ax.text(bi.get_x() + bi.get_width()/2, val + 1.8, f"{val:.0f}%",
+                ha="center", va="bottom", fontsize=4.7, color="#2D3748")
     ax.set_xticks(x)
-    ax.set_xticklabels([lbl for _, lbl, _ in arms_a], fontsize=6.0)
-    ax.set_ylabel("Live Success Rate (%)", fontsize=7.5)
+    ax.set_xticklabels([a[0] for a in arms_a], fontsize=4.7)
+    ax.set_ylabel("Live Success Rate (%)", fontsize=7.3)
     ax.set_ylim(0, 128)
     ax.set_yticks([0, 25, 50, 75, 100])
     ax.legend(loc="upper left", ncol=2, frameon=True, framealpha=0.94,
-              fontsize=5.5, handlelength=1.1, columnspacing=0.6)
-    ax.text(0.02, 0.78, "Same-8: p=.0039 vs 1x,\np=.073 vs 3x\nBase: p=.013 vs 3x",
-            transform=ax.transAxes, ha="left", va="top", fontsize=5.2, color="#1A202C",
-            bbox=dict(boxstyle="round,pad=0.18", facecolor="#F7FAFC", edgecolor="#CBD5E0", lw=0.5))
+              fontsize=5.2, handlelength=1.0, columnspacing=0.5)
 
-    # ── Panel (b): PR33-B Study 1 Mid-Episode Perturbation ──
+    # ── Panel (b): Mid-Episode Perturbation Pareto Frontier (PR33-B + PR34-B Occlusion-Aware) ──
     ax = axes[1]
-    ax.set_title("(b) Mid-Ep. Perturb (t=40)", loc="left", fontweight="bold", pad=5, fontsize=8.3)
+    ax.set_title("(b) Mid-Ep. Perturb (t=40)", loc="left", fontweight="bold", pad=5, fontsize=8.1)
     s1p = d33b["study1_edge_perturbation"]["perturbed"]
     s1i = d33b["study1_edge_perturbation"]["intact_control"]
-    ws = d33b["study1_edge_perturbation"]["wasted_steps"]
-    cats = ["L3 Reset-Only\nVLA", "L4 Edge-Mon.\nRUA"]
-    pert_rates = [s1p["l3_k"] / s1p["n"] * 100.0, s1p["l4_k"] / s1p["n"] * 100.0]
-    int_rates = [s1i["l3_k"] / s1i["n"] * 100.0, s1i["l4_k"] / s1i["n"] * 100.0]
-    x1 = np.arange(2)
-    w1 = 0.34
-    bp = ax.bar(x1 - w1/2, pert_rates, w1, color=[C_L3, C_L4],
+    occ = d34b["study2_occlusion_aware_edge"]
+    cats = ["L3 Reset\nOnly", "L4 Edge\n(Naive)", "L4 Edge\n(Occ-Aw)"]
+    p_ks = [s1p["l3_k"], s1p["l4_k"], occ["perturbed_halt_k"]]
+    i_ks = [s1i["l3_k"], s1i["l4_k"], occ["intact_sr_k"]]
+    x1 = np.arange(3)
+    w1 = 0.36
+    bp = ax.bar(x1 - w1/2, [k / 30 * 100 for k in p_ks], w1, color=[C_L3, C_L4, C_L4B],
                 edgecolor="#1A202C", linewidth=0.5, label="Perturb Halt")
-    bi = ax.bar(x1 + w1/2, int_rates, w1, color=[C_L3, C_L4], alpha=0.40,
+    bi = ax.bar(x1 + w1/2, [k / 30 * 100 for k in i_ks], w1, color=[C_L3, C_L4, C_L4B], alpha=0.40,
                 edgecolor="#1A202C", linewidth=0.5, hatch="///", label="Intact SR")
-    for b, k, n in zip(bp, [s1p["l3_k"], s1p["l4_k"]], [s1p["n"], s1p["n"]]):
-        ax.text(b.get_x() + b.get_width()/2, k/n*100 + 2.2, f"{k}/{n}",
-                ha="center", va="bottom", fontsize=6.0, fontweight="bold")
-    for b, k, n in zip(bi, [s1i["l3_k"], s1i["l4_k"]], [s1i["n"], s1i["n"]]):
-        ax.text(b.get_x() + b.get_width()/2, k/n*100 + 2.2, f"{k}/{n}",
-                ha="center", va="bottom", fontsize=5.8, color="#2D3748")
+    for b, k in zip(bp, p_ks):
+        ax.text(b.get_x() + b.get_width()/2, k / 30 * 100 + 2.0, f"{k}/30",
+                ha="center", va="bottom", fontsize=5.3, fontweight="bold")
+    for b, k in zip(bi, i_ks):
+        ax.text(b.get_x() + b.get_width()/2, k / 30 * 100 + 2.0, f"{k}/30",
+                ha="center", va="bottom", fontsize=5.1, color="#2D3748")
     ax.set_xticks(x1)
-    ax.set_xticklabels(cats, fontsize=6.1)
-    ax.set_ylabel("Rate (%)", fontsize=7.5)
-    ax.set_ylim(0, 134)
+    ax.set_xticklabels(cats, fontsize=5.6)
+    ax.set_ylabel("Rate (%)", fontsize=7.3)
+    ax.set_ylim(0, 144)
     ax.set_yticks([0, 25, 50, 75, 100])
     ax.legend(loc="upper center", ncol=2, frameon=True, framealpha=0.94,
-              fontsize=5.3, handlelength=1.0, columnspacing=0.6)
-    ax.text(0.03, 0.80, f"p=1.5e-8\nWasted:\n{ws['l3_mean']:.0f}->{ws['l4_mean']:.0f} st.",
-            transform=ax.transAxes, ha="left", va="top", fontsize=5.2, color="#1A202C",
-            bbox=dict(boxstyle="round,pad=0.16", facecolor="#EDF8F3", edgecolor=C_L4, lw=0.5))
+              fontsize=5.0, handlelength=0.9, columnspacing=0.5)
+    ax.text(0.98, 0.81, "Occ-Aw: 0/30 FH\n(p=.016 vs Naive)\n& p=.001 vs L3",
+            transform=ax.transAxes, ha="right", va="top", fontsize=4.75, color="#1A202C",
+            bbox=dict(boxstyle="round,pad=0.14", facecolor="#EDF8F3", edgecolor=C_L4, lw=0.45))
 
-    # ── Panel (c): PR33-B Study 2 Zero-Shot Novel Compositional Recombination ──
+    # ── Panel (c): Zero-Shot Novel Compositional Recombination (4B-7.5B) ──
     ax = axes[2]
-    ax.set_title("(c) 0-Shot Novel Recomb. (7B)", loc="left", fontweight="bold", pad=5, fontsize=8.3)
+    ax.set_title("(c) 0-Shot Recomb. (4B-7.5B)", loc="left", fontweight="bold", pad=5, fontsize=8.1)
     s2 = d33b["study2_zero_shot_recomb"]
     arms_c = [
-        ("l1_openvla7b_direct", "L1\nOVLA-7B", C_L1),
-        ("l3_qwen7b_plus_openvla7b", "L3 Qwen\n+ 1 VLA", C_L3),
-        ("l4_sensor_only_rua_7b", "L4 Abl.\n(Pre-Halt)", C_GRAY),
-        ("l4_rua_7b_tool_grounded", "L4 Tool\n7B RUA", C_L4),
+        ("L1\nOVLA\n7.5B", s2["l1_openvla7b_direct"]["k"], C_L1),
+        ("L1\nOFT\n7.5B", d34a["live_recomb30"]["oft_k"], "#8B1E1E"),
+        ("L3\nQw+VLA\n7.5B", s2["l3_qwen7b_plus_openvla7b"]["k"], C_L3),
+        ("L4 Tool\nQwen\n7.6B", s2["l4_rua_7b_tool_grounded"]["k"], C_L4),
+        ("L4 Tool\nFastRUA\n4B", d34b["study1_4b_ruas"]["fast_rua_4b"]["k"], C_L4B),
+        ("L4 Tool\nNeso\n4B RL", d34b["study1_4b_ruas"]["neso_4b"]["k"], "#38A169"),
     ]
-    ks = [s2[k]["k"] for k, _, _ in arms_c]
-    ns = [s2[k]["n"] for k, _, _ in arms_c]
-    rates = [k / n * 100.0 for k, n in zip(ks, ns)]
+    ks = [a[1] for a in arms_c]
+    rates = [k / 30.0 * 100.0 for k in ks]
     x2 = np.arange(len(arms_c))
-    bc = ax.bar(x2, rates, 0.56, color=[c for _, _, c in arms_c],
-                edgecolor="#1A202C", linewidth=0.55)
-    for b, k, n, r in zip(bc, ks, ns, rates):
-        ax.text(b.get_x() + b.get_width()/2, r + 1.8, f"{k}/{n}\n({r:.1f}%)",
-                ha="center", va="bottom", fontsize=5.7, fontweight="bold")
+    bc = ax.bar(x2, rates, 0.60, color=[a[2] for a in arms_c], edgecolor="#1A202C", linewidth=0.5)
+    for b, k, r in zip(bc, ks, rates):
+        ax.text(b.get_x() + b.get_width()/2, r + 1.8, f"{k}/30\n({r:.0f}%)",
+                ha="center", va="bottom", fontsize=5.1, fontweight="bold")
     ax.set_xticks(x2)
-    ax.set_xticklabels([lbl for _, lbl, _ in arms_c], fontsize=5.9)
-    ax.set_ylabel("Native BDDL Success (%)", fontsize=7.5)
-    ax.set_ylim(0, 74)
-    ax.text(0.36, 0.88, "16x vs L1 & L3\n(p=0.00028;\n0 BC, 0 oracle)",
-            transform=ax.transAxes, ha="center", va="top", fontsize=5.5, color="#1A202C",
-            bbox=dict(boxstyle="round,pad=0.20", facecolor="#EDF8F3", edgecolor=C_L4, lw=0.6))
+    ax.set_xticklabels([a[0] for a in arms_c], fontsize=5.1)
+    ax.set_ylabel("Native BDDL Success (%)", fontsize=7.3)
+    ax.set_ylim(0, 86)
+    ax.text(0.28, 0.90, "Half-sized 4B RUAs\n19/30 vs OFT 0/30\n(p=3.8e-6; 0 oracle)",
+            transform=ax.transAxes, ha="center", va="top", fontsize=5.0, color="#1A202C",
+            bbox=dict(boxstyle="round,pad=0.16", facecolor="#EDF8F3", edgecolor=C_L4, lw=0.5))
 
-    fig.subplots_adjust(left=0.06, right=0.99, top=0.87, bottom=0.20)
+    fig.subplots_adjust(left=0.05, right=0.99, top=0.87, bottom=0.22)
     out = FIG_DIR / "fig2_l3_vs_l4_edge_control.pdf"
     fig.savefig(out, bbox_inches="tight")
     plt.close(fig)
