@@ -216,7 +216,8 @@ def run_oft_cognitive(seeds: List[int] = SEEDS, max_epochs: int = 10) -> None:
                 f"visibly present in the scene? Answer Yes or No.\nOut:"
             )
             inp = proc(ptxt, im).to("cuda", dtype=torch.bfloat16)
-            out = model(**inp, output_hidden_states=True, use_cache=False)
+            dummy_labels = torch.full_like(inp["input_ids"], -100)
+            out = model(**inp, labels=dummy_labels, output_hidden_states=True, use_cache=False)
             h_last = out.hidden_states[-1][0].float()  # [L, 4096]
             n_vis = 256
             h_vis = h_last[1:1 + n_vis].mean(dim=0)
@@ -335,7 +336,8 @@ def run_oft_cognitive(seeds: List[int] = SEEDS, max_epochs: int = 10) -> None:
         def _forward_logit(im: Image.Image, raw_prompt: str) -> torch.Tensor:
             ptxt = f"In: What action should the robot take to {raw_prompt}?\nOut:"
             inp = proc(ptxt, im).to("cuda", dtype=torch.bfloat16)
-            out = model(**inp, output_hidden_states=True, use_cache=False)
+            dummy_labels = torch.full_like(inp["input_ids"], -100)
+            out = model(**inp, labels=dummy_labels, output_hidden_states=True, use_cache=False)
             h_last = out.hidden_states[-1][0].float()
             n_vis = 256
             h_vis = h_last[1:1 + n_vis].mean(dim=0)

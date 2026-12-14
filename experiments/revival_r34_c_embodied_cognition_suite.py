@@ -360,7 +360,11 @@ def run_eval_vla(model_key: str) -> None:
             im = img_cache[it["img_file"]]
             ptxt = f"In: {it['question']}\nOut:"
             inp = proc(ptxt, im).to("cuda", dtype=torch.bfloat16)
-            out = model(**inp, output_hidden_states=True, use_cache=False)
+            if model_key == "stage2_openvla_oft":
+                dummy_labels = torch.full_like(inp["input_ids"], -100)
+                out = model(**inp, labels=dummy_labels, output_hidden_states=True, use_cache=False)
+            else:
+                out = model(**inp, output_hidden_states=True, use_cache=False)
             h_last = out.hidden_states[-1][0].float()
             n_vis = 256
             h_vis = h_last[1:1 + n_vis].mean(dim=0)
