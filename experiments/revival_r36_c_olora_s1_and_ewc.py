@@ -49,7 +49,7 @@ ARMS = (
 SEEDS = (11, 22, 33)
 LAMBDA_ORTH = 1.0      # Active Frobenius-sum orthogonality weight (20x PR35-C)
 OLORA_SCALE = 1.0      # Exact Wang et al. 2023 per-adapter scale matching L4-Skills
-LAMBDA_EWC = 500.0     # Active diagonal-Fisher EWC weight
+LAMBDA_EWC = 2_000_000.0  # Active diagonal-Fisher EWC weight (calibrated so ewc/flow ratio ~0.5-1.5)
 EWC_FISHER_BATCHES = 32
 
 

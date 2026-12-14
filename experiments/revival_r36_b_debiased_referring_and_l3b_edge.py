@@ -473,8 +473,8 @@ def run_client_study1(arm: str, brain_port: Optional[int] = None, vla_port: Opti
         finally:
             env.close()
 
-    base_task = suite.get_task(8)
-    base_inits = suite.get_task_init_states(8)
+    base_task = suite.get_task(6)
+    base_inits = suite.get_task_init_states(6)
     base_bddl = os.path.join(get_libero_path("bddl_files"), base_task.problem_folder, base_task.bddl_file)
     for rspec in RECOMB_SPECS:
         rname = rspec["name"]
