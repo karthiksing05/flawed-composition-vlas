@@ -64,4 +64,5 @@ All binary paired tests use exact two-sided McNemar tests; clustered analyses ad
 
 ### Pre-Result Engineering Amendments (Zero Outputs Observed)
 - **Amendment #1 (Import Path Fix, `t=4s` before any model loaded):** Fixed 1-line import `from revival_r25_b_entanglement_refusal import _auroc_from_labels` in `revival_r34_a_openvla_oft_full_audit.py` and `revival_r34_c_embodied_cognition_suite.py` after initial job crashed at `t=4s` on `ImportError` before any model or data loaded. Zero hyperparameters, datasets, prompts, or hypotheses changed.
+- **Amendment #2 (Pre-Episode Key/Import/CLI Fixes, Zero Episodes Run):** Fixed `spec['name']` key (matching `RECOMB_SPECS` in `PR33-B`) in `revival_r34_a` and `revival_r34_b`, fixed `lifelong_ood.policy.{data,adapt}` import path in `revival_r34_d`, and pointed `rev_r34_b_occ.sbatch` to `revival_r32_b_cognitive_erosion_and_oft.py --stage serve_openvla_motor`. Zero episodes or outputs existed prior to these fixes.
 

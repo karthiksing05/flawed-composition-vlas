@@ -616,7 +616,7 @@ def run_client_live_ood(vla_port: int, n_starts_ood: int = 3, n_starts_del: int 
         init_states = suite.get_task_init_states(6)
         episodes = []
         for spec in RECOMB_SPECS:
-            rbddl = _make_recomb_bddl(template_bddl, spec, rec_bddl_dir / f"{spec['id']}.bddl")
+            rbddl = _make_recomb_bddl(template_bddl, spec, rec_bddl_dir / f"{spec['name']}.bddl")
             env = OffScreenRenderEnv(bddl_file_name=str(rbddl), camera_heights=256, camera_widths=256)
             env.seed(0)
             for sidx in range(n_starts_recomb):
@@ -626,11 +626,11 @@ def run_client_live_ood(vla_port: int, n_starts_ood: int = 3, n_starts_del: int 
                     obs, _, _, _ = env.step([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0])
                 done, steps, max_disp = _rollout_oft_episode(env, obs, spec["prompt"], vla_sock, max_steps=max_steps, neg_or_del=False)
                 episodes.append({
-                    "arm": "openvla_oft_7b", "spec_id": spec["id"], "prompt": spec["prompt"],
+                    "arm": "openvla_oft_7b", "rid": spec["rid"], "name": spec["name"], "prompt": spec["prompt"],
                     "start_idx": sidx, "halted": 0, "sim_done": int(done), "steps": steps,
                     "max_eef_disp_m": round(max_disp, 4), "correct": int(done),
                 })
-                print(f"[PR34-A OFT RECOMB] {spec['id']} s{sidx} done={int(done)} steps={steps}", flush=True)
+                print(f"[PR34-A OFT RECOMB] {spec['name']} s{sidx} done={int(done)} steps={steps}", flush=True)
             env.close()
         rec_k = sum(e["correct"] for e in episodes)
         rec_out_p.write_text(json.dumps({
@@ -726,8 +726,8 @@ def run_summarize() -> None:
         rec = json.loads(rec_p.read_text())
         l4_7b_p = REPO / "results/revival/r33_b_rua_edge_control/study2_recomb__l4_rua_7b_tool_grounded.json"
         l4_7b = json.loads(l4_7b_p.read_text())
-        m_oft = {(e["spec_id"], e["start_idx"]): e["correct"] for e in rec["episodes"]}
-        m_l4 = {(e["spec_id"], e["start_idx"]): e["correct"] for e in l4_7b["episodes"]}
+        m_oft = {(e["name"], e["start_idx"]): int(e["correct"]) for e in rec["episodes"]}
+        m_l4 = {(e["name"], e["start_idx"]): int(bool(e["success"])) for e in l4_7b["episodes"]}
         ks = sorted(set(m_oft) & set(m_l4))
         out["live_recomb30"] = {
             "oft_k": rec["k"], "n": rec["n"], "oft_rate": rec["rate"],

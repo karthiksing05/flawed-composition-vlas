@@ -63,9 +63,9 @@ def _orth_loss(banks, cur_key: str, prior_keys: List[str]):
 
 def run_train(seed: int) -> None:
     import torch
-    from lifelong_ood.data import libero as D
-    from lifelong_ood.experts import adapt as AD
     from lifelong_ood.experts.lora import add_node, keys_on
+    from lifelong_ood.policy import adapt as AD
+    from lifelong_ood.policy import data as D
     from lifelong_ood.policy.backbone import Prefix
     from revival_ablate_serve import load_backbone
     from revival_fewshot_vla import (

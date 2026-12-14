@@ -301,7 +301,7 @@ def run_client_recomb_4b(model_key: str, brain_port: int, run_ood122: bool = Fal
         t0 = time.time()
         episodes = []
         for spec in RECOMB_SPECS:
-            rbddl = _make_recomb_bddl(template_bddl, spec, rec_bddl_dir / f"{spec['id']}.bddl")
+            rbddl = _make_recomb_bddl(template_bddl, spec, rec_bddl_dir / f"{spec['name']}.bddl")
             env = OffScreenRenderEnv(bddl_file_name=str(rbddl), camera_heights=512, camera_widths=512, camera_depths=True)
             env.seed(0)
             for sidx in range(n_starts):
@@ -357,12 +357,12 @@ def run_client_recomb_4b(model_key: str, brain_port: int, run_ood122: bool = Fal
                 correct = int((not halted) and bool(done))
                 episodes.append({
                     "arm": f"l4_{model_key}_tool_grounded", "model_key": model_key, "params_b": 4.0,
-                    "spec_id": spec["id"], "prompt": spec["prompt"], "start_idx": sidx,
+                    "rid": spec["rid"], "name": spec["name"], "prompt": spec["prompt"], "start_idx": sidx,
                     "halted": int(halted), "sim_done": int(bool(done)), "steps": steps,
                     "correct": correct, "tool_log": tool_log,
                 })
                 print(
-                    f"[PR34-B 4B RECOMB {model_key}] {spec['id']} s{sidx} "
+                    f"[PR34-B 4B RECOMB {model_key}] {spec['name']} s{sidx} "
                     f"plan={plan.get('source')}->{plan.get('destination')} halt={int(halted)} done={int(bool(done))} -> ok={correct}",
                     flush=True,
                 )
@@ -718,18 +718,18 @@ def run_summarize() -> None:
         p_mk = OUT_DIR / f"recomb30__l4_{mk}_tool_grounded.json"
         if p_mk.exists():
             d_mk = json.loads(p_mk.read_text())
-            m_mk = {(e["spec_id"], e["start_idx"]): e["correct"] for e in d_mk["episodes"]}
+            m_mk = {(e["name"], e["start_idx"]): int(e["correct"]) for e in d_mk["episodes"]}
             entry: Dict[str, Any] = {"k": d_mk["k"], "n": d_mk["n"], "rate": d_mk["rate"]}
             if p_l1.exists():
-                m_l1 = {(e["spec_id"], e["start_idx"]): e["correct"] for e in json.loads(p_l1.read_text())["episodes"]}
+                m_l1 = {(e["name"], e["start_idx"]): int(bool(e["success"])) for e in json.loads(p_l1.read_text())["episodes"]}
                 ks = sorted(set(m_mk) & set(m_l1))
                 entry["vs_l1_l3_openvla7b"] = _mcnemar([m_mk[k] for k in ks], [m_l1[k] for k in ks])
             if p_oft.exists():
-                m_oft = {(e["spec_id"], e["start_idx"]): e["correct"] for e in json.loads(p_oft.read_text())["episodes"]}
+                m_oft = {(e["name"], e["start_idx"]): int(e["correct"]) for e in json.loads(p_oft.read_text())["episodes"]}
                 ks = sorted(set(m_mk) & set(m_oft))
                 entry["vs_openvla_oft_7b"] = _mcnemar([m_mk[k] for k in ks], [m_oft[k] for k in ks])
             if p_l4_7b.exists():
-                m_7b = {(e["spec_id"], e["start_idx"]): e["correct"] for e in json.loads(p_l4_7b.read_text())["episodes"]}
+                m_7b = {(e["name"], e["start_idx"]): int(bool(e["success"])) for e in json.loads(p_l4_7b.read_text())["episodes"]}
                 ks = sorted(set(m_mk) & set(m_7b))
                 entry["vs_l4_qwen7b"] = _mcnemar([m_mk[k] for k in ks], [m_7b[k] for k in ks])
             s1[mk] = entry

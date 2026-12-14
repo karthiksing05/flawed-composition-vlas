@@ -34,7 +34,7 @@ echo "=== PR34-B Study 2: Occlusion-Aware L4 Edge Control start $(date) on $(hos
 VLA_PORT=$((19500 + (SLURM_JOB_ID % 180)))
 BRAIN_PORT=$((VLA_PORT + 200))
 
-$OVLA_PY -u experiments/revival_r33_a_openvla7b_live_ood.py --stage serve_vla --port "$VLA_PORT" &
+$OVLA_PY -u experiments/revival_r32_b_cognitive_erosion_and_oft.py --stage serve_openvla_motor --port "$VLA_PORT" &
 VLA_PID=$!
 $SMOL_PY -u experiments/revival_r34_b_fast_rua_4b_live_and_occlusion_edge.py --stage serve_occlusion_brain --brain-port "$BRAIN_PORT" &
 BRAIN_PID=$!
