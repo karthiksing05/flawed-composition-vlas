@@ -386,7 +386,7 @@ LABELS = {
     # PR33 Live 7.5B OpenVLA-7B OOD Audit (PR33-A) & Cognitive Control at the Edge L4 RUA vs L1/L3 (PR33-B)
     "r33_H_R33_1_l1_openvla7b_canon_vs_para30": (r"R33 H-R33-1 [2-sided]: L1 OpenVLA-7B Paraphrase $\to$ Canonical Live SR", r"LIBERO-Goal ($n{=}30$)"),
     "r33_H_R33_2_l3_vs_l1_openvla7b_para30": (r"R33 H-R33-2 [Primary]: L1 OpenVLA-7B $\to$ L3 Qwen7B-Routed Paraphrase", r"LIBERO-Goal ($n{=}30$)"),
-    "r33_H_R33_3_l3_vs_l1_openvla7b_neg_del58": (r"R33 H-R33-3 [Primary]: L1 OpenVLA-7B $\to$ L3 Qwen7B-Routed Neg.+Del.", r"Neg+Del ($n{=}58$)"),
+    "r33_H_R33_3_l3_vs_l1_openvla7b_neg_del58": (r"R33 H-R33-3 [Primary]: L1 OpenVLA-7B $\to$ L3 Qwen7B-Routed Neg.+Del.", r"Neg+Del ($n{=}62$)"),
     "r33_H_R33_4_l4_edge_vs_l3_reset_perturb30": (r"R33 H-R33-4 [Primary]: L3 Reset-Only VLA $\to$ L4 Edge-Monitored RUA", r"Mid-ep.\ del.\ ($n{=}30$)"),
     "r33_H_R33_5_l4_edge_vs_l3_reset_intact30": (r"R33 H-R33-5 [2-sided, trade-off]: L3 Reset-Only $\to$ L4 Edge-Monitored", r"Intact ctrl ($n{=}30$)"),
     "r33_H_R33_6_l4_tool_vs_l1_recomb30": (r"R33 H-R33-6 [Primary]: L1 OpenVLA-7B $\to$ L4 Tool-Grounded 7B RUA", r"0-shot recomb ($n{=}30$)"),
