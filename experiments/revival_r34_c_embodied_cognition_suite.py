@@ -236,7 +236,7 @@ def _score_and_cv_probe(
 ) -> Dict[str, Any]:
     import torch
     import torch.nn.functional as F
-    from revival_r21_unmirrored_audit import _auroc_from_labels
+    from revival_r25_b_entanglement_refusal import _auroc_from_labels
 
     y_all = np.array([int(it["label"]) for it in items], dtype=np.int64)
     rooms_all = np.array([int(it["room_ord"]) for it in items], dtype=np.int64)

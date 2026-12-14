@@ -184,8 +184,8 @@ def run_oft_cognitive(seeds: List[int] = SEEDS, max_epochs: int = 10) -> None:
     import torch
     import torch.nn as nn
     import torch.nn.functional as F
-    from revival_r21_unmirrored_audit import E3_SCENES_DIR, FRESH_FRAMES_DIR, GRAYGUARD_STD_THRESH, _auroc_from_labels
-    from revival_r25_b_entanglement_refusal import LoRALinear, _inject_lora_modules
+    from revival_r21_unmirrored_audit import E3_SCENES_DIR, FRESH_FRAMES_DIR, GRAYGUARD_STD_THRESH
+    from revival_r25_b_entanglement_refusal import LoRALinear, _auroc_from_labels, _inject_lora_modules
     from revival_r31_b_openvla7b_and_latency import _calibrate_tau, _load_datasets
     from revival_r32_b_cognitive_erosion_and_oft import (
         _evaluate_scores_on_fresh85,

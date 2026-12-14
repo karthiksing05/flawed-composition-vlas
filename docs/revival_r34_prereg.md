@@ -61,3 +61,7 @@ All binary paired tests use exact two-sided McNemar tests; clustered analyses ad
 - Zero oracle object poses in all L4 tool-grounded arms; zero oracle grasp flags in `l4_occlusion_aware_rua` (strictly `robot0_gripper_qpos` + `last_grip_cmd` + RGB `agentview`/`wrist`).
 - Zero room overlap in `PR34-C` 5-fold CV (`GroupKFold` grouped strictly by `room_id`, 17 rooms/fold across 85 rooms).
 - Any engineering amendment prior to result observation will be documented transparently in this file and `docs/REVIVAL_PROVENANCE.md`.
+
+### Pre-Result Engineering Amendments (Zero Outputs Observed)
+- **Amendment #1 (Import Path Fix, `t=4s` before any model loaded):** Fixed 1-line import `from revival_r25_b_entanglement_refusal import _auroc_from_labels` in `revival_r34_a_openvla_oft_full_audit.py` and `revival_r34_c_embodied_cognition_suite.py` after initial job crashed at `t=4s` on `ImportError` before any model or data loaded. Zero hyperparameters, datasets, prompts, or hypotheses changed.
+
