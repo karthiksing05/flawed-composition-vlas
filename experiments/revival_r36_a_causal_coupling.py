@@ -238,7 +238,7 @@ def run_extract_and_build() -> None:
     by_ax_rm: Dict[Tuple[str, str], List[dict]] = {}
     for it in items34:
         by_ax_rm.setdefault((it["axis"], it["room_id"]), []).append(it)
-    room_ids = sorted({it["room_id"] for it in items34}, key=lambda r: int(r.split("R")[1]))
+    room_ids = sorted({it["room_id"] for it in items34}, key=lambda r: int(r.split("_R")[1]))
     assert len(room_ids) == 85
 
     rel_items: List[Dict[str, Any]] = []

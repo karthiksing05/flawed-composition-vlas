@@ -47,3 +47,6 @@
 eda095f641019df360e457bb7a54bf6ec5e7881d79815649db15bd869e41d2cf  slurm/jobs/rev_r36_c_eval.sbatch
 1656ebfa430c8f2c12d0a52c0d6c9a0d9e7a218ed6fe9177ff7ad10cced170d3  slurm/jobs/rev_r36_c_train.sbatch
 ```
+
+## Pre-Result Engineering Amendments (Zero Outcomes Observed Prior to Fix)
+- **Amendment #1 (PR36-A prep, `t=8s`, zero model runs or results):** Fixed 1-character string split `r.split("R")[1]` -> `r.split("_R")[1]` for `"FRESH_R01"` room ID sorting in `experiments/revival_r36_a_causal_coupling.py` (amended SHA-256 `626494c2717e401f0aa647e232c7d40aa6a64257d99902bcf88f8bc5e7742178`).
