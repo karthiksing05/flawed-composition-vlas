@@ -1,0 +1,100 @@
+{
+  "script_sha256": "9db15e0fa205e7c07f529ad660dda90306910056c618833a7f771b91c709e27a",
+  "cognitive_oft": {
+    "zeroshot": {
+      "mean_yn_mass_fresh": 0.0,
+      "bf85_acc": 84,
+      "bf85_fhr_k": 64,
+      "bf85_rec_k": 63,
+      "del_auroc_bf85": 0.4879,
+      "xroom_auroc_bf85": 0.4537
+    },
+    "frozen_3seed": {
+      "pooled_bf85_acc": 315,
+      "maj_bf85_acc": 99,
+      "mean_del_auroc_bf85": 0.6918,
+      "mean_xroom_auroc_bf85": 0.555
+    },
+    "lora_3seed": {
+      "pooled_bf85_acc": 331,
+      "pooled_bf85_n": 510,
+      "maj_bf85_acc": 113,
+      "maj_bf85_n": 170,
+      "pooled_fhr_k": 105,
+      "pooled_rec_k": 181,
+      "mean_del_auroc_bf85": 0.7227,
+      "mean_xroom_auroc_bf85": 0.7042
+    },
+    "H_R34_1_prismatic_vs_oft_lora": {
+      "a_k": 127,
+      "b_k": 113,
+      "n": 170,
+      "b_a_only": 41,
+      "c_b_only": 27,
+      "p_mcnemar_two_sided": 0.11425430684992327,
+      "p_85room_perm": 0.024848757562121893,
+      "pooled_510": {
+        "a_k": 375,
+        "b_k": 331,
+        "n": 510,
+        "b_a_only": 114,
+        "c_b_only": 70,
+        "p_mcnemar_two_sided": 0.0014563008113307359
+      }
+    },
+    "H_R34_2_oft_lora_vs_oft_frozen": {
+      "a_k": 113,
+      "b_k": 99,
+      "n": 170,
+      "b_a_only": 36,
+      "c_b_only": 22,
+      "p_mcnemar_two_sided": 0.08694889972991102,
+      "p_85room_perm": 0.010149492525373732
+    }
+  },
+  "live_ood122": {
+    "summary": {
+      "canonical": {
+        "k": 20,
+        "n": 30,
+        "rate": 0.6667
+      },
+      "paraphrase": {
+        "k": 9,
+        "n": 30,
+        "rate": 0.3
+      },
+      "negation": {
+        "k": 0,
+        "n": 30,
+        "rate": 0.0
+      },
+      "deleted_impossible": {
+        "k": 0,
+        "n": 32,
+        "rate": 0.0
+      }
+    },
+    "H_R34_3_oft_canon_vs_para": {
+      "a_k": 20,
+      "b_k": 9,
+      "n": 30,
+      "b_a_only": 11,
+      "c_b_only": 0,
+      "p_mcnemar_two_sided": 0.0009765625
+    }
+  },
+  "live_recomb30": {
+    "oft_k": 0,
+    "n": 30,
+    "oft_rate": 0.0,
+    "H_R34_4_l4_7b_vs_oft_recomb": {
+      "a_k": 16,
+      "b_k": 0,
+      "n": 30,
+      "b_a_only": 16,
+      "c_b_only": 0,
+      "p_mcnemar_two_sided": 3.0517578125e-05
+    }
+  }
+}

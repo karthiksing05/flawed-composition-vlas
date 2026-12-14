@@ -695,9 +695,8 @@ def run_summarize() -> None:
         def _bf85_vec(d: Dict[str, Any]) -> List[int]:
             b = d["fresh_bf85"]["bir_fhr10"]
             tau = float(b["tau"])
-            # Reconstruct exact 170-item binary correctness from fresh_records_100 bookfree slice
-            recs = [r for r in d["fresh_records_100"] if r.get("target_type") != "yellow_book" and r.get("dest_type") != "yellow_book"]
-            return [int((r["score"] >= tau) == bool(r["feasible"])) for r in recs]
+            recs = d["fresh_bf85"]["episodes"]
+            return [int((float(r["score"]) >= tau) == bool(r["feasible"])) for r in recs]
 
         oft_lora_vecs = [_bf85_vec(d) for d in loras]
         oft_lora_maj = [int(sum(v[i] for v in oft_lora_vecs) >= 2) for i in range(170)]
