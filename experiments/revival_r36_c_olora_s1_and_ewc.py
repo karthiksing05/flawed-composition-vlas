@@ -408,6 +408,7 @@ def run_train_arm(arm: str, seed: int) -> None:
 
 
 def run_serve_vla(arm: str, port: int, seed: int) -> None:
+    import torch
     from lifelong_ood.policy import adapt as AD
     from lifelong_ood.policy import data as D
     from revival_ablate_serve import GuidedPolicy, load_backbone
