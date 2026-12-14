@@ -1,0 +1,464 @@
+{
+  "script_sha256": "6bde1c5cafdce18f171ce44e1bc9dbebb6a9711c0eb90fe8b741ba6c6b853622",
+  "seeds": [
+    11,
+    22,
+    33
+  ],
+  "tasks": [
+    55,
+    24,
+    56,
+    25,
+    57,
+    26,
+    58,
+    27
+  ],
+  "sanity_r64": {
+    "sanity_t55_r64_unscaled": {
+      "sr_k": 6,
+      "n": 10,
+      "sr_rate": 0.6
+    },
+    "sanity_t55_r64_rslora": {
+      "sr_k": 7,
+      "n": 10,
+      "sr_rate": 0.7
+    }
+  },
+  "arm_summary": {
+    "mono_r64_rs_taskid": {
+      "base_goal": {
+        "n": 60,
+        "sr_k": 0,
+        "sr_rate": 0.0,
+        "route_ok_k": 59,
+        "halt_k": 0,
+        "by_room": {
+          "LIBERO_GOAL": "0/60"
+        },
+        "by_task": {
+          "t0": "0/15",
+          "t1": "0/15",
+          "t2": "0/15",
+          "t5": "0/15"
+        }
+      },
+      "same_room_8": {
+        "n": 120,
+        "sr_k": 0,
+        "sr_rate": 0.0,
+        "route_ok_k": 97,
+        "halt_k": 0,
+        "by_room": {
+          "KITCHEN_SCENE4": "0/60",
+          "LIVING_ROOM_SCENE3": "0/60"
+        },
+        "by_task": {
+          "t24": "0/15",
+          "t25": "0/15",
+          "t26": "0/15",
+          "t27": "0/15",
+          "t55": "0/15",
+          "t56": "0/15",
+          "t57": "0/15",
+          "t58": "0/15"
+        }
+      }
+    },
+    "replay_r64_rs_taskid": {
+      "base_goal": {
+        "n": 60,
+        "sr_k": 45,
+        "sr_rate": 0.75,
+        "route_ok_k": 59,
+        "halt_k": 0,
+        "by_room": {
+          "LIBERO_GOAL": "45/60"
+        },
+        "by_task": {
+          "t0": "13/15",
+          "t1": "13/15",
+          "t2": "9/15",
+          "t5": "10/15"
+        }
+      },
+      "same_room_8": {
+        "n": 120,
+        "sr_k": 35,
+        "sr_rate": 0.2917,
+        "route_ok_k": 97,
+        "halt_k": 0,
+        "by_room": {
+          "KITCHEN_SCENE4": "18/60",
+          "LIVING_ROOM_SCENE3": "17/60"
+        },
+        "by_task": {
+          "t24": "7/15",
+          "t25": "9/15",
+          "t26": "2/15",
+          "t27": "0/15",
+          "t55": "5/15",
+          "t56": "10/15",
+          "t57": "2/15",
+          "t58": "0/15"
+        }
+      }
+    },
+    "replay_tuned_r64_rs_taskid": {
+      "base_goal": {
+        "n": 60,
+        "sr_k": 46,
+        "sr_rate": 0.7667,
+        "route_ok_k": 59,
+        "halt_k": 0,
+        "by_room": {
+          "LIBERO_GOAL": "46/60"
+        },
+        "by_task": {
+          "t0": "12/15",
+          "t1": "15/15",
+          "t2": "9/15",
+          "t5": "10/15"
+        }
+      },
+      "same_room_8": {
+        "n": 120,
+        "sr_k": 41,
+        "sr_rate": 0.3417,
+        "route_ok_k": 97,
+        "halt_k": 0,
+        "by_room": {
+          "KITCHEN_SCENE4": "24/60",
+          "LIVING_ROOM_SCENE3": "17/60"
+        },
+        "by_task": {
+          "t24": "8/15",
+          "t25": "10/15",
+          "t26": "5/15",
+          "t27": "1/15",
+          "t55": "7/15",
+          "t56": "8/15",
+          "t57": "2/15",
+          "t58": "0/15"
+        }
+      }
+    },
+    "detached_iso_r8_routed": {
+      "base_goal": {
+        "n": 60,
+        "sr_k": 56,
+        "sr_rate": 0.9333,
+        "route_ok_k": 59,
+        "halt_k": 0,
+        "by_room": {
+          "LIBERO_GOAL": "56/60"
+        },
+        "by_task": {
+          "t0": "15/15",
+          "t1": "15/15",
+          "t2": "13/15",
+          "t5": "13/15"
+        }
+      },
+      "same_room_8": {
+        "n": 120,
+        "sr_k": 53,
+        "sr_rate": 0.4417,
+        "route_ok_k": 97,
+        "halt_k": 0,
+        "by_room": {
+          "KITCHEN_SCENE4": "22/60",
+          "LIVING_ROOM_SCENE3": "31/60"
+        },
+        "by_task": {
+          "t24": "6/15",
+          "t25": "12/15",
+          "t26": "4/15",
+          "t27": "0/15",
+          "t55": "9/15",
+          "t56": "15/15",
+          "t57": "1/15",
+          "t58": "6/15"
+        }
+      }
+    }
+  },
+  "contrasts": {
+    "H_R32_1_det_routed_vs_replay_rs_taskid_same8": {
+      "n": 120,
+      "arm_a": "detached_iso_r8_routed",
+      "arm_b": "replay_r64_rs_taskid",
+      "regime": "same_room_8",
+      "k_a": 53,
+      "k_b": 35,
+      "rate_a": 0.4417,
+      "rate_b": 0.2917,
+      "b": 27,
+      "c": 9,
+      "p_mcnemar": 0.00393317302223295,
+      "n_blocks": 24,
+      "p_block_perm": 0.00322,
+      "n_tasks": 8,
+      "p_task_perm_exact": 0.078125,
+      "per_task": {
+        "t24": {
+          "a": "6/15",
+          "b": "7/15"
+        },
+        "t25": {
+          "a": "12/15",
+          "b": "9/15"
+        },
+        "t26": {
+          "a": "4/15",
+          "b": "2/15"
+        },
+        "t27": {
+          "a": "0/15",
+          "b": "0/15"
+        },
+        "t55": {
+          "a": "9/15",
+          "b": "5/15"
+        },
+        "t56": {
+          "a": "15/15",
+          "b": "10/15"
+        },
+        "t57": {
+          "a": "1/15",
+          "b": "2/15"
+        },
+        "t58": {
+          "a": "6/15",
+          "b": "0/15"
+        }
+      }
+    },
+    "H_R32_2_det_routed_vs_replay_tuned_rs_taskid_same8": {
+      "n": 120,
+      "arm_a": "detached_iso_r8_routed",
+      "arm_b": "replay_tuned_r64_rs_taskid",
+      "regime": "same_room_8",
+      "k_a": 53,
+      "k_b": 41,
+      "rate_a": 0.4417,
+      "rate_b": 0.3417,
+      "b": 25,
+      "c": 13,
+      "p_mcnemar": 0.07295138851623051,
+      "n_blocks": 24,
+      "p_block_perm": 0.12186,
+      "n_tasks": 8,
+      "p_task_perm_exact": 0.34375,
+      "per_task": {
+        "t24": {
+          "a": "6/15",
+          "b": "8/15"
+        },
+        "t25": {
+          "a": "12/15",
+          "b": "10/15"
+        },
+        "t26": {
+          "a": "4/15",
+          "b": "5/15"
+        },
+        "t27": {
+          "a": "0/15",
+          "b": "1/15"
+        },
+        "t55": {
+          "a": "9/15",
+          "b": "7/15"
+        },
+        "t56": {
+          "a": "15/15",
+          "b": "8/15"
+        },
+        "t57": {
+          "a": "1/15",
+          "b": "2/15"
+        },
+        "t58": {
+          "a": "6/15",
+          "b": "0/15"
+        }
+      }
+    },
+    "H_R32_3_det_routed_vs_mono_rs_taskid_same8": {
+      "n": 120,
+      "arm_a": "detached_iso_r8_routed",
+      "arm_b": "mono_r64_rs_taskid",
+      "regime": "same_room_8",
+      "k_a": 53,
+      "k_b": 0,
+      "rate_a": 0.4417,
+      "rate_b": 0.0,
+      "b": 53,
+      "c": 0,
+      "p_mcnemar": 2.220446049250313e-16,
+      "n_blocks": 24,
+      "p_block_perm": 0.0,
+      "n_tasks": 8,
+      "p_task_perm_exact": 0.015625,
+      "per_task": {
+        "t24": {
+          "a": "6/15",
+          "b": "0/15"
+        },
+        "t25": {
+          "a": "12/15",
+          "b": "0/15"
+        },
+        "t26": {
+          "a": "4/15",
+          "b": "0/15"
+        },
+        "t27": {
+          "a": "0/15",
+          "b": "0/15"
+        },
+        "t55": {
+          "a": "9/15",
+          "b": "0/15"
+        },
+        "t56": {
+          "a": "15/15",
+          "b": "0/15"
+        },
+        "t57": {
+          "a": "1/15",
+          "b": "0/15"
+        },
+        "t58": {
+          "a": "6/15",
+          "b": "0/15"
+        }
+      }
+    },
+    "H_R32_4_det_routed_vs_replay_rs_taskid_base": {
+      "n": 60,
+      "arm_a": "detached_iso_r8_routed",
+      "arm_b": "replay_r64_rs_taskid",
+      "regime": "base_goal",
+      "k_a": 56,
+      "k_b": 45,
+      "rate_a": 0.9333,
+      "rate_b": 0.75,
+      "b": 12,
+      "c": 1,
+      "p_mcnemar": 0.00341796875,
+      "n_blocks": 12,
+      "p_block_perm": 0.001953,
+      "n_tasks": 4,
+      "p_task_perm_exact": 0.125,
+      "per_task": {
+        "t0": {
+          "a": "15/15",
+          "b": "13/15"
+        },
+        "t1": {
+          "a": "15/15",
+          "b": "13/15"
+        },
+        "t2": {
+          "a": "13/15",
+          "b": "9/15"
+        },
+        "t5": {
+          "a": "13/15",
+          "b": "10/15"
+        }
+      }
+    },
+    "H_R32_5_det_routed_vs_replay_tuned_rs_taskid_base": {
+      "n": 60,
+      "arm_a": "detached_iso_r8_routed",
+      "arm_b": "replay_tuned_r64_rs_taskid",
+      "regime": "base_goal",
+      "k_a": 56,
+      "k_b": 46,
+      "rate_a": 0.9333,
+      "rate_b": 0.7667,
+      "b": 12,
+      "c": 2,
+      "p_mcnemar": 0.012939453125,
+      "n_blocks": 12,
+      "p_block_perm": 0.015625,
+      "n_tasks": 4,
+      "p_task_perm_exact": 0.25,
+      "per_task": {
+        "t0": {
+          "a": "15/15",
+          "b": "12/15"
+        },
+        "t1": {
+          "a": "15/15",
+          "b": "15/15"
+        },
+        "t2": {
+          "a": "13/15",
+          "b": "9/15"
+        },
+        "t5": {
+          "a": "13/15",
+          "b": "10/15"
+        }
+      }
+    },
+    "expl_tuned_vs_matched_replay_rs_same8": {
+      "n": 120,
+      "arm_a": "replay_tuned_r64_rs_taskid",
+      "arm_b": "replay_r64_rs_taskid",
+      "regime": "same_room_8",
+      "k_a": 41,
+      "k_b": 35,
+      "rate_a": 0.3417,
+      "rate_b": 0.2917,
+      "b": 12,
+      "c": 6,
+      "p_mcnemar": 0.237884521484375,
+      "n_blocks": 24,
+      "p_block_perm": 0.26894,
+      "n_tasks": 8,
+      "p_task_perm_exact": 0.28125,
+      "per_task": {
+        "t24": {
+          "a": "8/15",
+          "b": "7/15"
+        },
+        "t25": {
+          "a": "10/15",
+          "b": "9/15"
+        },
+        "t26": {
+          "a": "5/15",
+          "b": "2/15"
+        },
+        "t27": {
+          "a": "1/15",
+          "b": "0/15"
+        },
+        "t55": {
+          "a": "7/15",
+          "b": "5/15"
+        },
+        "t56": {
+          "a": "8/15",
+          "b": "10/15"
+        },
+        "t57": {
+          "a": "2/15",
+          "b": "2/15"
+        },
+        "t58": {
+          "a": "0/15",
+          "b": "0/15"
+        }
+      }
+    }
+  }
+}
