@@ -63,6 +63,9 @@ All binary paired tests use exact two-sided McNemar tests; room/block-clustered 
 - All 4 tool arms in `PR35-B1` execute the **exact same** downstream GroundingDINO + depth + `±1.0` OSC controller function.
 - Zero hypothesis IDs will ever be reassigned post-hoc; any pre-output crash fix will be logged here with commit hash.
 
+### Pre-Result Engineering Amendments (Zero Outputs Observed)
+- **Amendment #1 (`PR35-A` `build_vcs340` assertion, `t=2s` before any model loaded):** Relaxed the duplicate-pair assertion in `build_vcs340` from `sorted(v) == [0, 1]` to `v.count(0) == v.count(1) and len(v) >= 2` because two distinct `FRESH_85` rooms can share the same object pair (each still contributing one `1` and one `0`, preserving exact 50.0% text-only chance). Zero model forward passes or outputs existed.
+
 ## 4. Locked Pre-Run SHA-256 Digests
 ```
 0a0becbef967bd57e95b7edafcc5dc16cd7509fb05c5a091cbd67983ae4eacb4  experiments/revival_r35_a_unconfounded_cognition_and_oft.py

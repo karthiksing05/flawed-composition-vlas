@@ -170,13 +170,13 @@ def run_build_vcs340() -> None:
             "img_file": an["img_file"], "mirror_x": False, "label": 0, "question": q_excl,
         })
 
-    # Verify mathematically that every pair has bit-identical text across labels 1 and 0
+    # Verify mathematically that every unique text prompt appears equally often with label=1 and label=0
     for ax in ("vcs_mirror_lr", "vcs_visual_excl"):
         sub = [it for it in vcs_items if it["axis"] == ax]
         by_q: Dict[str, List[int]] = {}
         for it in sub:
             by_q.setdefault(it["question"], []).append(it["label"])
-        assert all(sorted(v) == [0, 1] for v in by_q.values()), f"Text-label imbalance in {ax}"
+        assert all(v.count(0) == v.count(1) and len(v) >= 2 for v in by_q.values()), f"Text-label imbalance in {ax}"
 
     payload = {
         "n_rooms": 85, "n_items": len(vcs_items),
