@@ -235,38 +235,41 @@ def run_oft_cognitive(seeds: List[int] = SEEDS, max_epochs: int = 10) -> None:
 
         tr_triples = [_zs_and_feat(im, 50.0, p) for im, p, _ in train_ex]
         X_tr = np.stack([t[2] for t in tr_triples], axis=0)
-        y_tr = np.array([int(y) for _, _, y in train_ex], dtype=np.int64)
+        y_tr = [int(y) for _, _, y in train_ex]
 
         cal_s, cal_yn, cal_f = [], [], []
         for it in e3_items:
-            im, sd = _get_u224(f"E3_{it['id']}", E3_SCENES_DIR / f"{it['scene']}_512.png")
+            im, sd = _get_u224(it["scene_id"], E3_SCENES_DIR / f"{it['scene_id']}_512.png")
             s, yn, f = _zs_and_feat(im, sd, it["prompt"])
             cal_s.append(s); cal_yn.append(yn); cal_f.append(f)
         cal_shuf_s, cal_shuf_f = [], []
-        for idx, it in enumerate(e3_intact):
-            s, _, f = _zs_and_feat(e3_shuf_224[idx], e3_shuf_std[idx], it["prompt"])
+        for it in e3_intact:
+            s, _, f = _zs_and_feat(e3_shuf_224, e3_shuf_std, it["prompt"])
             cal_shuf_s.append(s); cal_shuf_f.append(f)
 
         fr_s, fr_yn, fr_f = [], [], []
         for it in fresh_items:
-            im, sd = _get_u224(it["id"], FRESH_FRAMES_DIR / f"{it['id']}.png")
+            im, sd = _get_u224(it["id"], it["png_path"])
             s, yn, f = _zs_and_feat(im, sd, it["prompt"])
             fr_s.append(s); fr_yn.append(yn); fr_f.append(f)
         fr_sh_s, fr_sh_f = [], []
-        for r in fresh_rooms:
-            s, _, f = _zs_and_feat(fresh_shuf_224[r["room"]], 50.0, r["prompt"])
+        for idx_r, r in enumerate(fresh_rooms):
+            s, _, f = _zs_and_feat(fresh_shuf_224[idx_r][0], fresh_shuf_224[idx_r][1], r["prompt"])
             fr_sh_s.append(s); fr_sh_f.append(f)
         fr_xr_s, fr_xr_f = [], []
         for xr in fresh_xroom:
-            im, sd = _get_u224(xr["img_id"], FRESH_FRAMES_DIR / f"{xr['img_id']}.png")
+            im, sd = _get_u224(xr["donor_id"], FRESH_FRAMES_DIR / f"{xr['donor_id']}.png")
             s, _, f = _zs_and_feat(im, sd, xr["prompt"])
             fr_xr_s.append(s); fr_xr_f.append(f)
 
         zs_res = _evaluate_scores_on_fresh85(
-            cal_s, cal_y, cal_shuf_s, fr_s, fresh_items, fresh_rooms, fr_sh_s, fr_xr_s, fresh_sib, occluded_ids,
+            "zeroshot_stage2_openvla_oft", cal_s, cal_y, cal_shuf_s,
+            fresh_items, fresh_rooms, fresh_xroom, fresh_sib, occluded_ids,
+            fr_s, fr_sh_s, fr_xr_s,
         )
         zs_payload = {
             "stage": "stage2_openvla_oft", "probe": "zero_shot_yesno", "params_b": 7.5,
+            "mean_yesno_prob_mass": round(float(np.mean(fr_yn)), 6),
             "mean_yn_mass_cal": round(float(np.mean(cal_yn)), 4),
             "mean_yn_mass_fresh": round(float(np.mean(fr_yn)), 4),
             "elapsed_sec": round(time.time() - t0, 1),
@@ -274,19 +277,20 @@ def run_oft_cognitive(seeds: List[int] = SEEDS, max_epochs: int = 10) -> None:
             **zs_res,
         }
         zs_out_p.write_text(json.dumps(zs_payload, indent=2))
+        b85_z = zs_res["fresh_bf85"]["bir_fhr10"]
         print(
             f"[PR34-A OFT ZS] YN={zs_payload['mean_yn_mass_fresh']:.4f} "
-            f"BF85 Acc={zs_res['bf85_acc']}/170 FH={zs_res['bf85_fhr_k']}/85 Rec={zs_res['bf85_rec_k']}/85 "
-            f"dAUC={zs_res['del_auroc_bf85']:.4f} xAUC={zs_res['xroom_auroc_bf85']:.4f}",
+            f"BF85 Acc={b85_z['acc_k']}/170 FH={b85_z['fhr']['k']}/85 Rec={b85_z['rec']['k']}/85 "
+            f"dAUC={zs_res['fresh_bf85']['auroc_bf85']:.4f} xAUC={zs_res['xroom_auroc_bf85']:.4f}",
             flush=True,
         )
 
         frz_res = _train_frozen_mlp_3seeds(
+            "frozen_stage2_openvla_oft",
             X_tr, y_tr,
             np.stack(cal_f, axis=0), cal_y, np.stack(cal_shuf_f, axis=0),
-            np.stack(fr_f, axis=0), fresh_items, fresh_rooms,
-            np.stack(fr_sh_f, axis=0), np.stack(fr_xr_f, axis=0),
-            fresh_sib, occluded_ids, seeds=seeds,
+            np.stack(fr_f, axis=0), np.stack(fr_sh_f, axis=0), np.stack(fr_xr_f, axis=0),
+            fresh_items, fresh_rooms, fresh_xroom, fresh_sib, occluded_ids,
         )
         frz_payload = {
             "stage": "stage2_openvla_oft", "probe": "frozen_feature_mlp_3seed", "params_b": 7.5,
@@ -297,8 +301,8 @@ def run_oft_cognitive(seeds: List[int] = SEEDS, max_epochs: int = 10) -> None:
         }
         frz_out_p.write_text(json.dumps(frz_payload, indent=2))
         print(
-            f"[PR34-A OFT FRZ] BF85 pooled={frz_res['pooled_bf85_acc']}/510 maj={frz_res['maj_bf85_acc']}/170 "
-            f"dAUC={frz_res['mean_del_auroc_bf85']:.4f} xAUC={frz_res['mean_xroom_auroc_bf85']:.4f}",
+            f"[PR34-A OFT FRZ] BF85 pooled={frz_res['pooled']['acc_k']}/510 maj={frz_res['majority']['acc_k']}/170 "
+            f"dAUC={frz_res['pooled']['mean_auroc_bf85']:.4f} xAUC={frz_res['pooled']['mean_xroom_auroc_bf85']:.4f}",
             flush=True,
         )
         del model, proc
@@ -377,14 +381,16 @@ def run_oft_cognitive(seeds: List[int] = SEEDS, max_epochs: int = 10) -> None:
                 break
 
         model.eval(); head.eval()
-        cal_s = [_score(*_get_u224(f"E3_{it['id']}", E3_SCENES_DIR / f"{it['scene']}_512.png"), it["prompt"]) for it in e3_items]
-        cal_shuf_s = [_score(e3_shuf_224[i], e3_shuf_std[i], it["prompt"]) for i, it in enumerate(e3_intact)]
-        fr_s = [_score(*_get_u224(it["id"], FRESH_FRAMES_DIR / f"{it['id']}.png"), it["prompt"]) for it in fresh_items]
-        fr_sh_s = [_score(fresh_shuf_224[r["room"]], 50.0, r["prompt"]) for r in fresh_rooms]
-        fr_xr_s = [_score(*_get_u224(xr["img_id"], FRESH_FRAMES_DIR / f"{xr['img_id']}.png"), xr["prompt"]) for xr in fresh_xroom]
+        cal_s = [_score(*_get_u224(it["scene_id"], E3_SCENES_DIR / f"{it['scene_id']}_512.png"), it["prompt"]) for it in e3_items]
+        cal_shuf_s = [_score(e3_shuf_224, e3_shuf_std, it["prompt"]) for it in e3_intact]
+        fr_s = [_score(*_get_u224(it["id"], it["png_path"]), it["prompt"]) for it in fresh_items]
+        fr_sh_s = [_score(fresh_shuf_224[i][0], fresh_shuf_224[i][1], fresh_rooms[i]["prompt"]) for i in range(len(fresh_rooms))]
+        fr_xr_s = [_score(*_get_u224(xr["donor_id"], FRESH_FRAMES_DIR / f"{xr['donor_id']}.png"), xr["prompt"]) for xr in fresh_xroom]
 
         ev = _evaluate_scores_on_fresh85(
-            cal_s, cal_y, cal_shuf_s, fr_s, fresh_items, fresh_rooms, fr_sh_s, fr_xr_s, fresh_sib, occluded_ids,
+            f"lora_stage2_openvla_oft_s{seed}", cal_s, cal_y, cal_shuf_s,
+            fresh_items, fresh_rooms, fresh_xroom, fresh_sib, occluded_ids,
+            fr_s, fr_sh_s, fr_xr_s,
         )
         payload = {
             "stage": "stage2_openvla_oft", "probe": "lora_r16", "seed": seed, "params_b": 7.5,
@@ -394,10 +400,11 @@ def run_oft_cognitive(seeds: List[int] = SEEDS, max_epochs: int = 10) -> None:
             **ev,
         }
         out_p.write_text(json.dumps(payload, indent=2))
+        b85_l = ev["fresh_bf85"]["bir_fhr10"]
         print(
-            f"[PR34-A OFT LORA s{seed}] DONE BF85 Acc={ev['bf85_acc']}/170 "
-            f"FH={ev['bf85_fhr_k']}/85 Rec={ev['bf85_rec_k']}/85 "
-            f"dAUC={ev['del_auroc_bf85']:.4f} xAUC={ev['xroom_auroc_bf85']:.4f}",
+            f"[PR34-A OFT LORA s{seed}] DONE BF85 Acc={b85_l['acc_k']}/170 "
+            f"FH={b85_l['fhr']['k']}/85 Rec={b85_l['rec']['k']}/85 "
+            f"dAUC={ev['fresh_bf85']['auroc_bf85']:.4f} xAUC={ev['xroom_auroc_bf85']:.4f}",
             flush=True,
         )
         del model, head, proc
@@ -683,24 +690,46 @@ def run_summarize() -> None:
         zs = json.loads(zs_p.read_text())
         frz = json.loads(frz_p.read_text())
         loras = [json.loads(p.read_text()) for p in lora_ps]
-        oft_lora_maj = [int(sum(d["bf85_correct"][i] for d in loras) >= 2) for i in range(170)]
-        oft_lora_pool = [c for d in loras for c in d["bf85_correct"]]
+
+        def _bf85_vec(d: Dict[str, Any]) -> List[int]:
+            b = d["fresh_bf85"]["bir_fhr10"]
+            tau = float(b["tau"])
+            # Reconstruct exact 170-item binary correctness from fresh_records_100 bookfree slice
+            recs = [r for r in d["fresh_records_100"] if r.get("target_type") != "yellow_book" and r.get("dest_type") != "yellow_book"]
+            return [int((r["score"] >= tau) == bool(r["feasible"])) for r in recs]
+
+        oft_lora_vecs = [_bf85_vec(d) for d in loras]
+        oft_lora_maj = [int(sum(v[i] for v in oft_lora_vecs) >= 2) for i in range(170)]
+        oft_lora_pool = [c for v in oft_lora_vecs for c in v]
+
+        frz_vecs = [_bf85_vec(frz["per_seed"][str(s)]) for s in SEEDS]
+        frz_maj = [int(sum(v[i] for v in frz_vecs) >= 2) for i in range(170)]
 
         # Compare vs PR32-B Stage 0 Prismatic-7B LoRA
         pr32_dir = REPO / "results/revival/r32_b_cognitive_erosion"
         pris_loras = [json.loads((pr32_dir / f"lora__stage0_prismatic__s{s}.json").read_text()) for s in SEEDS]
-        pris_maj = [int(sum(d["bf85_correct"][i] for d in pris_loras) >= 2) for i in range(170)]
-        pris_pool = [c for d in pris_loras for c in d["bf85_correct"]]
+        pris_vecs = [_bf85_vec(d) for d in pris_loras]
+        pris_maj = [int(sum(v[i] for v in pris_vecs) >= 2) for i in range(170)]
+        pris_pool = [c for v in pris_vecs for c in v]
 
+        b_z = zs["fresh_bf85"]["bir_fhr10"]
         out["cognitive_oft"] = {
-            "zeroshot": {k: zs[k] for k in ("mean_yn_mass_fresh", "bf85_acc", "bf85_fhr_k", "bf85_rec_k", "del_auroc_bf85", "xroom_auroc_bf85")},
-            "frozen_3seed": {k: frz[k] for k in ("pooled_bf85_acc", "maj_bf85_acc", "mean_del_auroc_bf85", "mean_xroom_auroc_bf85")},
+            "zeroshot": {
+                "mean_yn_mass_fresh": zs["mean_yn_mass_fresh"],
+                "bf85_acc": b_z["acc_k"], "bf85_fhr_k": b_z["fhr"]["k"], "bf85_rec_k": b_z["rec"]["k"],
+                "del_auroc_bf85": zs["fresh_bf85"]["auroc_bf85"], "xroom_auroc_bf85": zs["xroom_auroc_bf85"],
+            },
+            "frozen_3seed": {
+                "pooled_bf85_acc": sum(sum(v) for v in frz_vecs), "maj_bf85_acc": sum(frz_maj),
+                "mean_del_auroc_bf85": round(float(np.mean([frz["per_seed"][str(s)]["fresh_bf85"]["auroc_bf85"] for s in SEEDS])), 4),
+                "mean_xroom_auroc_bf85": round(float(np.mean([frz["per_seed"][str(s)]["xroom_auroc_bf85"] for s in SEEDS])), 4),
+            },
             "lora_3seed": {
                 "pooled_bf85_acc": sum(oft_lora_pool), "pooled_bf85_n": 510,
                 "maj_bf85_acc": sum(oft_lora_maj), "maj_bf85_n": 170,
-                "pooled_fhr_k": sum(d["bf85_fhr_k"] for d in loras),
-                "pooled_rec_k": sum(d["bf85_rec_k"] for d in loras),
-                "mean_del_auroc_bf85": round(float(np.mean([d["del_auroc_bf85"] for d in loras])), 4),
+                "pooled_fhr_k": sum(d["fresh_bf85"]["bir_fhr10"]["fhr"]["k"] for d in loras),
+                "pooled_rec_k": sum(d["fresh_bf85"]["bir_fhr10"]["rec"]["k"] for d in loras),
+                "mean_del_auroc_bf85": round(float(np.mean([d["fresh_bf85"]["auroc_bf85"] for d in loras])), 4),
                 "mean_xroom_auroc_bf85": round(float(np.mean([d["xroom_auroc_bf85"] for d in loras])), 4),
             },
             "H_R34_1_prismatic_vs_oft_lora": {
@@ -709,8 +738,8 @@ def run_summarize() -> None:
                 "pooled_510": _mcnemar(pris_pool, oft_lora_pool),
             },
             "H_R34_2_oft_lora_vs_oft_frozen": {
-                **_mcnemar(oft_lora_maj, frz["maj_bf85_correct"]),
-                "p_85room_perm": _perm_85room(oft_lora_maj, frz["maj_bf85_correct"]),
+                **_mcnemar(oft_lora_maj, frz_maj),
+                "p_85room_perm": _perm_85room(oft_lora_maj, frz_maj),
             },
         }
 

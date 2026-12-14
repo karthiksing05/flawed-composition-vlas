@@ -16,6 +16,7 @@ REPO=/nethome/ksingara3/flash/flawed-composition-vlas
 ROBOT=/coc/flash10/ksingara3/robot/openpi
 OVLA_PY=/coc/flash10/ksingara3/robot/openvla/.venv/bin/python
 QWEN35_PY=/coc/flash10/ksingara3/robot/qwen35/.venv/bin/python
+SMOL_PY=/coc/flash10/ksingara3/robot/smolvla/.venv/bin/python
 LIBERO_PY=$ROBOT/examples/libero/.venv/bin/python
 
 export HF_HOME=/coc/flash10/ksingara3/robot/data/hf/home
@@ -39,10 +40,11 @@ for MK in stage0_prismatic stage1_openvla_oxe stage2_openvla_libero stage2_openv
   $OVLA_PY -u experiments/revival_r34_c_embodied_cognition_suite.py --stage eval_vla --model-key "$MK"
 done
 
-# Step 3: 4 Matched/Sub-7B RUAs (4B-9B)
-for MK in fast_rua_4b fast_rua_9b neso_4b qwen25_7b; do
+# Step 3: 4 Matched/Sub-7B RUAs (4B-9B; Qwen2.5-VL-7B uses smolvla venv without liger-kernels)
+for MK in fast_rua_4b fast_rua_9b neso_4b; do
   $QWEN35_PY -u experiments/revival_r34_c_embodied_cognition_suite.py --stage eval_rua --model-key "$MK"
 done
+$SMOL_PY -u experiments/revival_r34_c_embodied_cognition_suite.py --stage eval_rua --model-key qwen25_7b
 
 # Step 4: Summarize
 $OVLA_PY -u experiments/revival_r34_c_embodied_cognition_suite.py --stage summarize
