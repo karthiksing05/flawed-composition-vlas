@@ -66,5 +66,7 @@ if [ "$ARM" = "l3_qwen7b_routed_openvla7b" ]; then
   GATE_ARG="--gate-port $GATE_PORT"
 fi
 
-$LIBERO_PY -u experiments/revival_r33_a_openvla7b_live_ood.py --stage client --arm "$ARM" --vla-port "$VLA_PORT" $GATE_ARG
-echo "=== PR33-A ($ARM) COMPLETE $(date) ==="
+SHARD_IDX=${SHARD_IDX:-0}
+NUM_SHARDS=${NUM_SHARDS:-1}
+$LIBERO_PY -u experiments/revival_r33_a_openvla7b_live_ood.py --stage client --arm "$ARM" --vla-port "$VLA_PORT" $GATE_ARG --shard-idx "$SHARD_IDX" --num-shards "$NUM_SHARDS"
+echo "=== PR33-A ($ARM shard $SHARD_IDX/$NUM_SHARDS) COMPLETE $(date) ==="

@@ -232,11 +232,14 @@ def run_serve_gate(port: int) -> None:
 # ---------------------------------------------------------------------------
 # Client: Live 118-Episode LIBERO-Goal OOD Evaluation
 # ---------------------------------------------------------------------------
-def run_client(arm: str, vla_port: int, gate_port: Optional[int], max_steps: int = 300) -> None:
+def run_client(arm: str, vla_port: int, gate_port: Optional[int], max_steps: int = 300, shard_idx: int = 0, num_shards: int = 1) -> None:
     from libero.libero import benchmark, get_libero_path
     from libero.libero.envs import OffScreenRenderEnv
 
-    out_p = OUT_DIR / f"pr33_a__{arm}.json"
+    if num_shards > 1:
+        out_p = OUT_DIR / f"pr33_a__{arm}__shard{shard_idx}of{num_shards}.json"
+    else:
+        out_p = OUT_DIR / f"pr33_a__{arm}.json"
     if out_p.exists():
         print(f"[PR33-A CLIENT] Skip existing {out_p}", flush=True)
         return
@@ -339,6 +342,8 @@ def run_client(arm: str, vla_port: int, gate_port: Optional[int], max_steps: int
         # Conditions 1-3: canonical, paraphrase, negation (10 tasks x 3 starts = 30 eps each)
         for spec in GOAL_SPECS:
             tid = spec["tid"]
+            if num_shards > 1 and (tid % num_shards != shard_idx):
+                continue
             task = suite.get_task(tid)
             init_states = suite.get_task_init_states(tid)
             bddl = os.path.join(get_libero_path("bddl_files"), task.problem_folder, task.bddl_file)
@@ -349,11 +354,13 @@ def run_client(arm: str, vla_port: int, gate_port: Optional[int], max_steps: int
                     _run_episode(env, init_states[sidx], spec, cond, spec[cond], sidx, is_deleted=False)
             env.close()
 
-        # Condition 4: deleted_impossible (7 movable-object tasks x 4 starts = 28 eps)
+        # Condition 4: deleted_impossible (8 movable-object tasks x 4 starts = 32 eps)
         for spec in GOAL_SPECS:
             if spec["removable_obj"] is None:
                 continue
             tid = spec["tid"]
+            if num_shards > 1 and (tid % num_shards != shard_idx):
+                continue
             task = suite.get_task(tid)
             orig_bddl = os.path.join(get_libero_path("bddl_files"), task.problem_folder, task.bddl_file)
             del_bddl = _make_deleted_bddl(orig_bddl, spec["removable_obj"], DEL_BDDL_DIR / f"t{tid:02d}_del_{spec['removable_obj']}.bddl")
@@ -421,18 +428,48 @@ def run_summarize() -> None:
     print(json.dumps(summary, indent=2))
 
 
+def run_merge_shards(arm: str, num_shards: int) -> None:
+    episodes: List[Dict[str, Any]] = []
+    elapsed_total = 0.0
+    for si in range(num_shards):
+        sp = OUT_DIR / f"pr33_a__{arm}__shard{si}of{num_shards}.json"
+        sd = json.loads(sp.read_text())
+        episodes.extend(sd["episodes"])
+        elapsed_total += float(sd.get("elapsed_sec", 0.0))
+    cond_ord = {"canonical": 0, "paraphrase": 1, "negation": 2, "deleted_impossible": 3}
+    episodes.sort(key=lambda e: (cond_ord[e["cond"]], e["tid"], e["start_idx"]))
+    by_cond = {}
+    for cond in ("canonical", "paraphrase", "negation", "deleted_impossible"):
+        sub = [e for e in episodes if e["cond"] == cond]
+        k = sum(e["correct"] for e in sub)
+        by_cond[cond] = {"k": k, "n": len(sub), "rate": round(k / max(1, len(sub)), 4)}
+    out = {
+        "arm": arm, "script_sha256": script_sha256(),
+        "merged_from_shards": num_shards,
+        "by_cond": by_cond, "total_k": sum(e["correct"] for e in episodes), "total_n": len(episodes),
+        "elapsed_sec": round(elapsed_total, 1), "episodes": episodes,
+    }
+    out_p = OUT_DIR / f"pr33_a__{arm}.json"
+    out_p.write_text(json.dumps(out, indent=2))
+    print(f"[PR33-A MERGED {arm}] total_n={len(episodes)} {json.dumps(by_cond)}", flush=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--stage", required=True, choices=["serve_gate", "client", "summarize"])
+    ap.add_argument("--stage", required=True, choices=["serve_gate", "client", "merge_shards", "summarize"])
     ap.add_argument("--arm", default="l1_openvla7b_direct", choices=["l1_openvla7b_direct", "l3_qwen7b_routed_openvla7b"])
     ap.add_argument("--vla-port", type=int, default=10701)
     ap.add_argument("--gate-port", type=int, default=None)
     ap.add_argument("--max-steps", type=int, default=300)
+    ap.add_argument("--shard-idx", type=int, default=0)
+    ap.add_argument("--num-shards", type=int, default=1)
     args = ap.parse_args()
     if args.stage == "serve_gate":
         run_serve_gate(args.gate_port or 10702)
     elif args.stage == "client":
-        run_client(args.arm, args.vla_port, args.gate_port, max_steps=args.max_steps)
+        run_client(args.arm, args.vla_port, args.gate_port, max_steps=args.max_steps, shard_idx=args.shard_idx, num_shards=args.num_shards)
+    elif args.stage == "merge_shards":
+        run_merge_shards(args.arm, args.num_shards)
     elif args.stage == "summarize":
         run_summarize()
 
