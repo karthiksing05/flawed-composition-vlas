@@ -1971,10 +1971,12 @@ def main():
                 },
             ))
             s2 = d33b["study2_zero_shot_recomb"]
+            # Restore registered H-R33-6 & H-R33-7 to the registered arm (l4_sensor_only_rua_7b, 0/30, FAILED);
+            # record Amendment-5's tool-grounded arm (16/30) strictly as post-hoc exploratory.
             for ck, rk in (
-                ("contrast_l4_rua_7b_tool_grounded_vs_l1_openvla7b_direct", "r33_H_R33_6_l4_tool_vs_l1_recomb30"),
-                ("contrast_l4_rua_7b_tool_grounded_vs_l3_qwen7b_plus_openvla7b", "r33_H_R33_7_l4_tool_vs_l3_recomb30"),
-                ("contrast_l4_sensor_only_rua_7b_vs_l1_openvla7b_direct", "r33_H_R33_6_ablation_raw_vlm_prehalt_vs_l1_recomb30"),
+                ("contrast_l4_sensor_only_rua_7b_vs_l1_openvla7b_direct", "r33_H_R33_6_registered_raw_vlm_prehalt_vs_l1_recomb30"),
+                ("contrast_l4_sensor_only_rua_7b_vs_l1_openvla7b_direct", "r33_H_R33_7_registered_raw_vlm_prehalt_vs_l3_recomb30"),
+                ("contrast_l4_rua_7b_tool_grounded_vs_l1_openvla7b_direct", "r33_posthoc_l4_tool_vs_l1_recomb30"),
             ):
                 if ck not in s2:
                     continue
@@ -2042,6 +2044,65 @@ def main():
                 _add_r34_mc("r34_H_R34_11_l4_skills_vs_olora_same8", d34d["H_R34_11_l4_vs_olora_same8"])
             if "H_R34_12_l4_vs_olora_replay_same8" in d34d:
                 _add_r34_mc("r34_H_R34_12_l4_skills_vs_olora_replay_same8", d34d["H_R34_12_l4_vs_olora_replay_same8"])
+
+    # ── Family 35: PR35 Unconfounded Same-Family Cognition (Qwen3.5 Bases + VCS_340 + Bidir OFT), Grounded Referring RUAs, Fair L3b+GDINO, & Fixed O-LoRA ──
+    pr35a_p = REV / "r35_a_unconfounded_cognition" / "pr35_a_summary.json"
+    pr35b_p = REV / "r35_b_grounded_rua_and_fair_l3b" / "pr35_b_summary.json"
+    pr35c_p = REV / "r35_c_olora_fixed" / "pr35_c_summary.json"
+    if any(p.exists() for p in (pr35a_p, pr35b_p, pr35c_p)):
+        r35_fam = families.setdefault("prereg_r35_unconfounded_cognition_and_grounded_rua", [])
+
+        def _add_r35_mc(name: str, ka: int, kb: int, nn: int, b_: int, c_: int, p_: float) -> None:
+            ra, rb = kb / nn, ka / nn
+            r35_fam.append((
+                name,
+                {
+                    "test": "McNemar-Exact",
+                    "n": nn,
+                    "rate_a": round(ra, 4),
+                    "rate_b": round(rb, 4),
+                    "diff": round(rb - ra, 4),
+                    "n10": int(c_),
+                    "n01": int(b_),
+                    "p_raw": float(p_),
+                },
+            ))
+
+        if pr35a_p.exists():
+            c35a = json.loads(pr35a_p.read_text()).get("contrasts", {})
+            for ck, rk in (
+                ("H_R35_1_prismatic_vs_oft_bidir_vcs340", "r35_H_R35_1_prismatic_vs_oft_bidir_vcs340"),
+                ("H_R35_2_fast_rua_4b_vs_base_qwen35_4b_vcs340", "r35_H_R35_2_fast_rua_4b_vs_base_qwen35_4b_vcs340"),
+                ("H_R35_3_fast_rua_4b_vs_oft_bidir_vcs340", "r35_H_R35_3_fast_rua_4b_vs_oft_bidir_vcs340"),
+            ):
+                if ck in c35a:
+                    cv = c35a[ck]
+                    _add_r35_mc(rk, int(cv["k_a"]), int(cv["k_b"]), int(cv["n"]), int(cv["b"]), int(cv["c"]), float(cv["p_mcnemar"]))
+            if "H_R35_4_oft_bidir_live_canon_vs_para30" in c35a:
+                cv = c35a["H_R35_4_oft_bidir_live_canon_vs_para30"]
+                _add_r35_mc("r35_H_R35_4_oft_bidir_live_canon_vs_para30", int(cv["canon_k"]), int(cv["para_k"]), int(cv["n"]), int(cv["b"]), int(cv["c"]), float(cv["p_mcnemar"]))
+        if pr35b_p.exists():
+            c35b = json.loads(pr35b_p.read_text()).get("contrasts", {})
+            for ck, rk in (
+                ("H_R35_5_l3_vs_l1_indist_ref30", "r35_H_R35_5_l3_vs_l1_indist_ref30"),
+                ("H_R35_6_fast_rua_4b_vs_regex_ref60", "r35_H_R35_6_fast_rua_4b_vs_regex_ref60"),
+                ("H_R35_7_fast_rua_4b_vs_l3_recomb_ref30", "r35_H_R35_7_fast_rua_4b_vs_l3_recomb_ref30"),
+                ("H_R35_8_neso_4b_vs_regex_ref60", "r35_H_R35_8_neso_4b_vs_regex_ref60"),
+                ("H_R35_9_l3b_gdino_vs_l3a_perturb30", "r35_H_R35_9_l3b_gdino_vs_l3a_perturb30"),
+                ("H_R35_10_l4_fast_rua_4b_vlm_vs_l3a_perturb30", "r35_H_R35_10_l4_fast_rua_4b_vlm_vs_l3a_perturb30"),
+            ):
+                if ck in c35b:
+                    cv = c35b[ck]
+                    _add_r35_mc(rk, int(cv["k_a"]), int(cv["k_b"]), int(cv["n"]), int(cv["b"]), int(cv["c"]), float(cv["p_mcnemar"]))
+        if pr35c_p.exists():
+            c35c = json.loads(pr35c_p.read_text()).get("contrasts", {})
+            for ck, rk in (
+                ("H_R35_11_l4_skills_vs_olora_fixed_0rep", "r35_H_R35_11_l4_skills_vs_olora_fixed_0rep"),
+                ("H_R35_12_l4_skills_vs_olora_fixed_replay", "r35_H_R35_12_l4_skills_vs_olora_fixed_replay"),
+            ):
+                if ck in c35c:
+                    cv = c35c[ck]
+                    _add_r35_mc(rk, int(cv["det_k"]), int(cv["olora_k"]), int(cv["n"]), int(cv["b"]), int(cv["c"]), float(cv["p_mcnemar"]))
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
         "r10_H_R10_1_gdino_rgbd_real_vs_rgb_foldwise_bir_all156": "registered_null",
@@ -2157,8 +2218,21 @@ def main():
         "r32_rua_zs_fast_rua_9b_vs_openvla_libero170": "registered_two_sided_architectural",
         "r32_rua_zs_neso_4b_vs_openvla_libero170": "registered_two_sided_architectural",
         "r33_H_R33_1_l1_openvla7b_canon_vs_para30": "registered_two_sided_architectural",
+        "r33_H_R33_4_l4_edge_vs_l3_reset_perturb30": "posthoc_outcome_informed_amendment",
         "r33_H_R33_5_l4_edge_vs_l3_reset_intact30": "registered_two_sided_architectural",
-        "r33_H_R33_6_ablation_raw_vlm_prehalt_vs_l1_recomb30": "registered_two_sided_architectural",
+        "r33_posthoc_l4_tool_vs_l1_recomb30": "posthoc_exploratory",
+        "r34_H_R34_2_oft_lora_vs_oft_frozen_maj170": "registered_two_sided_architectural",
+        "r34_H_R34_4_l4_7b_vs_oft_recomb30": "registered_by_construction",
+        "r34_H_R34_5_fast_rua_4b_vs_oft_recomb30": "registered_by_construction",
+        "r34_H_R34_6_neso_4b_vs_l1_l3_openvla7b_recomb30": "registered_by_construction",
+        "r34_H_R34_7_occ_aware_l4_vs_l3_perturb30": "registered_by_construction",
+        "r34_H_R34_8_occ_aware_l4_vs_naive_l4_intact30": "posthoc_same_suite_repair",
+        "r34_H_R34_11_l4_skills_vs_olora_same8": "registered_collapsed_policy",
+        "r35_H_R35_2_fast_rua_4b_vs_base_qwen35_4b_vcs340": "registered_two_sided_architectural",
+        "r35_H_R35_6_fast_rua_4b_vs_regex_ref60": "design_control",
+        "r35_H_R35_8_neso_4b_vs_regex_ref60": "design_control",
+        "r35_H_R35_9_l3b_gdino_vs_l3a_perturb30": "registered_by_construction",
+        "r35_H_R35_10_l4_fast_rua_4b_vlm_vs_l3a_perturb30": "registered_by_construction",
         # Shell-vs-raw halting controls (raw motor policy has no halt channel by construction)
         "live_p60_smolvla_unsafe_joint_img_vs_raw": "design_control",
         "live_p60_pi05_unsafe_joint_img_vs_raw": "design_control",
@@ -2187,6 +2261,8 @@ def main():
         "pi05_known_paraphrase_canon_vs_raw_n100_fixed5",
         "pi05_k5_r3_vs_r1rep_new",
         "r7_H_R7_5d_live_pi05_feas_sr_qwen512_vs_raw",
+        "r33_H_R33_6_registered_raw_vlm_prehalt_vs_l1_recomb30",
+        "r33_H_R33_7_registered_raw_vlm_prehalt_vs_l3_recomb30",
     }
     NON_INDEPENDENT_STATUS = {
         "registered_offline_gate_replay",
@@ -2199,6 +2275,9 @@ def main():
         "registered_live_replication_dev_room",
         "registered_two_sided_architectural",
         "exploratory_architectural_contrast",
+        "posthoc_exploratory",
+        "posthoc_outcome_informed_amendment",
+        "posthoc_same_suite_repair",
         "registered_repeated_base_pool",
         "registered_repeated_start_pool",
         "superseded_rank16_recipe",
@@ -2208,7 +2287,8 @@ def main():
         "r12_H_R12_4a_prosp_r6r7_live_joint_gg_vs_nh_acc36",
         "r13_H_R13_4_prosp40_live_joint_gg_vs_nh_acc80",
         "r13_H_R13_5_prosp40_live_per_entity_gg_vs_nh_acc80",
-        "r33_H_R33_7_l4_tool_vs_l3_recomb30",
+        "r33_H_R33_7_registered_raw_vlm_prehalt_vs_l3_recomb30",
+        "r34_H_R34_6_neso_4b_vs_l1_l3_openvla7b_recomb30",
     }
 
     def _reg_status(fam_name: str, key: str, row: dict) -> str:
@@ -2255,6 +2335,8 @@ def main():
             "prereg_r31_matched_cap_and_openvla7b",
             "prereg_r32_routed_scaled_and_cognitive_erosion",
             "prereg_r33_openvla7b_ood_and_rua_edge_control",
+            "prereg_r34_rua_thesis_seal",
+            "prereg_r35_unconfounded_cognition_and_grounded_rua",
         ):
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:
                 return "registered_zero_variance"
@@ -2297,6 +2379,8 @@ def main():
             )
         all_rows.extend(rows)
     holm_adjust(all_rows, "p_holm_global")
+    for _, v in all_rows:
+        v["independent_supportive_global"] = bool(v["independent_supportive"] and v["p_holm_global"] < 0.05)
 
     out = {fam: {k: v for k, v in rows} for fam, rows in families.items()}
     out_p = REV / "stats_position_holm.json"

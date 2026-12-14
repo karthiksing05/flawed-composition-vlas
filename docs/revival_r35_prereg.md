@@ -79,3 +79,8 @@ ebc13b514e0bd3e0fa5b899b9487d1607c6c8e64485fad2c1b19aa20fd1ab1b1  slurm/jobs/rev
 06066ac2bdf81e2fd1c37a81261d0cc11922d867a568f956f49907cb1c63a4c1  slurm/jobs/rev_r35_c_eval1.sbatch
 f8991365c235b7c175e874a14c65ed06c031487d76da86c7638d674afec333fc  slurm/jobs/rev_r35_c_train.sbatch
 ```
+
+## Pre-Result Engineering Amendments (Zero Outcomes Observed Prior to Fix)
+- **Amendment #1 (PR35-A, `t=2s`, zero outputs):** `build_vcs340` assertion `sorted(v) == [0, 1]` relaxed to `v.count(0) == v.count(1) and len(v) >= 2` because two distinct `FRESH_85` rooms shared one `(left, right)` object pair (exact 50.0% label balance per prompt string preserved).
+- **Amendment #2 (PR35-A, zero outputs):** Replaced `sklearn` with the exact `PR34-C` pure-PyTorch convex L-BFGS $L_2$-logistic probe (`l2_reg = 10.0 / n_tr`, `room_ord % 5 == fold`) because `$OVLA_PY`/`$QWEN35_PY` lacked `scikit-learn` (final `PR35-A` SHA-256 `a6fa1ce3...`).
+- **Amendment #3 (PR35-C eval launcher only, zero eval episodes executed):** Fixed 1-flag CLI typo `--port` -> `--router-port` in `slurm/jobs/rev_r35_c_eval1.sbatch` and switched `--gres=gpu:a5000:1` -> `--gres=gpu:a40:1` for idle queue availability (amended SHA-256 `18bb7b44...`); `revival_r35_c_olora_fixed.py` (`86e4c7ce...`) and all 6 trained checkpoints from `5085207/5085210/5085213` were reused verbatim (`5085807..5085812`).

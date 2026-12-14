@@ -3,7 +3,7 @@
 #SBATCH --partition=overcap
 #SBATCH --account=overcap
 #SBATCH --qos=short
-#SBATCH --gres=gpu:a5000:1
+#SBATCH --gres=gpu:a40:1
 #SBATCH --exclude=bishop,spd-13,gundam,chappie,voltron,sky1,sky2
 #SBATCH --cpus-per-task=6
 #SBATCH --mem=32G
@@ -34,7 +34,7 @@ echo "=== PR35-C Fixed O-LoRA Eval arm=$ARM seed=$SEED start $(date) on $(hostna
 
 RPORT=$((20820 + (SLURM_JOB_ID % 60)))
 VPORT=$((20900 + (SLURM_JOB_ID % 60)))
-$SMOL_PY -u experiments/revival_r32_a_routed_scaled_continual.py --stage serve_router --port "$RPORT" &
+$SMOL_PY -u experiments/revival_r32_a_routed_scaled_continual.py --stage serve_router --router-port "$RPORT" &
 P_R=$!
 $SMOL_PY -u experiments/revival_r35_c_olora_fixed.py --stage serve_vla --arm "$ARM" --seed "$SEED" --port "$VPORT" &
 P_V=$!

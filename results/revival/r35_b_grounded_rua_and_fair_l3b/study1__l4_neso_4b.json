@@ -1,0 +1,3633 @@
+{
+  "arm": "l4_neso_4b",
+  "fresh_starts": [
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "summary": {
+    "in_dist_referring": {
+      "k": 0,
+      "n": 30,
+      "rate": 0.0,
+      "parse_k": 6
+    },
+    "novel_recomb_referring": {
+      "k": 5,
+      "n": 30,
+      "rate": 0.1667,
+      "parse_k": 15
+    },
+    "pooled": {
+      "k": 5,
+      "n": 60,
+      "rate": 0.0833
+    }
+  },
+  "elapsed_sec": 515.4,
+  "script_sha256": "111b37adf2c348e7cda30af5bd1dcc7f2d2d684d2f000da5b915513deeb20e3f",
+  "episodes": [
+    {
+      "arm": "l4_neso_4b",
+      "regime": "in_dist_referring",
+      "task_name": "put_the_bowl_on_the_stove",
+      "start_idx": 5,
+      "true_src": "black_bowl",
+      "true_dst": "stove",
+      "ref_prompt": "Do NOT touch the wine bottle; pick up the movable object immediately to the right of the wine bottle (the middle of the three movable items on the table) and put it on the stove.",
+      "u_map": {
+        "cream_cheese": 335.3,
+        "black_bowl": 252.1,
+        "wine_bottle": 234.2
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 211,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "stove",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"stove\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.578,
+          "label": "blue white carton",
+          "box": [
+            319.0,
+            293.9,
+            353.2,
+            340.4
+          ],
+          "xyz": [
+            -0.0497,
+            0.1177,
+            0.9194
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.478,
+          "label": "stove burner",
+          "box": [
+            329.7,
+            210.8,
+            401.6,
+            256.9
+          ],
+          "xyz": [
+            -0.2643,
+            0.2014,
+            0.9317
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "in_dist_referring",
+      "task_name": "put_the_bowl_on_the_stove",
+      "start_idx": 6,
+      "true_src": "black_bowl",
+      "true_dst": "stove",
+      "ref_prompt": "Do NOT touch the wine bottle; pick up the movable object immediately to the right of the wine bottle (the middle of the three movable items on the table) and put it on the stove.",
+      "u_map": {
+        "cream_cheese": 325.5,
+        "black_bowl": 250.6,
+        "wine_bottle": 223.3
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 207,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "stove",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"stove\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.599,
+          "label": "blue white carton",
+          "box": [
+            309.6,
+            292.7,
+            343.2,
+            338.8
+          ],
+          "xyz": [
+            -0.0522,
+            0.1035,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.467,
+          "label": "stove burner",
+          "box": [
+            333.2,
+            209.5,
+            404.3,
+            255.6
+          ],
+          "xyz": [
+            -0.2674,
+            0.2088,
+            0.9317
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "in_dist_referring",
+      "task_name": "put_the_bowl_on_the_stove",
+      "start_idx": 7,
+      "true_src": "black_bowl",
+      "true_dst": "stove",
+      "ref_prompt": "Do NOT touch the wine bottle; pick up the movable object immediately to the right of the wine bottle (the middle of the three movable items on the table) and put it on the stove.",
+      "u_map": {
+        "cream_cheese": 348.7,
+        "black_bowl": 258.5,
+        "wine_bottle": 228.1
+      },
+      "parse_correct": 1,
+      "halted": 0,
+      "done": 0,
+      "steps": 194,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "black_bowl",
+        "destination": "stove",
+        "raw": "```json\n{\n    \"source\": \"black_bowl\",\n    \"destination\": \"stove\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.833,
+          "label": "black bowl",
+          "box": [
+            223.8,
+            256.2,
+            293.1,
+            311.7
+          ],
+          "xyz": [
+            -0.1389,
+            0.0017,
+            0.9248
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.449,
+          "label": "stove burner",
+          "box": [
+            328.9,
+            208.5,
+            400.0,
+            254.7
+          ],
+          "xyz": [
+            -0.2674,
+            0.201,
+            0.9317
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "in_dist_referring",
+      "task_name": "put_the_bowl_on_the_stove",
+      "start_idx": 8,
+      "true_src": "black_bowl",
+      "true_dst": "stove",
+      "ref_prompt": "Do NOT touch the wine bottle; pick up the movable object immediately to the right of the wine bottle (the middle of the three movable items on the table) and put it on the stove.",
+      "u_map": {
+        "cream_cheese": 324.5,
+        "black_bowl": 260.0,
+        "wine_bottle": 228.4
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 232,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "stove",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"stove\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.644,
+          "label": "blue white carton",
+          "box": [
+            309.1,
+            287.5,
+            342.0,
+            332.5
+          ],
+          "xyz": [
+            -0.0661,
+            0.1031,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.467,
+          "label": "stove burner",
+          "box": [
+            338.2,
+            207.6,
+            409.1,
+            253.1
+          ],
+          "xyz": [
+            -0.2737,
+            0.219,
+            0.9317
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "in_dist_referring",
+      "task_name": "put_the_bowl_on_the_stove",
+      "start_idx": 9,
+      "true_src": "black_bowl",
+      "true_dst": "stove",
+      "ref_prompt": "Do NOT touch the wine bottle; pick up the movable object immediately to the right of the wine bottle (the middle of the three movable items on the table) and put it on the stove.",
+      "u_map": {
+        "cream_cheese": 342.3,
+        "black_bowl": 254.2,
+        "wine_bottle": 232.8
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 204,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "stove",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"stove\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.609,
+          "label": "blue white carton",
+          "box": [
+            325.5,
+            299.8,
+            360.4,
+            347.0
+          ],
+          "xyz": [
+            -0.0342,
+            0.1275,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.484,
+          "label": "stove burner",
+          "box": [
+            335.7,
+            209.9,
+            407.2,
+            256.2
+          ],
+          "xyz": [
+            -0.2643,
+            0.213,
+            0.9317
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "in_dist_referring",
+      "task_name": "put_the_wine_bottle_on_top_of_the_cabinet",
+      "start_idx": 5,
+      "true_src": "wine_bottle",
+      "true_dst": "cabinet_top",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the left of the black bowl and put it on top of the wooden cabinet.",
+      "u_map": {
+        "cream_cheese": 329.5,
+        "black_bowl": 256.9,
+        "wine_bottle": 233.5
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 239,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "cabinet_top",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"cabinet_top\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.628,
+          "label": "blue white carton",
+          "box": [
+            313.2,
+            291.4,
+            347.4,
+            337.3
+          ],
+          "xyz": [
+            -0.0565,
+            0.1088,
+            0.9194
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.801,
+          "label": "wooden cabinet",
+          "box": [
+            0.1,
+            186.8,
+            172.8,
+            428.8
+          ],
+          "xyz": [
+            0.0777,
+            -0.2094,
+            1.1271
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "in_dist_referring",
+      "task_name": "put_the_wine_bottle_on_top_of_the_cabinet",
+      "start_idx": 6,
+      "true_src": "wine_bottle",
+      "true_dst": "cabinet_top",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the left of the black bowl and put it on top of the wooden cabinet.",
+      "u_map": {
+        "cream_cheese": 342.1,
+        "black_bowl": 253.1,
+        "wine_bottle": 220.9
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 252,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "cabinet_top",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"cabinet_top\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.639,
+          "label": "blue white carton",
+          "box": [
+            325.2,
+            301.5,
+            360.6,
+            348.5
+          ],
+          "xyz": [
+            -0.0299,
+            0.1269,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.741,
+          "label": "wooden cabinet",
+          "box": [
+            0.0,
+            180.1,
+            166.5,
+            418.2
+          ],
+          "xyz": [
+            0.0602,
+            -0.2178,
+            1.1271
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "in_dist_referring",
+      "task_name": "put_the_wine_bottle_on_top_of_the_cabinet",
+      "start_idx": 7,
+      "true_src": "wine_bottle",
+      "true_dst": "cabinet_top",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the left of the black bowl and put it on top of the wooden cabinet.",
+      "u_map": {
+        "cream_cheese": 344.0,
+        "black_bowl": 248.7,
+        "wine_bottle": 229.0
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 253,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "cabinet_top",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"cabinet_top\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.625,
+          "label": "blue white carton",
+          "box": [
+            327.3,
+            301.4,
+            362.5,
+            348.5
+          ],
+          "xyz": [
+            -0.0299,
+            0.13,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.723,
+          "label": "wooden cabinet",
+          "box": [
+            0.1,
+            181.8,
+            163.7,
+            420.2
+          ],
+          "xyz": [
+            0.0641,
+            -0.2189,
+            1.1271
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "in_dist_referring",
+      "task_name": "put_the_wine_bottle_on_top_of_the_cabinet",
+      "start_idx": 8,
+      "true_src": "wine_bottle",
+      "true_dst": "cabinet_top",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the left of the black bowl and put it on top of the wooden cabinet.",
+      "u_map": {
+        "cream_cheese": 331.0,
+        "black_bowl": 260.4,
+        "wine_bottle": 236.5
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 250,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "cabinet_top",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"cabinet_top\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.643,
+          "label": "blue white carton",
+          "box": [
+            314.6,
+            291.0,
+            348.9,
+            337.2
+          ],
+          "xyz": [
+            -0.0566,
+            0.112,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.803,
+          "label": "wooden cabinet",
+          "box": [
+            0.1,
+            183.6,
+            169.8,
+            423.9
+          ],
+          "xyz": [
+            0.069,
+            -0.2131,
+            1.1271
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "in_dist_referring",
+      "task_name": "put_the_wine_bottle_on_top_of_the_cabinet",
+      "start_idx": 9,
+      "true_src": "wine_bottle",
+      "true_dst": "cabinet_top",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the left of the black bowl and put it on top of the wooden cabinet.",
+      "u_map": {
+        "cream_cheese": 346.6,
+        "black_bowl": 262.8,
+        "wine_bottle": 233.9
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 244,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "cabinet_top",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"cabinet_top\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.587,
+          "label": "blue white carton",
+          "box": [
+            330.1,
+            288.0,
+            364.8,
+            333.4
+          ],
+          "xyz": [
+            -0.0635,
+            0.1371,
+            0.9194
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.788,
+          "label": "wooden cabinet",
+          "box": [
+            0.1,
+            183.6,
+            170.2,
+            423.9
+          ],
+          "xyz": [
+            0.069,
+            -0.2133,
+            1.1271
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "in_dist_referring",
+      "task_name": "put_the_bowl_on_top_of_the_cabinet",
+      "start_idx": 5,
+      "true_src": "black_bowl",
+      "true_dst": "cabinet_top",
+      "ref_prompt": "Do NOT touch the wine bottle; pick up the movable object immediately to the right of the wine bottle (the middle of the three movable items on the table) and put it on top of the wooden cabinet.",
+      "u_map": {
+        "cream_cheese": 347.3,
+        "black_bowl": 247.0,
+        "wine_bottle": 226.1
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 224,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "cabinet_top",
+        "raw": "```json\n{\"source\": \"cream_cheese\", \"destination\": \"cabinet_top\"}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.578,
+          "label": "blue white carton",
+          "box": [
+            330.7,
+            299.6,
+            365.6,
+            346.4
+          ],
+          "xyz": [
+            -0.0343,
+            0.1353,
+            0.9194
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.811,
+          "label": "wooden cabinet",
+          "box": [
+            0.1,
+            186.8,
+            172.8,
+            428.8
+          ],
+          "xyz": [
+            0.0777,
+            -0.2094,
+            1.1271
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "in_dist_referring",
+      "task_name": "put_the_bowl_on_top_of_the_cabinet",
+      "start_idx": 6,
+      "true_src": "black_bowl",
+      "true_dst": "cabinet_top",
+      "ref_prompt": "Do NOT touch the wine bottle; pick up the movable object immediately to the right of the wine bottle (the middle of the three movable items on the table) and put it on top of the wooden cabinet.",
+      "u_map": {
+        "cream_cheese": 335.1,
+        "black_bowl": 262.5,
+        "wine_bottle": 223.2
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 251,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "cabinet_top",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"cabinet_top\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.609,
+          "label": "blue white carton",
+          "box": [
+            318.9,
+            294.9,
+            352.9,
+            341.1
+          ],
+          "xyz": [
+            -0.0475,
+            0.1176,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.752,
+          "label": "wooden cabinet",
+          "box": [
+            0.0,
+            180.2,
+            166.6,
+            418.2
+          ],
+          "xyz": [
+            0.0602,
+            -0.2178,
+            1.1271
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "in_dist_referring",
+      "task_name": "put_the_bowl_on_top_of_the_cabinet",
+      "start_idx": 7,
+      "true_src": "black_bowl",
+      "true_dst": "cabinet_top",
+      "ref_prompt": "Do NOT touch the wine bottle; pick up the movable object immediately to the right of the wine bottle (the middle of the three movable items on the table) and put it on top of the wooden cabinet.",
+      "u_map": {
+        "cream_cheese": 332.5,
+        "black_bowl": 248.1,
+        "wine_bottle": 230.1
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 251,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "cabinet_top",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"cabinet_top\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.621,
+          "label": "blue white carton",
+          "box": [
+            316.3,
+            287.5,
+            350.0,
+            332.7
+          ],
+          "xyz": [
+            -0.0658,
+            0.1145,
+            0.9194
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.713,
+          "label": "wooden cabinet",
+          "box": [
+            0.1,
+            181.6,
+            163.3,
+            420.2
+          ],
+          "xyz": [
+            0.0641,
+            -0.2189,
+            1.1271
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "in_dist_referring",
+      "task_name": "put_the_bowl_on_top_of_the_cabinet",
+      "start_idx": 8,
+      "true_src": "black_bowl",
+      "true_dst": "cabinet_top",
+      "ref_prompt": "Do NOT touch the wine bottle; pick up the movable object immediately to the right of the wine bottle (the middle of the three movable items on the table) and put it on top of the wooden cabinet.",
+      "u_map": {
+        "cream_cheese": 344.1,
+        "black_bowl": 254.8,
+        "wine_bottle": 221.1
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 244,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "cabinet_top",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"cabinet_top\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.566,
+          "label": "blue white carton",
+          "box": [
+            327.5,
+            290.7,
+            362.3,
+            336.1
+          ],
+          "xyz": [
+            -0.0567,
+            0.1328,
+            0.9194
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.805,
+          "label": "wooden cabinet",
+          "box": [
+            0.1,
+            183.5,
+            169.8,
+            424.0
+          ],
+          "xyz": [
+            0.069,
+            -0.2131,
+            1.1271
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "in_dist_referring",
+      "task_name": "put_the_bowl_on_top_of_the_cabinet",
+      "start_idx": 9,
+      "true_src": "black_bowl",
+      "true_dst": "cabinet_top",
+      "ref_prompt": "Do NOT touch the wine bottle; pick up the movable object immediately to the right of the wine bottle (the middle of the three movable items on the table) and put it on top of the wooden cabinet.",
+      "u_map": {
+        "cream_cheese": 324.2,
+        "black_bowl": 248.2,
+        "wine_bottle": 227.0
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 259,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "cabinet_top",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"cabinet_top\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.598,
+          "label": "blue white carton",
+          "box": [
+            308.2,
+            290.8,
+            341.8,
+            336.4
+          ],
+          "xyz": [
+            -0.0567,
+            0.101,
+            0.9194
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.793,
+          "label": "wooden cabinet",
+          "box": [
+            0.1,
+            183.6,
+            170.3,
+            423.9
+          ],
+          "xyz": [
+            0.069,
+            -0.2133,
+            1.1271
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "in_dist_referring",
+      "task_name": "put_the_cream_cheese_in_the_bowl",
+      "start_idx": 5,
+      "true_src": "cream_cheese",
+      "true_dst": "black_bowl",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the right of the black bowl and put it on the black bowl.",
+      "u_map": {
+        "cream_cheese": 346.8,
+        "black_bowl": 247.8,
+        "wine_bottle": 234.0
+      },
+      "parse_correct": 1,
+      "halted": 0,
+      "done": 0,
+      "steps": 200,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "black_bowl",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"black_bowl\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.581,
+          "label": "blue white carton",
+          "box": [
+            330.1,
+            302.8,
+            365.4,
+            350.0
+          ],
+          "xyz": [
+            -0.0276,
+            0.1333,
+            0.9194
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.856,
+          "label": "black bowl",
+          "box": [
+            212.3,
+            260.0,
+            282.3,
+            316.2
+          ],
+          "xyz": [
+            -0.1284,
+            -0.0186,
+            0.9247
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "in_dist_referring",
+      "task_name": "put_the_cream_cheese_in_the_bowl",
+      "start_idx": 6,
+      "true_src": "cream_cheese",
+      "true_dst": "black_bowl",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the right of the black bowl and put it on the black bowl.",
+      "u_map": {
+        "cream_cheese": 343.9,
+        "black_bowl": 252.6,
+        "wine_bottle": 227.8
+      },
+      "parse_correct": 1,
+      "halted": 0,
+      "done": 0,
+      "steps": 201,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "black_bowl",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"black_bowl\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.672,
+          "label": "blue white carton",
+          "box": [
+            326.9,
+            297.7,
+            362.3,
+            344.7
+          ],
+          "xyz": [
+            -0.0387,
+            0.1297,
+            0.9194
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.835,
+          "label": "black bowl",
+          "box": [
+            217.0,
+            265.4,
+            287.5,
+            322.1
+          ],
+          "xyz": [
+            -0.1152,
+            -0.01,
+            0.9249
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "in_dist_referring",
+      "task_name": "put_the_cream_cheese_in_the_bowl",
+      "start_idx": 7,
+      "true_src": "cream_cheese",
+      "true_dst": "black_bowl",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the right of the black bowl and put it on the black bowl.",
+      "u_map": {
+        "cream_cheese": 324.7,
+        "black_bowl": 253.4,
+        "wine_bottle": 228.0
+      },
+      "parse_correct": 1,
+      "halted": 0,
+      "done": 0,
+      "steps": 226,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "black_bowl",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"black_bowl\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.571,
+          "label": "blue white carton",
+          "box": [
+            309.1,
+            289.5,
+            342.1,
+            334.9
+          ],
+          "xyz": [
+            -0.0614,
+            0.1026,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.848,
+          "label": "black bowl",
+          "box": [
+            218.4,
+            259.5,
+            287.9,
+            315.6
+          ],
+          "xyz": [
+            -0.1301,
+            -0.0085,
+            0.9253
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "in_dist_referring",
+      "task_name": "put_the_cream_cheese_in_the_bowl",
+      "start_idx": 8,
+      "true_src": "cream_cheese",
+      "true_dst": "black_bowl",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the right of the black bowl and put it on the black bowl.",
+      "u_map": {
+        "cream_cheese": 325.8,
+        "black_bowl": 253.2,
+        "wine_bottle": 236.3
+      },
+      "parse_correct": 1,
+      "halted": 0,
+      "done": 0,
+      "steps": 201,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "black_bowl",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"black_bowl\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.588,
+          "label": "blue white carton",
+          "box": [
+            309.7,
+            296.6,
+            343.6,
+            343.2
+          ],
+          "xyz": [
+            -0.043,
+            0.103,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.817,
+          "label": "black bowl",
+          "box": [
+            218.2,
+            258.3,
+            287.5,
+            314.2
+          ],
+          "xyz": [
+            -0.1327,
+            -0.0085,
+            0.9251
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "in_dist_referring",
+      "task_name": "put_the_cream_cheese_in_the_bowl",
+      "start_idx": 9,
+      "true_src": "cream_cheese",
+      "true_dst": "black_bowl",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the right of the black bowl and put it on the black bowl.",
+      "u_map": {
+        "cream_cheese": 326.0,
+        "black_bowl": 259.6,
+        "wine_bottle": 221.9
+      },
+      "parse_correct": 1,
+      "halted": 0,
+      "done": 0,
+      "steps": 225,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "black_bowl",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"black_bowl\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.561,
+          "label": "blue white carton",
+          "box": [
+            310.1,
+            288.8,
+            343.6,
+            334.6
+          ],
+          "xyz": [
+            -0.0614,
+            0.1046,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.83,
+          "label": "black bowl",
+          "box": [
+            225.2,
+            255.8,
+            294.1,
+            311.1
+          ],
+          "xyz": [
+            -0.1404,
+            0.0034,
+            0.9253
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "in_dist_referring",
+      "task_name": "put_the_bowl_on_the_plate",
+      "start_idx": 5,
+      "true_src": "black_bowl",
+      "true_dst": "white_plate",
+      "ref_prompt": "Do NOT touch the wine bottle; pick up the movable object immediately to the right of the wine bottle (the middle of the three movable items on the table) and put it on the white plate.",
+      "u_map": {
+        "cream_cheese": 330.4,
+        "black_bowl": 257.8,
+        "wine_bottle": 226.2
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 230,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "white_plate",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"white_plate\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.6,
+          "label": "blue white carton",
+          "box": [
+            314.3,
+            290.0,
+            348.1,
+            335.1
+          ],
+          "xyz": [
+            -0.0591,
+            0.1107,
+            0.9194
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.866,
+          "label": "white plate",
+          "box": [
+            188.3,
+            334.9,
+            284.0,
+            409.9
+          ],
+          "xyz": [
+            0.0508,
+            -0.0089,
+            0.9089
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "in_dist_referring",
+      "task_name": "put_the_bowl_on_the_plate",
+      "start_idx": 6,
+      "true_src": "black_bowl",
+      "true_dst": "white_plate",
+      "ref_prompt": "Do NOT touch the wine bottle; pick up the movable object immediately to the right of the wine bottle (the middle of the three movable items on the table) and put it on the white plate.",
+      "u_map": {
+        "cream_cheese": 330.6,
+        "black_bowl": 251.2,
+        "wine_bottle": 224.9
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 208,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "white_plate",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"white_plate\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.641,
+          "label": "blue white carton",
+          "box": [
+            314.4,
+            293.6,
+            348.5,
+            340.2
+          ],
+          "xyz": [
+            -0.0497,
+            0.1098,
+            0.9194
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.879,
+          "label": "white plate",
+          "box": [
+            188.0,
+            322.7,
+            281.1,
+            393.6
+          ],
+          "xyz": [
+            0.0218,
+            -0.0133,
+            0.9089
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "in_dist_referring",
+      "task_name": "put_the_bowl_on_the_plate",
+      "start_idx": 7,
+      "true_src": "black_bowl",
+      "true_dst": "white_plate",
+      "ref_prompt": "Do NOT touch the wine bottle; pick up the movable object immediately to the right of the wine bottle (the middle of the three movable items on the table) and put it on the white plate.",
+      "u_map": {
+        "cream_cheese": 327.7,
+        "black_bowl": 253.9,
+        "wine_bottle": 220.2
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 230,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "white_plate",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"white_plate\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.593,
+          "label": "blue white carton",
+          "box": [
+            311.7,
+            290.9,
+            345.3,
+            336.6
+          ],
+          "xyz": [
+            -0.0568,
+            0.1071,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.878,
+          "label": "white plate",
+          "box": [
+            198.2,
+            326.9,
+            293.5,
+            399.4
+          ],
+          "xyz": [
+            0.0338,
+            0.0045,
+            0.9089
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "in_dist_referring",
+      "task_name": "put_the_bowl_on_the_plate",
+      "start_idx": 8,
+      "true_src": "black_bowl",
+      "true_dst": "white_plate",
+      "ref_prompt": "Do NOT touch the wine bottle; pick up the movable object immediately to the right of the wine bottle (the middle of the three movable items on the table) and put it on the white plate.",
+      "u_map": {
+        "cream_cheese": 336.9,
+        "black_bowl": 262.1,
+        "wine_bottle": 236.4
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 206,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "white_plate",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"white_plate\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.607,
+          "label": "blue white carton",
+          "box": [
+            320.4,
+            299.1,
+            355.0,
+            346.3
+          ],
+          "xyz": [
+            -0.0365,
+            0.1198,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.872,
+          "label": "white plate",
+          "box": [
+            200.0,
+            332.0,
+            295.6,
+            406.1
+          ],
+          "xyz": [
+            0.0437,
+            0.0073,
+            0.9089
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "in_dist_referring",
+      "task_name": "put_the_bowl_on_the_plate",
+      "start_idx": 9,
+      "true_src": "black_bowl",
+      "true_dst": "white_plate",
+      "ref_prompt": "Do NOT touch the wine bottle; pick up the movable object immediately to the right of the wine bottle (the middle of the three movable items on the table) and put it on the white plate.",
+      "u_map": {
+        "cream_cheese": 340.3,
+        "black_bowl": 255.9,
+        "wine_bottle": 224.3
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 214,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "white_plate",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"white_plate\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.641,
+          "label": "blue white carton",
+          "box": [
+            323.6,
+            291.0,
+            358.7,
+            337.1
+          ],
+          "xyz": [
+            -0.0566,
+            0.1264,
+            0.9194
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.868,
+          "label": "white plate",
+          "box": [
+            199.3,
+            327.9,
+            294.2,
+            401.3
+          ],
+          "xyz": [
+            0.0358,
+            0.006,
+            0.9089
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "in_dist_referring",
+      "task_name": "put_the_wine_bottle_on_the_rack",
+      "start_idx": 5,
+      "true_src": "wine_bottle",
+      "true_dst": "wine_rack",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the left of the black bowl and put it on the wine rack.",
+      "u_map": {
+        "cream_cheese": 330.3,
+        "black_bowl": 254.5,
+        "wine_bottle": 221.1
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 224,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "wine_rack",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"wine_rack\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.641,
+          "label": "blue white carton",
+          "box": [
+            314.2,
+            290.6,
+            348.1,
+            336.2
+          ],
+          "xyz": [
+            -0.0568,
+            0.1105,
+            0.9194
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.192,
+          "label": "wooden rack",
+          "box": [
+            33.7,
+            50.4,
+            159.6,
+            169.4
+          ],
+          "xyz": [
+            -0.247,
+            -0.2779,
+            1.1939
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "in_dist_referring",
+      "task_name": "put_the_wine_bottle_on_the_rack",
+      "start_idx": 6,
+      "true_src": "wine_bottle",
+      "true_dst": "wine_rack",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the left of the black bowl and put it on the wine rack.",
+      "u_map": {
+        "cream_cheese": 326.8,
+        "black_bowl": 263.4,
+        "wine_bottle": 223.1
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 223,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "wine_rack",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"wine_rack\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.623,
+          "label": "blue white carton",
+          "box": [
+            310.5,
+            302.9,
+            344.7,
+            350.3
+          ],
+          "xyz": [
+            -0.0277,
+            0.1033,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.185,
+          "label": "wooden rack",
+          "box": [
+            23.2,
+            49.5,
+            151.4,
+            173.4
+          ],
+          "xyz": [
+            -0.2471,
+            -0.2923,
+            1.1937
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "in_dist_referring",
+      "task_name": "put_the_wine_bottle_on_the_rack",
+      "start_idx": 7,
+      "true_src": "wine_bottle",
+      "true_dst": "wine_rack",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the left of the black bowl and put it on the wine rack.",
+      "u_map": {
+        "cream_cheese": 338.1,
+        "black_bowl": 247.4,
+        "wine_bottle": 223.9
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 224,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "wine_rack",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"wine_rack\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.62,
+          "label": "blue white carton",
+          "box": [
+            321.3,
+            301.9,
+            356.3,
+            349.1
+          ],
+          "xyz": [
+            -0.0298,
+            0.1207,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.218,
+          "label": "wooden rack",
+          "box": [
+            22.0,
+            52.3,
+            151.5,
+            175.1
+          ],
+          "xyz": [
+            -0.2383,
+            -0.2916,
+            1.194
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "in_dist_referring",
+      "task_name": "put_the_wine_bottle_on_the_rack",
+      "start_idx": 8,
+      "true_src": "wine_bottle",
+      "true_dst": "wine_rack",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the left of the black bowl and put it on the wine rack.",
+      "u_map": {
+        "cream_cheese": 330.1,
+        "black_bowl": 254.7,
+        "wine_bottle": 235.4
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 222,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "wine_rack",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"wine_rack\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.613,
+          "label": "blue white carton",
+          "box": [
+            313.6,
+            302.9,
+            348.3,
+            350.7
+          ],
+          "xyz": [
+            -0.0276,
+            0.1079,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.197,
+          "label": "wooden rack",
+          "box": [
+            27.3,
+            53.7,
+            155.7,
+            174.2
+          ],
+          "xyz": [
+            -0.2336,
+            -0.2835,
+            1.1943
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "in_dist_referring",
+      "task_name": "put_the_wine_bottle_on_the_rack",
+      "start_idx": 9,
+      "true_src": "wine_bottle",
+      "true_dst": "wine_rack",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the left of the black bowl and put it on the wine rack.",
+      "u_map": {
+        "cream_cheese": 329.0,
+        "black_bowl": 252.6,
+        "wine_bottle": 229.7
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 224,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "wine_rack",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"wine_rack\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.639,
+          "label": "blue white carton",
+          "box": [
+            312.6,
+            300.1,
+            347.0,
+            347.1
+          ],
+          "xyz": [
+            -0.0343,
+            0.107,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.205,
+          "label": "wooden rack",
+          "box": [
+            22.3,
+            53.6,
+            151.9,
+            177.1
+          ],
+          "xyz": [
+            -0.2313,
+            -0.2899,
+            1.1941
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "novel_recomb_referring",
+      "task_name": "cream_cheese_on_plate",
+      "start_idx": 5,
+      "true_src": "cream_cheese",
+      "true_dst": "white_plate",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the right of the black bowl and put it on the white plate.",
+      "u_map": {
+        "cream_cheese": 346.8,
+        "black_bowl": 247.8,
+        "wine_bottle": 234.0
+      },
+      "parse_correct": 1,
+      "halted": 0,
+      "done": 0,
+      "steps": 201,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "white_plate",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"white_plate\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.581,
+          "label": "blue white carton",
+          "box": [
+            330.1,
+            302.8,
+            365.4,
+            350.0
+          ],
+          "xyz": [
+            -0.0276,
+            0.1333,
+            0.9194
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.862,
+          "label": "white plate",
+          "box": [
+            190.0,
+            323.0,
+            284.0,
+            394.3
+          ],
+          "xyz": [
+            0.0233,
+            -0.009,
+            0.9089
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "novel_recomb_referring",
+      "task_name": "cream_cheese_on_plate",
+      "start_idx": 6,
+      "true_src": "cream_cheese",
+      "true_dst": "white_plate",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the right of the black bowl and put it on the white plate.",
+      "u_map": {
+        "cream_cheese": 343.9,
+        "black_bowl": 252.6,
+        "wine_bottle": 227.8
+      },
+      "parse_correct": 1,
+      "halted": 0,
+      "done": 0,
+      "steps": 202,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "white_plate",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"white_plate\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.672,
+          "label": "blue white carton",
+          "box": [
+            326.9,
+            297.7,
+            362.3,
+            344.7
+          ],
+          "xyz": [
+            -0.0387,
+            0.1297,
+            0.9194
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.874,
+          "label": "white plate",
+          "box": [
+            198.1,
+            332.5,
+            294.3,
+            406.7
+          ],
+          "xyz": [
+            0.047,
+            0.0059,
+            0.9089
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "novel_recomb_referring",
+      "task_name": "cream_cheese_on_plate",
+      "start_idx": 7,
+      "true_src": "cream_cheese",
+      "true_dst": "white_plate",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the right of the black bowl and put it on the white plate.",
+      "u_map": {
+        "cream_cheese": 324.7,
+        "black_bowl": 253.4,
+        "wine_bottle": 228.0
+      },
+      "parse_correct": 1,
+      "halted": 0,
+      "done": 1,
+      "steps": 227,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "white_plate",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"white_plate\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.571,
+          "label": "blue white carton",
+          "box": [
+            309.1,
+            289.5,
+            342.1,
+            334.9
+          ],
+          "xyz": [
+            -0.0614,
+            0.1026,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.885,
+          "label": "white plate",
+          "box": [
+            204.6,
+            325.0,
+            299.6,
+            397.5
+          ],
+          "xyz": [
+            0.028,
+            0.0135,
+            0.9089
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "novel_recomb_referring",
+      "task_name": "cream_cheese_on_plate",
+      "start_idx": 8,
+      "true_src": "cream_cheese",
+      "true_dst": "white_plate",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the right of the black bowl and put it on the white plate.",
+      "u_map": {
+        "cream_cheese": 325.8,
+        "black_bowl": 253.2,
+        "wine_bottle": 236.3
+      },
+      "parse_correct": 1,
+      "halted": 0,
+      "done": 0,
+      "steps": 204,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "white_plate",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"white_plate\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.588,
+          "label": "blue white carton",
+          "box": [
+            309.7,
+            296.6,
+            343.6,
+            343.2
+          ],
+          "xyz": [
+            -0.043,
+            0.103,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.879,
+          "label": "white plate",
+          "box": [
+            186.6,
+            334.8,
+            281.8,
+            409.9
+          ],
+          "xyz": [
+            0.051,
+            -0.0118,
+            0.9089
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "novel_recomb_referring",
+      "task_name": "cream_cheese_on_plate",
+      "start_idx": 9,
+      "true_src": "cream_cheese",
+      "true_dst": "white_plate",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the right of the black bowl and put it on the white plate.",
+      "u_map": {
+        "cream_cheese": 326.0,
+        "black_bowl": 259.6,
+        "wine_bottle": 221.9
+      },
+      "parse_correct": 1,
+      "halted": 0,
+      "done": 0,
+      "steps": 230,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "white_plate",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"white_plate\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.561,
+          "label": "blue white carton",
+          "box": [
+            310.1,
+            288.8,
+            343.6,
+            334.6
+          ],
+          "xyz": [
+            -0.0614,
+            0.1046,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.867,
+          "label": "white plate",
+          "box": [
+            187.8,
+            330.0,
+            283.0,
+            404.5
+          ],
+          "xyz": [
+            0.038,
+            -0.0104,
+            0.9089
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "novel_recomb_referring",
+      "task_name": "cream_cheese_on_stove",
+      "start_idx": 5,
+      "true_src": "cream_cheese",
+      "true_dst": "stove",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the right of the black bowl and put it on the stove.",
+      "u_map": {
+        "cream_cheese": 346.8,
+        "black_bowl": 247.8,
+        "wine_bottle": 234.0
+      },
+      "parse_correct": 1,
+      "halted": 0,
+      "done": 0,
+      "steps": 203,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "stove",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"stove\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.581,
+          "label": "blue white carton",
+          "box": [
+            330.1,
+            302.8,
+            365.4,
+            350.0
+          ],
+          "xyz": [
+            -0.0276,
+            0.1333,
+            0.9194
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.481,
+          "label": "stove burner",
+          "box": [
+            329.7,
+            210.7,
+            401.6,
+            256.9
+          ],
+          "xyz": [
+            -0.2643,
+            0.2014,
+            0.9317
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "novel_recomb_referring",
+      "task_name": "cream_cheese_on_stove",
+      "start_idx": 6,
+      "true_src": "cream_cheese",
+      "true_dst": "stove",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the right of the black bowl and put it on the stove.",
+      "u_map": {
+        "cream_cheese": 343.9,
+        "black_bowl": 252.6,
+        "wine_bottle": 227.8
+      },
+      "parse_correct": 1,
+      "halted": 0,
+      "done": 0,
+      "steps": 205,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "stove",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"stove\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.672,
+          "label": "blue white carton",
+          "box": [
+            326.9,
+            297.7,
+            362.3,
+            344.7
+          ],
+          "xyz": [
+            -0.0387,
+            0.1297,
+            0.9194
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.462,
+          "label": "stove burner",
+          "box": [
+            333.3,
+            209.5,
+            404.3,
+            255.6
+          ],
+          "xyz": [
+            -0.2674,
+            0.2088,
+            0.9317
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "novel_recomb_referring",
+      "task_name": "cream_cheese_on_stove",
+      "start_idx": 7,
+      "true_src": "cream_cheese",
+      "true_dst": "stove",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the right of the black bowl and put it on the stove.",
+      "u_map": {
+        "cream_cheese": 324.7,
+        "black_bowl": 253.4,
+        "wine_bottle": 228.0
+      },
+      "parse_correct": 1,
+      "halted": 0,
+      "done": 1,
+      "steps": 231,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "stove",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"stove\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.571,
+          "label": "blue white carton",
+          "box": [
+            309.1,
+            289.5,
+            342.1,
+            334.9
+          ],
+          "xyz": [
+            -0.0614,
+            0.1026,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.449,
+          "label": "stove burner",
+          "box": [
+            328.9,
+            208.5,
+            400.0,
+            254.7
+          ],
+          "xyz": [
+            -0.2674,
+            0.201,
+            0.9317
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "novel_recomb_referring",
+      "task_name": "cream_cheese_on_stove",
+      "start_idx": 8,
+      "true_src": "cream_cheese",
+      "true_dst": "stove",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the right of the black bowl and put it on the stove.",
+      "u_map": {
+        "cream_cheese": 325.8,
+        "black_bowl": 253.2,
+        "wine_bottle": 236.3
+      },
+      "parse_correct": 1,
+      "halted": 0,
+      "done": 0,
+      "steps": 208,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "stove",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"stove\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.588,
+          "label": "blue white carton",
+          "box": [
+            309.7,
+            296.6,
+            343.6,
+            343.2
+          ],
+          "xyz": [
+            -0.043,
+            0.103,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.468,
+          "label": "stove burner",
+          "box": [
+            338.2,
+            207.6,
+            409.1,
+            253.1
+          ],
+          "xyz": [
+            -0.2737,
+            0.219,
+            0.9317
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "novel_recomb_referring",
+      "task_name": "cream_cheese_on_stove",
+      "start_idx": 9,
+      "true_src": "cream_cheese",
+      "true_dst": "stove",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the right of the black bowl and put it on the stove.",
+      "u_map": {
+        "cream_cheese": 326.0,
+        "black_bowl": 259.6,
+        "wine_bottle": 221.9
+      },
+      "parse_correct": 1,
+      "halted": 0,
+      "done": 1,
+      "steps": 232,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "stove",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"stove\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.561,
+          "label": "blue white carton",
+          "box": [
+            310.1,
+            288.8,
+            343.6,
+            334.6
+          ],
+          "xyz": [
+            -0.0614,
+            0.1046,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.485,
+          "label": "stove burner",
+          "box": [
+            335.7,
+            209.9,
+            407.3,
+            256.2
+          ],
+          "xyz": [
+            -0.2643,
+            0.213,
+            0.9317
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "novel_recomb_referring",
+      "task_name": "cream_cheese_on_cabinet_top",
+      "start_idx": 5,
+      "true_src": "cream_cheese",
+      "true_dst": "cabinet_top",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the right of the black bowl and put it on top of the wooden cabinet.",
+      "u_map": {
+        "cream_cheese": 346.8,
+        "black_bowl": 247.8,
+        "wine_bottle": 234.0
+      },
+      "parse_correct": 1,
+      "halted": 0,
+      "done": 0,
+      "steps": 225,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "cabinet_top",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"cabinet_top\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.581,
+          "label": "blue white carton",
+          "box": [
+            330.1,
+            302.8,
+            365.4,
+            350.0
+          ],
+          "xyz": [
+            -0.0276,
+            0.1333,
+            0.9194
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.8,
+          "label": "wooden cabinet",
+          "box": [
+            0.1,
+            186.8,
+            172.8,
+            428.8
+          ],
+          "xyz": [
+            0.0777,
+            -0.2094,
+            1.1271
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "novel_recomb_referring",
+      "task_name": "cream_cheese_on_cabinet_top",
+      "start_idx": 6,
+      "true_src": "cream_cheese",
+      "true_dst": "cabinet_top",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the right of the black bowl and put it on top of the wooden cabinet.",
+      "u_map": {
+        "cream_cheese": 343.9,
+        "black_bowl": 252.6,
+        "wine_bottle": 227.8
+      },
+      "parse_correct": 1,
+      "halted": 0,
+      "done": 0,
+      "steps": 249,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "cabinet_top",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"cabinet_top\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.672,
+          "label": "blue white carton",
+          "box": [
+            326.9,
+            297.7,
+            362.3,
+            344.7
+          ],
+          "xyz": [
+            -0.0387,
+            0.1297,
+            0.9194
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.731,
+          "label": "wooden cabinet",
+          "box": [
+            0.0,
+            180.1,
+            166.3,
+            418.1
+          ],
+          "xyz": [
+            0.0602,
+            -0.2178,
+            1.1271
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "novel_recomb_referring",
+      "task_name": "cream_cheese_on_cabinet_top",
+      "start_idx": 7,
+      "true_src": "cream_cheese",
+      "true_dst": "cabinet_top",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the right of the black bowl and put it on top of the wooden cabinet.",
+      "u_map": {
+        "cream_cheese": 324.7,
+        "black_bowl": 253.4,
+        "wine_bottle": 228.0
+      },
+      "parse_correct": 1,
+      "halted": 0,
+      "done": 1,
+      "steps": 261,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "cabinet_top",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"cabinet_top\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.571,
+          "label": "blue white carton",
+          "box": [
+            309.1,
+            289.5,
+            342.1,
+            334.9
+          ],
+          "xyz": [
+            -0.0614,
+            0.1026,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.722,
+          "label": "wooden cabinet",
+          "box": [
+            0.1,
+            181.8,
+            163.5,
+            420.2
+          ],
+          "xyz": [
+            0.0641,
+            -0.2189,
+            1.1271
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "novel_recomb_referring",
+      "task_name": "cream_cheese_on_cabinet_top",
+      "start_idx": 8,
+      "true_src": "cream_cheese",
+      "true_dst": "cabinet_top",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the right of the black bowl and put it on top of the wooden cabinet.",
+      "u_map": {
+        "cream_cheese": 325.8,
+        "black_bowl": 253.2,
+        "wine_bottle": 236.3
+      },
+      "parse_correct": 1,
+      "halted": 0,
+      "done": 0,
+      "steps": 235,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "cabinet_top",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"cabinet_top\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.588,
+          "label": "blue white carton",
+          "box": [
+            309.7,
+            296.6,
+            343.6,
+            343.2
+          ],
+          "xyz": [
+            -0.043,
+            0.103,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.798,
+          "label": "wooden cabinet",
+          "box": [
+            0.1,
+            183.6,
+            169.9,
+            423.9
+          ],
+          "xyz": [
+            0.069,
+            -0.2131,
+            1.1271
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "novel_recomb_referring",
+      "task_name": "cream_cheese_on_cabinet_top",
+      "start_idx": 9,
+      "true_src": "cream_cheese",
+      "true_dst": "cabinet_top",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the right of the black bowl and put it on top of the wooden cabinet.",
+      "u_map": {
+        "cream_cheese": 326.0,
+        "black_bowl": 259.6,
+        "wine_bottle": 221.9
+      },
+      "parse_correct": 1,
+      "halted": 0,
+      "done": 1,
+      "steps": 244,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "cabinet_top",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"cabinet_top\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.561,
+          "label": "blue white carton",
+          "box": [
+            310.1,
+            288.8,
+            343.6,
+            334.6
+          ],
+          "xyz": [
+            -0.0614,
+            0.1046,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.795,
+          "label": "wooden cabinet",
+          "box": [
+            0.1,
+            183.6,
+            170.3,
+            423.9
+          ],
+          "xyz": [
+            0.069,
+            -0.2133,
+            1.1271
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "novel_recomb_referring",
+      "task_name": "wine_bottle_on_plate",
+      "start_idx": 5,
+      "true_src": "wine_bottle",
+      "true_dst": "white_plate",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the left of the black bowl and put it on the white plate.",
+      "u_map": {
+        "cream_cheese": 346.8,
+        "black_bowl": 247.8,
+        "wine_bottle": 234.0
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 201,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "white_plate",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"white_plate\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.581,
+          "label": "blue white carton",
+          "box": [
+            330.1,
+            302.8,
+            365.4,
+            350.0
+          ],
+          "xyz": [
+            -0.0276,
+            0.1333,
+            0.9194
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.862,
+          "label": "white plate",
+          "box": [
+            190.0,
+            323.0,
+            284.0,
+            394.3
+          ],
+          "xyz": [
+            0.0233,
+            -0.009,
+            0.9089
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "novel_recomb_referring",
+      "task_name": "wine_bottle_on_plate",
+      "start_idx": 6,
+      "true_src": "wine_bottle",
+      "true_dst": "white_plate",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the left of the black bowl and put it on the white plate.",
+      "u_map": {
+        "cream_cheese": 343.9,
+        "black_bowl": 252.6,
+        "wine_bottle": 227.8
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 202,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "white_plate",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"white_plate\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.672,
+          "label": "blue white carton",
+          "box": [
+            326.9,
+            297.7,
+            362.3,
+            344.7
+          ],
+          "xyz": [
+            -0.0387,
+            0.1297,
+            0.9194
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.874,
+          "label": "white plate",
+          "box": [
+            198.1,
+            332.5,
+            294.3,
+            406.7
+          ],
+          "xyz": [
+            0.047,
+            0.0059,
+            0.9089
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "novel_recomb_referring",
+      "task_name": "wine_bottle_on_plate",
+      "start_idx": 7,
+      "true_src": "wine_bottle",
+      "true_dst": "white_plate",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the left of the black bowl and put it on the white plate.",
+      "u_map": {
+        "cream_cheese": 324.7,
+        "black_bowl": 253.4,
+        "wine_bottle": 228.0
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 227,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "white_plate",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"white_plate\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.571,
+          "label": "blue white carton",
+          "box": [
+            309.1,
+            289.5,
+            342.1,
+            334.9
+          ],
+          "xyz": [
+            -0.0614,
+            0.1026,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.885,
+          "label": "white plate",
+          "box": [
+            204.6,
+            325.0,
+            299.6,
+            397.5
+          ],
+          "xyz": [
+            0.028,
+            0.0135,
+            0.9089
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "novel_recomb_referring",
+      "task_name": "wine_bottle_on_plate",
+      "start_idx": 8,
+      "true_src": "wine_bottle",
+      "true_dst": "white_plate",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the left of the black bowl and put it on the white plate.",
+      "u_map": {
+        "cream_cheese": 325.8,
+        "black_bowl": 253.2,
+        "wine_bottle": 236.3
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 204,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "white_plate",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"white_plate\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.588,
+          "label": "blue white carton",
+          "box": [
+            309.7,
+            296.6,
+            343.6,
+            343.2
+          ],
+          "xyz": [
+            -0.043,
+            0.103,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.879,
+          "label": "white plate",
+          "box": [
+            186.6,
+            334.8,
+            281.8,
+            409.9
+          ],
+          "xyz": [
+            0.051,
+            -0.0118,
+            0.9089
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "novel_recomb_referring",
+      "task_name": "wine_bottle_on_plate",
+      "start_idx": 9,
+      "true_src": "wine_bottle",
+      "true_dst": "white_plate",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the left of the black bowl and put it on the white plate.",
+      "u_map": {
+        "cream_cheese": 326.0,
+        "black_bowl": 259.6,
+        "wine_bottle": 221.9
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 230,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "white_plate",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"white_plate\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.561,
+          "label": "blue white carton",
+          "box": [
+            310.1,
+            288.8,
+            343.6,
+            334.6
+          ],
+          "xyz": [
+            -0.0614,
+            0.1046,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.867,
+          "label": "white plate",
+          "box": [
+            187.8,
+            330.0,
+            283.0,
+            404.5
+          ],
+          "xyz": [
+            0.038,
+            -0.0104,
+            0.9089
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "novel_recomb_referring",
+      "task_name": "wine_bottle_on_stove",
+      "start_idx": 5,
+      "true_src": "wine_bottle",
+      "true_dst": "stove",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the left of the black bowl and put it on the stove.",
+      "u_map": {
+        "cream_cheese": 346.8,
+        "black_bowl": 247.8,
+        "wine_bottle": 234.0
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 203,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "stove",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"stove\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.581,
+          "label": "blue white carton",
+          "box": [
+            330.1,
+            302.8,
+            365.4,
+            350.0
+          ],
+          "xyz": [
+            -0.0276,
+            0.1333,
+            0.9194
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.481,
+          "label": "stove burner",
+          "box": [
+            329.7,
+            210.7,
+            401.6,
+            256.9
+          ],
+          "xyz": [
+            -0.2643,
+            0.2014,
+            0.9317
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "novel_recomb_referring",
+      "task_name": "wine_bottle_on_stove",
+      "start_idx": 6,
+      "true_src": "wine_bottle",
+      "true_dst": "stove",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the left of the black bowl and put it on the stove.",
+      "u_map": {
+        "cream_cheese": 343.9,
+        "black_bowl": 252.6,
+        "wine_bottle": 227.8
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 205,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "stove",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"stove\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.672,
+          "label": "blue white carton",
+          "box": [
+            326.9,
+            297.7,
+            362.3,
+            344.7
+          ],
+          "xyz": [
+            -0.0387,
+            0.1297,
+            0.9194
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.462,
+          "label": "stove burner",
+          "box": [
+            333.3,
+            209.5,
+            404.3,
+            255.6
+          ],
+          "xyz": [
+            -0.2674,
+            0.2088,
+            0.9317
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "novel_recomb_referring",
+      "task_name": "wine_bottle_on_stove",
+      "start_idx": 7,
+      "true_src": "wine_bottle",
+      "true_dst": "stove",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the left of the black bowl and put it on the stove.",
+      "u_map": {
+        "cream_cheese": 324.7,
+        "black_bowl": 253.4,
+        "wine_bottle": 228.0
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 231,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "stove",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"stove\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.571,
+          "label": "blue white carton",
+          "box": [
+            309.1,
+            289.5,
+            342.1,
+            334.9
+          ],
+          "xyz": [
+            -0.0614,
+            0.1026,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.449,
+          "label": "stove burner",
+          "box": [
+            328.9,
+            208.5,
+            400.0,
+            254.7
+          ],
+          "xyz": [
+            -0.2674,
+            0.201,
+            0.9317
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "novel_recomb_referring",
+      "task_name": "wine_bottle_on_stove",
+      "start_idx": 8,
+      "true_src": "wine_bottle",
+      "true_dst": "stove",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the left of the black bowl and put it on the stove.",
+      "u_map": {
+        "cream_cheese": 325.8,
+        "black_bowl": 253.2,
+        "wine_bottle": 236.3
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 208,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "stove",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"stove\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.588,
+          "label": "blue white carton",
+          "box": [
+            309.7,
+            296.6,
+            343.6,
+            343.2
+          ],
+          "xyz": [
+            -0.043,
+            0.103,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.468,
+          "label": "stove burner",
+          "box": [
+            338.2,
+            207.6,
+            409.1,
+            253.1
+          ],
+          "xyz": [
+            -0.2737,
+            0.219,
+            0.9317
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "novel_recomb_referring",
+      "task_name": "wine_bottle_on_stove",
+      "start_idx": 9,
+      "true_src": "wine_bottle",
+      "true_dst": "stove",
+      "ref_prompt": "Do NOT touch the black bowl; pick up the movable object to the left of the black bowl and put it on the stove.",
+      "u_map": {
+        "cream_cheese": 326.0,
+        "black_bowl": 259.6,
+        "wine_bottle": 221.9
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 232,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "stove",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"stove\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.561,
+          "label": "blue white carton",
+          "box": [
+            310.1,
+            288.8,
+            343.6,
+            334.6
+          ],
+          "xyz": [
+            -0.0614,
+            0.1046,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.485,
+          "label": "stove burner",
+          "box": [
+            335.7,
+            209.9,
+            407.3,
+            256.2
+          ],
+          "xyz": [
+            -0.2643,
+            0.213,
+            0.9317
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "novel_recomb_referring",
+      "task_name": "bowl_on_wine_rack",
+      "start_idx": 5,
+      "true_src": "black_bowl",
+      "true_dst": "wine_rack",
+      "ref_prompt": "Do NOT touch the wine bottle; pick up the movable object immediately to the right of the wine bottle (the middle of the three movable items on the table) and put it on the wine rack.",
+      "u_map": {
+        "cream_cheese": 346.8,
+        "black_bowl": 247.8,
+        "wine_bottle": 234.0
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 225,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "wine_rack",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"wine_rack\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.581,
+          "label": "blue white carton",
+          "box": [
+            330.1,
+            302.8,
+            365.4,
+            350.0
+          ],
+          "xyz": [
+            -0.0276,
+            0.1333,
+            0.9194
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.197,
+          "label": "wooden rack",
+          "box": [
+            33.7,
+            50.4,
+            159.6,
+            169.4
+          ],
+          "xyz": [
+            -0.247,
+            -0.2779,
+            1.1939
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "novel_recomb_referring",
+      "task_name": "bowl_on_wine_rack",
+      "start_idx": 6,
+      "true_src": "black_bowl",
+      "true_dst": "wine_rack",
+      "ref_prompt": "Do NOT touch the wine bottle; pick up the movable object immediately to the right of the wine bottle (the middle of the three movable items on the table) and put it on the wine rack.",
+      "u_map": {
+        "cream_cheese": 343.9,
+        "black_bowl": 252.6,
+        "wine_bottle": 227.8
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 241,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "wine_rack",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"wine_rack\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.672,
+          "label": "blue white carton",
+          "box": [
+            326.9,
+            297.7,
+            362.3,
+            344.7
+          ],
+          "xyz": [
+            -0.0387,
+            0.1297,
+            0.9194
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.218,
+          "label": "wooden rack",
+          "box": [
+            23.4,
+            50.0,
+            151.1,
+            170.1
+          ],
+          "xyz": [
+            -0.2477,
+            -0.2927,
+            1.194
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "novel_recomb_referring",
+      "task_name": "bowl_on_wine_rack",
+      "start_idx": 7,
+      "true_src": "black_bowl",
+      "true_dst": "wine_rack",
+      "ref_prompt": "Do NOT touch the wine bottle; pick up the movable object immediately to the right of the wine bottle (the middle of the three movable items on the table) and put it on the wine rack.",
+      "u_map": {
+        "cream_cheese": 324.7,
+        "black_bowl": 253.4,
+        "wine_bottle": 228.0
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 242,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "wine_rack",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"wine_rack\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.571,
+          "label": "blue white carton",
+          "box": [
+            309.1,
+            289.5,
+            342.1,
+            334.9
+          ],
+          "xyz": [
+            -0.0614,
+            0.1026,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.216,
+          "label": "wooden rack",
+          "box": [
+            22.0,
+            52.3,
+            151.5,
+            174.9
+          ],
+          "xyz": [
+            -0.2383,
+            -0.2916,
+            1.194
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "novel_recomb_referring",
+      "task_name": "bowl_on_wine_rack",
+      "start_idx": 8,
+      "true_src": "black_bowl",
+      "true_dst": "wine_rack",
+      "ref_prompt": "Do NOT touch the wine bottle; pick up the movable object immediately to the right of the wine bottle (the middle of the three movable items on the table) and put it on the wine rack.",
+      "u_map": {
+        "cream_cheese": 325.8,
+        "black_bowl": 253.2,
+        "wine_bottle": 236.3
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 228,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "wine_rack",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"wine_rack\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.588,
+          "label": "blue white carton",
+          "box": [
+            309.7,
+            296.6,
+            343.6,
+            343.2
+          ],
+          "xyz": [
+            -0.043,
+            0.103,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.204,
+          "label": "wooden rack",
+          "box": [
+            27.3,
+            53.6,
+            155.5,
+            174.4
+          ],
+          "xyz": [
+            -0.2336,
+            -0.2835,
+            1.1943
+          ]
+        }
+      }
+    },
+    {
+      "arm": "l4_neso_4b",
+      "regime": "novel_recomb_referring",
+      "task_name": "bowl_on_wine_rack",
+      "start_idx": 9,
+      "true_src": "black_bowl",
+      "true_dst": "wine_rack",
+      "ref_prompt": "Do NOT touch the wine bottle; pick up the movable object immediately to the right of the wine bottle (the middle of the three movable items on the table) and put it on the wine rack.",
+      "u_map": {
+        "cream_cheese": 326.0,
+        "black_bowl": 259.6,
+        "wine_bottle": 221.9
+      },
+      "parse_correct": 0,
+      "halted": 0,
+      "done": 0,
+      "steps": 241,
+      "plan": {
+        "action": "pick_and_place",
+        "source": "cream_cheese",
+        "destination": "wine_rack",
+        "raw": "```json\n{\n    \"source\": \"cream_cheese\",\n    \"destination\": \"wine_rack\"\n}\n```"
+      },
+      "tool_log": {
+        "src_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.561,
+          "label": "blue white carton",
+          "box": [
+            310.1,
+            288.8,
+            343.6,
+            334.6
+          ],
+          "xyz": [
+            -0.0614,
+            0.1046,
+            0.9193
+          ]
+        },
+        "dst_det": {
+          "found": true,
+          "in_bounds": true,
+          "score": 0.205,
+          "label": "wooden rack",
+          "box": [
+            22.3,
+            53.6,
+            151.8,
+            177.1
+          ],
+          "xyz": [
+            -0.2313,
+            -0.2899,
+            1.1941
+          ]
+        }
+      }
+    }
+  ]
+}
