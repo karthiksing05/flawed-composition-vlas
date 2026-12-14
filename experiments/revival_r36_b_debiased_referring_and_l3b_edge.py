@@ -479,7 +479,7 @@ def run_client_study1(arm: str, brain_port: Optional[int] = None, vla_port: Opti
     for rspec in RECOMB_SPECS:
         rname = rspec["name"]
         src_k, dst_k, dst_phr = RECOMB_KEY_META[rname]
-        rbddl = _make_recomb_bddl(base_bddl, rspec, rec_bddl_dir)
+        rbddl = _make_recomb_bddl(base_bddl, rspec, rec_bddl_dir / f"{rname}.bddl")
         env = OffScreenRenderEnv(bddl_file_name=rbddl, camera_heights=cam_hw, camera_widths=cam_hw, camera_depths=use_depth)
         try:
             for sidx in FRESH_START_INDICES:

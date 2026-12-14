@@ -252,7 +252,7 @@ def run_train_arm(arm: str, seed: int) -> None:
 
         assert total_trainable == 13_664_256, f"Param count mismatch: {total_trainable}"
         save_banks(
-            banks, ckpt_p, keys_saved,
+            banks, keys_saved, str(ckpt_p),
             {
                 "arm": arm, "seed": seed, "total_trainable_params": total_trainable,
                 "lambda_orth": LAMBDA_ORTH, "olora_scale": OLORA_SCALE,
@@ -392,7 +392,7 @@ def run_train_arm(arm: str, seed: int) -> None:
             )
 
         save_banks(
-            banks, ckpt_p, ["shared"],
+            banks, ["shared"], str(ckpt_p),
             {
                 "arm": arm, "seed": seed, "total_trainable_params": total_trainable,
                 "lambda_ewc": LAMBDA_EWC, "rslora_scale": rslora_scale,

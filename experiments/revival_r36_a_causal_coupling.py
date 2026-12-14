@@ -721,8 +721,8 @@ def run_train_causal_arm(arm: str, steps: int = 400, seed: int = 42) -> None:
     model = AutoModelForImageTextToText.from_pretrained(lp, dtype=torch.bfloat16, device_map="cuda", local_files_only=True)
     vocab_size = int(model.get_input_embeddings().weight.shape[0])
     hid_dim = int(model.config.text_config.hidden_size)
-    # 256 dedicated action-bin token IDs at the tail of vocab (matching OpenVLA's vocab_size - 256 convention)
-    act_tok_offset = vocab_size - 512  # safely away from special EOS/image tokens at 248044+
+    # 256 dedicated action-bin token IDs safely below special/image tokens (248044+)
+    act_tok_offset = vocab_size - 2048
 
     is_ki = (arm == "q35_4b_l2_ki_stopgrad")
     is_cont = arm in ("q35_4b_l1_cont_0vqa", "q35_4b_l1_cont_50vqa", "q35_4b_l2_ki_stopgrad")
