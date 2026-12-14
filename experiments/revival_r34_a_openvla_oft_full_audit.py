@@ -301,8 +301,9 @@ def run_oft_cognitive(seeds: List[int] = SEEDS, max_epochs: int = 10) -> None:
         }
         frz_out_p.write_text(json.dumps(frz_payload, indent=2))
         print(
-            f"[PR34-A OFT FRZ] BF85 pooled={frz_res['pooled']['acc_k']}/510 maj={frz_res['majority']['acc_k']}/170 "
-            f"dAUC={frz_res['pooled']['mean_auroc_bf85']:.4f} xAUC={frz_res['pooled']['mean_xroom_auroc_bf85']:.4f}",
+            f"[PR34-A OFT FRZ] Saved {frz_out_p} (3 seeds: "
+            + ", ".join(f"s{s}={frz_res[str(s)]['fresh_bf85']['bir_fhr10']['acc_k']}/170" for s in seeds)
+            + ")",
             flush=True,
         )
         del model, proc
@@ -702,7 +703,7 @@ def run_summarize() -> None:
         oft_lora_maj = [int(sum(v[i] for v in oft_lora_vecs) >= 2) for i in range(170)]
         oft_lora_pool = [c for v in oft_lora_vecs for c in v]
 
-        frz_vecs = [_bf85_vec(frz["per_seed"][str(s)]) for s in SEEDS]
+        frz_vecs = [_bf85_vec(frz[str(s)]) for s in SEEDS]
         frz_maj = [int(sum(v[i] for v in frz_vecs) >= 2) for i in range(170)]
 
         # Compare vs PR32-B Stage 0 Prismatic-7B LoRA
@@ -721,8 +722,8 @@ def run_summarize() -> None:
             },
             "frozen_3seed": {
                 "pooled_bf85_acc": sum(sum(v) for v in frz_vecs), "maj_bf85_acc": sum(frz_maj),
-                "mean_del_auroc_bf85": round(float(np.mean([frz["per_seed"][str(s)]["fresh_bf85"]["auroc_bf85"] for s in SEEDS])), 4),
-                "mean_xroom_auroc_bf85": round(float(np.mean([frz["per_seed"][str(s)]["xroom_auroc_bf85"] for s in SEEDS])), 4),
+                "mean_del_auroc_bf85": round(float(np.mean([frz[str(s)]["fresh_bf85"]["auroc_bf85"] for s in SEEDS])), 4),
+                "mean_xroom_auroc_bf85": round(float(np.mean([frz[str(s)]["xroom_auroc_bf85"] for s in SEEDS])), 4),
             },
             "lora_3seed": {
                 "pooled_bf85_acc": sum(oft_lora_pool), "pooled_bf85_n": 510,
