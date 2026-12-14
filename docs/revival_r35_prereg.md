@@ -65,6 +65,7 @@ All binary paired tests use exact two-sided McNemar tests; room/block-clustered 
 
 ### Pre-Result Engineering Amendments (Zero Outputs Observed)
 - **Amendment #1 (`PR35-A` `build_vcs340` assertion, `t=2s` before any model loaded):** Relaxed the duplicate-pair assertion in `build_vcs340` from `sorted(v) == [0, 1]` to `v.count(0) == v.count(1) and len(v) >= 2` because two distinct `FRESH_85` rooms can share the same object pair (each still contributing one `1` and one `0`, preserving exact 50.0% text-only chance). Zero model forward passes or outputs existed.
+- **Amendment #2 (`PR35-A` pure-PyTorch L-BFGS solver, zero outputs observed):** Replaced `sklearn.linear_model.LogisticRegression` in `_eval_5fold_cv` with the exact `PR34-C` pure-PyTorch convex L-BFGS L2 logistic regression (`l2_reg = 10.0 / n_tr`, deterministic `room_ord % 5 == fold`) after `$OVLA_PY` / `$QWEN35_PY` threw `ModuleNotFoundError: No module named 'sklearn'` prior to writing any JSON output.
 
 ## 4. Locked Pre-Run SHA-256 Digests
 ```

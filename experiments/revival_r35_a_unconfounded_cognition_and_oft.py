@@ -193,28 +193,48 @@ def run_build_vcs340() -> None:
 # SHARED 5-FOLD ROOM-GROUPED CV EVALUATOR (4 DEPTHS + BLANK CONTROL)
 # ===========================================================================
 def _eval_5fold_cv(X: np.ndarray, y: np.ndarray, room_ords: np.ndarray, axes: List[str], axis_list: Tuple[str, ...]) -> Dict[str, Any]:
+    import torch
+    import torch.nn.functional as F
     from revival_r25_b_entanglement_refusal import _auroc_from_labels
-    from sklearn.linear_model import LogisticRegression
-    from sklearn.model_selection import GroupKFold
-    from sklearn.preprocessing import StandardScaler
 
     n = len(y)
     oof_probs = np.zeros(n, dtype=np.float64)
     oof_preds = np.zeros(n, dtype=np.int32)
-    gkf = GroupKFold(n_splits=5)
+    dev = "cuda" if torch.cuda.is_available() else "cpu"
 
     for ax in axis_list:
         ax_idx = np.array([i for i, a in enumerate(axes) if a == ax], dtype=np.int64)
-        Xa, ya, ga = X[ax_idx], y[ax_idx], room_ords[ax_idx]
-        for tr, te in gkf.split(Xa, ya, ga):
-            sc = StandardScaler()
-            Xtr = sc.fit_transform(Xa[tr])
-            Xte = sc.transform(Xa[te])
-            clf = LogisticRegression(C=0.1, max_iter=1000, random_state=42)
-            clf.fit(Xtr, ya[tr])
-            probs = clf.predict_proba(Xte)[:, 1]
-            oof_probs[ax_idx[te]] = probs
-            oof_preds[ax_idx[te]] = (probs >= 0.5).astype(np.int32)
+        Xa = X[ax_idx].astype(np.float32)
+        ya = y[ax_idx].astype(np.float32)
+        ga = room_ords[ax_idx]
+        for fold in range(5):
+            te_mask = (ga % 5 == fold)
+            tr_mask = ~te_mask
+            X_tr_np, y_tr_np = Xa[tr_mask], ya[tr_mask]
+            X_te_np = Xa[te_mask]
+            mu = X_tr_np.mean(axis=0, keepdims=True)
+            sd = X_tr_np.std(axis=0, keepdims=True) + 1e-6
+            X_tr = torch.tensor((X_tr_np - mu) / sd, dtype=torch.float32, device=dev)
+            y_tr = torch.tensor(y_tr_np, dtype=torch.float32, device=dev)
+            X_te = torch.tensor((X_te_np - mu) / sd, dtype=torch.float32, device=dev)
+
+            w = torch.zeros(X_tr.shape[1], dtype=torch.float32, device=dev, requires_grad=True)
+            b = torch.zeros(1, dtype=torch.float32, device=dev, requires_grad=True)
+            opt = torch.optim.LBFGS([w, b], lr=1.0, max_iter=80, line_search_fn="strong_wolfe")
+            l2_reg = 10.0 / float(X_tr.shape[0])
+
+            def _closure():
+                opt.zero_grad()
+                logits = X_tr @ w + b
+                loss = F.binary_cross_entropy_with_logits(logits, y_tr) + 0.5 * l2_reg * (w * w).sum()
+                loss.backward()
+                return loss
+
+            opt.step(_closure)
+            with torch.no_grad():
+                probs = torch.sigmoid(X_te @ w + b).cpu().numpy()
+            oof_probs[ax_idx[te_mask]] = probs
+            oof_preds[ax_idx[te_mask]] = (probs >= 0.5).astype(np.int32)
 
     by_axis = {}
     for ax in axis_list:
