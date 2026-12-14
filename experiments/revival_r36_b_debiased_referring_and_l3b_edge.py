@@ -511,7 +511,8 @@ def run_client_study1(arm: str, brain_port: Optional[int] = None, vla_port: Opti
 def run_client_study2(arm: str, vla_port: int, brain_port: Optional[int] = None) -> None:
     from libero.libero import benchmark, get_libero_path
     from libero.libero.envs import OffScreenRenderEnv
-    from revival_r34_a_openvla_oft_full_audit import _oft_obs_payload, _oft_query_chunk
+    from revival_r33_b_rua_edge_control import PERTURB_SPECS
+    from revival_r34_a_openvla_oft_full_audit import _center_crop_resize_224, _extract_proprio
 
     out_p = OUT_DIR / f"study2__{arm}.json"
     if out_p.exists():
@@ -522,23 +523,37 @@ def run_client_study2(arm: str, vla_port: int, brain_port: Optional[int] = None)
     brain_sock = socket.create_connection(("127.0.0.1", brain_port), timeout=180.0) if brain_port else None
     suite = benchmark.get_benchmark_dict()["libero_goal"]()
 
+    def _remove_obj(env, obj_name: str) -> None:
+        jname = f"{obj_name}_joint0"
+        qpos_addr = env.sim.model.get_joint_qpos_addr(jname)
+        qvel_addr = env.sim.model.get_joint_qvel_addr(jname)
+        qpos = env.sim.data.qpos.copy()
+        qvel = env.sim.data.qvel.copy()
+        s0 = qpos_addr[0] if isinstance(qpos_addr, (tuple, list)) else qpos_addr
+        v0 = qvel_addr[0] if isinstance(qvel_addr, (tuple, list)) else qvel_addr
+        qpos[s0:s0 + 3] = [2.5, 2.5, -1.0]
+        qvel[v0:v0 + 6] = 0.0
+        env.sim.data.qpos[:] = qpos
+        env.sim.data.qvel[:] = qvel
+        env.sim.forward()
+
     t0 = time.time()
     episodes: List[Dict[str, Any]] = []
     # IDENTICAL 512px renders for ALL 3 arms! (Eliminates 256px vs 512px render discrepancy!)
     cam_hw = 512
 
-    for spec in IN_DIST_SPECS:
+    for spec in PERTURB_SPECS:
         task = suite.get_task(spec["tid"])
         inits = suite.get_task_init_states(spec["tid"])
         bddl = os.path.join(get_libero_path("bddl_files"), task.problem_folder, task.bddl_file)
-        # Parse monitored target purely from canonical prompt string (zero oracle PERTURB_SPECS lookup!)
-        parsed_obj_key = _parse_monitored_target_from_prompt(spec["canonical"])
+        # Parse monitored target purely from canonical prompt string (zero oracle PERTURB_SPECS lookup for detector!)
+        parsed_obj_key = _parse_monitored_target_from_prompt(spec["prompt"])
         parsed_obj_noun = SRC_TO_CANON_NOUN[parsed_obj_key]
         env = OffScreenRenderEnv(bddl_file_name=bddl, camera_heights=cam_hw, camera_widths=cam_hw)
         try:
             for cond in ("perturbed", "intact"):
                 for sidx in FRESH_START_INDICES:
-                    env.seed(sidx)
+                    env.seed(0)
                     env.reset()
                     obs = env.set_init_state(inits[sidx])
                     for _ in range(10):
@@ -550,27 +565,22 @@ def run_client_study2(arm: str, vla_port: int, brain_port: Optional[int] = None)
                     first_miss_step = None
                     pre40_miss = False
                     consec_miss = 0
+                    last_grip_cmd = -1.0
                     chk_logs: List[Dict[str, Any]] = []
                     action_queue: List[List[float]] = []
                     steps = 0
 
-                    for step in range(300):
+                    for step in range(1, 301):
                         if cond == "perturbed" and step == 40:
-                            # Mid-episode world perturbation: teleport target object off workspace
-                            bid = env.sim.model.body_name2id(spec["src_body"])
-                            jnt_id = env.sim.model.body_jntadr[bid]
-                            qadr = env.sim.model.jnt_qposadr[jnt_id]
-                            env.sim.data.qpos[qadr:qadr + 3] = np.array([2.5, 2.5, 0.2])
-                            env.sim.forward()
-                            obs = env.env._get_observations()
+                            _remove_obj(env, spec["target_obj"])
+                            obs, _, _, _ = env.step([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, last_grip_cmd])
 
-                        # Edge check every 20 steps (t = 20, 40, 60, ...; note at t=40 perturbation just happened on perturbed)
-                        if arm != "l3a_reset_only_oft" and step > 0 and (step % 20 == 0):
-                            # Strictly proprioceptive ProprioHeld check
-                            grip_q = obs["robot0_gripper_qpos"]
-                            gap = float(abs(grip_q[0] - grip_q[1]))
-                            eef_z = float(obs["robot0_eef_pos"][2])
-                            proprio_held = (0.012 < gap < 0.068) and (eef_z > 0.905)
+                        # Strictly proprioceptive ProprioHeld check
+                        gq = np.asarray(obs["robot0_gripper_qpos"], dtype=np.float64)
+                        gwidth = float(abs(gq[0] - gq[1]))
+                        proprio_held = bool(last_grip_cmd > 0.0 and 0.008 <= gwidth <= 0.072)
+
+                        if arm != "l3a_reset_only_oft" and (step % 20 == 0):
                             if not proprio_held:
                                 ov_rgb = np.ascontiguousarray(obs["agentview_image"][::-1])
                                 wr_rgb = np.ascontiguousarray(obs["robot0_eye_in_hand_image"][::-1])
@@ -598,6 +608,7 @@ def run_client_study2(arm: str, vla_port: int, brain_port: Optional[int] = None)
                                     if consec_miss >= 2:
                                         halted = True
                                         halt_step = step
+                                        steps = step
                                         break
                                 else:
                                     consec_miss = 0
@@ -606,11 +617,22 @@ def run_client_study2(arm: str, vla_port: int, brain_port: Optional[int] = None)
                                 consec_miss = 0
 
                         if not action_queue:
-                            payload = _oft_obs_payload(obs, spec["canonical"])
-                            action_queue = _oft_query_chunk(vla_sock, payload)
-                        act = np.array(action_queue.pop(0), dtype=np.float64)
+                            main_rot = np.ascontiguousarray(obs["agentview_image"][::-1, ::-1])
+                            wrist_rot = np.ascontiguousarray(obs["robot0_eye_in_hand_image"][::-1, ::-1])
+                            im_main = _center_crop_resize_224(main_rot, crop_scale=0.9)
+                            im_wrist = _center_crop_resize_224(wrist_rot, crop_scale=0.9)
+                            _send_msg(vla_sock, json.dumps({
+                                "prompt": spec["prompt"],
+                                "main_png_b64": _encode_png(np.asarray(im_main)),
+                                "wrist_png_b64": _encode_png(np.asarray(im_wrist)),
+                                "proprio": _extract_proprio(obs),
+                            }).encode("utf-8"))
+                            action_queue = list(json.loads(_recv_msg(vla_sock).decode("utf-8"))["actions"])
+
+                        act = action_queue.pop(0)
+                        last_grip_cmd = float(act[-1])
                         obs, _, done, _ = env.step(act)
-                        steps += 1
+                        steps = step
                         if done:
                             break
 

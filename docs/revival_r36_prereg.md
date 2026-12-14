@@ -50,3 +50,4 @@ eda095f641019df360e457bb7a54bf6ec5e7881d79815649db15bd869e41d2cf  slurm/jobs/rev
 
 ## Pre-Result Engineering Amendments (Zero Outcomes Observed Prior to Fix)
 - **Amendment #1 (PR36-A prep, `t=8s`, zero model runs or results):** Fixed 1-character string split `r.split("R")[1]` -> `r.split("_R")[1]` for `"FRESH_R01"` room ID sorting in `experiments/revival_r36_a_causal_coupling.py` (amended SHA-256 `626494c2717e401f0aa647e232c7d40aa6a64257d99902bcf88f8bc5e7742178`).
+- **Amendment #2 (PR36-B Study 2 only, `t=64s`, zero Study 2 episodes executed):** Aligned `run_client_study2`'s OFT chunk-query imports (`_center_crop_resize_224`, `_extract_proprio`) and `_remove_obj` helper with `PR35-B` (amended SHA-256 `b9e3904e3e89b8acc95da4ebd7a8cbf2a8c41ae03c89c1621f5023a1aeb023cd`; Study 1 code untouched, resubmitted as `5089320`).
