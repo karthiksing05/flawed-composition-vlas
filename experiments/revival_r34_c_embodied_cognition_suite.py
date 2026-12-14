@@ -348,7 +348,7 @@ def run_eval_vla(model_key: str) -> None:
     if model_key == "stage2_openvla_oft":
         model, proc, _, _, _ = _load_oft_model_and_heads(load_heads=False, num_images=1)
     else:
-        model, proc = _load_stage_vla_model(model_key)
+        proc, model, _ = _load_stage_vla_model(model_key)
     for p in model.parameters():
         p.requires_grad_(False)
     yes_ids, no_ids = _yes_no_token_ids(proc.tokenizer)

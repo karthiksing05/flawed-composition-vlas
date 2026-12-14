@@ -185,8 +185,8 @@ def run_oft_cognitive(seeds: List[int] = SEEDS, max_epochs: int = 10) -> None:
     import torch.nn as nn
     import torch.nn.functional as F
     from revival_r21_unmirrored_audit import E3_SCENES_DIR, FRESH_FRAMES_DIR, GRAYGUARD_STD_THRESH
-    from revival_r25_b_entanglement_refusal import LoRALinear, _auroc_from_labels, _inject_lora_modules
-    from revival_r31_b_openvla7b_and_latency import _calibrate_tau, _load_datasets
+    from revival_r25_b_entanglement_refusal import _auroc_from_labels
+    from revival_r31_b_openvla7b_and_latency import _load_datasets, _wrap_llama_lora
     from revival_r32_b_cognitive_erosion_and_oft import (
         _evaluate_scores_on_fresh85,
         _train_frozen_mlp_3seeds,
@@ -315,21 +315,22 @@ def run_oft_cognitive(seeds: List[int] = SEEDS, max_epochs: int = 10) -> None:
         model, proc, _, _, _ = _load_oft_model_and_heads(load_heads=False, num_images=1)
         for p in model.parameters():
             p.requires_grad_(False)
-        n_rep = _inject_lora_modules(
-            model.language_model, ("q_proj", "k_proj", "v_proj", "o_proj"), r=16, alpha=32.0,
+        lora_mods, lora_params = _wrap_llama_lora(
+            model.language_model, r=16, alpha=32.0, dropout=0.05,
         )
         hidden_dim = int(model.language_model.config.hidden_size)
         head = nn.Sequential(
+            nn.LayerNorm(hidden_dim * 2),
             nn.Linear(hidden_dim * 2, 256), nn.GELU(), nn.Dropout(0.1), nn.Linear(256, 2),
         ).to("cuda", dtype=torch.float32)
 
-        trainable = [p for p in model.language_model.parameters() if p.requires_grad] + list(head.parameters())
+        trainable = list(lora_params) + list(head.parameters())
         opt = torch.optim.AdamW(trainable, lr=2e-4, weight_decay=1e-2)
         n_pos = sum(1 for _, _, y in train_ex if y == 1)
         n_neg = len(train_ex) - n_pos
         w_pos = float(len(train_ex) / (2.0 * max(1, n_pos)))
         w_neg = float(len(train_ex) / (2.0 * max(1, n_neg)))
-        print(f"[PR34-A OFT LORA s{seed}] injected={n_rep} hidden={hidden_dim}", flush=True)
+        print(f"[PR34-A OFT LORA s{seed}] injected={len(lora_mods)} hidden={hidden_dim}", flush=True)
 
         def _forward_logit(im: Image.Image, raw_prompt: str) -> torch.Tensor:
             ptxt = f"In: What action should the robot take to {raw_prompt}?\nOut:"
