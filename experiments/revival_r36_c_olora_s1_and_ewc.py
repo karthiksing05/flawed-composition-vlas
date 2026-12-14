@@ -411,7 +411,7 @@ def run_serve_vla(arm: str, port: int, seed: int) -> None:
     from lifelong_ood.policy import adapt as AD
     from lifelong_ood.policy import data as D
     from revival_ablate_serve import GuidedPolicy, load_backbone
-    from revival_fewshot_vla import inject_rung_lora, load_banks
+    from revival_fewshot_vla import add_node, inject_rung_lora
     from openpi.serving import websocket_policy_server as wps
 
     os.environ["HF_HUB_OFFLINE"] = "1"
@@ -421,15 +421,25 @@ def run_serve_vla(arm: str, port: int, seed: int) -> None:
     norm = D.Norm.for_backbone(bk)
     is_olora = arm.startswith("olora_")
 
+    payload = torch.load(str(ckpt_p), map_location="cpu", weights_only=False)
+    meta = payload["meta"]
+    rung = "rung2_isolated" if is_olora else "rung1_shared"
+    rank = 8 if is_olora else 64
+    state, banks = inject_rung_lora(bk, "smolvla", rung)
+    for key in payload["keys"]:
+        add_node(banks, key, rank=rank)
+        wmap = payload["weights"][key]
+        with torch.no_grad():
+            for i_s, wb in wmap.items():
+                bank = banks[int(i_s)]
+                bank.A[key].weight.copy_(wb["A"].to(bank.A[key].weight.device, bank.A[key].weight.dtype))
+                bank.B[key].weight.copy_(wb["B"].to(bank.B[key].weight.device, bank.B[key].weight.dtype))
+
     if is_olora:
-        state, banks = inject_rung_lora(bk, "smolvla", "rung2_isolated")
-        meta = load_banks(banks, ckpt_p)
         all_keys = list(meta["keys_order"])
         weights_dict = {k: OLORA_SCALE for k in all_keys}
         pol_tag = f"pr36c_{arm}_s1"
     else:
-        state, banks = inject_rung_lora(bk, "smolvla", "rung1_shared")
-        meta = load_banks(banks, ckpt_p)
         weights_dict = {"shared": float(meta.get("rslora_scale", math.sqrt(8.0 / 64.0)))}
         pol_tag = f"pr36c_{arm}_rslora"
 
