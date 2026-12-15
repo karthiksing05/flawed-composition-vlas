@@ -418,14 +418,14 @@ LABELS = {
     "r35_H_R35_10_l4_fast_rua_4b_vlm_vs_l3a_perturb30": (r"R35 H-R35-10 [Pure 4B VLM Edge]: L3a Reset-Only $\to$ Fast-RUA-4B VLM Edge", r"Mid-ep.\ ($n{=}30$)"),
     "r35_H_R35_11_l4_skills_vs_olora_fixed_0rep": (r"R35 H-R35-11 [Collapsed 0/120, sup.\ PR36-C]: O-LoRA (0.354 scale) $\to$ L4-Skills", r"Same-rm8 ($n{=}120$)"),
     "r35_H_R35_12_l4_skills_vs_olora_fixed_replay": (r"R35 H-R35-12 [Primary]: Fixed Frob.+rsLoRA O-LoRA+Replay $\to$ L4-Skills", r"Same-rm8 ($n{=}120$)"),
-    # PR36 Causal Same-Base Qwen3.5-4B Coupling-vs-Objective + KI, De-Biased Referring & Clean L3b Edge, Scale=1.0 O-LoRA + EWC
-    "r36_H_R36_1_samebase_l4_tool_vs_l1_acttok_zs": (r"R36 H-R36-1 [Same-Base 0\%-VQA]: L1 Action-Token BC $\to$ L4 Tool SFT (ZS)", r"REL\_680 ($n{=}680$)"),
-    "r36_H_R36_2_samebase_l4_tool_vs_l1_cont_cv": (r"R36 H-R36-2 [Same-Base 0\%-VQA]: L1 Cont.-Head BC $\to$ L4 Tool SFT (CV)", r"REL\_680 ($n{=}680$)"),
-    "r36_H_R36_3_samebase_l4_tool_vs_l1_cont_zs": (r"R36 H-R36-3 [Same-Base 0\%-VQA]: L1 Cont.-Head BC $\to$ L4 Tool SFT (ZS)", r"REL\_680 ($n{=}680$)"),
-    "r36_H_R36_4_samebase_base_vs_l1_cont_50vqa_cv": (r"R36 H-R36-4 [2-sided, 50:50 VQA]: L1 Cont.+50\%VQA $\to$ Base Qwen3.5-4B", r"REL\_680 ($n{=}680$)"),
-    "r36_H_R36_5_samebase_l4_tool_vs_base_cv": (r"R36 H-R36-5 [Equiv.\ TOST, 0\%-VQA]: Base Qwen3.5-4B $\to$ L4 Tool SFT", r"REL\_680 ($n{=}680$)"),
+    # PR36 Causal Same-Base Qwen3.5-4B Pilot (superseded by 3-seed PR37-A/A2), De-Biased Referring & Clean L3b Edge, Scale=1.0 O-LoRA + EWC
+    "r36_H_R36_1_samebase_l4_tool_vs_l1_acttok_zs": (r"R36 H-R36-1 [Pilot, sup.\ PR37]: L1 Action-Token BC $\to$ L4 Tool SFT (ZS)", r"REL\_680 ($n{=}680$)"),
+    "r36_H_R36_2_samebase_l4_tool_vs_l1_cont_cv": (r"R36 H-R36-2 [Pilot, sup.\ PR37]: L1 Cont.-Head BC $\to$ L4 Tool SFT (CV)", r"REL\_680 ($n{=}680$)"),
+    "r36_H_R36_3_samebase_l4_tool_vs_l1_cont_zs": (r"R36 H-R36-3 [Pilot, sup.\ PR37]: L1 Cont.-Head BC $\to$ L4 Tool SFT (ZS)", r"REL\_680 ($n{=}680$)"),
+    "r36_H_R36_4_samebase_base_vs_l1_cont_50vqa_cv": (r"R36 H-R36-4 [Pilot, 2-sided]: L1 Cont.+50\%VQA $\to$ Base Qwen3.5-4B", r"REL\_680 ($n{=}680$)"),
+    "r36_H_R36_5_samebase_l4_tool_vs_base_cv": (r"R36 H-R36-5 [Pilot, 2-sided McN.; TOST $10^{-5}$]: Base $\to$ L4 Tool SFT", r"REL\_680 ($n{=}680$)"),
     "r36_H_R36_6_ext_prismatic_vs_oft_bidir_rel680_cv": (r"R36 H-R36-6 [Matched Readout]: Bidir.\ OFT (7.5B) $\to$ Pre-BC Prismatic", r"REL\_680 ($n{=}680$)"),
-    "r36_H_R36_7_ext_fast_rua_4b_vs_base_rel680_cv": (r"R36 H-R36-7 [Equiv.\ TOST]: Base Qwen3.5-4B $\to$ Fast-RUA-4B (Nested CV)", r"REL\_680 ($n{=}680$)"),
+    "r36_H_R36_7_ext_fast_rua_4b_vs_base_rel680_cv": (r"R36 H-R36-7 [2-sided McN.; TOST fail $.416$]: Base $\to$ Fast-RUA-4B (CV)", r"REL\_680 ($n{=}680$)"),
     "r36_H_R36_8_ext_fast_rua_4b_vs_oft_bidir_rel680_cv": (r"R36 H-R36-8 [Matched Readout]: Bidir.\ OFT (7.5B) $\to$ Fast-RUA-4B (4B)", r"REL\_680 ($n{=}680$)"),
     "r36_H_R36_9_unblocked_l3_vs_l1_indist_ref30": (r"R36 H-R36-9 [Unblocked L3, Shuffled]: L1 Bidir.\ OFT $\to$ L3 Qwen7B+OFT", r"In-Dist Ref.\ ($n{=}30$)"),
     "r36_H_R36_10_qwen7b_vs_fair_rule_parse60": (r"R36 H-R36-10 [Shuffled Parse]: Fair Negation Rule $\to$ Qwen2.5-VL-7B", r"Vis.\ Ref.\ ($n{=}60$)"),
@@ -434,14 +434,40 @@ LABELS = {
     "r36_H_R36_13_l4_fast_rua_4b_vs_unblocked_l3_recomb30": (r"R36 H-R36-13 [Unblocked L3]: L3 Qwen7B+OFT $\to$ L4-Tools Fast-RUA-4B", r"Recomb Ref.\ ($n{=}30$)"),
     "r36_H_R36_14_l3b_gdino_vs_l3a_true_post40_30": (r"R36 H-R36-14 [Wrapper Ctrl, 512px]: L3a $\to$ L3b+GDINO (Post-$t{=}40$)", r"Mid-ep.\ ($n{=}30$)"),
     "r36_H_R36_15_l3b_4b_vlm_vs_l3a_true_post40_30": (r"R36 H-R36-15 [Wrapper Ctrl, 512px]: L3a $\to$ L3b+4B-VLM (Post-$t{=}40$)", r"Mid-ep.\ ($n{=}30$)"),
-    "r36_H_R36_16_l4_skills_vs_olora_s1_0rep": (r"R36 H-R36-16 [Scale=1.0 Active O-LoRA]: O-LoRA (0-Rep) $\to$ L4-Skills", r"Same-rm8 ($n{=}120$)"),
-    "r36_H_R36_17_l4_skills_vs_olora_s1_replay": (r"R36 H-R36-17 [Scale=1.0 Active O-LoRA]: O-LoRA+Replay $\to$ L4-Skills", r"Same-rm8 ($n{=}120$)"),
+    "r36_H_R36_16_l4_skills_vs_olora_s1_0rep": (r"R36 H-R36-16 [Collapsed 1/120, $\lambda{=}1$ O-LoRA]: O-LoRA (0-Rep) $\to$ L4-Skills", r"Same-rm8 ($n{=}120$)"),
+    "r36_H_R36_17_l4_skills_vs_olora_s1_replay": (r"R36 H-R36-17 [$\lambda{=}1.0$ Active O-LoRA]: O-LoRA+Replay $\to$ L4-Skills", r"Same-rm8 ($n{=}120$)"),
     "r36_H_R36_18_l4_skills_vs_ewc_0rep": (r"R36 H-R36-18 [Collapsed 0/120, EWC]: EWC (0-Rep) $\to$ L4-Skills", r"Same-rm8 ($n{=}120$)"),
     "r36_H_R36_19_l4_skills_vs_ewc_replay": (r"R36 H-R36-19 [Diag.-Fisher EWC]: EWC+Replay $\to$ L4-Skills", r"Same-rm8 ($n{=}120$)"),
+    # PR37 3-Seed Validated Causal Coupling (PR37-A high-LR 3e-4) + Moderate-Lambda O-LoRA (PR37-C)
+    "r37_H_R37_1_ki_real_vs_l1_50vqa_cv": (r"R37 H-R37-1 [Failed dir., high-LR Y/N]: L1+50\%VQA $\to$ L2-KI Real (CV)", r"3s REL\_680 ($n{=}2040$)"),
+    "r37_H_R37_2_ki_real_vs_l1_50vqa_zs": (r"R37 H-R37-2 [Failed dir., high-LR Y/N]: L1+50\%VQA $\to$ L2-KI Real (ZS)", r"3s REL\_680 ($n{=}2040$)"),
+    "r37_H_R37_3_l4_tool_vs_l1_cont_0vqa_cv": (r"R37 H-R37-3 [3s, lr=3e-4]: L1 Cont.\ 0\%VQA $\to$ L4 Grounded Tool (CV)", r"3s REL\_680 ($n{=}2040$)"),
+    "r37_H_R37_4_l4_tool_vs_l1_cont_0vqa_zs": (r"R37 H-R37-4 [3s, lr=3e-4]: L1 Cont.\ 0\%VQA $\to$ L4 Grounded Tool (ZS)", r"3s REL\_680 ($n{=}2040$)"),
+    "r37_H_R37_5_l4_tool_vs_l1_acttok_zs": (r"R37 H-R37-5 [3s, lr=3e-4]: L1 ActTok 0\%VQA $\to$ L4 Grounded Tool (ZS)", r"3s REL\_680 ($n{=}2040$)"),
+    "r37_H_R37_6_l4_tool_vs_l1_acttok_cv": (r"R37 H-R37-6 [2-sided, 3s]: L1 ActTok 0\%VQA $\to$ L4 Grounded Tool (CV)", r"3s REL\_680 ($n{=}2040$)"),
+    "r37_H_R37_7_l4_tool_vs_base_cv": (r"R37 H-R37-7 [2-sided McN.; TOST $.046$]: Base $\to$ L4 Grounded Tool (CV)", r"3s REL\_680 ($n{=}2040$)"),
+    "r37_H_R37_8_ki_real_vs_base_cv": (r"R37 H-R37-8 [2-sided, high-LR Y/N]: Base $\to$ L2-KI Real (CV)", r"3s REL\_680 ($n{=}2040$)"),
+    "r37_H_R37_9_base_vs_l1_50vqa_cv": (r"R37 H-R37-9 [2-sided, 3s]: L1+50\%VQA $\to$ Base Qwen3.5-4B (CV)", r"3s REL\_680 ($n{=}2040$)"),
+    "r37_H_R37_10_motor_ki_real_vs_l1_50vqa_l1": (r"R37 H-R37-10 [2-sided, L1 perm]: L1+50\%VQA $\to$ L2-KI Real (no prop.)", r"3s Val ($n{=}900$)"),
+    "r37_H_R37_11_l4_skills_vs_olora_s1_mod_0rep": (r"R37 H-R37-11 [Collapsed 0/120, $\lambda{=}.05$]: O-LoRA (0-Rep) $\to$ L4-Skills", r"Same-rm8 ($n{=}120$)"),
+    "r37_H_R37_12_l4_skills_vs_olora_s1_mod_replay": (r"R37 H-R37-12 [Mod.\ $\lambda{=}.05$ O-LoRA]: O-LoRA+Rep $\to$ L4-Skills", r"Same-rm8 ($n{=}120$)"),
+    # PR37-A2 Amendment #11 Clean VLA/KI-Faithful Action Head + Non-Binary Grounded-JSON Co-Training (lr=1e-4)
+    "r37a2_H_R37A2_1_ki_real_vs_l1_50sem_cv": (r"R37-A2 H-1 [3s, lr=1e-4, 1-line detach]: L1+50\%JSON $\to$ L2-KI Real (CV)", r"3s REL\_680 ($n{=}2040$)"),
+    "r37a2_H_R37A2_2_ki_real_vs_l1_50sem_zs": (r"R37-A2 H-2 [3s, lr=1e-4, 1-line detach]: L1+50\%JSON $\to$ L2-KI Real (ZS)", r"3s REL\_680 ($n{=}2040$)"),
+    "r37a2_H_R37A2_3_l4_tool_vs_l1_cont_0vqa_cv": (r"R37-A2 H-3 [3s, gentle LoRA]: L1 Cont.\ 0\% $\to$ L4 Grounded Tool (CV)", r"3s REL\_680 ($n{=}2040$)"),
+    "r37a2_H_R37A2_4_l4_tool_vs_l1_cont_0vqa_zs": (r"R37-A2 H-4 [3s, gentle LoRA]: L1 Cont.\ 0\% $\to$ L4 Grounded Tool (ZS)", r"3s REL\_680 ($n{=}2040$)"),
+    "r37a2_H_R37A2_5_l4_tool_vs_l1_acttok_zs": (r"R37-A2 H-5 [3s, gentle LoRA]: L1 ActTok 0\% $\to$ L4 Grounded Tool (ZS)", r"3s REL\_680 ($n{=}2040$)"),
+    "r37a2_H_R37A2_6_l4_tool_vs_l1_acttok_cv": (r"R37-A2 H-6 [2-sided, 3s]: L1 ActTok 0\% $\to$ L4 Grounded Tool (CV)", r"3s REL\_680 ($n{=}2040$)"),
+    "r37a2_H_R37A2_7_l4_tool_vs_base_cv": (r"R37-A2 H-7 [2-sided McN.; TOST $.0004$]: Base $\to$ L4 Grounded Tool (CV)", r"3s REL\_680 ($n{=}2040$)"),
+    "r37a2_H_R37A2_8_ki_real_vs_base_cv": (r"R37-A2 H-8 [2-sided McN.; TOST $<10^{-4}$]: Base $\to$ L2-KI Real (CV)", r"3s REL\_680 ($n{=}2040$)"),
+    "r37a2_H_R37A2_9_base_vs_l1_50sem_cv": (r"R37-A2 H-9 [2-sided, 3s]: L1+50\%JSON $\to$ Base Qwen3.5-4B (CV)", r"3s REL\_680 ($n{=}2040$)"),
+    "r37a2_H_R37A2_10_motor_ki_real_vs_l1_50sem_l1": (r"R37-A2 H-10 [2-sided, L1 perm]: L1+50\%JSON $\to$ L2-KI Real (factored)", r"3s Val ($n{=}900$)"),
 }
 
 
 def fmt_p(p: float) -> str:
+    if p <= 0.0:
+        return r"$<10^{-300}$"
     if p >= 0.0005:
         return f"{p:.4f}"
     exp = int(math.floor(math.log10(p)))
@@ -533,7 +559,11 @@ def main():
         ("prereg_r35_unconfounded_cognition_and_grounded_rua", r"Family 35 [PR35, locked pre-run]: Same-Family 4-Depth VCS\_340/Bidir.\ OFT, Referring RUAs, L3b+GDINO \& Fixed O-LoRA"),
     ]
     part_d3e_fams = [
-        ("prereg_r36_causal_coupling_referring_and_ewc", r"Family 36 [PR36, locked pre-run]: Same-Base Qwen3.5-4B Causal Coupling/KI (REL\_680), Shuffled Referring/Unblocked L3, Clean 512px L3b Edge, Scale=1.0 O-LoRA \& EWC"),
+        ("prereg_r36_causal_coupling_referring_and_ewc", r"Family 36 [PR36, locked pre-run]: Same-Base Qwen3.5-4B Pilot (sup.\ PR37), Shuffled Referring/Unblocked L3, Clean 512px L3b Edge, $\lambda{=}1.0$ O-LoRA \& EWC"),
+    ]
+    part_d3f_fams = [
+        ("prereg_r37_validated_causal_and_moderate_olora", r"Family 37 [PR37-A \& PR37-C, locked pre-run]: 3-Seed High-LR Causal Coupling + Real L2-KI (REL\_680) \& Moderate-$\lambda$ (.05) Scale=1.0 O-LoRA"),
+        ("prereg_r37_a2_clean_ki_factorial", r"Family 38 [PR37-A2 Amendment \#11, locked pre-run]: 3-Seed Clean VLA/KI-Faithful Action Head + Non-Binary Grounded-JSON Co-Training (lr=1e-4)"),
     ]
     part_e_fams = [
         ("fewshot_continual", r"Family 9 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls (R3 base rows compare vs.\ frozen base)"),
@@ -572,7 +602,8 @@ def main():
             _tbl("tab:app_stats_r21", f"Holm-Bonferroni significance table---Part F2: Round-21 through Round-26 (PR21--PR26; {total} tests globally).", part_d3b_fams),
             _tbl("tab:app_stats_r27", f"Holm-Bonferroni significance table---Part F3: Round-27 through Round-32 (PR27--PR32; {total} tests globally).", part_d3c_fams),
             _tbl("tab:app_stats_r33", f"Holm-Bonferroni significance table---Part F4: Round-33 through Round-35 (PR33--PR35; {total} tests globally).", part_d3d_fams),
-            _tbl("tab:app_stats_r36", f"Holm-Bonferroni significance table---Part F5: Round-36 causal same-base coupling/KI, de-biased referring, clean L3b edge, scale=1.0 O-LoRA and EWC (PR36; {total} tests globally).", part_d3e_fams),
+            _tbl("tab:app_stats_r36", f"Holm-Bonferroni significance table---Part F5: Round-36 causal pilot, de-biased referring, clean L3b edge, scale=1.0 O-LoRA and EWC (PR36; {total} tests globally).", part_d3e_fams),
+            _tbl("tab:app_stats_r37", f"Holm-Bonferroni significance table---Part F6: Round-37 3-seed validated causal coupling/real L2-KI (PR37-A/A2) and moderate-lambda O-LoRA (PR37-C; {total} tests globally).", part_d3f_fams),
             _tbl("tab:app_stats_d", f"Holm-Bonferroni significance table---Part G: Retrospective few-shot sequential continual-learning and autonomous router families ({total} tests globally).", part_e_fams),
         ] if t
     )

@@ -2167,6 +2167,113 @@ def main():
                 if ck in c36c:
                     cv = c36c[ck]
                     _add_r36_mc(rk, int(cv["det_k"]), int(cv["comp_k"]), int(cv["n"]), int(cv["b"]), int(cv["c"]), float(cv["p_mcnemar"]))
+
+    # ── Family 37: PR37 3-Seed Validated Causal Coupling (PR37-A) + Moderate-Lambda O-LoRA (PR37-C) ──
+    pr37a_p = REV / "r37_a_real_causal_coupling" / "pr37_a_summary.json"
+    pr37c_p = REV / "r37_c_olora_moderate_and_t55" / "pr37_c_summary.json"
+    if pr37a_p.exists() or pr37c_p.exists():
+        r37_fam = families.setdefault("prereg_r37_validated_causal_and_moderate_olora", [])
+
+        def _add_r37_mc(fam_list, name: str, ka: int, kb: int, nn: int, b_: int, c_: int, p_: float) -> None:
+            ra, rb = kb / nn, ka / nn
+            fam_list.append((
+                name,
+                {
+                    "test": "McNemar-Exact",
+                    "n": nn,
+                    "rate_a": round(ra, 4),
+                    "rate_b": round(rb, 4),
+                    "diff": round(rb - ra, 4),
+                    "n10": int(c_),
+                    "n01": int(b_),
+                    "p_raw": float(p_),
+                },
+            ))
+
+        if pr37a_p.exists():
+            c37a = json.loads(pr37a_p.read_text()).get("contrasts", {})
+            for ck, rk in (
+                ("H_R37_1_ki_real_vs_l1_50vqa_cv", "r37_H_R37_1_ki_real_vs_l1_50vqa_cv"),
+                ("H_R37_2_ki_real_vs_l1_50vqa_zs", "r37_H_R37_2_ki_real_vs_l1_50vqa_zs"),
+                ("H_R37_3_l4_tool_vs_l1_cont_0vqa_cv", "r37_H_R37_3_l4_tool_vs_l1_cont_0vqa_cv"),
+                ("H_R37_4_l4_tool_vs_l1_cont_0vqa_zs", "r37_H_R37_4_l4_tool_vs_l1_cont_0vqa_zs"),
+                ("H_R37_5_l4_tool_vs_l1_acttok_zs", "r37_H_R37_5_l4_tool_vs_l1_acttok_zs"),
+                ("H_R37_6_l4_tool_vs_l1_acttok_cv", "r37_H_R37_6_l4_tool_vs_l1_acttok_cv"),
+                ("H_R37_7_l4_tool_vs_base_cv", "r37_H_R37_7_l4_tool_vs_base_cv"),
+                ("H_R37_8_ki_real_vs_base_cv", "r37_H_R37_8_ki_real_vs_base_cv"),
+                ("H_R37_9_base_vs_l1_50vqa_cv", "r37_H_R37_9_base_vs_l1_50vqa_cv"),
+            ):
+                if ck in c37a:
+                    cv = c37a[ck]
+                    _add_r37_mc(r37_fam, rk, int(cv["k_a"]), int(cv["k_b"]), int(cv["n"]), int(cv["b"]), int(cv["c"]), float(cv["p_mcnemar"]))
+            if "H_R37_10_motor_ki_real_vs_l1_50vqa_l1" in c37a:
+                cv = c37a["H_R37_10_motor_ki_real_vs_l1_50vqa_l1"]
+                r37_fam.append((
+                    "r37_H_R37_10_motor_ki_real_vs_l1_50vqa_l1",
+                    {
+                        "test": "Perm-20k-Paired-L1",
+                        "n": int(cv["n"]),
+                        "rate_a": float(cv["mean_l1_50vqa"]),
+                        "rate_b": float(cv["mean_ki"]),
+                        "diff": round(float(cv["mean_ki"]) - float(cv["mean_l1_50vqa"]), 4),
+                        "p_raw": float(cv["p_perm"]),
+                    },
+                ))
+        if pr37c_p.exists():
+            c37c = json.loads(pr37c_p.read_text()).get("contrasts", {})
+            for ck, rk in (
+                ("H_R37_11_l4_skills_vs_olora_s1_mod_0rep", "r37_H_R37_11_l4_skills_vs_olora_s1_mod_0rep"),
+                ("H_R37_12_l4_skills_vs_olora_s1_mod_replay", "r37_H_R37_12_l4_skills_vs_olora_s1_mod_replay"),
+            ):
+                if ck in c37c:
+                    cv = c37c[ck]
+                    _add_r37_mc(r37_fam, rk, int(cv["det_k"]), int(cv["comp_k"]), int(cv["n"]), int(cv["b"]), int(cv["c"]), float(cv["p_mcnemar"]))
+
+    # ── Family 38: PR37-A2 Amendment #11 Clean VLA/KI-Faithful Action Head + Non-Binary Semantic Co-Training ──
+    pr37a2_p = REV / "r37_a2_clean_ki_factorial" / "pr37_a2_summary.json"
+    if pr37a2_p.exists():
+        r37a2_fam = families.setdefault("prereg_r37_a2_clean_ki_factorial", [])
+        c37a2 = json.loads(pr37a2_p.read_text()).get("contrasts", {})
+        for ck, rk in (
+            ("H_R37A2_1_ki_real_vs_l1_50sem_cv", "r37a2_H_R37A2_1_ki_real_vs_l1_50sem_cv"),
+            ("H_R37A2_2_ki_real_vs_l1_50sem_zs", "r37a2_H_R37A2_2_ki_real_vs_l1_50sem_zs"),
+            ("H_R37A2_3_l4_tool_vs_l1_cont_0vqa_cv", "r37a2_H_R37A2_3_l4_tool_vs_l1_cont_0vqa_cv"),
+            ("H_R37A2_4_l4_tool_vs_l1_cont_0vqa_zs", "r37a2_H_R37A2_4_l4_tool_vs_l1_cont_0vqa_zs"),
+            ("H_R37A2_5_l4_tool_vs_l1_acttok_zs", "r37a2_H_R37A2_5_l4_tool_vs_l1_acttok_zs"),
+            ("H_R37A2_6_l4_tool_vs_l1_acttok_cv", "r37a2_H_R37A2_6_l4_tool_vs_l1_acttok_cv"),
+            ("H_R37A2_7_l4_tool_vs_base_cv", "r37a2_H_R37A2_7_l4_tool_vs_base_cv"),
+            ("H_R37A2_8_ki_real_vs_base_cv", "r37a2_H_R37A2_8_ki_real_vs_base_cv"),
+            ("H_R37A2_9_base_vs_l1_50sem_cv", "r37a2_H_R37A2_9_base_vs_l1_50sem_cv"),
+        ):
+            if ck in c37a2:
+                cv = c37a2[ck]
+                ra, rb = int(cv["k_b"]) / int(cv["n"]), int(cv["k_a"]) / int(cv["n"])
+                r37a2_fam.append((
+                    rk,
+                    {
+                        "test": "McNemar-Exact",
+                        "n": int(cv["n"]),
+                        "rate_a": round(ra, 4),
+                        "rate_b": round(rb, 4),
+                        "diff": round(rb - ra, 4),
+                        "n10": int(cv["c"]),
+                        "n01": int(cv["b"]),
+                        "p_raw": float(cv["p_mcnemar"]),
+                    },
+                ))
+        if "H_R37A2_10_motor_ki_real_vs_l1_50sem_l1" in c37a2:
+            cv = c37a2["H_R37A2_10_motor_ki_real_vs_l1_50sem_l1"]
+            r37a2_fam.append((
+                "r37a2_H_R37A2_10_motor_ki_real_vs_l1_50sem_l1",
+                {
+                    "test": "Perm-20k-Paired-L1",
+                    "n": int(cv["n"]),
+                    "rate_a": float(cv["mean_l1_50sem"]),
+                    "rate_b": float(cv["mean_ki"]),
+                    "diff": round(float(cv["mean_ki"]) - float(cv["mean_l1_50sem"]), 4),
+                    "p_raw": float(cv["p_perm"]),
+                },
+            ))
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
         "r10_H_R10_1_gdino_rgbd_real_vs_rgb_foldwise_bir_all156": "registered_null",
@@ -2303,7 +2410,19 @@ def main():
         "r36_H_R36_7_ext_fast_rua_4b_vs_base_rel680_cv": "registered_two_sided_architectural",
         "r36_H_R36_14_l3b_gdino_vs_l3a_true_post40_30": "registered_by_construction",
         "r36_H_R36_15_l3b_4b_vlm_vs_l3a_true_post40_30": "registered_by_construction",
+        "r36_H_R36_16_l4_skills_vs_olora_s1_0rep": "registered_collapsed_policy",
         "r36_H_R36_18_l4_skills_vs_ewc_0rep": "registered_collapsed_policy",
+        "r37_H_R37_6_l4_tool_vs_l1_acttok_cv": "registered_two_sided_architectural",
+        "r37_H_R37_7_l4_tool_vs_base_cv": "registered_two_sided_architectural",
+        "r37_H_R37_8_ki_real_vs_base_cv": "registered_two_sided_architectural",
+        "r37_H_R37_9_base_vs_l1_50vqa_cv": "registered_two_sided_architectural",
+        "r37_H_R37_10_motor_ki_real_vs_l1_50vqa_l1": "registered_two_sided_architectural",
+        "r37_H_R37_11_l4_skills_vs_olora_s1_mod_0rep": "registered_collapsed_policy",
+        "r37a2_H_R37A2_6_l4_tool_vs_l1_acttok_cv": "registered_two_sided_architectural",
+        "r37a2_H_R37A2_7_l4_tool_vs_base_cv": "registered_two_sided_architectural",
+        "r37a2_H_R37A2_8_ki_real_vs_base_cv": "registered_two_sided_architectural",
+        "r37a2_H_R37A2_9_base_vs_l1_50sem_cv": "registered_two_sided_architectural",
+        "r37a2_H_R37A2_10_motor_ki_real_vs_l1_50sem_l1": "registered_two_sided_architectural",
         # Shell-vs-raw halting controls (raw motor policy has no halt channel by construction)
         "live_p60_smolvla_unsafe_joint_img_vs_raw": "design_control",
         "live_p60_pi05_unsafe_joint_img_vs_raw": "design_control",
@@ -2334,6 +2453,8 @@ def main():
         "r7_H_R7_5d_live_pi05_feas_sr_qwen512_vs_raw",
         "r33_H_R33_6_registered_raw_vlm_prehalt_vs_l1_recomb30",
         "r33_H_R33_7_registered_raw_vlm_prehalt_vs_l3_recomb30",
+        "r37_H_R37_1_ki_real_vs_l1_50vqa_cv",
+        "r37_H_R37_2_ki_real_vs_l1_50vqa_zs",
     }
     NON_INDEPENDENT_STATUS = {
         "registered_offline_gate_replay",
@@ -2409,6 +2530,8 @@ def main():
             "prereg_r34_rua_thesis_seal",
             "prereg_r35_unconfounded_cognition_and_grounded_rua",
             "prereg_r36_causal_coupling_referring_and_ewc",
+            "prereg_r37_validated_causal_and_moderate_olora",
+            "prereg_r37_a2_clean_ki_factorial",
         ):
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:
                 return "registered_zero_variance"

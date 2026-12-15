@@ -1124,7 +1124,7 @@ def run_summarize() -> None:
     def _pool_zs(arm: str) -> List[int]:
         return [x for d in arms_data[arm] for x in d["rel680_zeroshot"]["strict_ok_vec"]]
 
-    base_cv_3 = base_d["rel680_probe"]["nested_ok_vec"] * len(SEEDS)
+    base_cv_3 = base_d["rel680_probe"].get("nested_ok_vec", base_d["rel680_probe"]["ok_vec"]) * len(SEEDS)
     base_cv_r = base_d["rel680_probe"]["nested_acc"]
 
     contrasts: Dict[str, Any] = {}
