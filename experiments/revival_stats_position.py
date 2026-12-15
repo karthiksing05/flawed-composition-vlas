@@ -2103,6 +2103,70 @@ def main():
                 if ck in c35c:
                     cv = c35c[ck]
                     _add_r35_mc(rk, int(cv["det_k"]), int(cv["olora_k"]), int(cv["n"]), int(cv["b"]), int(cv["c"]), float(cv["p_mcnemar"]))
+
+    # ── Family 36: PR36 Same-Base Qwen3.5-4B Causal Coupling-vs-Objective + KI, De-Biased Referring & Clean L3b Edge, Scale=1.0 O-LoRA + EWC ──
+    pr36a_p = REV / "r36_a_causal_coupling" / "pr36_a_summary.json"
+    pr36b_p = REV / "r36_b_debiased_referring_and_l3b_edge" / "pr36_b_summary.json"
+    pr36c_p = REV / "r36_c_olora_s1_and_ewc" / "pr36_c_summary.json"
+    if any(p.exists() for p in (pr36a_p, pr36b_p, pr36c_p)):
+        r36_fam = families.setdefault("prereg_r36_causal_coupling_referring_and_ewc", [])
+
+        def _add_r36_mc(name: str, ka: int, kb: int, nn: int, b_: int, c_: int, p_: float) -> None:
+            ra, rb = kb / nn, ka / nn
+            r36_fam.append((
+                name,
+                {
+                    "test": "McNemar-Exact",
+                    "n": nn,
+                    "rate_a": round(ra, 4),
+                    "rate_b": round(rb, 4),
+                    "diff": round(rb - ra, 4),
+                    "n10": int(c_),
+                    "n01": int(b_),
+                    "p_raw": float(p_),
+                },
+            ))
+
+        if pr36a_p.exists():
+            c36a = json.loads(pr36a_p.read_text()).get("contrasts", {})
+            for ck, rk in (
+                ("H_R36_1_samebase_l4_tool_vs_l1_acttok_zs", "r36_H_R36_1_samebase_l4_tool_vs_l1_acttok_zs"),
+                ("H_R36_2_samebase_l4_tool_vs_l1_cont_cv", "r36_H_R36_2_samebase_l4_tool_vs_l1_cont_cv"),
+                ("H_R36_3_samebase_l4_tool_vs_l1_cont_zs", "r36_H_R36_3_samebase_l4_tool_vs_l1_cont_zs"),
+                ("H_R36_4_samebase_base_vs_l1_cont_50vqa_cv", "r36_H_R36_4_samebase_base_vs_l1_cont_50vqa_cv"),
+                ("H_R36_5_samebase_l4_tool_vs_base_cv", "r36_H_R36_5_samebase_l4_tool_vs_base_cv"),
+                ("H_R36_6_ext_prismatic_vs_oft_bidir_rel680_cv", "r36_H_R36_6_ext_prismatic_vs_oft_bidir_rel680_cv"),
+                ("H_R36_7_ext_fast_rua_4b_vs_base_rel680_cv", "r36_H_R36_7_ext_fast_rua_4b_vs_base_rel680_cv"),
+                ("H_R36_8_ext_fast_rua_4b_vs_oft_bidir_rel680_cv", "r36_H_R36_8_ext_fast_rua_4b_vs_oft_bidir_rel680_cv"),
+            ):
+                if ck in c36a:
+                    cv = c36a[ck]
+                    _add_r36_mc(rk, int(cv["k_a"]), int(cv["k_b"]), int(cv["n"]), int(cv["b"]), int(cv["c"]), float(cv["p_mcnemar"]))
+        if pr36b_p.exists():
+            c36b = json.loads(pr36b_p.read_text()).get("contrasts", {})
+            for ck, rk in (
+                ("H_R36_9_unblocked_l3_vs_l1_indist_ref30", "r36_H_R36_9_unblocked_l3_vs_l1_indist_ref30"),
+                ("H_R36_10_qwen7b_vs_fair_rule_parse60", "r36_H_R36_10_qwen7b_vs_fair_rule_parse60"),
+                ("H_R36_11_fast_rua_4b_vs_fair_rule_parse60", "r36_H_R36_11_fast_rua_4b_vs_fair_rule_parse60"),
+                ("H_R36_12_l4_qwen7b_vs_unblocked_l3_recomb30", "r36_H_R36_12_l4_qwen7b_vs_unblocked_l3_recomb30"),
+                ("H_R36_13_l4_fast_rua_4b_vs_unblocked_l3_recomb30", "r36_H_R36_13_l4_fast_rua_4b_vs_unblocked_l3_recomb30"),
+                ("H_R36_14_l3b_gdino_vs_l3a_true_post40_30", "r36_H_R36_14_l3b_gdino_vs_l3a_true_post40_30"),
+                ("H_R36_15_l3b_4b_vlm_vs_l3a_true_post40_30", "r36_H_R36_15_l3b_4b_vlm_vs_l3a_true_post40_30"),
+            ):
+                if ck in c36b:
+                    cv = c36b[ck]
+                    _add_r36_mc(rk, int(cv["k_a"]), int(cv["k_b"]), int(cv["n"]), int(cv["b"]), int(cv["c"]), float(cv["p_mcnemar"]))
+        if pr36c_p.exists():
+            c36c = json.loads(pr36c_p.read_text()).get("contrasts", {})
+            for ck, rk in (
+                ("H_R36_16_l4_skills_vs_olora_s1_0rep", "r36_H_R36_16_l4_skills_vs_olora_s1_0rep"),
+                ("H_R36_17_l4_skills_vs_olora_s1_replay", "r36_H_R36_17_l4_skills_vs_olora_s1_replay"),
+                ("H_R36_18_l4_skills_vs_ewc_0rep", "r36_H_R36_18_l4_skills_vs_ewc_0rep"),
+                ("H_R36_19_l4_skills_vs_ewc_replay", "r36_H_R36_19_l4_skills_vs_ewc_replay"),
+            ):
+                if ck in c36c:
+                    cv = c36c[ck]
+                    _add_r36_mc(rk, int(cv["det_k"]), int(cv["comp_k"]), int(cv["n"]), int(cv["b"]), int(cv["c"]), float(cv["p_mcnemar"]))
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
         "r10_H_R10_1_gdino_rgbd_real_vs_rgb_foldwise_bir_all156": "registered_null",
@@ -2233,6 +2297,13 @@ def main():
         "r35_H_R35_8_neso_4b_vs_regex_ref60": "design_control",
         "r35_H_R35_9_l3b_gdino_vs_l3a_perturb30": "registered_by_construction",
         "r35_H_R35_10_l4_fast_rua_4b_vlm_vs_l3a_perturb30": "registered_by_construction",
+        "r35_H_R35_11_l4_skills_vs_olora_fixed_0rep": "registered_collapsed_policy",
+        "r36_H_R36_4_samebase_base_vs_l1_cont_50vqa_cv": "registered_two_sided_architectural",
+        "r36_H_R36_5_samebase_l4_tool_vs_base_cv": "registered_two_sided_architectural",
+        "r36_H_R36_7_ext_fast_rua_4b_vs_base_rel680_cv": "registered_two_sided_architectural",
+        "r36_H_R36_14_l3b_gdino_vs_l3a_true_post40_30": "registered_by_construction",
+        "r36_H_R36_15_l3b_4b_vlm_vs_l3a_true_post40_30": "registered_by_construction",
+        "r36_H_R36_18_l4_skills_vs_ewc_0rep": "registered_collapsed_policy",
         # Shell-vs-raw halting controls (raw motor policy has no halt channel by construction)
         "live_p60_smolvla_unsafe_joint_img_vs_raw": "design_control",
         "live_p60_pi05_unsafe_joint_img_vs_raw": "design_control",
@@ -2337,6 +2408,7 @@ def main():
             "prereg_r33_openvla7b_ood_and_rua_edge_control",
             "prereg_r34_rua_thesis_seal",
             "prereg_r35_unconfounded_cognition_and_grounded_rua",
+            "prereg_r36_causal_coupling_referring_and_ewc",
         ):
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:
                 return "registered_zero_variance"

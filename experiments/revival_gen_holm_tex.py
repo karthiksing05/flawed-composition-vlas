@@ -416,8 +416,28 @@ LABELS = {
     "r35_H_R35_8_neso_4b_vs_regex_ref60": (r"R35 H-R35-8 [Primary, Ident.\ Ctrl]: Regex+Tools $\to$ Neso-4B (4B RL)", r"Vis.\ Ref.\ ($n{=}60$)"),
     "r35_H_R35_9_l3b_gdino_vs_l3a_perturb30": (r"R35 H-R35-9 [Fair L3b Ctrl]: L3a Reset-Only $\to$ L3b OFT+GDINO Edge", r"Mid-ep.\ ($n{=}30$)"),
     "r35_H_R35_10_l4_fast_rua_4b_vlm_vs_l3a_perturb30": (r"R35 H-R35-10 [Pure 4B VLM Edge]: L3a Reset-Only $\to$ Fast-RUA-4B VLM Edge", r"Mid-ep.\ ($n{=}30$)"),
-    "r35_H_R35_11_l4_skills_vs_olora_fixed_0rep": (r"R35 H-R35-11 [Primary]: Fixed Frob.+rsLoRA O-LoRA (0-Rep) $\to$ L4-Skills", r"Same-rm8 ($n{=}120$)"),
+    "r35_H_R35_11_l4_skills_vs_olora_fixed_0rep": (r"R35 H-R35-11 [Collapsed 0/120, sup.\ PR36-C]: O-LoRA (0.354 scale) $\to$ L4-Skills", r"Same-rm8 ($n{=}120$)"),
     "r35_H_R35_12_l4_skills_vs_olora_fixed_replay": (r"R35 H-R35-12 [Primary]: Fixed Frob.+rsLoRA O-LoRA+Replay $\to$ L4-Skills", r"Same-rm8 ($n{=}120$)"),
+    # PR36 Causal Same-Base Qwen3.5-4B Coupling-vs-Objective + KI, De-Biased Referring & Clean L3b Edge, Scale=1.0 O-LoRA + EWC
+    "r36_H_R36_1_samebase_l4_tool_vs_l1_acttok_zs": (r"R36 H-R36-1 [Same-Base 0\%-VQA]: L1 Action-Token BC $\to$ L4 Tool SFT (ZS)", r"REL\_680 ($n{=}680$)"),
+    "r36_H_R36_2_samebase_l4_tool_vs_l1_cont_cv": (r"R36 H-R36-2 [Same-Base 0\%-VQA]: L1 Cont.-Head BC $\to$ L4 Tool SFT (CV)", r"REL\_680 ($n{=}680$)"),
+    "r36_H_R36_3_samebase_l4_tool_vs_l1_cont_zs": (r"R36 H-R36-3 [Same-Base 0\%-VQA]: L1 Cont.-Head BC $\to$ L4 Tool SFT (ZS)", r"REL\_680 ($n{=}680$)"),
+    "r36_H_R36_4_samebase_base_vs_l1_cont_50vqa_cv": (r"R36 H-R36-4 [2-sided, 50:50 VQA]: L1 Cont.+50\%VQA $\to$ Base Qwen3.5-4B", r"REL\_680 ($n{=}680$)"),
+    "r36_H_R36_5_samebase_l4_tool_vs_base_cv": (r"R36 H-R36-5 [Equiv.\ TOST, 0\%-VQA]: Base Qwen3.5-4B $\to$ L4 Tool SFT", r"REL\_680 ($n{=}680$)"),
+    "r36_H_R36_6_ext_prismatic_vs_oft_bidir_rel680_cv": (r"R36 H-R36-6 [Matched Readout]: Bidir.\ OFT (7.5B) $\to$ Pre-BC Prismatic", r"REL\_680 ($n{=}680$)"),
+    "r36_H_R36_7_ext_fast_rua_4b_vs_base_rel680_cv": (r"R36 H-R36-7 [Equiv.\ TOST]: Base Qwen3.5-4B $\to$ Fast-RUA-4B (Nested CV)", r"REL\_680 ($n{=}680$)"),
+    "r36_H_R36_8_ext_fast_rua_4b_vs_oft_bidir_rel680_cv": (r"R36 H-R36-8 [Matched Readout]: Bidir.\ OFT (7.5B) $\to$ Fast-RUA-4B (4B)", r"REL\_680 ($n{=}680$)"),
+    "r36_H_R36_9_unblocked_l3_vs_l1_indist_ref30": (r"R36 H-R36-9 [Unblocked L3, Shuffled]: L1 Bidir.\ OFT $\to$ L3 Qwen7B+OFT", r"In-Dist Ref.\ ($n{=}30$)"),
+    "r36_H_R36_10_qwen7b_vs_fair_rule_parse60": (r"R36 H-R36-10 [Shuffled Parse]: Fair Negation Rule $\to$ Qwen2.5-VL-7B", r"Vis.\ Ref.\ ($n{=}60$)"),
+    "r36_H_R36_11_fast_rua_4b_vs_fair_rule_parse60": (r"R36 H-R36-11 [Shuffled Parse]: Fair Negation Rule $\to$ Fast-RUA-4B", r"Vis.\ Ref.\ ($n{=}60$)"),
+    "r36_H_R36_12_l4_qwen7b_vs_unblocked_l3_recomb30": (r"R36 H-R36-12 [Unblocked L3]: L3 Qwen7B+OFT $\to$ L4-Tools Qwen7B", r"Recomb Ref.\ ($n{=}30$)"),
+    "r36_H_R36_13_l4_fast_rua_4b_vs_unblocked_l3_recomb30": (r"R36 H-R36-13 [Unblocked L3]: L3 Qwen7B+OFT $\to$ L4-Tools Fast-RUA-4B", r"Recomb Ref.\ ($n{=}30$)"),
+    "r36_H_R36_14_l3b_gdino_vs_l3a_true_post40_30": (r"R36 H-R36-14 [Wrapper Ctrl, 512px]: L3a $\to$ L3b+GDINO (Post-$t{=}40$)", r"Mid-ep.\ ($n{=}30$)"),
+    "r36_H_R36_15_l3b_4b_vlm_vs_l3a_true_post40_30": (r"R36 H-R36-15 [Wrapper Ctrl, 512px]: L3a $\to$ L3b+4B-VLM (Post-$t{=}40$)", r"Mid-ep.\ ($n{=}30$)"),
+    "r36_H_R36_16_l4_skills_vs_olora_s1_0rep": (r"R36 H-R36-16 [Scale=1.0 Active O-LoRA]: O-LoRA (0-Rep) $\to$ L4-Skills", r"Same-rm8 ($n{=}120$)"),
+    "r36_H_R36_17_l4_skills_vs_olora_s1_replay": (r"R36 H-R36-17 [Scale=1.0 Active O-LoRA]: O-LoRA+Replay $\to$ L4-Skills", r"Same-rm8 ($n{=}120$)"),
+    "r36_H_R36_18_l4_skills_vs_ewc_0rep": (r"R36 H-R36-18 [Collapsed 0/120, EWC]: EWC (0-Rep) $\to$ L4-Skills", r"Same-rm8 ($n{=}120$)"),
+    "r36_H_R36_19_l4_skills_vs_ewc_replay": (r"R36 H-R36-19 [Diag.-Fisher EWC]: EWC+Replay $\to$ L4-Skills", r"Same-rm8 ($n{=}120$)"),
 }
 
 
@@ -512,6 +532,9 @@ def main():
         ("prereg_r34_rua_thesis_seal", r"Family 34 [PR34, locked pre-run]: Continuous-Head OFT, Live 4B RUAs, 4-Axis Cognition \& O-LoRA"),
         ("prereg_r35_unconfounded_cognition_and_grounded_rua", r"Family 35 [PR35, locked pre-run]: Same-Family 4-Depth VCS\_340/Bidir.\ OFT, Referring RUAs, L3b+GDINO \& Fixed O-LoRA"),
     ]
+    part_d3e_fams = [
+        ("prereg_r36_causal_coupling_referring_and_ewc", r"Family 36 [PR36, locked pre-run]: Same-Base Qwen3.5-4B Causal Coupling/KI (REL\_680), Shuffled Referring/Unblocked L3, Clean 512px L3b Edge, Scale=1.0 O-LoRA \& EWC"),
+    ]
     part_e_fams = [
         ("fewshot_continual", r"Family 9 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls (R3 base rows compare vs.\ frozen base)"),
         ("router_paraphrase", r"Family 10 [Retrospective]: Autonomous Router Clean \& Compound Paraphrase Canonicalization"),
@@ -549,6 +572,7 @@ def main():
             _tbl("tab:app_stats_r21", f"Holm-Bonferroni significance table---Part F2: Round-21 through Round-26 (PR21--PR26; {total} tests globally).", part_d3b_fams),
             _tbl("tab:app_stats_r27", f"Holm-Bonferroni significance table---Part F3: Round-27 through Round-32 (PR27--PR32; {total} tests globally).", part_d3c_fams),
             _tbl("tab:app_stats_r33", f"Holm-Bonferroni significance table---Part F4: Round-33 through Round-35 (PR33--PR35; {total} tests globally).", part_d3d_fams),
+            _tbl("tab:app_stats_r36", f"Holm-Bonferroni significance table---Part F5: Round-36 causal same-base coupling/KI, de-biased referring, clean L3b edge, scale=1.0 O-LoRA and EWC (PR36; {total} tests globally).", part_d3e_fams),
             _tbl("tab:app_stats_d", f"Holm-Bonferroni significance table---Part G: Retrospective few-shot sequential continual-learning and autonomous router families ({total} tests globally).", part_e_fams),
         ] if t
     )
