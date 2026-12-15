@@ -548,7 +548,7 @@ def run_blank_lm(which: str) -> None:
     if which == "qwen35":
         from transformers import AutoModelForImageTextToText, AutoProcessor
         out_all = {}
-        for mkey, repo_id in (("base_qwen35_4b", "Qwen/Qwen3.5-4B"), ("fast_rua_4b", "Roboterax/Fast-RUA-4B-SFT")):
+        for mkey, repo_id in (("base_qwen35_4b", "Qwen/Qwen3.5-4B"), ("fast_rua_4b", "Haodong082399/Fast-RUA-4B-SFT")):
             t0 = time.time()
             lp = _resolve_hf_snapshot(repo_id)
             proc = AutoProcessor.from_pretrained(lp, local_files_only=True)

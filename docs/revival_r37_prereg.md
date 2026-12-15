@@ -56,3 +56,21 @@ Plus an explicit **valid single-task `t55` sanity check (`sanity_t55_olora_s1.js
 
 ## 3. Immutable Load-Time Hashing & Amendments Log
 All scripts compute `SCRIPT_SHA256` at module load time (prior to any execution) so every saved artifact permanently records the exact code that produced it. Any pre-result engineering amendment is appended below with exact scope and output state.
+
+
+---
+
+## Amendment #11 (Pre-Run Lock for `PR37-A2` Clean Architectural KI Factorial & `Fast-RUA-4B` Snapshot Path Fix)
+
+**Date:** 2026-12-14 (logged after inspecting `PR37-A` diagnostic results and before launching any `PR37-A2` GPU job).
+
+1. **Snapshot Path Fix (`PR37-A blank_lm`):** Job `5091547` failed on `fast_rua_4b` due to local HF cache repo ID typo (`Roboterax/Fast-RUA-4B-SFT` -> `Haodong082399/Fast-RUA-4B-SFT`); `base_qwen35_4b` (`51.9%` CV, `50.0%` ZS, `0.502` AUROC), `stage0_prismatic` (`51.0%` CV, `49.1%` ZS), and `stage2_openvla_oft_bidir` (`50.6%` CV, `0.0%` ZS) already verified pure chance. Re-running `blank_lm --which qwen35` with corrected local path.
+2. **Diagnostic Finding from `PR37-A` (Archived & Disclosed in Full):**
+   - `PR37-A`'s own preregistered visuomotor fit gate (`heldout_action_l1 < frame_aware_median_l1 = 0.1431`) caught two concrete architectural confounds in `PR37-A`:
+     1. Feeding proprioception only as ASCII floats in the text prompt into a single last-token MLP head (`h[-1, -1]`) prevented stop-grad `l2_ki_real` from learning motor control (`0.318 ± 0.002` L1 = constant median `0.3194`) while leaving all coupled arms (`0.190–0.221`) above `frame_aware_median_l1` (`0.1431`).
+     2. Training VLM LoRA at high `lr = 3e-4` exclusively on 4 narrow binary Yes/No LIBERO-arm questions poisoned Yes/No verbalization even under zero motor gradients (`l2_ki_real` dropped to `CV = 70.4%, ZS = 51.7%, AUROC = 0.516`), whereas `l4_tool_grounded` (5-field grounded JSON SFT, `54.3%` exact all-5 accuracy vs `4.2%` chance) retained `ZS = 73.2%, AUROC = 0.827, CV = 76.3%` vs coupled `l1_cont_0vqa` (`CV = 67.4%, ZS = 49.4%, AUROC = 0.599`) and `l1_acttok_0vqa` (`ZS = 0.0%`).
+3. **Registered `PR37-A2` Protocol (`experiments/revival_r37_a2_clean_ki_factorial.py`):**
+   - Retains all `PR37-A` results in the full archive and Holm ledger while running a clean, unconfounded 3-seed (`11, 22, 33`) factorial on the exact same 10,000-frame LIBERO-Goal pack:
+     - **VLA/KI-faithful action head:** `act_head` reads `[mean_pool(h_vlm_last), proj(proprio_8d)]` at `lr_head = 1e-3`, matching real VLAs and Driess et al. (2025) Knowledge Insulation, audited against BOTH a 3-seed proprio+task-ID-only MLP baseline AND blank-image visual-reliance ablation (`heldout_action_l1_blank_img`).
+     - **Realistic VLM LoRA LR (`1e-4` -> `1e-5` cosine, 1,000 steps, bs=8)** and **non-binary grounded-state JSON co-training** shared identically across `l1_cont_50sem`, `l2_ki_real`, and `l4_tool_grounded`, eliminating the binary Yes/No calibration confound while keeping `l2_ki_real` vs `l1_cont_50sem` a pure 1-line `.detach()` causal intervention (`||Delta_theta_B||_2 > 0` verified).
+   - Confirmatory tests `H-R37A2-1..10` (Family 38 in global Holm audit) mirror `H-R37-1..10` one-for-one.
