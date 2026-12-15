@@ -41,12 +41,12 @@ sys.path.insert(0, str(REPO / "experiments"))
 OUT_DIR = REPO / "results" / "revival" / "r38_b_12skill_continual"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
 
-SAME_ROOM_12_TASKS = [55, 24, 73, 56, 25, 74, 57, 26, 75, 58, 27, 76]
+SAME_ROOM_12_TASKS = [55, 24, 69, 56, 25, 70, 57, 26, 71, 59, 27, 72]
 BASE_GOAL_TASKS = [0, 1, 2, 5]
 ROOM_OF_TASK = {
-    55: "LIVING_ROOM_SCENE3", 56: "LIVING_ROOM_SCENE3", 57: "LIVING_ROOM_SCENE3", 58: "LIVING_ROOM_SCENE3",
+    55: "LIVING_ROOM_SCENE3", 56: "LIVING_ROOM_SCENE3", 57: "LIVING_ROOM_SCENE3", 59: "LIVING_ROOM_SCENE3",
     24: "KITCHEN_SCENE4", 25: "KITCHEN_SCENE4", 26: "KITCHEN_SCENE4", 27: "KITCHEN_SCENE4",
-    73: "STUDY_SCENE1", 74: "STUDY_SCENE1", 75: "STUDY_SCENE1", 76: "STUDY_SCENE1",
+    69: "LIVING_ROOM_SCENE6", 70: "LIVING_ROOM_SCENE6", 71: "LIVING_ROOM_SCENE6", 72: "LIVING_ROOM_SCENE6",
 }
 
 SKILL_LIBRARY: List[Dict] = [
@@ -56,16 +56,16 @@ SKILL_LIBRARY: List[Dict] = [
     {"letter": "D", "suite": "libero_goal", "task_id": 5,  "adapter_key": None,     "prompt": "push the plate to the front of the stove"},
     {"letter": "E", "suite": "libero_90",   "task_id": 55, "adapter_key": "l90_55", "prompt": "pick up the alphabet soup and put it in the tray"},
     {"letter": "F", "suite": "libero_90",   "task_id": 24, "adapter_key": "l90_24", "prompt": "put the black bowl in the bottom drawer of the cabinet"},
-    {"letter": "G", "suite": "libero_90",   "task_id": 73, "adapter_key": "l90_73", "prompt": "pick up the book and place it in the front compartment of the caddy"},
+    {"letter": "G", "suite": "libero_90",   "task_id": 69, "adapter_key": "l90_69", "prompt": "put the chocolate pudding to the left of the plate"},
     {"letter": "H", "suite": "libero_90",   "task_id": 56, "adapter_key": "l90_56", "prompt": "pick up the butter and put it in the tray"},
     {"letter": "I", "suite": "libero_90",   "task_id": 25, "adapter_key": "l90_25", "prompt": "put the black bowl on top of the cabinet"},
-    {"letter": "J", "suite": "libero_90",   "task_id": 74, "adapter_key": "l90_74", "prompt": "pick up the book and place it in the left compartment of the caddy"},
+    {"letter": "J", "suite": "libero_90",   "task_id": 70, "adapter_key": "l90_70", "prompt": "put the chocolate pudding to the right of the plate"},
     {"letter": "K", "suite": "libero_90",   "task_id": 57, "adapter_key": "l90_57", "prompt": "pick up the cream cheese and put it in the tray"},
     {"letter": "L", "suite": "libero_90",   "task_id": 26, "adapter_key": "l90_26", "prompt": "put the wine bottle in the bottom drawer of the cabinet"},
-    {"letter": "M", "suite": "libero_90",   "task_id": 75, "adapter_key": "l90_75", "prompt": "pick up the book and place it in the right compartment of the caddy"},
-    {"letter": "N", "suite": "libero_90",   "task_id": 58, "adapter_key": "l90_58", "prompt": "pick up the ketchup and put it in the tray"},
+    {"letter": "M", "suite": "libero_90",   "task_id": 71, "adapter_key": "l90_71", "prompt": "put the red mug on the plate"},
+    {"letter": "N", "suite": "libero_90",   "task_id": 59, "adapter_key": "l90_59", "prompt": "pick up the tomato sauce and put it in the tray"},
     {"letter": "O", "suite": "libero_90",   "task_id": 27, "adapter_key": "l90_27", "prompt": "put the wine bottle on the wine rack"},
-    {"letter": "P", "suite": "libero_90",   "task_id": 76, "adapter_key": "l90_76", "prompt": "pick up the yellow and white mug and place it to the right of the caddy"},
+    {"letter": "P", "suite": "libero_90",   "task_id": 72, "adapter_key": "l90_72", "prompt": "put the white mug on the plate"},
 ]
 SKILL_BY_LETTER = {s["letter"]: s for s in SKILL_LIBRARY}
 LETTER_BY_TASK = {(s["suite"], s["task_id"]): s["letter"] for s in SKILL_LIBRARY}

@@ -85,3 +85,8 @@ All `REL_680` contrasts pool the 3 seeds (`N = 2,040` paired items; seed-level $
 
 ## 3. Amendment & Honesty Commitment
 Any bug fix or amendment required prior to valid output will be logged explicitly with timestamp and commit SHA-256 below; all null results, failed motor gates, unfavorable seed-level $p$-values, and non-privileged vs. RGB-D gaps will be reported verbatim in the manuscript and provenance ledger.
+
+### Amendment #1 (2026-12-15, Pre-Output Startup Fixes — Zero `PR38-B` or `PR38-C` RGB-Only Outcomes Observed)
+1. **`PR38-B` offline parquet cache fix:** Initial `PR38-B` training jobs failed immediately at data loading (`LocalEntryNotFoundError`) because `STUDY_SCENE1` (`73–76`) was not pre-cached in the offline LeRobot parquet mirror. Replaced `STUDY_SCENE1 (73–76)` with `LIVING_ROOM_SCENE6 (69–72)` and `58` with `59` (all 12 shared-room tasks across 3 distinct LIBERO-90 rooms — `LIVING_ROOM_SCENE3 [55,56,57,59]`, `KITCHEN_SCENE4 [24,25,26,27]`, `LIVING_ROOM_SCENE6 [69,70,71,72]` — verified 100% locally cached offline). Zero checkpoints or episodes existed prior to this fix.
+2. **`PR38-C` calibration horizon fix:** Initial `l4_tools_rgbonly` / `l4_hybrid_rgbonly` jobs hit robosuite's default 1,000-step episode horizon during the 25-point hand-eye calibration sweep before running episode 0 (`ValueError: executing action in terminated episode`). Added a periodic `env.reset()` every 5 calibration points inside `calibrate_hand_eye_rgb`. Zero RGB-only test episodes existed prior to this fix.
+

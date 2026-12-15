@@ -193,8 +193,14 @@ def calibrate_hand_eye_rgb(suite) -> Dict[str, Any]:
         for y in (-0.20, 0.00, 0.20):
             grid_pts.append([x, y, 1.18])
 
+    init0 = suite.get_task_init_states(8)[0]
     pts_3d, pts_2d = [], []
-    for tgt in grid_pts:
+    for gi, tgt in enumerate(grid_pts):
+        if gi % 5 == 0:
+            env.reset()
+            obs = env.set_init_state(init0)
+            for _ in range(6):
+                obs, _, _, _ = env.step([0.0] * 6 + [-1.0])
         obs = _move(obs, tgt, grip=-1.0)
         for _ in range(8):
             obs, _, _, _ = env.step([0.0] * 6 + [-1.0])
