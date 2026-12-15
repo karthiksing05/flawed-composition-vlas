@@ -462,6 +462,33 @@ LABELS = {
     "r37a2_H_R37A2_8_ki_real_vs_base_cv": (r"R37-A2 H-8 [2-sided McN.; TOST $<10^{-4}$]: Base $\to$ L2-KI Real (CV)", r"3s REL\_680 ($n{=}2040$)"),
     "r37a2_H_R37A2_9_base_vs_l1_50sem_cv": (r"R37-A2 H-9 [2-sided, 3s]: L1+50\%JSON $\to$ Base Qwen3.5-4B (CV)", r"3s REL\_680 ($n{=}2040$)"),
     "r37a2_H_R37A2_10_motor_ki_real_vs_l1_50sem_l1": (r"R37-A2 H-10 [2-sided, L1 perm]: L1+50\%JSON $\to$ L2-KI Real (factored)", r"3s Val ($n{=}900$)"),
+    # Family 39: PR38-A Clean Vision-Only Closed-Loop LR x Coupling Factorial
+    "r38a_H_R38A_1_tool_vs_l1_0sem_cv_3e4": (r"R38-A H-1 [3s, lr=3e-4, vision-only]: L1 Coup.\ 0\% $\to$ L4 Tool (CV)", r"3s REL\_680 ($n{=}2040$)"),
+    "r38a_H_R38A_2_tool_vs_l1_0sem_zs_3e4": (r"R38-A H-2 [3s, lr=3e-4, vision-only]: L1 Coup.\ 0\% $\to$ L4 Tool (ZS)", r"3s REL\_680 ($n{=}2040$)"),
+    "r38a_H_R38A_3_ki_vs_l1_50sem_cv_3e4": (r"R38-A H-3 [3s, lr=3e-4, 1-line detach]: L1+50\% $\to$ L2-KI (CV)", r"3s REL\_680 ($n{=}2040$)"),
+    "r38a_H_R38A_4_ki_vs_l1_50sem_zs_3e4": (r"R38-A H-4 [3s, lr=3e-4, 1-line detach]: L1+50\% $\to$ L2-KI (ZS)", r"3s REL\_680 ($n{=}2040$)"),
+    "r38a_H_R38A_5_tool_vs_l1_0sem_cv_1e4": (r"R38-A H-5 [3s, lr=1e-4, vision-only]: L1 Coup.\ 0\% $\to$ L4 Tool (CV)", r"3s REL\_680 ($n{=}2040$)"),
+    "r38a_H_R38A_6_tool_vs_l1_0sem_zs_1e4": (r"R38-A H-6 [3s, lr=1e-4, null]: L1 Coup.\ 0\% $\to$ L4 Tool (ZS)", r"3s REL\_680 ($n{=}2040$)"),
+    "r38a_H_R38A_7_ki_vs_l1_50sem_cv_1e4": (r"R38-A H-7 [3s, lr=1e-4, 1-line detach]: L1+50\% $\to$ L2-KI (CV)", r"3s REL\_680 ($n{=}2040$)"),
+    "r38a_H_R38A_8_ki_vs_l1_50sem_zs_1e4": (r"R38-A H-8 [3s, lr=1e-4, 1-line detach]: L1+50\% $\to$ L2-KI (ZS)", r"3s REL\_680 ($n{=}2040$)"),
+    "r38a_H_R38A_9_ki_vs_base_cv_3e4": (r"R38-A H-9 [2-sided, merger drift]: Base $\to$ L2-KI lr=3e-4 (CV)", r"3s REL\_680 ($n{=}2040$)"),
+    "r38a_H_R38A_10_tool_vs_base_cv_3e4": (r"R38-A H-10 [2-sided, merger drift]: Base $\to$ L4 Tool lr=3e-4 (CV)", r"3s REL\_680 ($n{=}2040$)"),
+    "r38a_H_R38A_11_cl_real_vs_blank": (r"R38-A H-11 [control, Fisher]: Blank RGB $\to$ Real RGB Closed-Loop SR", r"300 vs.\ 120 eps"),
+    "r38a_H_R38A_12_cl_l1_50sem_vs_ki_parity": (r"R38-A H-12 [2-sided, coupling dilemma]: L2-KI $\to$ L1+50\% Closed-Loop SR", r"Live CL ($n{=}150$)"),
+    # Family 40: PR38-B Powered 12-Skill 3-Room Continual Isolation
+    "r38b_H_R38B_1_l4_vs_mono_same12": (r"R38-B H-1 [12-skill, 3-rm, 16-sk router]: L3 Seq.\ r96 $\to$ L4-Skills", r"3s Same-12 ($n{=}180$)"),
+    "r38b_H_R38B_2_l4_vs_rep1x_same12": (r"R38-B H-2 [12-skill, 3-rm, 16-sk router]: L3 1$\times$ Rep $\to$ L4-Skills", r"3s Same-12 ($n{=}180$)"),
+    "r38b_H_R38B_3_l4_vs_rep3x_same12": (r"R38-B H-3 [12-skill, 3-rm, 16-sk router]: L3 3$\times$ Rep $\to$ L4-Skills", r"3s Same-12 ($n{=}180$)"),
+    "r38b_H_R38B_4_l4_vs_mono_base": (r"R38-B H-4 [by-constr., base-4]: L3 Seq.\ r96 $\to$ L4-Skills", r"3s Base-4 ($n{=}60$)"),
+    "r38b_H_R38B_5_l4_vs_rep1x_base": (r"R38-B H-5 [2-sided, base-4]: L3 1$\times$ Rep $\to$ L4-Skills", r"3s Base-4 ($n{=}60$)"),
+    "r38b_H_R38B_6_l4_vs_rep3x_base": (r"R38-B H-6 [2-sided, base-4]: L3 3$\times$ Rep $\to$ L4-Skills", r"3s Base-4 ($n{=}60$)"),
+    # Family 41: PR38-C Powered Non-Privileged RGB-Only Hybrid L4
+    "r38c_H_R38C_1_tools_rgb_vs_l3_recomb": (r"R38-C H-1 [0-depth, Fast-RUA-4B]: Unbl.\ L3 $\to$ L4-Tools RGB-Only", r"Recomb ($n{=}90$)"),
+    "r38c_H_R38C_2_hybrid_rgb_vs_l3_recomb": (r"R38-C H-2 [0-depth, same-outcome dup]: Unbl.\ L3 $\to$ Hybrid L4 RGB-Only", r"Recomb ($n{=}90$)"),
+    "r38c_H_R38C_3_hybrid_rgb_vs_l3_total": (r"R38-C H-3 [0-depth, unified]: Unbl.\ L3 $\to$ Hybrid L4 RGB-Only", r"Total ($n{=}150$)"),
+    "r38c_H_R38C_4_hybrid_rgb_vs_tools_id": (r"R38-C H-4 [0-depth, combination]: L4-Tools RGB $\to$ Hybrid L4 RGB (ID)", r"ID Ref ($n{=}60$)"),
+    "r38c_H_R38C_5_hybrid_rgb_vs_l1_total": (r"R38-C H-5 [0-depth, unified]: L1 OFT $\to$ Hybrid L4 RGB-Only", r"Total ($n{=}150$)"),
+    "r38c_H_R38C_6_tools_rgb_vs_rgbd_recomb": (r"R38-C H-6 [2-sided ablation]: L4-Tools RGB-D $\to$ L4-Tools RGB-Only", r"Recomb ($n{=}90$)"),
 }
 
 
@@ -563,7 +590,12 @@ def main():
     ]
     part_d3f_fams = [
         ("prereg_r37_validated_causal_and_moderate_olora", r"Family 37 [PR37-A \& PR37-C, locked pre-run]: 3-Seed High-LR Causal Coupling + Real L2-KI (REL\_680) \& Moderate-$\lambda$ (.05) Scale=1.0 O-LoRA"),
-        ("prereg_r37_a2_clean_ki_factorial", r"Family 38 [PR37-A2 Amendment \#11, locked pre-run]: 3-Seed Clean VLA/KI-Faithful Action Head + Non-Binary Grounded-JSON Co-Training (lr=1e-4)"),
+        ("prereg_r37_a2_clean_ki_factorial", r"Family 38 [PR37-A2 Amendment \#11, post-PR37-A redesign]: 3-Seed Factored-Proprio Action Head + Non-Binary Grounded-JSON Co-Training (lr=1e-4)"),
+    ]
+    part_d3g_fams = [
+        ("prereg_r38_a_vision_closedloop_factorial", r"Family 39 [PR38-A, locked pre-run]: Unconfounded Vision-Only Closed-Loop LR$\times$Coupling Factorial on Qwen3.5-4B (630 Live Eps + REL\_680)"),
+        ("prereg_r38_b_12skill_continual", r"Family 40 [PR38-B, locked pre-run]: Powered 12-Skill 3-Room Continual Isolation Behind Live 16-Skill Router (960 Live Eps)"),
+        ("prereg_r38_c_nonpriv_hybrid_l4", r"Family 41 [PR38-C, locked pre-run]: Powered $N{=}150$/Arm Non-Privileged RGB-Only Hand-Eye Hybrid L4 Combination (750 Live Eps)"),
     ]
     part_e_fams = [
         ("fewshot_continual", r"Family 9 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls (R3 base rows compare vs.\ frozen base)"),
@@ -604,6 +636,7 @@ def main():
             _tbl("tab:app_stats_r33", f"Holm-Bonferroni significance table---Part F4: Round-33 through Round-35 (PR33--PR35; {total} tests globally).", part_d3d_fams),
             _tbl("tab:app_stats_r36", f"Holm-Bonferroni significance table---Part F5: Round-36 causal pilot, de-biased referring, clean L3b edge, scale=1.0 O-LoRA and EWC (PR36; {total} tests globally).", part_d3e_fams),
             _tbl("tab:app_stats_r37", f"Holm-Bonferroni significance table---Part F6: Round-37 3-seed validated causal coupling/real L2-KI (PR37-A/A2) and moderate-lambda O-LoRA (PR37-C; {total} tests globally).", part_d3f_fams),
+            _tbl("tab:app_stats_r38", f"Holm-Bonferroni significance table---Part F7: Round-38 unconfounded vision-only closed-loop factorial (PR38-A), 12-skill 3-room continual isolation (PR38-B), and non-privileged RGB-only Hybrid L4 (PR38-C; {total} tests globally).", part_d3g_fams),
             _tbl("tab:app_stats_d", f"Holm-Bonferroni significance table---Part G: Retrospective few-shot sequential continual-learning and autonomous router families ({total} tests globally).", part_e_fams),
         ] if t
     )

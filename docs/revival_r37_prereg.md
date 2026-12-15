@@ -64,7 +64,7 @@ All scripts compute `SCRIPT_SHA256` at module load time (prior to any execution)
 
 **Date:** 2026-12-14 (logged after inspecting `PR37-A` diagnostic results and before launching any `PR37-A2` GPU job).
 
-1. **Snapshot Path Fix (`PR37-A blank_lm`):** Job `5091547` failed on `fast_rua_4b` due to local HF cache repo ID typo (`Roboterax/Fast-RUA-4B-SFT` -> `Haodong082399/Fast-RUA-4B-SFT`); `base_qwen35_4b` (`51.9%` CV, `50.0%` ZS, `0.502` AUROC), `stage0_prismatic` (`51.0%` CV, `49.1%` ZS), and `stage2_openvla_oft_bidir` (`50.6%` CV, `0.0%` ZS) already verified pure chance. Re-running `blank_lm --which qwen35` with corrected local path.
+1. **Snapshot Path Fix (`PR37-A blank_lm`):** Job `5091547` failed on `fast_rua_4b` due to local HF cache repo ID typo (`Roboterax/Fast-RUA-4B-SFT` -> `Haodong082399/Fast-RUA-4B-SFT`); `base_qwen35_4b` (`51.9%` CV in partial run, `52.2%` final CV in rerun `5091869`, `50.0%` ZS, `0.502` AUROC), `stage0_prismatic` (`51.0%` CV, `49.1%` ZS), and `stage2_openvla_oft_bidir` (`50.6%` CV, `0.0%` ZS) verified pure chance. Re-running `blank_lm --which qwen35` with corrected local path.
 2. **Diagnostic Finding from `PR37-A` (Archived & Disclosed in Full):**
    - `PR37-A`'s own preregistered visuomotor fit gate (`heldout_action_l1 < frame_aware_median_l1 = 0.1431`) caught two concrete architectural confounds in `PR37-A`:
      1. Feeding proprioception only as ASCII floats in the text prompt into a single last-token MLP head (`h[-1, -1]`) prevented stop-grad `l2_ki_real` from learning motor control (`0.318 ± 0.002` L1 = constant median `0.3194`) while leaving all coupled arms (`0.190–0.221`) above `frame_aware_median_l1` (`0.1431`).

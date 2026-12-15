@@ -2274,6 +2274,146 @@ def main():
                     "p_raw": float(cv["p_perm"]),
                 },
             ))
+
+    # ── Family 39: PR38-A Clean Vision-Only Closed-Loop LR x Coupling Factorial on Qwen3.5-4B ──
+    pr38a_p = REV / "r38_a_vision_closedloop_factorial" / "pr38_a_summary.json"
+    if pr38a_p.exists():
+        r38a_fam = families.setdefault("prereg_r38_a_vision_closedloop_factorial", [])
+        c38a = json.loads(pr38a_p.read_text()).get("contrasts", {})
+        for ck, rk in (
+            ("H_R38A_1_tool_vs_l1_0sem_cv_3e4", "r38a_H_R38A_1_tool_vs_l1_0sem_cv_3e4"),
+            ("H_R38A_2_tool_vs_l1_0sem_zs_3e4", "r38a_H_R38A_2_tool_vs_l1_0sem_zs_3e4"),
+            ("H_R38A_3_ki_vs_l1_50sem_cv_3e4", "r38a_H_R38A_3_ki_vs_l1_50sem_cv_3e4"),
+            ("H_R38A_4_ki_vs_l1_50sem_zs_3e4", "r38a_H_R38A_4_ki_vs_l1_50sem_zs_3e4"),
+            ("H_R38A_5_tool_vs_l1_0sem_cv_1e4", "r38a_H_R38A_5_tool_vs_l1_0sem_cv_1e4"),
+            ("H_R38A_6_tool_vs_l1_0sem_zs_1e4", "r38a_H_R38A_6_tool_vs_l1_0sem_zs_1e4"),
+            ("H_R38A_7_ki_vs_l1_50sem_cv_1e4", "r38a_H_R38A_7_ki_vs_l1_50sem_cv_1e4"),
+            ("H_R38A_8_ki_vs_l1_50sem_zs_1e4", "r38a_H_R38A_8_ki_vs_l1_50sem_zs_1e4"),
+        ):
+            if ck in c38a:
+                cv = c38a[ck]
+                ra, rb = float(cv["b_rate"]), float(cv["a_rate"])
+                r38a_fam.append((
+                    rk,
+                    {
+                        "test": "McNemar-Exact",
+                        "n": int(cv["n_pooled"]),
+                        "rate_a": round(ra, 4),
+                        "rate_b": round(rb, 4),
+                        "diff": round(rb - ra, 4),
+                        "n10": int(cv["c"]),
+                        "n01": int(cv["b"]),
+                        "p_raw": float(cv["p_mcnemar"]),
+                    },
+                ))
+        for ck, rk in (
+            ("H_R38A_9_ki_vs_base_cv_3e4", "r38a_H_R38A_9_ki_vs_base_cv_3e4"),
+            ("H_R38A_10_tool_vs_base_cv_3e4", "r38a_H_R38A_10_tool_vs_base_cv_3e4"),
+        ):
+            if ck in c38a:
+                cv = c38a[ck]
+                ra, rb = float(cv["base_rate"]), float(cv["a_rate"])
+                r38a_fam.append((
+                    rk,
+                    {
+                        "test": "McNemar-Exact",
+                        "n": int(cv["n_pooled"]),
+                        "rate_a": round(ra, 4),
+                        "rate_b": round(rb, 4),
+                        "diff": round(rb - ra, 4),
+                        "n10": int(cv["c"]),
+                        "n01": int(cv["b"]),
+                        "p_raw": float(cv["p_mcnemar_2s"]),
+                    },
+                ))
+        if "H_R38A_11_cl_real_vs_blank" in c38a:
+            cv = c38a["H_R38A_11_cl_real_vs_blank"]
+            r38a_fam.append((
+                "r38a_H_R38A_11_cl_real_vs_blank",
+                {
+                    "test": "Fisher-Exact",
+                    "n": int(cv["real_n"]) + int(cv["blank_n"]),
+                    "rate_a": float(cv["blank_sr"]),
+                    "rate_b": float(cv["real_sr"]),
+                    "diff": round(float(cv["real_sr"]) - float(cv["blank_sr"]), 4),
+                    "p_raw": float(cv["p_fisher"]),
+                },
+            ))
+        if "H_R38A_12_cl_l1_50sem_vs_ki_parity" in c38a:
+            cv = c38a["H_R38A_12_cl_l1_50sem_vs_ki_parity"]
+            r38a_fam.append((
+                "r38a_H_R38A_12_cl_l1_50sem_vs_ki_parity",
+                {
+                    "test": "McNemar-Exact",
+                    "n": int(cv["n"]),
+                    "rate_a": float(cv["ki_sr"]),
+                    "rate_b": float(cv["l1_sr"]),
+                    "diff": round(float(cv["l1_sr"]) - float(cv["ki_sr"]), 4),
+                    "n10": int(cv["c"]),
+                    "n01": int(cv["b"]),
+                    "p_raw": float(cv["p_mcnemar_2s"]),
+                },
+            ))
+
+    # ── Family 40: PR38-B Powered 12-Skill 3-Room Shared-Room Continual Isolation ──
+    pr38b_p = REV / "r38_b_12skill_continual" / "pr38_b_summary.json"
+    if pr38b_p.exists():
+        r38b_fam = families.setdefault("prereg_r38_b_12skill_continual", [])
+        c38b = json.loads(pr38b_p.read_text()).get("contrasts", {})
+        for ck, rk in (
+            ("H_R38B_1_l4_vs_mono_same12", "r38b_H_R38B_1_l4_vs_mono_same12"),
+            ("H_R38B_2_l4_vs_rep1x_same12", "r38b_H_R38B_2_l4_vs_rep1x_same12"),
+            ("H_R38B_3_l4_vs_rep3x_same12", "r38b_H_R38B_3_l4_vs_rep3x_same12"),
+            ("H_R38B_4_l4_vs_mono_base", "r38b_H_R38B_4_l4_vs_mono_base"),
+            ("H_R38B_5_l4_vs_rep1x_base", "r38b_H_R38B_5_l4_vs_rep1x_base"),
+            ("H_R38B_6_l4_vs_rep3x_base", "r38b_H_R38B_6_l4_vs_rep3x_base"),
+        ):
+            if ck in c38b:
+                cv = c38b[ck]
+                ra, rb = float(cv["b_sr"]), float(cv["a_sr"])
+                r38b_fam.append((
+                    rk,
+                    {
+                        "test": "McNemar-Exact",
+                        "n": int(cv["n"]),
+                        "rate_a": round(ra, 4),
+                        "rate_b": round(rb, 4),
+                        "diff": round(rb - ra, 4),
+                        "n10": int(cv["c"]),
+                        "n01": int(cv["b"]),
+                        "p_raw": float(cv["p_mcnemar_1s"]),
+                    },
+                ))
+
+    # ── Family 41: PR38-C Powered Non-Privileged RGB-Only Decoupled Combination (Hybrid L4) ──
+    pr38c_p = REV / "r38_c_nonpriv_hybrid_l4" / "pr38_c_summary.json"
+    if pr38c_p.exists():
+        r38c_fam = families.setdefault("prereg_r38_c_nonpriv_hybrid_l4", [])
+        c38c = json.loads(pr38c_p.read_text()).get("contrasts", {})
+        for ck, rk in (
+            ("H_R38C_1_tools_rgb_vs_l3_recomb", "r38c_H_R38C_1_tools_rgb_vs_l3_recomb"),
+            ("H_R38C_2_hybrid_rgb_vs_l3_recomb", "r38c_H_R38C_2_hybrid_rgb_vs_l3_recomb"),
+            ("H_R38C_3_hybrid_rgb_vs_l3_total", "r38c_H_R38C_3_hybrid_rgb_vs_l3_total"),
+            ("H_R38C_4_hybrid_rgb_vs_tools_id", "r38c_H_R38C_4_hybrid_rgb_vs_tools_id"),
+            ("H_R38C_5_hybrid_rgb_vs_l1_total", "r38c_H_R38C_5_hybrid_rgb_vs_l1_total"),
+            ("H_R38C_6_tools_rgb_vs_rgbd_recomb", "r38c_H_R38C_6_tools_rgb_vs_rgbd_recomb"),
+        ):
+            if ck in c38c:
+                cv = c38c[ck]
+                ra, rb = float(cv["b_sr"]), float(cv["a_sr"])
+                r38c_fam.append((
+                    rk,
+                    {
+                        "test": "McNemar-Exact",
+                        "n": int(cv["n"]),
+                        "rate_a": round(ra, 4),
+                        "rate_b": round(rb, 4),
+                        "diff": round(rb - ra, 4),
+                        "n10": int(cv["c"]),
+                        "n01": int(cv["b"]),
+                        "p_raw": float(cv["p_mcnemar"]),
+                    },
+                ))
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
         "r10_H_R10_1_gdino_rgbd_real_vs_rgb_foldwise_bir_all156": "registered_null",
@@ -2412,17 +2552,27 @@ def main():
         "r36_H_R36_15_l3b_4b_vlm_vs_l3a_true_post40_30": "registered_by_construction",
         "r36_H_R36_16_l4_skills_vs_olora_s1_0rep": "registered_collapsed_policy",
         "r36_H_R36_18_l4_skills_vs_ewc_0rep": "registered_collapsed_policy",
+        "r37_H_R37_5_l4_tool_vs_l1_acttok_zs": "registered_output_format_overwrite",
         "r37_H_R37_6_l4_tool_vs_l1_acttok_cv": "registered_two_sided_architectural",
         "r37_H_R37_7_l4_tool_vs_base_cv": "registered_two_sided_architectural",
         "r37_H_R37_8_ki_real_vs_base_cv": "registered_two_sided_architectural",
         "r37_H_R37_9_base_vs_l1_50vqa_cv": "registered_two_sided_architectural",
         "r37_H_R37_10_motor_ki_real_vs_l1_50vqa_l1": "registered_two_sided_architectural",
         "r37_H_R37_11_l4_skills_vs_olora_s1_mod_0rep": "registered_collapsed_policy",
+        "r37a2_H_R37A2_5_l4_tool_vs_l1_acttok_zs": "registered_output_format_overwrite",
         "r37a2_H_R37A2_6_l4_tool_vs_l1_acttok_cv": "registered_two_sided_architectural",
         "r37a2_H_R37A2_7_l4_tool_vs_base_cv": "registered_two_sided_architectural",
         "r37a2_H_R37A2_8_ki_real_vs_base_cv": "registered_two_sided_architectural",
         "r37a2_H_R37A2_9_base_vs_l1_50sem_cv": "registered_two_sided_architectural",
         "r37a2_H_R37A2_10_motor_ki_real_vs_l1_50sem_l1": "registered_two_sided_architectural",
+        "r38a_H_R38A_9_ki_vs_base_cv_3e4": "registered_two_sided_architectural",
+        "r38a_H_R38A_10_tool_vs_base_cv_3e4": "registered_two_sided_architectural",
+        "r38a_H_R38A_11_cl_real_vs_blank": "design_control",
+        "r38a_H_R38A_12_cl_l1_50sem_vs_ki_parity": "registered_two_sided_architectural",
+        "r38b_H_R38B_4_l4_vs_mono_base": "registered_by_construction",
+        "r38b_H_R38B_5_l4_vs_rep1x_base": "registered_two_sided_architectural",
+        "r38b_H_R38B_6_l4_vs_rep3x_base": "registered_two_sided_architectural",
+        "r38c_H_R38C_6_tools_rgb_vs_rgbd_recomb": "registered_two_sided_architectural",
         # Shell-vs-raw halting controls (raw motor policy has no halt channel by construction)
         "live_p60_smolvla_unsafe_joint_img_vs_raw": "design_control",
         "live_p60_pi05_unsafe_joint_img_vs_raw": "design_control",
@@ -2473,11 +2623,13 @@ def main():
         "registered_repeated_base_pool",
         "registered_repeated_start_pool",
         "superseded_rank16_recipe",
+        "registered_output_format_overwrite",
     }
     SAME_OUTCOME_DUPLICATES = {
         "smolvla_k5_r3_vs_r1anc_shift",
         "r12_H_R12_4a_prosp_r6r7_live_joint_gg_vs_nh_acc36",
         "r13_H_R13_4_prosp40_live_joint_gg_vs_nh_acc80",
+        "r38c_H_R38C_2_hybrid_rgb_vs_l3_recomb",
         "r13_H_R13_5_prosp40_live_per_entity_gg_vs_nh_acc80",
         "r33_H_R33_7_registered_raw_vlm_prehalt_vs_l3_recomb30",
         "r34_H_R34_6_neso_4b_vs_l1_l3_openvla7b_recomb30",
@@ -2532,6 +2684,9 @@ def main():
             "prereg_r36_causal_coupling_referring_and_ewc",
             "prereg_r37_validated_causal_and_moderate_olora",
             "prereg_r37_a2_clean_ki_factorial",
+            "prereg_r38_a_vision_closedloop_factorial",
+            "prereg_r38_b_12skill_continual",
+            "prereg_r38_c_nonpriv_hybrid_l4",
         ):
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:
                 return "registered_zero_variance"
