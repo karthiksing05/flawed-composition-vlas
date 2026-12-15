@@ -574,14 +574,13 @@ def run_eval_arm(arm: str, brain_port: Optional[int] = None, vla_port: Optional[
             env.close()
 
     # 2) 90 Novel Recombination Episodes (6 unseen pairs x 15 fresh starts)
-    base_task = suite.get_task(8)
+    base_task = suite.get_task(6)
     base_bddl = os.path.join(get_libero_path("bddl_files"), base_task.problem_folder, base_task.bddl_file)
-    base_inits = suite.get_task_init_states(8)
-    for rec_key, (_, _, goal_expr) in RECOMB_SPECS.items():
+    base_inits = suite.get_task_init_states(6)
+    for rspec in RECOMB_SPECS:
+        rec_key = rspec["name"]
         true_src, true_dst, dst_phrase = RECOMB_KEY_META[rec_key]
-        rb_path = rec_bddl_dir / f"{rec_key}.bddl"
-        if not rb_path.exists():
-            rb_path.write_text(_make_recomb_bddl(Path(base_bddl).read_text(), rec_key, goal_expr))
+        rb_path = _make_recomb_bddl(base_bddl, rspec, rec_bddl_dir / f"{rec_key}.bddl")
         env = OffScreenRenderEnv(bddl_file_name=str(rb_path), camera_heights=512, camera_widths=512, camera_depths=(arm == "l4_tools_rgbd"))
         env.seed(0)
         try:
