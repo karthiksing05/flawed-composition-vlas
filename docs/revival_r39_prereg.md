@@ -56,3 +56,9 @@ Round 39 directly resolves every remaining experimental question on the architec
   - `H-R39C-3`: `L4-Unified > L3a` on mid-rollout `t=40` perturbation halting (`n=30`, 1-sided paired McNemar).
   - `H-R39C-4..6`: `L4-Unified > L3b`, `L3a`, and `L1` on unified end-to-end score (`n=240`, 1-sided paired McNemar).
   - `H-R39C-7`: `L3b > L3a` on mid-rollout `t=40` perturbation halting (`n=30`, 1-sided paired McNemar; control verifying edge wrapper works on L3b too).
+
+---
+
+## Pre-Output Amendment #1 (Prior to ANY `PR39-C` Evaluation Run)
+- **Trigger:** The initial physical calibration job (`5102524`, `z_lo = z_table + 0.08m`) collided with tall grocery objects on `LIVING_ROOM_SCENE3`, causing background pixel motion and an `11.45 cm` (`38.0 px`) DLT reprojection error while all 12 `PR39-C` evaluation jobs (`5102525..5102536`) were still `PENDING` (`0:00` elapsed, zero evaluation JSONs written).
+- **Fix (strictly pre-output):** Cancelled `5102525..5102536`, deleted the corrupted calibration file, raised the collision-free finger-toggle sweep heights to `z_table + 0.16m` and `z_table + 0.28m`, added standard RANSAC-inlier DLT filtering (`< 12 px`) with an explicit `< 3.5 cm` calibration assertion, committed, and relaunched calibration + evals. Zero arms, tasks, or hypotheses changed.

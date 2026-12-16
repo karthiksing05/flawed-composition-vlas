@@ -230,9 +230,9 @@ def calibrate_living_room_hand_eye(b90) -> Dict[str, Any]:
     z_table = float(z_hist[-1])
     print(f"[PR39-C CAL] Physically probed single tabletop plane z_table={z_table:.4f}m", flush=True)
 
-    # Step B: 25-point 2-height RGB finger-toggle grid (reset every 5 points to stay well under horizon)
-    z_lo = z_table + 0.08
-    z_hi = z_table + 0.22
+    # Step B: 25-point 2-height collision-free RGB finger-toggle grid (above tabletop items; reset every 5 points)
+    z_lo = z_table + 0.16
+    z_hi = z_table + 0.28
     grid_pts = []
     for x in (-0.24, -0.11, 0.02, 0.15):
         for y in (-0.22, -0.07, 0.08, 0.23):
@@ -270,31 +270,58 @@ def calibrate_living_room_hand_eye(b90) -> Dict[str, Any]:
 
     pts_3d_a = np.asarray(pts_3d, dtype=np.float64)
     pts_2d_a = np.asarray(pts_2d, dtype=np.float64)
-    P = _fit_dlt_projection(pts_3d_a, pts_2d_a)
 
-    hom = np.concatenate([pts_3d_a, np.ones((len(pts_3d_a), 1))], axis=1)
+    # Robust RANSAC-inlier DLT to reject any stray background motion outlier
+    rng_cal = np.random.default_rng(39)
+    best_inliers = np.ones(len(pts_3d_a), dtype=bool)
+    best_score = -1
+    hom_all = np.concatenate([pts_3d_a, np.ones((len(pts_3d_a), 1))], axis=1)
+    for _ in range(400):
+        sub = rng_cal.choice(len(pts_3d_a), size=min(8, len(pts_3d_a)), replace=False)
+        try:
+            P_try = _fit_dlt_projection(pts_3d_a[sub], pts_2d_a[sub])
+        except Exception:
+            continue
+        pr = hom_all @ P_try.T
+        uv_t = pr[:, :2] / np.where(np.abs(pr[:, 2:3]) > 1e-8, pr[:, 2:3], 1e-8)
+        errs = np.linalg.norm(uv_t - pts_2d_a, axis=1)
+        inl = errs < 12.0
+        sc = int(inl.sum())
+        if sc > best_score:
+            best_score = sc
+            best_inliers = inl
+    if int(best_inliers.sum()) >= 8:
+        pts_3d_in = pts_3d_a[best_inliers]
+        pts_2d_in = pts_2d_a[best_inliers]
+    else:
+        pts_3d_in, pts_2d_in = pts_3d_a, pts_2d_a
+    P = _fit_dlt_projection(pts_3d_in, pts_2d_in)
+
+    hom = np.concatenate([pts_3d_in, np.ones((len(pts_3d_in), 1))], axis=1)
     proj = hom @ P.T
     uv_hat = proj[:, :2] / proj[:, 2:3]
-    reproj_err_px = float(np.mean(np.linalg.norm(uv_hat - pts_2d_a, axis=1)))
+    reproj_err_px = float(np.mean(np.linalg.norm(uv_hat - pts_2d_in, axis=1)))
     inv_errs = []
-    for (X, Y, Z), (u, v) in zip(pts_3d_a, pts_2d_a):
+    for (X, Y, Z), (u, v) in zip(pts_3d_in, pts_2d_in):
         xh, yh = _ray_plane_intersect(P, u, v, Z)
         inv_errs.append(math.hypot(xh - X, yh - Y) * 100.0)
     mean_xy_err_cm = float(np.mean(inv_errs))
 
     cal = {
         "z_table": round(z_table, 4),
-        "n_points": int(len(pts_3d_a)),
+        "n_points_raw": int(len(pts_3d_a)),
+        "n_points": int(len(pts_3d_in)),
         "P": P.tolist(),
         "reproj_err_px": round(reproj_err_px, 3),
         "mean_xy_err_cm": round(mean_xy_err_cm, 3),
-        "method": "physical_table_probe_plus_rgb_finger_toggle_dlt_zero_depth_zero_extrinsics_zero_nominal_z",
+        "method": "physical_table_probe_plus_ransac_rgb_finger_toggle_dlt_zero_depth_zero_extrinsics_zero_nominal_z",
         "script_sha256": script_sha256(),
     }
     tmp_p = HAND_EYE_PATH.with_suffix(f".tmp.{os.getpid()}.json")
     tmp_p.write_text(json.dumps(cal, indent=2))
     os.replace(tmp_p, HAND_EYE_PATH)
-    print(f"[PR39-C CAL] Saved {HAND_EYE_PATH}: z_table={z_table:.4f}m, n={cal['n_points']}, reproj={cal['reproj_err_px']}px, xy_err={cal['mean_xy_err_cm']}cm", flush=True)
+    print(f"[PR39-C CAL] Saved {HAND_EYE_PATH}: z_table={z_table:.4f}m, n={cal['n_points']}/{cal['n_points_raw']}, reproj={cal['reproj_err_px']}px, xy_err={cal['mean_xy_err_cm']}cm", flush=True)
+    assert mean_xy_err_cm < 3.5, f"Hand-eye calibration too coarse: {mean_xy_err_cm:.2f}cm"
     return cal
 
 
