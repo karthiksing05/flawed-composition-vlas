@@ -340,8 +340,9 @@ def run_train_eval(arm: str, lr_str: str, seed: int, batch_size: int = 8) -> Non
         env_w["PYTHONPATH"] = f"{REPO}:{HERE}:{REPO.parent}/openpi/src:/coc/flash10/ksingara3/robot/openpi/third_party/libero"
         try:
             subprocess.run(
-                [str(LIBERO_PY), "-u", str(HERE / "revival_r38_a_vision_closedloop_factorial.py"),
-                 "--stage", "libero_worker", "--port", str(port), "--seed", str(seed), "--out", str(cl_tmp)],
+                [str(LIBERO_PY), "-u", str(HERE / "revival_r39_a_frozen_merger_and_faithful_ki.py"),
+                 "--stage", "libero_worker", "--port", str(port), "--out-json", str(cl_tmp),
+                 "--n-real", "5", "--n-blank", "2", "--max-steps", "240"],
                 check=True, env=env_w,
             )
             cl_res = json.loads(cl_tmp.read_text())
