@@ -232,7 +232,7 @@ def run_eval_fresh(arm: str, seed: int, vla_port: int, router_port: int) -> None
                     for _ in range(10):
                         obs, _, _, _ = env.step([0.0] * 6 + [-1.0])
                     up_rgb = np.ascontiguousarray(obs["agentview_image"][::-1])
-                    r_out = _post_json(router_url, {"prompt": task.language, "png_b64": _encode_png_b64(up_rgb)})
+                    r_out = _post_json(router_url, {"user_prompt": task.language, "png_b64": _encode_png_b64(up_rgb)})
                     pred_letter = str(r_out.get("letter", "HALT")).strip().upper()
                     routed_ok = (pred_letter == gt_letter)
                     sk = SKILL_BY_LETTER.get(pred_letter)

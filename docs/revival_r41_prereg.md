@@ -44,3 +44,7 @@ Evaluates 3 high-bar arms on `inits[25..39]` across **ALL 12 familiar skills** (
 - **`H-R41C-4` (Two-sided architectural contrast, McNemar):** `Unified Hybrid L4` vs. `L3b-Joint-3x` on fresh-start all-12 familiar SR (`N=180`).
 - **`H-R41C-5` (Primary directional, 1-sided McNemar):** `Unified Hybrid L4` > `L3b-Joint-3x` on unified total (`N=306`, reporting familiar, recombination, perturbation halts, and familiar/recomb false halts separately).
 - **`H-R41C-6` (Directional, 1-sided McNemar):** `Unified Hybrid L4` > `L3b-Replay-3x` on unified total (`N=306`).
+
+## 4. Pre-Output Amendments
+- **Pre-Output Amendment #1 (`PR41-A` router payload key, zero eval JSONs existed):** During early 3-minute monitoring of `PR41-A` evaluation jobs `5112101`–`5112109`, live logs showed `route=0/5` because `revival_r41_a_joint3x_fresh.py` line 235 sent JSON key `"prompt"` while `revival_r38_b_12skill_continual.run_serve_router` reads `"user_prompt"`. Cancelled `5112101`–`5112112` before any evaluation JSON was written (`results/revival/r41_a_joint3x_fresh/` contained zero eval JSONs), fixed the 1-word key `"prompt"` -> `"user_prompt"` (amended `experiments/revival_r41_a_joint3x_fresh.py` SHA-256 `8c49072eb9d2bdddad0a9a3d48970af92b3039fe1714ba7f542617c12354fabd`), committed, and relaunched the 12 `PR41-A` evaluation jobs cleanly. Zero training jobs (`5112098`–`5112100`), arms, tasks, start states, or hypotheses changed.
+
