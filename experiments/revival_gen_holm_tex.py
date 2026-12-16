@@ -521,6 +521,30 @@ LABELS = {
     "r40c_H_R40C_5_l4_vs_l3a_unified": (r"R40-C H-5 [unified end-to-end]: L3a 3$\times$Rep $\to$ L4-Unified", r"3s All ($n{=}240$)"),
     "r40c_H_R40C_6_l4_vs_l1_unified": (r"R40-C H-6 [unified end-to-end]: L1 Seq $\to$ L4-Unified", r"3s All ($n{=}240$)"),
     "r40c_H_R40C_7_l3b_vs_l3a_perturb_halt": (r"R40-C H-7 [by-constr., VLM edge]: L3a $\to$ L3b (Pert.\ Halt)", r"3s Pert ($n{=}30$)"),
+    # PR41-A 3x-Compute Joint-12 & Fresh-Start All-12 Continual (5 tests)
+    "r41a_H_R41A_1_l4_vs_rep3x_same12_fresh": (r"R41-A H-1 [fresh starts, all-12]: Rep3$\times$ $\to$ L4-Skills", r"3s Fresh ($n{=}180$)"),
+    "r41a_H_R41A_2_l4_vs_joint3x_same12_fresh": (r"R41-A H-2 [2-sided, fresh]: Joint-3$\times$ (9k) $\to$ L4-Skills", r"3s Fresh ($n{=}180$)"),
+    "r41a_H_R41A_3_l4_vs_joint3x_base_fresh": (r"R41-A H-3 [excl.\ base-prefix bug]: Joint-3$\times$ $\to$ L4 Base", r"3s Base ($n{=}60$)"),
+    "r41a_H_R41A_4_joint3x_vs_joint1x_same12_fresh": (r"R41-A H-4 [2-sided, fresh]: Joint-1$\times$ $\to$ Joint-3$\times$ (9k)", r"3s Fresh ($n{=}180$)"),
+    "r41a_H_R41A_5_l4_vs_rep3x_base_fresh": (r"R41-A H-5 [excl.\ base-prefix bug]: Rep3$\times$ $\to$ L4 Base", r"3s Base ($n{=}60$)"),
+    # PR41-B Exact JSON-Dose-Matched Frozen-Connector Control (10 two-sided tests)
+    "r41b_H_R41B_1_dose750_cv_1e4": (r"R41-B H-1 [2-sided, 750-JSON, 1e-4]: L1+50\% $\to$ L4-750 CV", r"3s REL ($n{=}2040$)"),
+    "r41b_H_R41B_2_dose750_zs_1e4": (r"R41-B H-2 [2-sided, 750-JSON, 1e-4]: L1+50\% $\to$ L4-750 ZS", r"3s REL ($n{=}2040$)"),
+    "r41b_H_R41B_3_dose1500_cv_1e4": (r"R41-B H-3 [2-sided, 1500-JSON, 1e-4]: L1+100\% $\to$ L4-1500 CV", r"3s REL ($n{=}2040$)"),
+    "r41b_H_R41B_4_dose1500_zs_1e4": (r"R41-B H-4 [2-sided, 1500-JSON, 1e-4]: L1+100\% $\to$ L4-1500 ZS", r"3s REL ($n{=}2040$)"),
+    "r41b_H_R41B_5_dose750_cv_3e4": (r"R41-B H-5 [2-sided, 750-JSON, 3e-4]: L1+50\% $\to$ L4-750 CV", r"3s REL ($n{=}2040$)"),
+    "r41b_H_R41B_6_dose750_zs_3e4": (r"R41-B H-6 [2-sided, 750-JSON, 3e-4]: L1+50\% $\to$ L4-750 ZS", r"3s REL ($n{=}2040$)"),
+    "r41b_H_R41B_7_dose1500_cv_3e4": (r"R41-B H-7 [2-sided, 1500-JSON, 3e-4]: L1+100\% $\to$ L4-1500 CV", r"3s REL ($n{=}2040$)"),
+    "r41b_H_R41B_8_dose1500_zs_3e4": (r"R41-B H-8 [2-sided, 1500-JSON, 3e-4]: L1+100\% $\to$ L4-1500 ZS", r"3s REL ($n{=}2040$)"),
+    "r41b_H_R41B_9_r39a_l1_50sem_cv_3e4": (r"R41-B H-9 [2-sided, PR39-A 3e-4]: L1+50\% $\to$ L4-1500 CV", r"3s REL ($n{=}2040$)"),
+    "r41b_H_R41B_10_r39a_l1_50sem_zs_3e4": (r"R41-B H-10 [2-sided, PR39-A 3e-4]: L1+50\% $\to$ L4-1500 ZS", r"3s REL ($n{=}2040$)"),
+    # PR41-C Fresh-Start All-12-Skill Unified Hybrid L4 vs. L3b-Joint-3x & L3b-Replay-3x (6 tests)
+    "r41c_H_R41C_1_l4_vs_l3b_joint3x_recomb": (r"R41-C H-1 [fresh, 0-depth/0-nomZ tool]: L3b-Joint3$\times$ $\to$ L4 Recomb", r"3s Rec ($n{=}90$)"),
+    "r41c_H_R41C_2_l4_vs_l3b_replay3x_recomb": (r"R41-C H-2 [fresh, 0-depth/0-nomZ tool]: L3b-Rep3$\times$ $\to$ L4 Recomb", r"3s Rec ($n{=}90$)"),
+    "r41c_H_R41C_3_l4_vs_l3b_replay3x_familiar": (r"R41-C H-3 [fresh, all-12]: L3b-Rep3$\times$ $\to$ L4 Fam.", r"3s Fam ($n{=}180$)"),
+    "r41c_H_R41C_4_l4_vs_l3b_joint3x_familiar": (r"R41-C H-4 [2-sided, all-12]: L3b-Joint3$\times$ $\to$ L4 Fam.", r"3s Fam ($n{=}180$)"),
+    "r41c_H_R41C_5_l4_vs_l3b_joint3x_unified": (r"R41-C H-5 [fresh, unified all-12]: L3b-Joint3$\times$ $\to$ L4 Unified", r"3s All ($n{=}306$)"),
+    "r41c_H_R41C_6_l4_vs_l3b_replay3x_unified": (r"R41-C H-6 [fresh, unified all-12]: L3b-Rep3$\times$ $\to$ L4 Unified", r"3s All ($n{=}306$)"),
 }
 
 
@@ -635,6 +659,11 @@ def main():
         ("prereg_r39_c_unified_hybrid_l4", r"Family 44 [PR39-C, failed systems integration disclosed]: Initial Unified Hybrid L4 Run (960 Live Eps; dispatcher schema, Z-extrapolation \& GDINO aliasing bugs)"),
         ("prereg_r40_c_unified_hybrid_l4", r"Family 45 [PR40-C, locked pre-run]: True Unified End-to-End Hybrid L4 (VLM Dispatcher + Isolated r8 L4-Skills + 0-Depth/0-NOMINAL\_Z Homography L4-Tools + VLM L4-Edge; 960 Live Eps)"),
     ]
+    part_d3i_fams = [
+        ("prereg_r41_a_joint3x_fresh", r"Family 46 [PR41-A, locked pre-run]: Converged 9k-Step 3$\times$-Compute Joint-12 \& Fresh-Start All-12 Continual (960 Live Eps; base-prefix bug excl.)"),
+        ("prereg_r41_b_jsondose_matched", r"Family 47 [PR41-B, locked pre-run]: Exact JSON-Dose-Matched (750 \& 1,500) Frozen-Connector Coupling Control on Qwen3.5-4B (12 Models, 210 Live Eps)"),
+        ("prereg_r41_c_unified_all12_fresh", r"Family 48 [PR41-C, locked pre-run]: Fresh-Start All-12-Skill Unified Hybrid L4 vs.\ L3b-Joint-3$\times$ \& L3b-Replay-3$\times$ (918 Live Eps)"),
+    ]
     part_e_fams = [
         ("fewshot_continual", r"Family 9 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls (R3 base rows compare vs.\ frozen base)"),
         ("router_paraphrase", r"Family 10 [Retrospective]: Autonomous Router Clean \& Compound Paraphrase Canonicalization"),
@@ -675,7 +704,8 @@ def main():
             _tbl("tab:app_stats_r36", f"Holm-Bonferroni significance table---Part F5: Round-36 causal pilot, de-biased referring, clean L3b edge, scale=1.0 O-LoRA and EWC (PR36; {total} tests globally).", part_d3e_fams),
             _tbl("tab:app_stats_r37", f"Holm-Bonferroni significance table---Part F6: Round-37 3-seed validated causal coupling/real L2-KI (PR37-A/A2) and moderate-lambda O-LoRA (PR37-C; {total} tests globally).", part_d3f_fams),
             _tbl("tab:app_stats_r38", f"Holm-Bonferroni significance table---Part F7: Round-38 unconfounded vision-only closed-loop factorial (PR38-A), 12-skill 3-room continual isolation (PR38-B), and non-privileged RGB-only Hybrid L4 (PR38-C; {total} tests globally).", part_d3g_fams),
-            _tbl("tab:app_stats_r39", f"Holm-Bonferroni significance table---Part F8: Round-39 frozen-merger coupling/faithful L2-KI (PR39-A), 12-skill joint oracle (PR39-B), disclosed failed integration (PR39-C), and Round-40 true unified end-to-end Hybrid L4 (PR40-C; {total} tests globally).", part_d3h_fams),
+            _tbl("tab:app_stats_r39", f"Holm-Bonferroni significance table---Part F8: Round-39 frozen-merger coupling/KI (PR39-A), matched-compute Joint-12 (PR39-B), disclosed failed integration (PR39-C), and Round-40 unified Hybrid L4 (PR40-C; {total} tests globally).", part_d3h_fams),
+            _tbl("tab:app_stats_r41", f"Holm-Bonferroni significance table---Part F9: Round-41 converged 3x-compute Joint-12 fresh-start continual (PR41-A), exact JSON-dose-matched frozen-connector control (PR41-B), and fresh-start all-12 unified Hybrid L4 vs. L3b-Joint-3x (PR41-C; {total} tests globally).", part_d3i_fams),
             _tbl("tab:app_stats_d", f"Holm-Bonferroni significance table---Part G: Retrospective few-shot sequential continual-learning and autonomous router families ({total} tests globally).", part_e_fams),
         ] if t
     )

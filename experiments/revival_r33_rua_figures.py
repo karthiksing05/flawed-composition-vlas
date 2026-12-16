@@ -91,8 +91,8 @@ def make_fig1() -> None:
     ax.set_title("(a) Severing Entanglement Across L1 → L4", fontweight="bold", pad=8)
 
     rows = [
-        ("L1", 0.77, "#FEE2E2", C_L1, "Monolithic VLA\n(OpenVLA / OFT)", "Shared connector + motor graph\nConnector drift + ZS loss (-5 pt)"),
-        ("L2", 0.53, "#FEF3C7", C_L2, "Dual-Sys / MoT\n(pi0.5 / pi1 / KI)", "Detached action expert; faithful KI\nfails vision-only CL (1.3%) w/o scale"),
+        ("L1", 0.77, "#FEE2E2", C_L1, "Monolithic VLA\n(OpenVLA / OFT)", "Shared connector + motor graph\nConnector drift + dose-matched ZS lag"),
+        ("L2", 0.53, "#FEF3C7", C_L2, "Dual-Sys / MoT\n(pi0.5 / pi1 / KI)", "Detached expert; small from-scratch KI\nfails vision-only CL (1.3%) w/o scale"),
         ("L3", 0.29, "#DBEAFE", C_L3, "LLM + 1 VLA\n(L3a / L3b Wrap)", "Detached S2 + edge wrap, yet 1 S1\nclashes continually & 0/90 recomb."),
         ("L4", 0.04, "#CCFBF1", C_L4, "Hybrid L4 RUA\n(Recommended)", "Detached S2 + isolated L4-Skills +\nmodular L4-Tools + VLM L4-Edge"),
     ]
@@ -185,105 +185,134 @@ def make_fig1() -> None:
 
 
 # ===========================================================================
-# FIGURE 2: 12-SKILL CONTINUAL vs JOINT ORACLE + TRUE UNIFIED L4 + ZERO-DEPTH RECOMB
+# FIGURE 2: FRESH ALL-12 CONTINUAL vs JOINT-3X + UNIFIED L4 (PR41-C) + JSON-DOSE CONTROL (PR41-B)
 # ===========================================================================
 def make_fig2() -> None:
+    d38a = json.loads((REV / "r38_a_vision_closedloop_factorial" / "pr38_a_summary.json").read_text())
     d38b = json.loads((REV / "r38_b_12skill_continual" / "pr38_b_summary.json").read_text())
     d39b = json.loads((REV / "r39_b_sanity_and_joint_upper" / "pr39_b_summary.json").read_text())
-    d40c = json.loads((REV / "r40_c_unified_hybrid_l4" / "pr40_c_summary.json").read_text())
-    d38c = json.loads((REV / "r38_c_nonpriv_hybrid_l4" / "pr38_c_summary.json").read_text())
+    d39a = json.loads((REV / "r39_a_frozen_merger_and_faithful_ki" / "pr39_a_summary.json").read_text())
+    d41a = json.loads((REV / "r41_a_joint3x_fresh" / "pr41_a_summary.json").read_text())
+    d41b = json.loads((REV / "r41_b_jsondose_matched" / "pr41_b_summary.json").read_text())
+    d41c = json.loads((REV / "r41_c_unified_all12_fresh" / "pr41_c_summary.json").read_text())
 
-    fig, axes = plt.subplots(1, 3, figsize=(11.0, 3.35), gridspec_kw={"width_ratios": [1.28, 1.18, 1.12], "wspace": 0.25})
+    fig, axes = plt.subplots(1, 3, figsize=(11.2, 3.45), gridspec_kw={"width_ratios": [1.22, 1.15, 1.25], "wspace": 0.27})
 
-    # --- Panel (a): PR38-B + PR39-B 12-Skill Continual vs Simultaneous Joint-12 Oracle ---
+    # --- Panel (a): All-12 Continual Across 2 Disjoint Start Sets vs. Converged 9k Joint-3x ---
     ax = axes[0]
     a38b = d38b["arms"]
     j39b = d39b["joint_12task_r96"]
-    names_b = ["L3 Seq\n(r96)", "L3 1×R\n(r96)", "L3 3×R\n(r96)", "Joint-12\nOracle", "L4-Skills\n(12×r8)"]
-    s12 = [
+    a41a = d41a["arms"]
+    names_a = ["L3 Seq\n(r96)", "Rep 3×\n(r96)", "Joint 1×\n(3k)", "Joint 3×\n(9k)", "L4-Skills\n(12×r8)"]
+    s_set1 = [
         a38b["mono_r96_rs_taskid"]["same12_sr"] * 100,
-        a38b["replay_1x_r96_rs_taskid"]["same12_sr"] * 100,
         a38b["replay_3x_r96_rs_taskid"]["same12_sr"] * 100,
         j39b["same12_sr"] * 100,
+        0.0,  # N/A on set 1
         a38b["detached_iso_r8_routed"]["same12_sr"] * 100,
     ]
-    bsr = [
-        a38b["mono_r96_rs_taskid"]["base_sr"] * 100,
-        a38b["replay_1x_r96_rs_taskid"]["base_sr"] * 100,
-        a38b["replay_3x_r96_rs_taskid"]["base_sr"] * 100,
-        j39b["base_sr"] * 100,
-        a38b["detached_iso_r8_routed"]["base_sr"] * 100,
+    s_set2 = [
+        0.0,  # Seq already 4.4% on set 1
+        a41a["replay_3x_r96"]["same12_sr"] * 100,
+        a41a["joint_12_1x_r96"]["same12_sr"] * 100,
+        a41a["joint_12_3x_r96"]["same12_sr"] * 100,
+        a41a["l4_skills_r8"]["same12_sr"] * 100,
     ]
-    xb = np.arange(len(names_b))
-    wb = 0.36
-    cols_b = [C_L1, C_L3, C_L2, "#6366F1", C_L4]
-    ax.bar(xb - wb / 2, s12, wb, color=cols_b, label="Same-12 (N=180)")
-    ax.bar(xb + wb / 2, bsr, wb, color=cols_b, alpha=0.40, hatch="///", edgecolor="#1E293B", lw=0.4, label="Base-4 (N=60)")
-    for i, (v1, v2) in enumerate(zip(s12, bsr)):
-        ax.text(xb[i] - wb / 2, v1 + 1.8, f"{v1:.1f}", ha="center", va="bottom", fontsize=6.1, fontweight="bold")
-        ax.text(xb[i] + wb / 2, v2 + 1.8, f"{v2:.0f}", ha="center", va="bottom", fontsize=5.9, color="#334155")
-    ax.annotate("Beats 3×R (p=.0078)\n& Joint-12 Oracle!", xy=(3.82, 54.5), xytext=(2.15, 102.5),
-                fontsize=5.8, fontweight="bold", color=C_L4, ha="center",
-                bbox=dict(boxstyle="round,pad=0.18", fc="#F0FDFA", ec=C_L4, lw=0.6),
-                arrowprops=dict(arrowstyle="->", color=C_L4, lw=0.9, connectionstyle="arc3,rad=-0.18"))
-    ax.set_xticks(xb)
-    ax.set_xticklabels(names_b, fontsize=6.4)
-    ax.set_ylim(0, 122)
-    ax.set_ylabel("Live Success Rate (%)")
-    ax.set_title("(a) 12-Skill Continual vs. Joint Oracle\n(20.5M Params, Live 16-Skill Router)", fontweight="bold", pad=5)
-    ax.legend(loc="upper left", frameon=True, framealpha=0.92, fontsize=5.9)
+    xa = np.arange(len(names_a))
+    wa = 0.36
+    cols_a = [C_L1, C_L2, "#818CF8", "#4F46E5", C_L4]
+    for i in range(len(names_a)):
+        if i == 0:
+            ax.bar(xa[i], s_set1[i], wa, color=cols_a[i], label="Starts 10–24 (PR38-B/39-B)")
+            ax.text(xa[i], s_set1[i] + 1.4, f"{s_set1[i]:.1f}", ha="center", va="bottom", fontsize=6.0, fontweight="bold")
+        elif i == 3:
+            ax.bar(xa[i], s_set2[i], wa, color=cols_a[i], alpha=0.55, hatch="///", edgecolor="#1E293B", lw=0.45)
+            ax.text(xa[i], s_set2[i] + 1.4, f"{s_set2[i]:.1f}", ha="center", va="bottom", fontsize=6.0, fontweight="bold")
+        else:
+            ax.bar(xa[i] - wa / 2, s_set1[i], wa, color=cols_a[i])
+            ax.bar(xa[i] + wa / 2, s_set2[i], wa, color=cols_a[i], alpha=0.55, hatch="///", edgecolor="#1E293B", lw=0.45,
+                   label=("Fresh Starts 25–39 (PR41-A)" if i == 1 else None))
+            ax.text(xa[i] - wa / 2, s_set1[i] + 1.4, f"{s_set1[i]:.1f}", ha="center", va="bottom", fontsize=5.8, fontweight="bold")
+            ax.text(xa[i] + wa / 2, s_set2[i] + 1.4, f"{s_set2[i]:.1f}", ha="center", va="bottom", fontsize=5.8, color="#334155")
+    ax.annotate("Matches 9k Joint-3× (p=.59)\nw/ 0 Replay & 3× Less Compute", xy=(4.0, 53.5), xytext=(2.68, 66.5),
+                fontsize=5.6, fontweight="bold", color=C_L4, ha="center",
+                bbox=dict(boxstyle="round,pad=0.20", fc="#F0FDFA", ec=C_L4, lw=0.6),
+                arrowprops=dict(arrowstyle="->", color=C_L4, lw=0.9, connectionstyle="arc3,rad=-0.12"))
+    ax.set_xticks(xa)
+    ax.set_xticklabels(names_a, fontsize=6.3)
+    ax.set_ylim(0, 92)
+    ax.set_ylabel("All-12 Continual SR (%)")
+    ax.set_title("(a) 12-Skill Continual vs. 9k Joint-3×\n(20.5M Params, Live 16-Skill Router)", fontweight="bold", pad=5)
+    ax.legend(loc="upper left", frameon=True, framealpha=0.92, fontsize=5.6)
 
-    # --- Panel (b): PR40-C True Unified End-to-End Hybrid L4 (960 Live Eps, 0 OFT, 0 NOMINAL_Z) ---
+    # --- Panel (b): PR41-C Fresh-Start All-12 Unified Hybrid L4 vs. L3b-Joint-3x & L3b-Replay-3x ---
     ax = axes[1]
-    a40 = d40c["arms"]
-    names_u = ["L1\nSeq", "L3a\n3×Rep", "L3b\n+Edge", "Unified\nL4"]
-    keys_u = ["l1_mono_seq", "l3a_detached_replay3x", "l3b_detached_replay3x_edge", "l4_unified_hybrid"]
-    fam_c = [a40[k]["familiar_k"] for k in keys_u]
-    rec_c = [a40[k]["recomb_k"] for k in keys_u]
-    prt_c = [a40[k]["perturb_halt_k"] for k in keys_u]
-    fh_c = [a40[k]["intact_false_halts"] for k in keys_u]
+    a41c = d41c["arms"]
+    names_u = ["L3b-Rep 3×\n+ Edge", "L3b-Joint 3×\n(9k) + Edge", "Unified\nHybrid L4"]
+    keys_u = ["l3b_replay3x_edge", "l3b_joint3x_edge", "l4_unified_hybrid"]
+    fam_c = [a41c[k]["familiar_k"] for k in keys_u]
+    rec_c = [a41c[k]["recomb_k"] for k in keys_u]
+    prt_c = [a41c[k]["perturb_halt_k"] for k in keys_u]
+    fh_rec = [a41c[k]["recomb_fh"] for k in keys_u]
     xu = np.arange(len(names_u))
-    wu = 0.56
-    ax.bar(xu, fam_c, wu, color=C_L4, label="Familiar (N=120)")
-    ax.bar(xu, rec_c, wu, bottom=fam_c, color=C_L4L, label="0-NomZ Rec (N=90)")
-    ax.bar(xu, prt_c, wu, bottom=np.array(fam_c) + np.array(rec_c), color=C_L2, label="Pert. Halt (N=30)")
-    for i, (f, r, p, fh) in enumerate(zip(fam_c, rec_c, prt_c, fh_c)):
+    wu = 0.54
+    ax.bar(xu, fam_c, wu, color=C_L4, label="All-12 Fam (N=180)")
+    ax.bar(xu, rec_c, wu, bottom=fam_c, color=C_L4L, label="Recomb (N=90)")
+    ax.bar(xu, prt_c, wu, bottom=np.array(fam_c) + np.array(rec_c), color=C_L2, label="Pert. Halt (N=36)")
+    for i, (f, r, p) in enumerate(zip(fam_c, rec_c, prt_c)):
         tot = f + r + p
-        tag = f"{tot}/240" if fh == 0 else f"{tot}/240\n({fh} FH)"
-        ax.text(xu[i], tot + 2.5, tag, ha="center", va="bottom", fontsize=6.1, fontweight="bold", color=("#0F766E" if i == 3 else "#1E293B"))
+        sub = f"rec {r}/90"
+        ax.text(xu[i], tot + 3.5, f"{tot}/306\n({sub})", ha="center", va="bottom", fontsize=6.0,
+                fontweight="bold", color=("#0F766E" if i == 2 else "#1E293B"))
+    ax.annotate("38/85 Pure RGB Tool\nvs. 0/90 (p_all=1.5e-9)", xy=(2.0, 118), xytext=(1.12, 166),
+                fontsize=5.6, fontweight="bold", color="#0F766E", ha="center",
+                bbox=dict(boxstyle="round,pad=0.20", fc="#F0FDFA", ec=C_L4, lw=0.6),
+                arrowprops=dict(arrowstyle="->", color=C_L4, lw=0.9, connectionstyle="arc3,rad=0.14"))
     ax.set_xticks(xu)
-    ax.set_xticklabels(names_u, fontsize=6.7)
-    ax.set_ylim(0, 125)
-    ax.set_ylabel("Episodes Solved / Halted (of 240)")
-    ax.set_title("(b) True Unified End-to-End L4\n(Isolated r8 + VLM Dispatch + Edge)", fontweight="bold", pad=5)
-    ax.legend(loc="upper left", frameon=True, framealpha=0.92, fontsize=5.8)
+    ax.set_xticklabels(names_u, fontsize=6.5)
+    ax.set_ylim(0, 248)
+    ax.set_ylabel("Episodes Solved / Halted (of 306)")
+    ax.set_title("(b) Fresh-Start All-12 Unified L4 (PR41-C)\n(918 Eps, 0 Depth/NomZ, Symm. Edge)", fontweight="bold", pad=5)
+    ax.legend(loc="upper left", frameon=True, framealpha=0.92, fontsize=5.6)
 
-    # --- Panel (c): PR38-C Zero-Depth Recombination Dissociation (750 Eps, Fast-RUA-4B) ---
+    # --- Panel (c): PR39-A + PR41-B Exact JSON-Dose-Matched Frozen-Connector Control ---
     ax = axes[2]
-    a38c = d38c["arms"]
-    names_c = ["L1\nOFT", "Unbl.\nL3", "Tools\nRGB", "L3+\nTools", "Tools\nRGB-D"]
-    keys_c = ["l1_openvla_oft", "l3_unblocked_oft", "l4_tools_rgbonly", "l4_hybrid_rgbonly", "l4_tools_rgbd"]
-    id_sr = [a38c[k]["id_sr"] * 100 for k in keys_c]
-    rc_sr = [a38c[k]["recomb_sr"] * 100 for k in keys_c]
-    xc = np.arange(len(names_c))
-    wc = 0.36
-    ax.bar(xc - wc / 2, id_sr, wc, color=[C_L1, C_L3, C_GRAY, C_L4, "#94A3B8"], label="ID Ref (N=60)")
-    ax.bar(xc + wc / 2, rc_sr, wc, color=[C_L1, C_L3, C_L4L, C_L4L, "#64748B"], alpha=0.85, hatch="///", edgecolor="#1E293B", lw=0.4, label="Recomb (N=90)")
-    for i, (v1, v2) in enumerate(zip(id_sr, rc_sr)):
-        ax.text(xc[i] - wc / 2, v1 + 1.5, f"{v1:.0f}", ha="center", va="bottom", fontsize=6.1, fontweight="bold")
-        ax.text(xc[i] + wc / 2, v2 + 1.5, f"{v2:.0f}", ha="center", va="bottom", fontsize=5.9, color="#1E293B")
-    ax.annotate("17 vs 0/90\n(cream cheese)", xy=(2.18, 22.5), xytext=(1.95, 58.0),
-                fontsize=5.8, fontweight="bold", color=C_L4, ha="center",
-                bbox=dict(boxstyle="round,pad=0.18", fc="#F0FDFA", ec=C_L4, lw=0.6),
-                arrowprops=dict(arrowstyle="->", color=C_L4, lw=0.9))
+    g39 = d39a["grid"]
+    a41b = d41b["arms"]
+    base_zs = d38a["base_qwen35_4b"]["zs"] * 100
+    groups = ["750 JSON\n(1e-4)", "1500 JSON\n(1e-4)", "750 JSON\n(3e-4)", "1500 JSON\n(3e-4)"]
+    l1_zs = [
+        g39["l1_coupled_50sem_frozen__lr1em4"]["zs_mean"] * 100,
+        a41b["l1_coupled_100sem_frozen__1em4"]["zs"] * 100,
+        g39["l1_coupled_50sem_frozen__lr3em4"]["zs_mean"] * 100,
+        a41b["l1_coupled_100sem_frozen__3em4"]["zs"] * 100,
+    ]
+    l4_zs = [
+        a41b["l4_tool_750_frozen__1em4"]["zs"] * 100,
+        g39["l4_tool_frozen__lr1em4"]["zs_mean"] * 100,
+        a41b["l4_tool_750_frozen__3em4"]["zs"] * 100,
+        g39["l4_tool_frozen__lr3em4"]["zs_mean"] * 100,
+    ]
+    xc = np.arange(len(groups))
+    wc = 0.35
+    ax.bar(xc - wc / 2, l1_zs, wc, color=C_L1, label="Coupled L1 (Frozen Merger)")
+    ax.bar(xc + wc / 2, l4_zs, wc, color=C_L4, label="Detached L4-Tool (Exact Dose)")
+    ax.axhline(base_zs, color="#475569", ls="--", lw=1.0, label=f"Untrained Base ({base_zs:.1f}%)")
+    for i, (v1, v4) in enumerate(zip(l1_zs, l4_zs)):
+        ax.text(xc[i] - wc / 2, v1 + 0.45, f"{v1:.1f}", ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=C_L1)
+        ax.text(xc[i] + wc / 2, v4 + 0.45, f"{v4:.1f}", ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=C_L4)
+    ax.text(0.0, 78.6, "−4.3*", ha="center", fontsize=5.8, fontweight="bold", color="#991B1B")
+    ax.text(1.0, 78.0, "−1.1\n(TOST)", ha="center", fontsize=5.4, color="#475569")
+    ax.text(2.0, 78.6, "−6.3*", ha="center", fontsize=5.8, fontweight="bold", color="#991B1B")
+    ax.text(3.0, 77.3, "−2.8\n(t p=.004)", ha="center", fontsize=5.4, fontweight="bold", color="#991B1B")
     ax.set_xticks(xc)
-    ax.set_xticklabels(names_c, fontsize=6.4)
-    ax.set_ylim(0, 82)
-    ax.set_ylabel("Fresh-Start SR (%)")
-    ax.set_title("(c) Zero-Depth Recomb. Dissociation\n(Fast-RUA-4B, 750 Eps; *9/36 Prior)", fontweight="bold", pad=5)
-    ax.legend(loc="upper right", frameon=True, framealpha=0.92, fontsize=5.8)
+    ax.set_xticklabels(groups, fontsize=6.2)
+    ax.set_ylim(64, 83.5)
+    ax.set_ylabel("REL_680 Zero-Shot Acc. (%)")
+    ax.set_title("(c) Exact JSON-Dose-Matched Control\n(Frozen Merger, 3 Seeds, PR39-A + PR41-B)", fontweight="bold", pad=5)
+    ax.legend(loc="lower right", frameon=True, framealpha=0.94, fontsize=5.4)
 
-    fig.subplots_adjust(left=0.05, right=0.99, top=0.86, bottom=0.16, wspace=0.25)
+    fig.subplots_adjust(left=0.05, right=0.99, top=0.86, bottom=0.16, wspace=0.27)
     out_p = FIG_DIR / "fig2_l3_vs_l4_edge_control.pdf"
     fig.savefig(out_p, bbox_inches="tight", dpi=240)
     plt.close(fig)
