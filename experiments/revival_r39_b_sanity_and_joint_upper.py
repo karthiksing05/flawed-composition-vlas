@@ -63,6 +63,9 @@ def run_train_t55_sanity(seed: int = 11) -> None:
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
     ckpt_p = OUT_DIR / f"sanity_t55_r96_s{seed}.pt"
+    if ckpt_p.exists():
+        print(f"[PR39-B SANITY TRAIN] Skip existing {ckpt_p}", flush=True)
+        return
     t0 = time.time()
     rank = 96
     scale = rslora_scale(rank)
@@ -280,7 +283,10 @@ def run_serve_ckpt(ckpt_path: str, port: int) -> None:
 
         def observe(self, actions):
             if actions is not None and len(actions) > 0:
-                self.last_grip = float(actions[-1, -1])
+                self.last_grip = float(actions[0, -1]) if actions.ndim == 2 else float(actions[-1])
+
+        def __call__(self, obs, pre, meta_in):
+            return None, None
 
     gp = GuidedPolicy(bk, hooks=SharedHooks())
     warm(gp)
