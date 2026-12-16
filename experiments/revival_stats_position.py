@@ -2414,6 +2414,166 @@ def main():
                         "p_raw": float(cv["p_mcnemar"]),
                     },
                 ))
+
+    # ── Family 42: PR39-A Frozen-Merger Vision-Only Closed-Loop Coupling + Faithful L2-KI ──
+    pr39a_p = REV / "r39_a_frozen_merger_and_faithful_ki" / "pr39_a_summary.json"
+    if pr39a_p.exists():
+        r39a_fam = families.setdefault("prereg_r39_a_frozen_merger_and_faithful_ki", [])
+        c39a = json.loads(pr39a_p.read_text()).get("contrasts", {})
+        for ck, rk in (
+            ("H_R39A_1_l4_vs_l1_0sem_cv_1e4", "r39a_H_R39A_1_l4_vs_l1_0sem_cv_1e4"),
+            ("H_R39A_2_l4_vs_l1_0sem_zs_1e4", "r39a_H_R39A_2_l4_vs_l1_0sem_zs_1e4"),
+            ("H_R39A_3_l4_vs_l1_50sem_cv_1e4", "r39a_H_R39A_3_l4_vs_l1_50sem_cv_1e4"),
+            ("H_R39A_4_l4_vs_l1_50sem_zs_1e4", "r39a_H_R39A_4_l4_vs_l1_50sem_zs_1e4"),
+            ("H_R39A_5_l4_vs_l1_0sem_cv_3e4", "r39a_H_R39A_5_l4_vs_l1_0sem_cv_3e4"),
+            ("H_R39A_6_l4_vs_l1_0sem_zs_3e4", "r39a_H_R39A_6_l4_vs_l1_0sem_zs_3e4"),
+            ("H_R39A_7_l4_vs_ki_faithful_cv_1e4", "r39a_H_R39A_7_l4_vs_ki_faithful_cv_1e4"),
+            ("H_R39A_8_l4_vs_ki_faithful_cv_3e4", "r39a_H_R39A_8_l4_vs_ki_faithful_cv_3e4"),
+            ("H_R39A_9_ki_faithful_vs_l1_50sem_cv_3e4", "r39a_H_R39A_9_ki_faithful_vs_l1_50sem_cv_3e4"),
+        ):
+            if ck in c39a:
+                cv = c39a[ck]
+                ra, rb = float(cv["b_rate"]), float(cv["a_rate"])
+                r39a_fam.append((
+                    rk,
+                    {
+                        "test": "McNemar-Exact",
+                        "n": int(cv["n"]),
+                        "rate_a": round(ra, 4),
+                        "rate_b": round(rb, 4),
+                        "diff": round(rb - ra, 4),
+                        "n10": int(cv["c"]),
+                        "n01": int(cv["b"]),
+                        "p_raw": float(cv["p_1s"]),
+                    },
+                ))
+        if "H_R39A_10_l1_frozen_real_vs_blank_cl" in c39a:
+            cv = c39a["H_R39A_10_l1_frozen_real_vs_blank_cl"]
+            ra = float(cv["blank_k"]) / max(1, int(cv["blank_n"]))
+            rb = float(cv["real_k"]) / max(1, int(cv["real_n"]))
+            r39a_fam.append((
+                "r39a_H_R39A_10_l1_frozen_real_vs_blank_cl",
+                {
+                    "test": "Fisher-Exact",
+                    "n": int(cv["real_n"]) + int(cv["blank_n"]),
+                    "rate_a": round(ra, 4),
+                    "rate_b": round(rb, 4),
+                    "diff": round(rb - ra, 4),
+                    "n10": int(cv["blank_k"]),
+                    "n01": int(cv["real_k"]),
+                    "p_raw": float(cv["p_1s"]),
+                },
+            ))
+        for ck, rk in (
+            ("H_R39A_11_ki_faithful_vs_l1_50sem_cl", "r39a_H_R39A_11_ki_faithful_vs_l1_50sem_cl"),
+            ("H_R39A_12_unfrozen_vs_frozen_l1_cl", "r39a_H_R39A_12_unfrozen_vs_frozen_l1_cl"),
+        ):
+            if ck in c39a:
+                cv = c39a[ck]
+                ra, rb = float(cv["b_rate"]), float(cv["a_rate"])
+                r39a_fam.append((
+                    rk,
+                    {
+                        "test": "McNemar-Exact",
+                        "n": int(cv["n"]),
+                        "rate_a": round(ra, 4),
+                        "rate_b": round(rb, 4),
+                        "diff": round(rb - ra, 4),
+                        "n10": int(cv["c"]),
+                        "n01": int(cv["b"]),
+                        "p_raw": float(cv["p_2s"]),
+                    },
+                ))
+
+    # ── Family 43: PR39-B 12-Skill Simultaneous Joint Multi-Task Upper Bound vs Zero-Replay L4-Skills ──
+    pr39b_p = REV / "r39_b_sanity_and_joint_upper" / "pr39_b_summary.json"
+    if pr39b_p.exists():
+        r39b_fam = families.setdefault("prereg_r39_b_sanity_and_joint_upper", [])
+        d39b = json.loads(pr39b_p.read_text())
+        for ck, rk in (
+            ("l4_vs_joint_same12", "r39b_H_R39B_1_l4_vs_joint12_same12"),
+            ("l4_vs_joint_base", "r39b_H_R39B_2_l4_vs_joint12_base"),
+        ):
+            cv = d39b.get(ck)
+            if cv:
+                n = int(cv["n"])
+                ra = float(cv["b_k"]) / max(1, n)
+                rb = float(cv["a_k"]) / max(1, n)
+                r39b_fam.append((
+                    rk,
+                    {
+                        "test": "McNemar-Exact",
+                        "n": n,
+                        "rate_a": round(ra, 4),
+                        "rate_b": round(rb, 4),
+                        "diff": round(rb - ra, 4),
+                        "n10": int(cv["c"]),
+                        "n01": int(cv["b"]),
+                        "p_raw": float(cv["p_2s"]),
+                    },
+                ))
+
+    # ── Family 44: PR39-C Initial Unified Hybrid L4 Run (Disclosed Failed Systems Integration) ──
+    pr39c_p = REV / "r39_c_unified_hybrid_l4" / "pr39_c_summary.json"
+    if pr39c_p.exists():
+        r39c_fam = families.setdefault("prereg_r39_c_unified_hybrid_l4", [])
+        c39c = json.loads(pr39c_p.read_text()).get("contrasts", {})
+        for ck, rk in (
+            ("H_R39C_1_l4_vs_l3b_familiar", "r39c_H_R39C_1_l4_vs_l3b_familiar"),
+            ("H_R39C_2_l4_vs_l3b_recomb", "r39c_H_R39C_2_l4_vs_l3b_recomb"),
+            ("H_R39C_3_l4_vs_l3a_perturb_halt", "r39c_H_R39C_3_l4_vs_l3a_perturb_halt"),
+            ("H_R39C_4_l4_vs_l3b_unified", "r39c_H_R39C_4_l4_vs_l3b_unified"),
+            ("H_R39C_5_l4_vs_l3a_unified", "r39c_H_R39C_5_l4_vs_l3a_unified"),
+            ("H_R39C_6_l4_vs_l1_unified", "r39c_H_R39C_6_l4_vs_l1_unified"),
+            ("H_R39C_7_l3b_vs_l3a_perturb_halt", "r39c_H_R39C_7_l3b_vs_l3a_perturb_halt"),
+        ):
+            if ck in c39c:
+                cv = c39c[ck]
+                ra, rb = float(cv["b_rate"]), float(cv["a_rate"])
+                r39c_fam.append((
+                    rk,
+                    {
+                        "test": "McNemar-Exact",
+                        "n": int(cv["n"]),
+                        "rate_a": round(ra, 4),
+                        "rate_b": round(rb, 4),
+                        "diff": round(rb - ra, 4),
+                        "n10": int(cv["c"]),
+                        "n01": int(cv["b"]),
+                        "p_raw": float(cv["p_1s"]),
+                    },
+                ))
+
+    # ── Family 45: PR40-C Clean True Unified End-to-End Hybrid L4 (960 Live Eps) ──
+    pr40c_p = REV / "r40_c_unified_hybrid_l4" / "pr40_c_summary.json"
+    if pr40c_p.exists():
+        r40c_fam = families.setdefault("prereg_r40_c_unified_hybrid_l4", [])
+        c40c = json.loads(pr40c_p.read_text()).get("contrasts", {})
+        for ck, rk in (
+            ("H_R40C_1_l4_vs_l3b_familiar", "r40c_H_R40C_1_l4_vs_l3b_familiar"),
+            ("H_R40C_2_l4_vs_l3b_recomb", "r40c_H_R40C_2_l4_vs_l3b_recomb"),
+            ("H_R40C_3_l4_vs_l3a_perturb_halt", "r40c_H_R40C_3_l4_vs_l3a_perturb_halt"),
+            ("H_R40C_4_l4_vs_l3b_unified", "r40c_H_R40C_4_l4_vs_l3b_unified"),
+            ("H_R40C_5_l4_vs_l3a_unified", "r40c_H_R40C_5_l4_vs_l3a_unified"),
+            ("H_R40C_6_l4_vs_l1_unified", "r40c_H_R40C_6_l4_vs_l1_unified"),
+            ("H_R40C_7_l3b_vs_l3a_perturb_halt", "r40c_H_R40C_7_l3b_vs_l3a_perturb_halt"),
+        ):
+            if ck in c40c:
+                cv = c40c[ck]
+                ra, rb = float(cv["b_rate"]), float(cv["a_rate"])
+                r40c_fam.append((
+                    rk,
+                    {
+                        "test": "McNemar-Exact",
+                        "n": int(cv["n"]),
+                        "rate_a": round(ra, 4),
+                        "rate_b": round(rb, 4),
+                        "diff": round(rb - ra, 4),
+                        "n10": int(cv["c"]),
+                        "n01": int(cv["b"]),
+                        "p_raw": float(cv["p_1s"]),
+                    },
+                ))
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
         "r10_H_R10_1_gdino_rgbd_real_vs_rgb_foldwise_bir_all156": "registered_null",
@@ -2565,14 +2725,20 @@ def main():
         "r37a2_H_R37A2_8_ki_real_vs_base_cv": "registered_two_sided_architectural",
         "r37a2_H_R37A2_9_base_vs_l1_50sem_cv": "registered_two_sided_architectural",
         "r37a2_H_R37A2_10_motor_ki_real_vs_l1_50sem_l1": "registered_two_sided_architectural",
+        "r38a_H_R38A_2_tool_vs_l1_0sem_zs_3e4": "registered_output_format_overwrite",
         "r38a_H_R38A_9_ki_vs_base_cv_3e4": "registered_two_sided_architectural",
         "r38a_H_R38A_10_tool_vs_base_cv_3e4": "registered_two_sided_architectural",
         "r38a_H_R38A_11_cl_real_vs_blank": "design_control",
         "r38a_H_R38A_12_cl_l1_50sem_vs_ki_parity": "registered_two_sided_architectural",
         "r38b_H_R38B_4_l4_vs_mono_base": "registered_by_construction",
-        "r38b_H_R38B_5_l4_vs_rep1x_base": "registered_two_sided_architectural",
-        "r38b_H_R38B_6_l4_vs_rep3x_base": "registered_two_sided_architectural",
         "r38c_H_R38C_6_tools_rgb_vs_rgbd_recomb": "registered_two_sided_architectural",
+        "r39a_H_R39A_10_l1_frozen_real_vs_blank_cl": "design_control",
+        "r39a_H_R39A_11_ki_faithful_vs_l1_50sem_cl": "registered_two_sided_architectural",
+        "r39a_H_R39A_12_unfrozen_vs_frozen_l1_cl": "registered_two_sided_architectural",
+        "r39b_H_R39B_1_l4_vs_joint12_same12": "registered_two_sided_architectural",
+        "r39b_H_R39B_2_l4_vs_joint12_base": "registered_two_sided_architectural",
+        "r40c_H_R40C_3_l4_vs_l3a_perturb_halt": "registered_by_construction",
+        "r40c_H_R40C_7_l3b_vs_l3a_perturb_halt": "registered_by_construction",
         # Shell-vs-raw halting controls (raw motor policy has no halt channel by construction)
         "live_p60_smolvla_unsafe_joint_img_vs_raw": "design_control",
         "live_p60_pi05_unsafe_joint_img_vs_raw": "design_control",
@@ -2687,6 +2853,10 @@ def main():
             "prereg_r38_a_vision_closedloop_factorial",
             "prereg_r38_b_12skill_continual",
             "prereg_r38_c_nonpriv_hybrid_l4",
+            "prereg_r39_a_frozen_merger_and_faithful_ki",
+            "prereg_r39_b_sanity_and_joint_upper",
+            "prereg_r39_c_unified_hybrid_l4",
+            "prereg_r40_c_unified_hybrid_l4",
         ):
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:
                 return "registered_zero_variance"
@@ -2715,6 +2885,15 @@ def main():
                 "r12_H_R12_4b_prosp_r6r7_live_per_entity_gg_vs_nh_acc36",
                 "r13_H_R13_4_prosp40_live_joint_gg_vs_nh_acc80",
                 "r13_H_R13_5_prosp40_live_per_entity_gg_vs_nh_acc80",
+            ):
+                v["direction_matches_hypothesis"] = bool(v["diff"] > 0)
+            elif fam_name in (
+                "prereg_r38_a_vision_closedloop_factorial",
+                "prereg_r38_b_12skill_continual",
+                "prereg_r38_c_nonpriv_hybrid_l4",
+                "prereg_r39_a_frozen_merger_and_faithful_ki",
+                "prereg_r39_c_unified_hybrid_l4",
+                "prereg_r40_c_unified_hybrid_l4",
             ):
                 v["direction_matches_hypothesis"] = bool(v["diff"] > 0)
             else:

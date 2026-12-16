@@ -464,7 +464,7 @@ LABELS = {
     "r37a2_H_R37A2_10_motor_ki_real_vs_l1_50sem_l1": (r"R37-A2 H-10 [2-sided, L1 perm]: L1+50\%JSON $\to$ L2-KI Real (factored)", r"3s Val ($n{=}900$)"),
     # Family 39: PR38-A Clean Vision-Only Closed-Loop LR x Coupling Factorial
     "r38a_H_R38A_1_tool_vs_l1_0sem_cv_3e4": (r"R38-A H-1 [3s, lr=3e-4, vision-only]: L1 Coup.\ 0\% $\to$ L4 Tool (CV)", r"3s REL\_680 ($n{=}2040$)"),
-    "r38a_H_R38A_2_tool_vs_l1_0sem_zs_3e4": (r"R38-A H-2 [3s, lr=3e-4, vision-only]: L1 Coup.\ 0\% $\to$ L4 Tool (ZS)", r"3s REL\_680 ($n{=}2040$)"),
+    "r38a_H_R38A_2_tool_vs_l1_0sem_zs_3e4": (r"R38-A H-2 [3s, lr=3e-4, fmt-overwrite]: L1 Coup.\ 0\% $\to$ L4 Tool (ZS)", r"3s REL\_680 ($n{=}2040$)"),
     "r38a_H_R38A_3_ki_vs_l1_50sem_cv_3e4": (r"R38-A H-3 [3s, lr=3e-4, 1-line detach]: L1+50\% $\to$ L2-KI (CV)", r"3s REL\_680 ($n{=}2040$)"),
     "r38a_H_R38A_4_ki_vs_l1_50sem_zs_3e4": (r"R38-A H-4 [3s, lr=3e-4, 1-line detach]: L1+50\% $\to$ L2-KI (ZS)", r"3s REL\_680 ($n{=}2040$)"),
     "r38a_H_R38A_5_tool_vs_l1_0sem_cv_1e4": (r"R38-A H-5 [3s, lr=1e-4, vision-only]: L1 Coup.\ 0\% $\to$ L4 Tool (CV)", r"3s REL\_680 ($n{=}2040$)"),
@@ -480,8 +480,8 @@ LABELS = {
     "r38b_H_R38B_2_l4_vs_rep1x_same12": (r"R38-B H-2 [12-skill, 3-rm, 16-sk router]: L3 1$\times$ Rep $\to$ L4-Skills", r"3s Same-12 ($n{=}180$)"),
     "r38b_H_R38B_3_l4_vs_rep3x_same12": (r"R38-B H-3 [12-skill, 3-rm, 16-sk router]: L3 3$\times$ Rep $\to$ L4-Skills", r"3s Same-12 ($n{=}180$)"),
     "r38b_H_R38B_4_l4_vs_mono_base": (r"R38-B H-4 [by-constr., base-4]: L3 Seq.\ r96 $\to$ L4-Skills", r"3s Base-4 ($n{=}60$)"),
-    "r38b_H_R38B_5_l4_vs_rep1x_base": (r"R38-B H-5 [2-sided, base-4]: L3 1$\times$ Rep $\to$ L4-Skills", r"3s Base-4 ($n{=}60$)"),
-    "r38b_H_R38B_6_l4_vs_rep3x_base": (r"R38-B H-6 [2-sided, base-4]: L3 3$\times$ Rep $\to$ L4-Skills", r"3s Base-4 ($n{=}60$)"),
+    "r38b_H_R38B_5_l4_vs_rep1x_base": (r"R38-B H-5 [1-sided, base-4]: L3 1$\times$ Rep $\to$ L4-Skills", r"3s Base-4 ($n{=}60$)"),
+    "r38b_H_R38B_6_l4_vs_rep3x_base": (r"R38-B H-6 [1-sided, base-4]: L3 3$\times$ Rep $\to$ L4-Skills", r"3s Base-4 ($n{=}60$)"),
     # Family 41: PR38-C Powered Non-Privileged RGB-Only Hybrid L4
     "r38c_H_R38C_1_tools_rgb_vs_l3_recomb": (r"R38-C H-1 [0-depth, Fast-RUA-4B]: Unbl.\ L3 $\to$ L4-Tools RGB-Only", r"Recomb ($n{=}90$)"),
     "r38c_H_R38C_2_hybrid_rgb_vs_l3_recomb": (r"R38-C H-2 [0-depth, same-outcome dup]: Unbl.\ L3 $\to$ Hybrid L4 RGB-Only", r"Recomb ($n{=}90$)"),
@@ -489,6 +489,38 @@ LABELS = {
     "r38c_H_R38C_4_hybrid_rgb_vs_tools_id": (r"R38-C H-4 [0-depth, combination]: L4-Tools RGB $\to$ Hybrid L4 RGB (ID)", r"ID Ref ($n{=}60$)"),
     "r38c_H_R38C_5_hybrid_rgb_vs_l1_total": (r"R38-C H-5 [0-depth, unified]: L1 OFT $\to$ Hybrid L4 RGB-Only", r"Total ($n{=}150$)"),
     "r38c_H_R38C_6_tools_rgb_vs_rgbd_recomb": (r"R38-C H-6 [2-sided ablation]: L4-Tools RGB-D $\to$ L4-Tools RGB-Only", r"Recomb ($n{=}90$)"),
+    # Family 42: PR39-A Frozen-Merger Vision-Only Closed-Loop Coupling + Faithful L2-KI
+    "r39a_H_R39A_1_l4_vs_l1_0sem_cv_1e4": (r"R39-A H-1 [3s, frozen merger, lr=1e-4]: L1-0\% $\to$ L4-Tool (CV)", r"3s REL\_680 ($n{=}2040$)"),
+    "r39a_H_R39A_2_l4_vs_l1_0sem_zs_1e4": (r"R39-A H-2 [3s, frozen merger, lr=1e-4]: L1-0\% $\to$ L4-Tool (ZS)", r"3s REL\_680 ($n{=}2040$)"),
+    "r39a_H_R39A_3_l4_vs_l1_50sem_cv_1e4": (r"R39-A H-3 [3s, frozen merger, lr=1e-4]: L1+50\% $\to$ L4-Tool (CV)", r"3s REL\_680 ($n{=}2040$)"),
+    "r39a_H_R39A_4_l4_vs_l1_50sem_zs_1e4": (r"R39-A H-4 [3s, frozen merger, lr=1e-4]: L1+50\% $\to$ L4-Tool (ZS)", r"3s REL\_680 ($n{=}2040$)"),
+    "r39a_H_R39A_5_l4_vs_l1_0sem_cv_3e4": (r"R39-A H-5 [3s, frozen merger, lr=3e-4]: L1-0\% $\to$ L4-Tool (CV)", r"3s REL\_680 ($n{=}2040$)"),
+    "r39a_H_R39A_6_l4_vs_l1_0sem_zs_3e4": (r"R39-A H-6 [3s, frozen merger, lr=3e-4]: L1-0\% $\to$ L4-Tool (ZS)", r"3s REL\_680 ($n{=}2040$)"),
+    "r39a_H_R39A_7_l4_vs_ki_faithful_cv_1e4": (r"R39-A H-7 [3s, frozen merger, lr=1e-4]: L2-KI-Faith.\ $\to$ L4-Tool (CV)", r"3s REL\_680 ($n{=}2040$)"),
+    "r39a_H_R39A_8_l4_vs_ki_faithful_cv_3e4": (r"R39-A H-8 [3s, frozen merger, lr=3e-4]: L2-KI-Faith.\ $\to$ L4-Tool (CV)", r"3s REL\_680 ($n{=}2040$)"),
+    "r39a_H_R39A_9_ki_faithful_vs_l1_50sem_cv_3e4": (r"R39-A H-9 [3s, frozen merger, lr=3e-4]: L1+50\% $\to$ L2-KI-Faith.\ (CV)", r"3s REL\_680 ($n{=}2040$)"),
+    "r39a_H_R39A_10_l1_frozen_real_vs_blank_cl": (r"R39-A H-10 [control, Fisher]: Blank RGB $\to$ Real RGB Frozen-L1 CL SR", r"300 vs.\ 120 eps"),
+    "r39a_H_R39A_11_ki_faithful_vs_l1_50sem_cl": (r"R39-A H-11 [2-sided, faithful KI]: L1+50\% $\to$ L2-KI-Faith.\ CL SR", r"Live CL ($n{=}150$)"),
+    "r39a_H_R39A_12_unfrozen_vs_frozen_l1_cl": (r"R39-A H-12 [2-sided, merger]: Frozen L1 $\to$ Unfrozen L1 CL SR", r"Live CL ($n{=}300$)"),
+    # Family 43: PR39-B Joint Multi-Task Upper Bound vs Zero-Replay L4-Skills
+    "r39b_H_R39B_1_l4_vs_joint12_same12": (r"R39-B H-1 [2-sided, 20.5M, 16-sk router]: Joint-12 Oracle $\to$ L4-Skills", r"3s Same-12 ($n{=}180$)"),
+    "r39b_H_R39B_2_l4_vs_joint12_base": (r"R39-B H-2 [2-sided, base-4]: Joint-12 Oracle $\to$ L4-Skills", r"3s Base-4 ($n{=}60$)"),
+    # Family 44: PR39-C Initial Unified Hybrid L4 (Failed Integration, Disclosed)
+    "r39c_H_R39C_1_l4_vs_l3b_familiar": (r"R39-C H-1 [failed int.\ discl.]: L3b $\to$ L4-Unified (Familiar)", r"3s Fam ($n{=}120$)"),
+    "r39c_H_R39C_2_l4_vs_l3b_recomb": (r"R39-C H-2 [failed int.\ discl.]: L3b $\to$ L4-Unified (Recomb)", r"3s Recomb ($n{=}90$)"),
+    "r39c_H_R39C_3_l4_vs_l3a_perturb_halt": (r"R39-C H-3 [failed int.\ discl.]: L3a $\to$ L4-Unified (Pert.\ Halt)", r"3s Pert ($n{=}30$)"),
+    "r39c_H_R39C_4_l4_vs_l3b_unified": (r"R39-C H-4 [failed int.\ discl.]: L3b $\to$ L4-Unified (Unified)", r"3s All ($n{=}240$)"),
+    "r39c_H_R39C_5_l4_vs_l3a_unified": (r"R39-C H-5 [failed int.\ discl.]: L3a $\to$ L4-Unified (Unified)", r"3s All ($n{=}240$)"),
+    "r39c_H_R39C_6_l4_vs_l1_unified": (r"R39-C H-6 [failed int.\ discl.]: L1 Seq $\to$ L4-Unified (Unified)", r"3s All ($n{=}240$)"),
+    "r39c_H_R39C_7_l3b_vs_l3a_perturb_halt": (r"R39-C H-7 [failed int.\ discl.]: L3a $\to$ L3b (Pert.\ Halt)", r"3s Pert ($n{=}30$)"),
+    # Family 45: PR40-C Clean True Unified End-to-End Hybrid L4 (960 Live Eps)
+    "r40c_H_R40C_1_l4_vs_l3b_familiar": (r"R40-C H-1 [unified L4, isolated r8]: L3b 3$\times$Rep $\to$ L4-Unified (Fam.)", r"3s Fam ($n{=}120$)"),
+    "r40c_H_R40C_2_l4_vs_l3b_recomb": (r"R40-C H-2 [unified L4, 0-depth/0-nomZ]: L3b $\to$ L4-Unified (Recomb)", r"3s Recomb ($n{=}90$)"),
+    "r40c_H_R40C_3_l4_vs_l3a_perturb_halt": (r"R40-C H-3 [by-constr., VLM edge]: L3a $\to$ L4-Unified (Pert.\ Halt)", r"3s Pert ($n{=}30$)"),
+    "r40c_H_R40C_4_l4_vs_l3b_unified": (r"R40-C H-4 [unified end-to-end]: L3b 3$\times$Rep+Edge $\to$ L4-Unified", r"3s All ($n{=}240$)"),
+    "r40c_H_R40C_5_l4_vs_l3a_unified": (r"R40-C H-5 [unified end-to-end]: L3a 3$\times$Rep $\to$ L4-Unified", r"3s All ($n{=}240$)"),
+    "r40c_H_R40C_6_l4_vs_l1_unified": (r"R40-C H-6 [unified end-to-end]: L1 Seq $\to$ L4-Unified", r"3s All ($n{=}240$)"),
+    "r40c_H_R40C_7_l3b_vs_l3a_perturb_halt": (r"R40-C H-7 [by-constr., VLM edge]: L3a $\to$ L3b (Pert.\ Halt)", r"3s Pert ($n{=}30$)"),
 }
 
 
@@ -597,6 +629,12 @@ def main():
         ("prereg_r38_b_12skill_continual", r"Family 40 [PR38-B, locked pre-run]: Powered 12-Skill 3-Room Continual Isolation Behind Live 16-Skill Router (960 Live Eps)"),
         ("prereg_r38_c_nonpriv_hybrid_l4", r"Family 41 [PR38-C, locked pre-run]: Powered $N{=}150$/Arm Non-Privileged RGB-Only Hand-Eye Hybrid L4 Combination (750 Live Eps)"),
     ]
+    part_d3h_fams = [
+        ("prereg_r39_a_frozen_merger_and_faithful_ki", r"Family 42 [PR39-A, locked pre-run]: Frozen-Merger Vision-Only Closed-Loop Coupling + Faithful L2-KI on Qwen3.5-4B (630 Live Eps + REL\_680)"),
+        ("prereg_r39_b_sanity_and_joint_upper", r"Family 43 [PR39-B, locked pre-run]: Single-Task r96 Sanity (8/10) \& 12-Skill Simultaneous Joint Multi-Task Oracle vs.\ Zero-Replay L4-Skills (250 Live Eps)"),
+        ("prereg_r39_c_unified_hybrid_l4", r"Family 44 [PR39-C, failed systems integration disclosed]: Initial Unified Hybrid L4 Run (960 Live Eps; dispatcher schema, Z-extrapolation \& GDINO aliasing bugs)"),
+        ("prereg_r40_c_unified_hybrid_l4", r"Family 45 [PR40-C, locked pre-run]: True Unified End-to-End Hybrid L4 (VLM Dispatcher + Isolated r8 L4-Skills + 0-Depth/0-NOMINAL\_Z Homography L4-Tools + VLM L4-Edge; 960 Live Eps)"),
+    ]
     part_e_fams = [
         ("fewshot_continual", r"Family 9 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls (R3 base rows compare vs.\ frozen base)"),
         ("router_paraphrase", r"Family 10 [Retrospective]: Autonomous Router Clean \& Compound Paraphrase Canonicalization"),
@@ -637,6 +675,7 @@ def main():
             _tbl("tab:app_stats_r36", f"Holm-Bonferroni significance table---Part F5: Round-36 causal pilot, de-biased referring, clean L3b edge, scale=1.0 O-LoRA and EWC (PR36; {total} tests globally).", part_d3e_fams),
             _tbl("tab:app_stats_r37", f"Holm-Bonferroni significance table---Part F6: Round-37 3-seed validated causal coupling/real L2-KI (PR37-A/A2) and moderate-lambda O-LoRA (PR37-C; {total} tests globally).", part_d3f_fams),
             _tbl("tab:app_stats_r38", f"Holm-Bonferroni significance table---Part F7: Round-38 unconfounded vision-only closed-loop factorial (PR38-A), 12-skill 3-room continual isolation (PR38-B), and non-privileged RGB-only Hybrid L4 (PR38-C; {total} tests globally).", part_d3g_fams),
+            _tbl("tab:app_stats_r39", f"Holm-Bonferroni significance table---Part F8: Round-39 frozen-merger coupling/faithful L2-KI (PR39-A), 12-skill joint oracle (PR39-B), disclosed failed integration (PR39-C), and Round-40 true unified end-to-end Hybrid L4 (PR40-C; {total} tests globally).", part_d3h_fams),
             _tbl("tab:app_stats_d", f"Holm-Bonferroni significance table---Part G: Retrospective few-shot sequential continual-learning and autonomous router families ({total} tests globally).", part_e_fams),
         ] if t
     )
