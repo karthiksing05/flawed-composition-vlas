@@ -51,6 +51,7 @@ sys.path[:0] = [str(HERE), str(REPO)]
 
 from revival_r37_a_real_causal_coupling import (  # noqa: E402
     LIBERO_GOAL_SLUGS,
+    REL680_PATH,
     _auroc_binary,
     _eval_qwen35_rel680,
     _make_grounded_tool_json,
@@ -419,8 +420,23 @@ def run_train_eval(arm: str, lr_str: str, seed: int, steps: int = 1500, batch_si
             flush=True,
         )
 
-    # Full REL_680 cognitive evaluation
-    rel = _eval_qwen35_rel680(model, proc, device="cuda")
+    # Full zero-mirror REL_680 cognitive evaluation
+    items = json.loads(REL680_PATH.read_text())["items"]
+    proc.tokenizer.padding_side = "left"
+    rel_raw = _eval_qwen35_rel680(model, proc, items, blank_image=False)
+    rel = {
+        "nested_acc": rel_raw["rel680_probe"]["nested_acc"],
+        "nested_k": rel_raw["rel680_probe"]["nested_k"],
+        "selectivity": rel_raw["rel680_probe"]["selectivity"],
+        "nested_ok_vec": rel_raw["rel680_probe"]["nested_ok_vec"],
+        "zs_strict_acc": rel_raw["rel680_zeroshot"]["strict_acc"],
+        "zs_k": rel_raw["rel680_zeroshot"]["strict_k"],
+        "zs_auroc": rel_raw["rel680_zeroshot"]["logodds_auroc"],
+        "zs_yn_mass": rel_raw["rel680_zeroshot"]["mean_yn_mass"],
+        "zs_ok_vec": rel_raw["rel680_zeroshot"]["strict_ok_vec"],
+        "rel680_probe": rel_raw["rel680_probe"],
+        "rel680_zeroshot": rel_raw["rel680_zeroshot"],
+    }
     print(
         f"[PR39-A REL] {arm} lr={lr_str} s={seed}: CV={rel['nested_acc']:.4f} ZS={rel['zs_strict_acc']:.4f} "
         f"AUROC={rel['zs_auroc']:.4f} YN={rel['zs_yn_mass']:.4f}",
@@ -576,9 +592,12 @@ def run_summarize() -> None:
                     runs[key][s] = json.loads(p.read_text())
     assert not missing, f"Missing runs: {missing}"
 
-    # Load Base Qwen3.5-4B reference from PR37-A
-    base_p = REPO / "results/revival/r37_a_real_causal_coupling/base_qwen35_4b_rel680.json"
-    base_rel = json.loads(base_p.read_text())
+    # Load Base Qwen3.5-4B reference from PR36-A
+    base_p = REPO / "results/revival/r36_a_causal_coupling/ext__base_qwen35_4b.json"
+    base_d = json.loads(base_p.read_text())
+    base_cv = float(np.mean(base_d["rel680_probe"].get("nested_ok_vec", base_d["rel680_probe"]["ok_vec"])))
+    base_zs = float(np.mean(base_d["rel680_zeroshot"]["strict_ok_vec"]))
+    base_auroc = float(base_d["rel680_zeroshot"]["logodds_auroc"])
 
     grid = {}
     for arm in ARMS:
@@ -623,15 +642,15 @@ def run_summarize() -> None:
     contrasts: Dict[str, Any] = {}
     # Cognitive contrasts at lr=1e-4 and lr=3e-4 (frozen merger!)
     specs = [
-        ("H_R39A_1_l4_vs_l1_0sem_cv_1e4", "l4_tool_frozen__lr1em4", "l1_coupled_0sem_frozen__lr1em4", "nested_correct", "nested_acc"),
-        ("H_R39A_2_l4_vs_l1_0sem_zs_1e4", "l4_tool_frozen__lr1em4", "l1_coupled_0sem_frozen__lr1em4", "zs_strict_correct", "zs_strict_acc"),
-        ("H_R39A_3_l4_vs_l1_50sem_cv_1e4", "l4_tool_frozen__lr1em4", "l1_coupled_50sem_frozen__lr1em4", "nested_correct", "nested_acc"),
-        ("H_R39A_4_l4_vs_l1_50sem_zs_1e4", "l4_tool_frozen__lr1em4", "l1_coupled_50sem_frozen__lr1em4", "zs_strict_correct", "zs_strict_acc"),
-        ("H_R39A_5_l4_vs_l1_0sem_cv_3e4", "l4_tool_frozen__lr3em4", "l1_coupled_0sem_frozen__lr3em4", "nested_correct", "nested_acc"),
-        ("H_R39A_6_l4_vs_l1_0sem_zs_3e4", "l4_tool_frozen__lr3em4", "l1_coupled_0sem_frozen__lr3em4", "zs_strict_correct", "zs_strict_acc"),
-        ("H_R39A_7_l4_vs_ki_faithful_cv_1e4", "l4_tool_frozen__lr1em4", "l2_ki_faithful_frozen__lr1em4", "nested_correct", "nested_acc"),
-        ("H_R39A_8_l4_vs_ki_faithful_cv_3e4", "l4_tool_frozen__lr3em4", "l2_ki_faithful_frozen__lr3em4", "nested_correct", "nested_acc"),
-        ("H_R39A_9_ki_faithful_vs_l1_50sem_cv_3e4", "l2_ki_faithful_frozen__lr3em4", "l1_coupled_50sem_frozen__lr3em4", "nested_correct", "nested_acc"),
+        ("H_R39A_1_l4_vs_l1_0sem_cv_1e4", "l4_tool_frozen__lr1em4", "l1_coupled_0sem_frozen__lr1em4", "nested_ok_vec", "nested_acc"),
+        ("H_R39A_2_l4_vs_l1_0sem_zs_1e4", "l4_tool_frozen__lr1em4", "l1_coupled_0sem_frozen__lr1em4", "zs_ok_vec", "zs_strict_acc"),
+        ("H_R39A_3_l4_vs_l1_50sem_cv_1e4", "l4_tool_frozen__lr1em4", "l1_coupled_50sem_frozen__lr1em4", "nested_ok_vec", "nested_acc"),
+        ("H_R39A_4_l4_vs_l1_50sem_zs_1e4", "l4_tool_frozen__lr1em4", "l1_coupled_50sem_frozen__lr1em4", "zs_ok_vec", "zs_strict_acc"),
+        ("H_R39A_5_l4_vs_l1_0sem_cv_3e4", "l4_tool_frozen__lr3em4", "l1_coupled_0sem_frozen__lr3em4", "nested_ok_vec", "nested_acc"),
+        ("H_R39A_6_l4_vs_l1_0sem_zs_3e4", "l4_tool_frozen__lr3em4", "l1_coupled_0sem_frozen__lr3em4", "zs_ok_vec", "zs_strict_acc"),
+        ("H_R39A_7_l4_vs_ki_faithful_cv_1e4", "l4_tool_frozen__lr1em4", "l2_ki_faithful_frozen__lr1em4", "nested_ok_vec", "nested_acc"),
+        ("H_R39A_8_l4_vs_ki_faithful_cv_3e4", "l4_tool_frozen__lr3em4", "l2_ki_faithful_frozen__lr3em4", "nested_ok_vec", "nested_acc"),
+        ("H_R39A_9_ki_faithful_vs_l1_50sem_cv_3e4", "l2_ki_faithful_frozen__lr3em4", "l1_coupled_50sem_frozen__lr3em4", "nested_ok_vec", "nested_acc"),
     ]
     for hid, ka, kb, arr_k, sc_k in specs:
         mc = _mcnemar_1s(_pool_rel(ka, arr_k), _pool_rel(kb, arr_k))
@@ -669,13 +688,12 @@ def run_summarize() -> None:
     contrasts["H_R39A_12_unfrozen_vs_frozen_l1_cl"] = _mcnemar_1s(l1_unfrz_real_a, l1_frz_real)
 
     # Also compare PR39-A L4-Tool frozen vs Base Qwen3.5-4B (TOST)
-    base_cv = float(base_rel["nested_acc"])
     l4_1e4_cvs = _seed_vals("l4_tool_frozen__lr1em4", "nested_acc")
     contrasts["H_R39A_base_check_l4_1e4_vs_base"] = _seed_t(l4_1e4_cvs, [base_cv] * len(SEEDS))
 
     summary = {
         "experiment": "PR39-A Frozen-Merger Vision-Only Closed-Loop Coupling + Faithful L2-KI",
-        "base_rel680": {"cv": round(base_cv, 4), "zs": round(float(base_rel["zs_strict_acc"]), 4), "auroc": round(float(base_rel["zs_auroc"]), 4)},
+        "base_rel680": {"cv": round(base_cv, 4), "zs": round(base_zs, 4), "auroc": round(base_auroc, 4)},
         "grid": grid,
         "contrasts": contrasts,
         "script_sha256": SCRIPT_SHA256,

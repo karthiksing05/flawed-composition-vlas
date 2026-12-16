@@ -57,7 +57,7 @@ fi
 echo "=== PR39-C Unified Hybrid L4 arm=$ARM (ckpt=$PR38B_ARM) seed=$SEED start $(date) on $(hostname) ==="
 B_ARG="--brain-port 0"
 if [[ "$ARM" != "l1_mono_seq" ]]; then
-  $QWEN35_PY -u experiments/revival_r39_c_unified_hybrid_l4.py --stage serve_brain --brain-port "$BPORT" &
+  $SMOL_PY -u experiments/revival_r39_c_unified_hybrid_l4.py --stage serve_brain --brain-port "$BPORT" &
   PIDS+=("$!")
   wait_port "$BPORT"
   B_ARG="--brain-port $BPORT"

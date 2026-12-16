@@ -114,7 +114,7 @@ def run_train_t55_sanity(seed: int = 11) -> None:
         losses.append(float(loss.detach()))
 
     meta = {
-        "arm": "sanity_t55_r96_rs", "task_id": 55, "rank": rank, "lora_scale": scale,
+        "arm": "sanity_t55_r96_rs", "rung": "rung1_shared", "task_id": 55, "rank": rank, "lora_scale": scale,
         "steps": steps, "lr": lr, "seed": seed, "total_trainable_params": int(total_trainable),
         "loss_start": round(losses[0], 4), "loss_end": round(losses[-1], 4),
         "script_sha256": script_sha256(), "elapsed_sec": round(time.time() - t0, 1),
