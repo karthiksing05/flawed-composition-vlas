@@ -70,6 +70,10 @@ Round 39 directly resolves every remaining experimental question on the architec
   3. `PR39-C` (`5102583`): offline `liger-kernels` error when running `Qwen2.5-VL-7B` inside `qwen35/.venv`. Switched `serve_brain` in `rev_r39_c_eval.sbatch` to `smolvla/.venv` (which holds both `Qwen2.5-VL-7B` and `GroundingDINO` offline). Zero `PR39-C` eval JSONs existed; preserved the valid `1.147 cm` `living_room_hand_eye_cal.json`.
 - **Scope:** Zero experimental design, arm, task, or hypothesis changes. Committed and pushed prior to relaunching `PR39-A`, `PR39-B` sanity, and `PR39-C` evals.
 
+## Pre-Output Amendment #3 (`PR39-A` Motor Subprocess `PYTHONPATH` Fix; Zero Motor JSONs Existed)
+- **Trigger:** While the 6 non-motor `l4_tool_frozen` runs (`5102648..5102653`) completed `0:0`, the 18 motor runs crashed inside the `libero_worker` subprocess with `ModuleNotFoundError: No module named 'libero'` because `slurm/jobs/rev_r39_a_run.sbatch` omitted `/third_party/libero` from `PYTHONPATH` (zero motor run JSONs were written).
+- **Fix:** Added `:/coc/flash10/ksingara3/robot/openpi/third_party/libero` to `PYTHONPATH` in `slurm/jobs/rev_r39_a_run.sbatch` (zero changes to `revival_r39_a_frozen_merger_and_faithful_ki.py`, preserving identical `script_sha256` across all 24 runs), cancelled pending/stale retries, committed, and relaunched the 18 motor runs cleanly.
+
 ## Pre-Output Amendment #3 (`PR39-A` Motor `PYTHONPATH` Fix; Zero Motor JSONs Existed)
 - **Trigger:** The first `PR39-A` motor jobs (`5102654..5102658`) crashed on `ModuleNotFoundError: No module named 'libero'` inside the `libero_worker` subprocess because `slurm/jobs/rev_r39_a_run.sbatch` omitted `/third_party/libero` from `PYTHONPATH`. Zero motor output JSONs were written; the 6 non-motor `l4_tool_frozen` runs (`5102648..5102653`) do not invoke `libero_worker` and completed cleanly.
 - **Fix:** Appended `/coc/flash10/ksingara3/robot/openpi/third_party/libero` to `PYTHONPATH` in `slurm/jobs/rev_r39_a_run.sbatch` (zero Python script edits — `script_sha256` unchanged), cancelled the remaining 13 in-flight motor jobs (`5102659..5102671`), committed, and relaunched the 18 motor jobs.
