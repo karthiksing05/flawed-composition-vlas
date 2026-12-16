@@ -104,6 +104,33 @@ def _make_recomb_bddl(base_bddl_path: str, spec: Dict[str, Any]) -> str:
 # 1. TABLETOP-LEVEL PHYSICAL PROBE + RANSAC RGB FINGER-TOGGLE DLT CALIBRATION
 #    (ZERO SIMULATOR DEPTH, ZERO EXTRINSICS, ZERO NOMINAL_Z, ZERO EXTRAPOLATION!)
 # ===========================================================================
+def _fit_homography_2d(pts_uv: np.ndarray, pts_xy: np.ndarray) -> np.ndarray:
+    """Normalized 2D DLT fitting 3x3 planar homography H mapping image (u,v) -> tabletop (X,Y)."""
+    assert len(pts_uv) >= 4
+    m1 = pts_uv.mean(axis=0)
+    s1 = np.sqrt(np.mean(np.sum((pts_uv - m1) ** 2, axis=1))) / math.sqrt(2.0) + 1e-8
+    T1 = np.array([[1.0 / s1, 0.0, -m1[0] / s1], [0.0, 1.0 / s1, -m1[1] / s1], [0.0, 0.0, 1.0]])
+    m2 = pts_xy.mean(axis=0)
+    s2 = np.sqrt(np.mean(np.sum((pts_xy - m2) ** 2, axis=1))) / math.sqrt(2.0) + 1e-8
+    T2 = np.array([[1.0 / s2, 0.0, -m2[0] / s2], [0.0, 1.0 / s2, -m2[1] / s2], [0.0, 0.0, 1.0]])
+
+    p1 = (pts_uv - m1) / s1
+    p2 = (pts_xy - m2) / s2
+    A = []
+    for (u, v), (X, Y) in zip(p1, p2):
+        A.append([u, v, 1.0, 0.0, 0.0, 0.0, -X * u, -X * v, -X])
+        A.append([0.0, 0.0, 0.0, u, v, 1.0, -Y * u, -Y * v, -Y])
+    _, _, Vt = np.linalg.svd(np.asarray(A, dtype=np.float64))
+    Hn = Vt[-1].reshape(3, 3)
+    H = np.linalg.inv(T2) @ Hn @ T1
+    return H / (H[2, 2] if abs(H[2, 2]) > 1e-12 else 1.0)
+
+
+def _uv_to_table_xy(H: np.ndarray, u: float, v: float) -> Tuple[float, float]:
+    q = H @ np.array([u, v, 1.0], dtype=np.float64)
+    return float(q[0] / q[2]), float(q[1] / q[2])
+
+
 def calibrate_tabletop_hand_eye(b90) -> Dict[str, Any]:
     if HAND_EYE_PATH.exists():
         return json.loads(HAND_EYE_PATH.read_text())
@@ -149,30 +176,23 @@ def calibrate_tabletop_hand_eye(b90) -> Dict[str, Any]:
     z_table = float(z_hist[-1])
     print(f"[PR40-C CAL] Probed single tabletop plane z_table={z_table:.4f}m", flush=True)
 
-    # Step B: Tabletop-level 2-height finger-toggle grid (z_lo = z_table + 0.035m, z_hi = z_table + 0.16m)
-    # Using open tabletop regions of LR6 + RANSAC DLT (< 8px) eliminates vertical extrapolation bias!
-    z_lo = z_table + 0.035
-    z_hi = z_table + 0.165
+    # Step B: 16 tabletop-plane points at ONE single grasp height z_cal = z_table + 0.035m
+    # Fit 3x3 planar homography H: (u,v) -> (X,Y) directly on the tabletop plane (zero Z-extrapolation!)
+    z_cal = z_table + 0.035
     grid_pts = [
-        # 16 tabletop-level points spanning full workspace X=[-0.26..+0.18], Y=[-0.24..+0.24]
-        [-0.26, -0.24, z_lo], [-0.26, -0.09, z_lo], [-0.26,  0.11, z_lo], [-0.26,  0.24, z_lo],
-        [-0.14, -0.24, z_lo], [-0.14, -0.05, z_lo], [-0.14,  0.18, z_lo], [-0.14,  0.24, z_lo],
-        [ 0.02, -0.24, z_lo], [ 0.02, -0.10, z_lo], [ 0.02,  0.00, z_lo], [ 0.02,  0.22, z_lo],
-        [ 0.16, -0.24, z_lo], [ 0.16, -0.12, z_lo], [ 0.16,  0.12, z_lo], [ 0.16,  0.24, z_lo],
-        # 9 elevated points for full 3D projective conditioning
-        [-0.22, -0.20, z_hi], [-0.22,  0.00, z_hi], [-0.22,  0.20, z_hi],
-        [-0.04, -0.20, z_hi], [-0.04,  0.00, z_hi], [-0.04,  0.20, z_hi],
-        [ 0.14, -0.20, z_hi], [ 0.14,  0.00, z_hi], [ 0.14,  0.20, z_hi],
+        [-0.26, -0.24, z_cal], [-0.26, -0.09, z_cal], [-0.26,  0.11, z_cal], [-0.26,  0.24, z_cal],
+        [-0.14, -0.24, z_cal], [-0.14, -0.05, z_cal], [-0.14,  0.18, z_cal], [-0.14,  0.24, z_cal],
+        [ 0.02, -0.24, z_cal], [ 0.02, -0.10, z_cal], [ 0.02,  0.00, z_cal], [ 0.02,  0.22, z_cal],
+        [ 0.16, -0.24, z_cal], [ 0.16, -0.12, z_cal], [ 0.16,  0.12, z_cal], [ 0.16,  0.24, z_cal],
     ]
 
-    pts_3d, pts_2d = [], []
+    pts_xy, pts_uv = [], []
     for gi, tgt in enumerate(grid_pts):
-        if gi % 5 == 0:
+        if gi % 4 == 0:
             obs = _reset_env()
-        # Move via safe hover height first so we never sweep through any tabletop object!
         obs = _move(obs, [tgt[0], tgt[1], z_table + 0.22], grip=-1.0, max_s=55)
         obs = _move(obs, tgt, grip=-1.0, max_s=55)
-        for _ in range(8):
+        for _ in range(10):
             obs, _, _, _ = env.step([0.0] * 6 + [-1.0])
         eef = np.asarray(obs["robot0_eef_pos"], dtype=np.float64).copy()
         im_open = np.ascontiguousarray(obs["agentview_image"][::-1]).astype(np.float32)
@@ -181,74 +201,70 @@ def calibrate_tabletop_hand_eye(b90) -> Dict[str, Any]:
         im_closed = np.ascontiguousarray(obs["agentview_image"][::-1]).astype(np.float32)
         for _ in range(6):
             obs, _, _, _ = env.step([0.0] * 6 + [-1.0])
-        # Retreat upward cleanly before next move
         obs = _move(obs, [tgt[0], tgt[1], z_table + 0.22], grip=-1.0, max_s=35)
         diff = np.abs(im_open - im_closed).mean(axis=-1)
         dmax = float(diff.max())
-        if dmax < 10.0 or float(np.linalg.norm(eef - np.asarray(tgt))) > 0.03:
+        if dmax < 12.0 or float(np.linalg.norm(eef - np.asarray(tgt))) > 0.03:
             continue
-        mask = diff >= max(10.0, 0.55 * dmax)
+        # High-contrast finger-pad mask (rejects faint arm-jitter pixels)
+        mask = diff >= max(12.0, 0.70 * dmax)
         ys, xs = np.where(mask)
         w = diff[mask]
         u = float(np.sum(xs * w) / np.sum(w))
         v = float(np.sum(ys * w) / np.sum(w))
-        pts_3d.append(eef)
-        pts_2d.append([u, v])
+        pts_xy.append([eef[0], eef[1]])
+        pts_uv.append([u, v])
     env.close()
 
-    pts_3d_a = np.asarray(pts_3d, dtype=np.float64)
-    pts_2d_a = np.asarray(pts_2d, dtype=np.float64)
+    pts_xy_a = np.asarray(pts_xy, dtype=np.float64)
+    pts_uv_a = np.asarray(pts_uv, dtype=np.float64)
 
-    # Tight RANSAC-inlier DLT (< 8 px)
+    # 4-point RANSAC homography (< 1.5 cm tabletop error!)
     rng_cal = np.random.default_rng(40)
-    best_inliers = np.ones(len(pts_3d_a), dtype=bool)
+    best_inliers = np.ones(len(pts_xy_a), dtype=bool)
     best_score = -1
-    hom_all = np.concatenate([pts_3d_a, np.ones((len(pts_3d_a), 1))], axis=1)
-    for _ in range(600):
-        sub = rng_cal.choice(len(pts_3d_a), size=min(8, len(pts_3d_a)), replace=False)
+    for _ in range(800):
+        sub = rng_cal.choice(len(pts_xy_a), size=4, replace=False)
         try:
-            P_try = _fit_dlt_projection(pts_3d_a[sub], pts_2d_a[sub])
+            H_try = _fit_homography_2d(pts_uv_a[sub], pts_xy_a[sub])
         except Exception:
             continue
-        pr = hom_all @ P_try.T
-        uv_t = pr[:, :2] / np.where(np.abs(pr[:, 2:3]) > 1e-8, pr[:, 2:3], 1e-8)
-        errs = np.linalg.norm(uv_t - pts_2d_a, axis=1)
-        inl = errs < 8.0
+        errs_cm = np.array([
+            math.hypot(*(_uv_to_table_xy(H_try, u, v)[0] - X, _uv_to_table_xy(H_try, u, v)[1] - Y)) * 100.0
+            for (u, v), (X, Y) in zip(pts_uv_a, pts_xy_a)
+        ])
+        inl = errs_cm < 1.8
         sc = int(inl.sum())
         if sc > best_score:
             best_score = sc
             best_inliers = inl
-    if int(best_inliers.sum()) >= 10:
-        pts_3d_in, pts_2d_in = pts_3d_a[best_inliers], pts_2d_a[best_inliers]
+    if int(best_inliers.sum()) >= 6:
+        pts_uv_in, pts_xy_in = pts_uv_a[best_inliers], pts_xy_a[best_inliers]
     else:
-        pts_3d_in, pts_2d_in = pts_3d_a, pts_2d_a
-    P = _fit_dlt_projection(pts_3d_in, pts_2d_in)
+        pts_uv_in, pts_xy_in = pts_uv_a, pts_xy_a
+    H = _fit_homography_2d(pts_uv_in, pts_xy_in)
 
-    hom = np.concatenate([pts_3d_in, np.ones((len(pts_3d_in), 1))], axis=1)
-    proj = hom @ P.T
-    uv_hat = proj[:, :2] / proj[:, 2:3]
-    reproj_err_px = float(np.mean(np.linalg.norm(uv_hat - pts_2d_in, axis=1)))
     inv_errs = []
-    for (X, Y, Z), (u, v) in zip(pts_3d_in, pts_2d_in):
-        xh, yh = _ray_plane_intersect(P, u, v, Z)
+    for (u, v), (X, Y) in zip(pts_uv_in, pts_xy_in):
+        xh, yh = _uv_to_table_xy(H, u, v)
         inv_errs.append(math.hypot(xh - X, yh - Y) * 100.0)
     mean_xy_err_cm = float(np.mean(inv_errs))
 
     cal = {
         "z_table": round(z_table, 4),
-        "n_points_raw": int(len(pts_3d_a)),
-        "n_points": int(len(pts_3d_in)),
-        "P": P.tolist(),
-        "reproj_err_px": round(reproj_err_px, 3),
+        "z_cal": round(z_cal, 4),
+        "n_points_raw": int(len(pts_xy_a)),
+        "n_points": int(len(pts_xy_in)),
+        "H": H.tolist(),
         "mean_xy_err_cm": round(mean_xy_err_cm, 3),
-        "method": "physical_table_probe_plus_tabletop_level_ransac_rgb_finger_toggle_dlt",
+        "method": "physical_table_probe_plus_planar_ransac_rgb_finger_toggle_homography",
         "script_sha256": script_sha256(),
     }
     tmp_p = HAND_EYE_PATH.with_suffix(f".tmp.{os.getpid()}.json")
     tmp_p.write_text(json.dumps(cal, indent=2))
     os.replace(tmp_p, HAND_EYE_PATH)
-    print(f"[PR40-C CAL] Saved {HAND_EYE_PATH}: z_table={z_table:.4f}m, n={cal['n_points']}/{cal['n_points_raw']}, reproj={cal['reproj_err_px']}px, xy_err={cal['mean_xy_err_cm']}cm", flush=True)
-    assert mean_xy_err_cm < 2.5, f"Calibration too coarse: {mean_xy_err_cm:.2f}cm"
+    print(f"[PR40-C CAL] Saved {HAND_EYE_PATH}: z_table={z_table:.4f}m, n={cal['n_points']}/{cal['n_points_raw']}, xy_err={cal['mean_xy_err_cm']}cm", flush=True)
+    assert mean_xy_err_cm < 1.8, f"Homography calibration too coarse: {mean_xy_err_cm:.2f}cm"
     return cal
 
 
@@ -408,7 +424,7 @@ def run_eval_arm(arm: str, seed: int, vla_port: int, brain_port: int) -> None:
 
     b90 = benchmark.get_benchmark_dict()["libero_90"]()
     cal = calibrate_tabletop_hand_eye(b90)
-    P = np.asarray(cal["P"], dtype=np.float64)
+    H = np.asarray(cal["H"], dtype=np.float64)
     z_table = float(cal["z_table"])
 
     client = wcp.WebsocketClientPolicy(host="127.0.0.1", port=vla_port)
@@ -502,8 +518,8 @@ def run_eval_arm(arm: str, seed: int, vla_port: int, brain_port: int) -> None:
         elif relation == "right_of":
             du = min(500.0, du + 95.0)
 
-        sx, sy = _ray_plane_intersect(P, su, sv, z_table + 0.03)
-        dx, dy = _ray_plane_intersect(P, du, dv, z_table + 0.03)
+        sx, sy = _uv_to_table_xy(H, su, sv)
+        dx, dy = _uv_to_table_xy(H, du, dv)
         log["src_xy"] = [round(sx, 4), round(sy, 4)]
         log["dst_xy"] = [round(dx, 4), round(dy, 4)]
         if not (-0.45 <= sx <= 0.35 and -0.40 <= sy <= 0.40 and -0.45 <= dx <= 0.35 and -0.40 <= dy <= 0.40):

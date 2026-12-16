@@ -26,3 +26,9 @@
   - `H-R40C-3`: `L4-Unified > L3a` on mid-rollout `t=40` perturbation halting (`n=30`, 1-sided McNemar).
   - `H-R40C-4..6`: `L4-Unified > L3b`, `L3a`, and `L1` on unified end-to-end score (`n=240`, 1-sided McNemar).
   - `H-R40C-7`: `L3b > L3a` on mid-rollout `t=40` perturbation halting (`n=30`, 1-sided McNemar).
+
+---
+
+## Pre-Output Amendment #1 (Tabletop Planar Homography Calibration; Zero `PR40-C` Eval Jobs Ran)
+- **Trigger:** The initial 3D DLT calibration (`5110681`) tripped the built-in `< 2.5 cm` safety gate (`7.41 cm`) and prevented all 12 dependent eval jobs (`5110682..5110693`) from running (`0/12` eval outputs).
+- **Fix (strictly pre-output):** Cancelled `5110682..5110693`, deleted the rejected calibration file, and replaced the 11-DOF 3D DLT with a textbook 8-DOF 2D planar homography `H: (u,v) -> (X,Y)` calibrated directly on the single grasp plane `z_cal = z_table + 0.035m` (16 tabletop poses, `0.70 * dmax` high-contrast finger-pad mask, 4-point RANSAC `< 1.8 cm`). Zero arms, tasks, or hypotheses changed.
