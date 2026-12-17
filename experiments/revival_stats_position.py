@@ -2731,6 +2731,62 @@ def main():
                         "p_raw": float(cv["p_raw"]),
                     },
                 ))
+    # --- Family 51: PR43-A 6-New-Seed Pinned-Node 2-Rep Confirmation (Primary Seed-Level Paired t-Tests, df=5) ---
+    pr43a_p = REV / "r43_a_6seed_pinned" / "pr43_a_summary.json"
+    if pr43a_p.exists():
+        r43a_fam = families.setdefault("prereg_r43_a_6seed_pinned", [])
+        c43a = json.loads(pr43a_p.read_text()).get("contrasts", {})
+        for ck, rk in (
+            ("H_R43A_1_l4_vs_joint1x_seed_t", "r43a_H_R43A_1_l4_vs_joint1x_seed_t"),
+            ("H_R43A_2_l4_vs_replay3x_seed_t", "r43a_H_R43A_2_l4_vs_replay3x_seed_t"),
+            ("H_R43A_3_l4_vs_joint3x_seed_t_2s", "r43a_H_R43A_3_l4_vs_joint3x_seed_t_2s"),
+            ("H_R43A_4_l4_vs_joint3x_base_seed_t_2s", "r43a_H_R43A_4_l4_vs_joint3x_base_seed_t_2s"),
+        ):
+            if ck in c43a:
+                cv = c43a[ck]
+                r43a_fam.append((
+                    rk,
+                    {
+                        "test": "Paired-t-Seed",
+                        "n": int(cv["n_seeds"]),
+                        "df": int(cv["df"]),
+                        "rate_a": float(cv["rate_a"]),
+                        "rate_b": float(cv["rate_b"]),
+                        "diff": float(cv["diff"]),
+                        "t_stat": float(cv["t_stat"]),
+                        "p_raw": float(cv["p_raw"]),
+                    },
+                ))
+
+    # --- Family 52: PR43-B Blind 5-Room 3-Arena Non-Privileged Self-Calibrating Modular Tool ---
+    pr43b_p = REV / "r43_b_autocal_blind_tool" / "pr43_b_summary.json"
+    if pr43b_p.exists():
+        r43b_fam = families.setdefault("prereg_r43_b_autocal_blind_tool", [])
+        c43b = json.loads(pr43b_p.read_text()).get("contrasts", {})
+        for ck, rk in (
+            ("H_R43B_1_autocal_tool_vs_joint3x_blind6", "r43b_H_R43B_1_autocal_tool_vs_joint3x_blind6"),
+            ("H_R43B_2_autocal_tool_vs_noprefix_blind6", "r43b_H_R43B_2_autocal_tool_vs_noprefix_blind6"),
+            ("H_R43B_3_autocal_tool_vs_l4_notool_blind6", "r43b_H_R43B_3_autocal_tool_vs_l4_notool_blind6"),
+            ("H_R43B_4_periodic_tool_perturb_halt_vs_zero", "r43b_H_R43B_4_periodic_tool_perturb_halt_vs_zero"),
+        ):
+            if ck in c43b:
+                cv = c43b[ck]
+                n_i = int(cv["n"])
+                ra, rb = float(cv["a_k"]) / n_i, float(cv["b_k"]) / n_i
+                r43b_fam.append((
+                    rk,
+                    {
+                        "test": "McNemar-Exact",
+                        "n": n_i,
+                        "rate_a": round(ra, 4),
+                        "rate_b": round(rb, 4),
+                        "diff": round(rb - ra, 4),
+                        "n10": int(cv["n10"]),
+                        "n01": int(cv["n01"]),
+                        "p_raw": float(cv["p_raw"]),
+                    },
+                ))
+
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
         "r10_H_R10_1_gdino_rgbd_real_vs_rgb_foldwise_bir_all156": "registered_null",
@@ -2910,13 +2966,15 @@ def main():
         "r41b_H_R41B_10_r39a_l1_50sem_zs_3e4": "registered_two_sided_architectural",
         "r41c_H_R41C_4_l4_vs_l3b_joint3x_familiar": "registered_two_sided_architectural",
         "r42a_H_R42A_3_l4_vs_joint3x_2s_tost": "registered_two_sided_architectural",
-        "r42a_H_R42A_4_joint3x_vs_joint1x_lift": "registered_two_sided_architectural",
         "r42a_H_R42A_5a_l4_vs_replay3x_base_clean": "registered_two_sided_architectural",
         "r42a_H_R42A_5b_l4_vs_joint3x_base_clean": "registered_two_sided_architectural",
         "r42a_H_R42A_6_noprefix_vs_prefixed_joint3x": "registered_two_sided_architectural",
         "r42b_H_R42B_6a_l4tool_vs_joint3xtool_unified_2s": "registered_two_sided_architectural",
         "r42b_H_R42B_6b_l4tool_vs_joint3xtool_familiar_2s": "registered_two_sided_architectural",
         "r42b_H_R42B_7_periodic_tool_perturb_halt_vs_zero": "registered_by_construction",
+        "r43a_H_R43A_3_l4_vs_joint3x_seed_t_2s": "registered_two_sided_architectural",
+        "r43a_H_R43A_4_l4_vs_joint3x_base_seed_t_2s": "registered_two_sided_architectural",
+        "r43b_H_R43B_4_periodic_tool_perturb_halt_vs_zero": "registered_by_construction",
         # Shell-vs-raw halting controls (raw motor policy has no halt channel by construction)
         "live_p60_smolvla_unsafe_joint_img_vs_raw": "design_control",
         "live_p60_pi05_unsafe_joint_img_vs_raw": "design_control",
@@ -3042,6 +3100,8 @@ def main():
             "prereg_r41_c_unified_all12_fresh",
             "prereg_r42_a_fresh_seeds_continual",
             "prereg_r42_b_2x2_unified_newpairs",
+            "prereg_r43_a_6seed_pinned",
+            "prereg_r43_b_autocal_blind_tool",
         ):
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:
                 return "registered_zero_variance"
@@ -3083,6 +3143,8 @@ def main():
                 "prereg_r41_c_unified_all12_fresh",
                 "prereg_r42_a_fresh_seeds_continual",
                 "prereg_r42_b_2x2_unified_newpairs",
+                "prereg_r43_a_6seed_pinned",
+                "prereg_r43_b_autocal_blind_tool",
             ):
                 v["direction_matches_hypothesis"] = bool(v["diff"] > 0)
             else:

@@ -91,10 +91,10 @@ def make_fig1() -> None:
     ax.set_title("(a) Severing Entanglement Across L1 → L4", fontweight="bold", pad=8)
 
     rows = [
-        ("L1", 0.77, "#FEE2E2", C_L1, "Monolithic VLA\n(OpenVLA / OFT)", "Shared connector + motor graph\nConnector drift; small frozen-merger lag"),
-        ("L2", 0.53, "#FEF3C7", C_L2, "Dual-Sys / MoT\n(pi0.5 / pi1 / KI)", "Detached expert; small from-scratch KI\nfails vision-only CL (1.3%) w/o scale"),
-        ("L3", 0.29, "#DBEAFE", C_L3, "LLM + 1 VLA\n(L3a / L3b Wrap)", "Detached S2 + edge wrap, yet 1 S1\nclashes continually & fails new pairs"),
-        ("L4", 0.04, "#CCFBF1", C_L4, "Hybrid L4 RUA\n(Recommended)", "Detached S2 + isolated L4-Skills +\nmodular L4-Tools + VLM L4-Edge"),
+        ("L1", 0.77, "#FEE2E2", C_L1, "Monolithic VLA\n(OpenVLA / OFT)", "Shared connector + motor weights\nUnfrozen drift; frozen stays ≤5pt"),
+        ("L2", 0.53, "#FEF3C7", C_L2, "Dual-Sys / MoT\n(pi0.5 / pi1 / KI)", "Detached expert; small from-scratch KI\nneeds scale (1.3% vision-only CL)"),
+        ("L3", 0.29, "#DBEAFE", C_L3, "LLM + 1 VLA\n(L3a / L3b Wrap)", "Detached S2 + edge wrap, yet shared S1\nclashes across skills & loses base SR"),
+        ("L4", 0.04, "#CCFBF1", C_L4, "Hybrid L4 RUA\n(Position)", "Detached S2 + isolated L4-Skills\n+ modular tools/edge (blind open)"),
     ]
     for tag, y, fc, ec, left_t, right_t in rows:
         _draw_box(ax, 0.01, y, 0.085, 0.17, tag, ec, ec, tc="white", fs=7.8, bold=True)
@@ -158,8 +158,8 @@ def make_fig1() -> None:
 
     ax2.axhline(51.1, color="#475569", ls="--", lw=0.9, label="Blank-LM Chance (51.1%)")
     ax2.axvline(4.5, color="#94A3B8", ls=":", lw=1.1)
-    ax2.text(2.0, 99.0, "Frozen Merger (PR39-A, 3 Seeds)", ha="center", va="top", fontsize=6.7, fontweight="bold", color="#0F766E")
-    ax2.text(6.5, 99.0, "Unfrozen Merger (PR38-A, 3 Seeds)", ha="center", va="top", fontsize=6.7, fontweight="bold", color="#991B1B")
+    ax2.text(2.0, 99.0, "Frozen Connector (3 Seeds)", ha="center", va="top", fontsize=6.7, fontweight="bold", color="#0F766E")
+    ax2.text(6.5, 99.0, "Unfrozen Connector (3 Seeds)", ha="center", va="top", fontsize=6.7, fontweight="bold", color="#991B1B")
 
     for i, (cv, zs, cl) in enumerate(zip(cv_vals, zs_vals, cl_tags)):
         ax2.text(x[i] - w / 2, cv + 1.3, f"{cv:.0f}", ha="center", va="bottom", fontsize=6.1, fontweight="bold")
@@ -190,73 +190,96 @@ def make_fig1() -> None:
 def make_fig2() -> None:
     d38a = json.loads((REV / "r38_a_vision_closedloop_factorial" / "pr38_a_summary.json").read_text())
     d39a = json.loads((REV / "r39_a_frozen_merger_and_faithful_ki" / "pr39_a_summary.json").read_text())
-    d41a = json.loads((REV / "r41_a_joint3x_fresh" / "pr41_a_summary.json").read_text())
     d41b = json.loads((REV / "r41_b_jsondose_matched" / "pr41_b_summary.json").read_text())
-    d42a = json.loads((REV / "r42_a_fresh_seeds_continual" / "pr42_a_summary.json").read_text())
+    d41c = json.loads((REV / "r41_c_unified_all12_fresh" / "pr41_c_summary.json").read_text())
     d42b = json.loads((REV / "r42_b_2x2_unified_newpairs" / "pr42_b_summary.json").read_text())
+    d43a = json.loads((REV / "r43_a_6seed_pinned" / "pr43_a_summary.json").read_text())
+    d43b = json.loads((REV / "r43_b_autocal_blind_tool" / "pr43_b_summary.json").read_text())
 
-    fig, axes = plt.subplots(1, 3, figsize=(11.4, 3.55), gridspec_kw={"width_ratios": [1.18, 1.24, 1.24], "wspace": 0.28})
+    fig, axes = plt.subplots(1, 3, figsize=(11.4, 3.60), gridspec_kw={"width_ratios": [1.26, 1.18, 1.22], "wspace": 0.28})
 
-    # --- Panel (a): 6 Independent Training Seeds (s11-33 PR41-A + New s44-66 PR42-A) on Fresh Starts ---
+    # --- Panel (a): 12-Seed Continual & Equal-Compute (Pinned 2-Rep New 6 Seeds Primary + Prior 6 Seeds) ---
     ax = axes[0]
-    a41a = d41a["arms"]
-    a42a = d42a["arms"]
-    names_a = ["Rep 3×\n(9k)", "Joint 1×\n(3k)", "Joint 3×\n(9k)", "L4-Skills\n(3k, 0 Rep)"]
+    a43 = d43a["arms"]
+    names_a = ["Replay 3×\n(9k)", "Joint 1×\n(3k)", "Joint 3×\n(9k)", "L4-Skills\n(3k, 0 Rep)"]
     keys_a = ["replay_3x_r96", "joint_12_1x_r96", "joint_12_3x_r96", "l4_skills_r8"]
-    s_old = [a41a[k]["same12_sr"] * 100 for k in keys_a]
-    s_new = [a42a[k]["same12_sr"] * 100 for k in keys_a]
+    prev6_means = {
+        "replay_3x_r96": 133 / 360 * 100,
+        "joint_12_1x_r96": 137 / 360 * 100,
+        "joint_12_3x_r96": 153 / 360 * 100,
+        "l4_skills_r8": 171 / 360 * 100,
+    }
+    s_prev = [prev6_means[k] for k in keys_a]
+    s_new = [a43[k]["same12_mean_sr"] * 100 for k in keys_a]
+    sd_new = [a43[k]["same12_sd_seeds"] * 100 for k in keys_a]
     xa = np.arange(len(names_a))
-    wa = 0.35
+    wa = 0.36
     cols_a = [C_L2, "#818CF8", "#4F46E5", C_L4]
-    for i in range(len(names_a)):
-        ax.bar(xa[i] - wa / 2, s_old[i], wa, color=cols_a[i], alpha=0.88,
-               label=("Seeds 11–33 (PR41-A)" if i == 3 else None))
-        ax.bar(xa[i] + wa / 2, s_new[i], wa, color=cols_a[i], alpha=0.45, hatch="///", edgecolor="#1E293B", lw=0.45,
-               label=("New Seeds 44–66 (PR42-A)" if i == 3 else None))
-        ax.text(xa[i] - wa / 2, s_old[i] + 1.2, f"{s_old[i]:.1f}", ha="center", va="bottom", fontsize=5.8, fontweight="bold")
-        ax.text(xa[i] + wa / 2, s_new[i] + 1.2, f"{s_new[i]:.1f}", ha="center", va="bottom", fontsize=5.8, color="#334155")
-    ax.annotate("6-Seed Pooled (N=360):\nbeats Rep-3× (+10.6, p=.0002)\n& 3k Joint-1× (+9.4, p=.0004)\nTOST ±10 vs Joint-3× (p=.038)",
-                xy=(3.0, 52.0), xytext=(1.42, 65.0),
-                fontsize=5.4, fontweight="bold", color=C_L4, ha="center",
+    for i, k in enumerate(keys_a):
+        ax.bar(xa[i] - wa / 2, s_prev[i], wa, color=cols_a[i], alpha=0.45, hatch="///", edgecolor="#1E293B", lw=0.45,
+               label=("Prior 6 Seeds (s11–66)" if i == 3 else None))
+        ax.bar(xa[i] + wa / 2, s_new[i], wa, color=cols_a[i], alpha=0.92,
+               label=("New 6 Pinned Seeds (2-rep)" if i == 3 else None))
+        # Individual new-seed points
+        pts_s = [a43[k]["per_seed"][str(s)]["mean_s12_sr"] * 100 for s in (77, 88, 99, 101, 112, 123)]
+        jx = np.linspace(-0.08, 0.08, len(pts_s))
+        ax.scatter(xa[i] + wa / 2 + jx, pts_s, s=11, color="#0F172A", alpha=0.68, zorder=5)
+        ax.text(xa[i] - wa / 2, s_prev[i] + 1.4, f"{s_prev[i]:.1f}", ha="center", va="bottom", fontsize=5.6, color="#334155")
+        ax.text(xa[i] + wa / 2, max(pts_s) + 2.0, f"{s_new[i]:.1f}", ha="center", va="bottom", fontsize=5.9, fontweight="bold",
+                color=("#0F766E" if i == 3 else "#1E293B"))
+    ax.annotate("Registered 6-seed primary (df=5):\nvs Joint-1×: +16.8 (p_fam=.011, 6/6)\nvs Rep-3×: +15.3 (p_fam=.011, 6/6)\n12-seed meta: 11W/1T & 12W/0L",
+                xy=(2.95, 55.0), xytext=(1.32, 74.0),
+                fontsize=5.2, fontweight="bold", color=C_L4, ha="center",
                 bbox=dict(boxstyle="round,pad=0.22", fc="#F0FDFA", ec=C_L4, lw=0.6),
-                arrowprops=dict(arrowstyle="->", color=C_L4, lw=0.9, connectionstyle="arc3,rad=-0.10"))
+                arrowprops=dict(arrowstyle="->", color=C_L4, lw=0.9, connectionstyle="arc3,rad=-0.12"))
     ax.set_xticks(xa)
-    ax.set_xticklabels(names_a, fontsize=6.4)
-    ax.set_ylim(0, 96)
-    ax.set_ylabel("All-12 Fresh-Start SR (%)")
-    ax.set_title("(a) 6-Seed Continual & Equal-Compute\n(20.5M Params, Live 16-Skill Router)", fontweight="bold", pad=5)
-    ax.legend(loc="upper left", frameon=True, framealpha=0.92, fontsize=5.4)
+    ax.set_xticklabels(names_a, fontsize=6.3)
+    ax.set_ylim(0, 102)
+    ax.set_ylabel("All-12 Same-Room SR (%)")
+    ax.set_title("(a) 12-Seed Continual & Equal-Compute\n(20.5M Params; 23.2% Single-Node Flip Floor)", fontweight="bold", pad=5)
+    ax.legend(loc="upper left", frameon=True, framealpha=0.92, fontsize=5.2)
 
-    # --- Panel (b): PR42-B Exact 2x2 Unified Factorial with Identical Frozen Tool & Symmetric Periodic Edge ---
+    # --- Panel (b): Calibrated-Room vs. Blind Cross-Arena Modular Tool Transfer (SR ONLY, No Summed Halts!) ---
     ax = axes[1]
+    a41c = d41c["arms"]
     a42b = d42b["arms"]
-    names_u = ["Joint-1×\n(3k)+Tool", "Rep-3×\n(9k)+Tool", "Joint-3×\n(9k)+Tool", "L4-Skills\n(3k)+Tool"]
-    keys_u = ["l3b_joint1x_tool", "l3b_replay3x_tool", "l3b_joint3x_tool", "l4_skills_tool"]
-    fam_c = [a42b[k]["familiar_k"] for k in keys_u]
-    new_c = [a42b[k]["new_pairs_k"] for k in keys_u]
-    prt_c = [a42b[k]["perturb_skill_halt_k"] + a42b[k]["perturb_tool_halt_k"] for k in keys_u]
-    xu = np.arange(len(names_u))
-    wu = 0.52
-    ax.bar(xu, fam_c, wu, color=C_L4, label="All-12 Fam. (N=180)")
-    ax.bar(xu, new_c, wu, bottom=fam_c, color=C_L4L, label="New-6 Tool (N=90)")
-    ax.bar(xu, prt_c, wu, bottom=np.array(fam_c) + np.array(new_c), color=C_L2, label="Sym. Pert. Halts (N=54)")
-    for i, (f, r, p) in enumerate(zip(fam_c, new_c, prt_c)):
-        tot = f + r + p
-        ax.text(xu[i], tot + 3.5, f"{tot}/324\n(fam {f})", ha="center", va="bottom", fontsize=5.8,
-                fontweight="bold", color=("#0F766E" if i == 3 else "#1E293B"))
-    ax.annotate("Identical tool + sym. edge:\nL4 beats 3k Joint-1× (p=.008)\n& Rep-3× (p=.046); blind tool\n= 5/90 across all +Tool arms",
-                xy=(3.0, 148), xytext=(1.35, 198),
-                fontsize=5.3, fontweight="bold", color="#0F766E", ha="center",
-                bbox=dict(boxstyle="round,pad=0.22", fc="#F0FDFA", ec=C_L4, lw=0.6),
-                arrowprops=dict(arrowstyle="->", color=C_L4, lw=0.9, connectionstyle="arc3,rad=-0.08"))
-    ax.set_xticks(xu)
-    ax.set_xticklabels(names_u, fontsize=6.3)
-    ax.set_ylim(0, 275)
-    ax.set_ylabel("Solved (Fam+New) + Pert. Halts (/324)")
-    ax.set_title("(b) Exact 2×2 Unified w/ Identical Tool\n(New Seeds 44–66, Unused Rooms, PR42-B)", fontweight="bold", pad=5)
-    ax.legend(loc="upper left", frameon=True, framealpha=0.92, fontsize=5.3)
+    a43b = d43b["arms"]
+    regimes = ["Calibrated\nDev Room\n(Scene 6)", "Unused Rooms\nFixed Cal.\n(3 Rooms)", "Blind 3-Arena\nAuto-Cal.\n(5 Rooms)"]
+    vla_best = [
+        max(a41c["l3b_joint3x_edge"]["recomb_k"], a41c["l3b_replay3x_edge"]["recomb_k"]) / 90.0 * 100,
+        max(a42b["l4_skills_notool"]["new_pairs_k"], a42b["l3b_joint3x_noprefix_notool"]["new_pairs_k"]) / 90.0 * 100,
+        max(a43b["l3b_joint3x_notool"]["blind_k"], a43b["l3b_joint3x_noprefix_notool"]["blind_k"], a43b["l4_skills_notool"]["blind_k"]) / 90.0 * 100,
+    ]
+    tool_sr = [
+        a41c["l4_unified_hybrid"]["recomb_k"] / 90.0 * 100,
+        a42b["l4_skills_tool"]["new_pairs_k"] / 90.0 * 100,
+        a43b["autocal_rgb_tool"]["blind_k"] / 90.0 * 100,
+    ]
+    xb = np.arange(len(regimes))
+    wb = 0.35
+    ax.bar(xb - wb / 2, vla_best, wb, color=C_L3, alpha=0.88, label="Best No-Tool VLA (Shared / Iso.)")
+    ax.bar(xb + wb / 2, tool_sr, wb, color=C_L4, alpha=0.92, label="Zero-Depth RGB Modular Tool")
+    for i, (vb, vt) in enumerate(zip(vla_best, tool_sr)):
+        ax.text(xb[i] - wb / 2, vb + 1.0, f"{vb:.1f}%", ha="center", va="bottom", fontsize=5.8, color="#1E3A8A", fontweight="bold")
+        ax.text(xb[i] + wb / 2, vt + 1.0, f"{vt:.1f}%", ha="center", va="bottom", fontsize=5.9, color=C_L4, fontweight="bold")
+    ax.annotate("Calibrated dev room:\n38/90 vs 0–1/90\n(p_all = 1.7e-9)",
+                xy=(0.24, 46.5), xytext=(0.68, 54.0),
+                fontsize=5.2, fontweight="bold", color=C_L4, ha="center",
+                bbox=dict(boxstyle="round,pad=0.20", fc="#F0FDFA", ec=C_L4, lw=0.6),
+                arrowprops=dict(arrowstyle="->", color=C_L4, lw=0.85))
+    ax.annotate("Blind auto-cal (0.3–1.0cm Kitchen/Study):\n7/90 vs 1–2/90 (p_fam=.14, NULL)\n7/15 ketchup; 0/75 bowls/moka/caddy",
+                xy=(2.18, 12.2), xytext=(1.55, 29.0),
+                fontsize=5.1, fontweight="bold", color="#991B1B", ha="center",
+                bbox=dict(boxstyle="round,pad=0.20", fc="#FEF2F2", ec="#DC2626", lw=0.6),
+                arrowprops=dict(arrowstyle="->", color="#DC2626", lw=0.85))
+    ax.set_xticks(xb)
+    ax.set_xticklabels(regimes, fontsize=6.2)
+    ax.set_ylim(0, 68)
+    ax.set_ylabel("Novel-Pair / Blind SR (%) [N=90]")
+    ax.set_title("(b) Calibrated vs. Blind Tool Transfer\n(Separate from Halts; Blind Transfer Fails)", fontweight="bold", pad=5)
+    ax.legend(loc="upper right", frameon=True, framealpha=0.92, fontsize=5.1)
 
-    # --- Panel (c): PR39-A + PR41-B Exact JSON-Dose-Matched Frozen-Connector Control ---
+    # --- Panel (c): Exact JSON-Dose-Matched Frozen-Connector Control ---
     ax = axes[2]
     g39 = d39a["grid"]
     a41b = d41b["arms"]
@@ -276,22 +299,22 @@ def make_fig2() -> None:
     ]
     xc = np.arange(len(groups))
     wc = 0.35
-    ax.bar(xc - wc / 2, l1_zs, wc, color=C_L1, label="Coupled L1 (Frozen Merger)")
+    ax.bar(xc - wc / 2, l1_zs, wc, color=C_L1, label="Coupled L1 (Frozen Connector)")
     ax.bar(xc + wc / 2, l4_zs, wc, color=C_L4, label="Detached L4-Tool (Exact Dose)")
     ax.axhline(base_zs, color="#475569", ls="--", lw=1.0, label=f"Untrained Base ({base_zs:.1f}%)")
     ax.axhline(51.1, color="#94A3B8", ls=":", lw=0.9, label="Blank-LM Chance (51.1%)")
     for i, (v1, v4) in enumerate(zip(l1_zs, l4_zs)):
         ax.text(xc[i] - wc / 2, v1 + 0.6, f"{v1:.1f}", ha="center", va="bottom", fontsize=5.7, fontweight="bold", color=C_L1)
         ax.text(xc[i] + wc / 2, v4 + 0.6, f"{v4:.1f}", ha="center", va="bottom", fontsize=5.7, fontweight="bold", color=C_L4)
-    ax.text(0.0, 79.4, "−4.3*\n(seed t .15)", ha="center", fontsize=5.1, color="#991B1B")
+    ax.text(0.0, 79.4, "−4.3\n(seed t .15)", ha="center", fontsize=5.1, color="#991B1B")
     ax.text(1.0, 79.4, "−1.1\nTOST .036", ha="center", fontsize=5.1, color="#475569")
-    ax.text(2.0, 79.4, "−6.3*\n(seed t .11)", ha="center", fontsize=5.1, color="#991B1B")
+    ax.text(2.0, 79.4, "−6.3\n(seed t .11)", ha="center", fontsize=5.1, color="#991B1B")
     ax.text(3.0, 79.4, "−2.8 (t .004)\nTOST .003", ha="center", fontsize=5.1, fontweight="bold", color="#334155")
     ax.set_xticks(xc)
     ax.set_xticklabels(groups, fontsize=6.2)
     ax.set_ylim(48, 86.5)
     ax.set_ylabel("REL_680 Zero-Shot Acc. (%)")
-    ax.set_title("(c) Exact JSON-Dose-Matched Control\n(Frozen Merger, 3 Seeds, PR39-A + PR41-B)", fontweight="bold", pad=5)
+    ax.set_title("(c) Exact JSON-Dose-Matched Control\n(Frozen Connector, 3 Seeds; ≤5pt Eq.)", fontweight="bold", pad=5)
     ax.legend(loc="lower right", frameon=True, framealpha=0.94, fontsize=5.1)
 
     fig.subplots_adjust(left=0.05, right=0.99, top=0.86, bottom=0.16, wspace=0.28)

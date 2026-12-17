@@ -561,6 +561,16 @@ LABELS = {
     "r42b_H_R42B_6a_l4tool_vs_joint3xtool_unified_2s": (r"R42-B H-6a [2-sided/TOST, unified]: Joint3$\times$+T $\to$ L4+Tool", r"3s All ($n{=}324$)"),
     "r42b_H_R42B_6b_l4tool_vs_joint3xtool_familiar_2s": (r"R42-B H-6b [2-sided, familiar]: Joint3$\times$+T $\to$ L4+Tool", r"3s Fam ($n{=}180$)"),
     "r42b_H_R42B_7_periodic_tool_perturb_halt_vs_zero": (r"R42-B H-7 [by-constr., periodic edge]: 0 $\to$ Tool Pert.\ Halt", r"3s Pert ($n{=}18$)"),
+    # Family 51: PR43-A (6 brand-new seeds, pinned hosts, 2 reps/ckpt, primary seed-level paired t-tests, df=5)
+    "r43a_H_R43A_1_l4_vs_joint1x_seed_t": (r"R43-A H-1 [PRIMARY, seed-$t$, 1s]: Joint1$\times$ $\to$ L4-Skills", r"6s 2-rep ($\mathrm{df}{=}5$)"),
+    "r43a_H_R43A_2_l4_vs_replay3x_seed_t": (r"R43-A H-2 [PRIMARY, seed-$t$, 1s]: Replay3$\times$ $\to$ L4-Skills", r"6s 2-rep ($\mathrm{df}{=}5$)"),
+    "r43a_H_R43A_3_l4_vs_joint3x_seed_t_2s": (r"R43-A H-3 [2-sided seed-$t$]: Joint3$\times$ $\to$ L4-Skills", r"6s 2-rep ($\mathrm{df}{=}5$)"),
+    "r43a_H_R43A_4_l4_vs_joint3x_base_seed_t_2s": (r"R43-A H-4 [2-sided seed-$t$, clean base]: Joint3$\times$ $\to$ L4", r"6s Base ($\mathrm{df}{=}5$)"),
+    # Family 52: PR43-B (Blind 5-room 3-arena non-privileged self-calibrating modular tool)
+    "r43b_H_R43B_1_autocal_tool_vs_joint3x_blind6": (r"R43-B H-1 [blind 3-arena]: Joint3$\times$ $\to$ AutoCal Tool", r"5 Rms ($n{=}90$)"),
+    "r43b_H_R43B_2_autocal_tool_vs_noprefix_blind6": (r"R43-B H-2 [blind 3-arena]: NoPrefix $\to$ AutoCal Tool", r"5 Rms ($n{=}90$)"),
+    "r43b_H_R43B_3_autocal_tool_vs_l4_notool_blind6": (r"R43-B H-3 [blind 3-arena]: L4-NoTool $\to$ AutoCal Tool", r"5 Rms ($n{=}90$)"),
+    "r43b_H_R43B_4_periodic_tool_perturb_halt_vs_zero": (r"R43-B H-4 [by-constr., periodic edge]: 0 $\to$ Tool Pert.\ Halt", r"3 Rms ($n{=}18$)"),
 }
 
 
@@ -681,6 +691,8 @@ def main():
         ("prereg_r41_c_unified_all12_fresh", r"Family 48 [PR41-C, L4-only tool discl.]: Fresh-Start All-12 Unified Hybrid L4 vs.\ L3b (918 Eps)"),
         ("prereg_r42_a_fresh_seeds_continual", r"Family 49 [PR42-A]: New Seeds \{44,55,66\} Equal-Compute, Continual \& Clean Base (1,200 Eps)"),
         ("prereg_r42_b_2x2_unified_newpairs", r"Family 50 [PR42-B]: Exact $2{\times}2$ Unified Factorial, Unused-Room Tool \& Symm.\ Edge (2,592 Eps)"),
+        ("prereg_r43_a_6seed_pinned", r"Family 51 [PR43-A, pinned L40S]: 6 Brand-New Seeds \{77--123\}, 2 Reps/Ckpt, Primary Seed-$t$ (3,840 Eps)"),
+        ("prereg_r43_b_autocal_blind_tool", r"Family 52 [PR43-B, pinned zhurong]: Blind 5-Room 3-Arena Self-Calibrating RGB Tool (396 Eps)"),
     ]
     part_e_fams = [
         ("fewshot_continual", r"Family 9 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls (R3 base rows compare vs.\ frozen base)"),
@@ -723,7 +735,7 @@ def main():
             _tbl("tab:app_stats_r37", f"Holm-Bonferroni significance table---Part F6: Round-37 3-seed validated causal coupling/real L2-KI (PR37-A/A2) and moderate-lambda O-LoRA (PR37-C; {total} tests globally).", part_d3f_fams),
             _tbl("tab:app_stats_r38", f"Holm-Bonferroni significance table---Part F7: Round-38 unconfounded vision-only closed-loop factorial (PR38-A), 12-skill 3-room continual isolation (PR38-B), and non-privileged RGB-only Hybrid L4 (PR38-C; {total} tests globally).", part_d3g_fams),
             _tbl("tab:app_stats_r39", f"Holm-Bonferroni significance table---Part F8: Round-39 frozen-merger coupling/KI (PR39-A), matched-compute Joint-12 (PR39-B), disclosed failed integration (PR39-C), and Round-40 unified Hybrid L4 (PR40-C; {total} tests globally).", part_d3h_fams),
-            _tbl("tab:app_stats_r41", f"Holm-Bonferroni significance table---Part F9: Round-41 (PR41-A/B/C; buggy H-R41A-3/5 excluded) and Round-42 brand-new seeds continual (PR42-A) and exact 2x2 unified unused-room factorial (PR42-B; {total} tests globally).", part_d3i_fams),
+            _tbl("tab:app_stats_r41", f"Holm-Bonferroni significance table---Part F9: Round-41 (PR41-A/B/C), Round-42 (PR42-A/B), and Round-43 6-new-seed pinned-node 2-rep confirmation (PR43-A) and blind 5-room 3-arena self-calibrating tool (PR43-B; {total} tests globally).", part_d3i_fams),
             _tbl("tab:app_stats_d", f"Holm-Bonferroni significance table---Part G: Retrospective few-shot sequential continual-learning and autonomous router families ({total} tests globally).", part_e_fams),
         ] if t
     )
