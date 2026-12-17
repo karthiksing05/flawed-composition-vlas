@@ -32,7 +32,7 @@ import socket
 import sys
 import time
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 import numpy as np
 
@@ -114,98 +114,276 @@ def run_train(arm: str, seed: int) -> None:
 
     is_isolated = (arm == "l4_skills_r8")
     is_replay = (arm == "replay_3x_r96")
+    is_joint = arm in ("joint_12_1x_r96", "joint_12_3x_r96")
     use_taskid_prefix = arm in ("joint_12_1x_r96", "joint_12_3x_r96", "replay_3x_r96")
     rank = 8 if is_isolated else 96
     scale = 1.0 if is_isolated else rslora_scale(rank)
+    lora_rung = "rung3_structured" if is_isolated else "rung1_shared"
+    lr = 1e-4
+    batch = 16
 
-    all_tids = list(SAME_ROOM_12_TASKS)
-    all_demos = {}
-    for tid in all_tids:
-        letter = LETTER_BY_TASK[("libero_90", tid)]
-        items = load_l90_task_data(demos90, norm, tid, k=5, seed=seed)
-        if use_taskid_prefix:
-            items = [{**it, "prompt": format_taskid_prompt(letter, it["prompt"])} for it in items]
-        all_demos[tid] = items
-
-    if is_isolated:
-        banks = {}
-        total_trainable = 0
-        for tid in all_tids:
-            torch.manual_seed(seed * 100 + tid)
-            np.random.seed(seed * 100 + tid)
-            bk_i = load_backbone("smolvla", device="cuda") if tid != all_tids[0] else bk
-            mod_i = inject_rung_lora(bk_i, rank=rank, key=f"l90_{tid}", target_mode="all")
-            n_tr = sum(p.numel() for p in mod_i.parameters() if p.requires_grad)
-            total_trainable += n_tr
-            ws = get_wrist_span(bk_i)
-            AD.train_lora(
-                bk_i, mod_i, all_demos[tid], steps=250, bs=16, lr=1e-4,
-                seed=seed * 100 + tid, active_key=f"l90_{tid}",
-                wrist_span=ws, prefix_fn=Prefix.from_batch,
-            )
-            banks[f"l90_{tid}"] = {k: v.detach().cpu() for k, v in mod_i.state_dict().items() if f".l90_{tid}." in k}
-            if tid != all_tids[0]:
-                del bk_i, mod_i
-                torch.cuda.empty_cache()
-        assert total_trainable == EXPECTED_PARAMS, f"Param mismatch: {total_trainable} != {EXPECTED_PARAMS}"
-        save_banks(ckpt_p, banks, {"arm": arm, "seed": seed, "rank": rank, "scale": scale, "params": total_trainable, "steps": 3000})
-    elif is_replay:
-        torch.manual_seed(seed * 1000 + 3)
-        np.random.seed(seed * 1000 + 3)
-        anchor = load_anchor_data(norm, n_frames=96, seed=seed)
-        mod = inject_rung_lora(bk, rank=rank, key="shared", target_mode="all")
-        total_trainable = sum(p.numel() for p in mod.parameters() if p.requires_grad)
-        assert total_trainable == EXPECTED_PARAMS, f"Param mismatch: {total_trainable} != {EXPECTED_PARAMS}"
-        ws = get_wrist_span(bk)
-        seen_tids: List[int] = []
-        for step_idx, tid in enumerate(all_tids):
-            seen_tids.append(tid)
-            replay_pool = [it for prev in seen_tids[:-1] for it in all_demos[prev]]
-            AD.train_lora(
-                bk, mod, all_demos[tid], steps=750, bs=16, lr=1e-4,
-                seed=seed * 1000 + step_idx * 37, active_key="shared",
-                anchor_items=anchor, replay_items=replay_pool,
-                scale_override=scale, wrist_span=ws, prefix_fn=Prefix.from_batch,
-            )
-        banks = {"shared": {k: v.detach().cpu() for k, v in mod.state_dict().items() if ".shared." in k}}
-        save_banks(ckpt_p, banks, {"arm": arm, "seed": seed, "rank": rank, "scale": scale, "params": total_trainable, "steps": 9000})
-    else:
-        steps = 3000 if arm == "joint_12_1x_r96" else 9000
-        torch.manual_seed(seed * 1000 + (11 if steps == 3000 else 33))
-        np.random.seed(seed * 1000 + (11 if steps == 3000 else 33))
-        anchor = load_anchor_data(norm, n_frames=96, seed=seed)
-        mod = inject_rung_lora(bk, rank=rank, key="shared", target_mode="all")
-        total_trainable = sum(p.numel() for p in mod.parameters() if p.requires_grad)
-        assert total_trainable == EXPECTED_PARAMS, f"Param mismatch: {total_trainable} != {EXPECTED_PARAMS}"
-        ws = get_wrist_span(bk)
-        pooled = [it for tid in all_tids for it in all_demos[tid]]
-        AD.train_lora(
-            bk, mod, pooled, steps=steps, bs=16, lr=1e-4,
-            seed=seed * 1000 + steps, active_key="shared",
-            anchor_items=anchor, scale_override=scale,
-            wrist_span=ws, prefix_fn=Prefix.from_batch,
+    task_bundles = []
+    task_text_to_key = {}
+    for tid in SAME_ROOM_12_TASKS:
+        obs_l, chunks_f, held_a, txt = load_l90_task_data(
+            bk, norm, demos90, tid, k_demos=5, stride=2, augment_jitter=True, seed=seed,
         )
-        banks = {"shared": {k: v.detach().cpu() for k, v in mod.state_dict().items() if ".shared." in k}}
-        save_banks(ckpt_p, banks, {"arm": arm, "seed": seed, "rank": rank, "scale": scale, "params": total_trainable, "steps": steps})
-    print(f"[PR43-A TRAIN DONE] {arm} s{seed}: params={EXPECTED_PARAMS:,} ({time.time()-t0:.1f}s) -> {ckpt_p}", flush=True)
+        letter = LETTER_BY_TASK[("libero_90", tid)]
+        key = f"l90_{tid}"
+        task_text_to_key[txt.strip().lower()] = key
+        if use_taskid_prefix:
+            pref_txt = format_taskid_prompt(letter, txt)
+            obs_l = [{**o, "prompt": pref_txt} for o in obs_l]
+        task_bundles.append((tid, letter, key, txt, obs_l, chunks_f, held_a))
+
+    state, banks = inject_rung_lora(bk, "smolvla", lora_rung)
+    rng = np.random.default_rng(seed)
+    gen = torch.Generator(device="cpu").manual_seed(seed)
+    torch.manual_seed(seed)
+
+    if is_joint:
+        total_steps = 3000 if arm == "joint_12_1x_r96" else 9000
+        task_banks = [
+            (tid, letter, AD.LazyPrefixBank(bk, obs_l), torch.as_tensor(chunks_f, dtype=torch.float32, device=bk.device), held_a)
+            for tid, letter, _key, _txt, obs_l, chunks_f, held_a in task_bundles
+        ]
+        a_obs, anchor_chunks = load_anchor_data(bk, norm, n_frames=96, seed=seed)
+        anchor_bank = AD.LazyPrefixBank(bk, a_obs)
+
+        shared_params = add_node(banks, "shared", rank=rank)
+        total_trainable = sum(p.numel() for p in shared_params)
+        assert total_trainable == EXPECTED_PARAMS, f"Param mismatch: {total_trainable} != {EXPECTED_PARAMS}"
+        opt = torch.optim.AdamW(shared_params, lr=lr, weight_decay=1e-4)
+        sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=total_steps, eta_min=1e-5)
+        on = keys_on(state, {"shared": scale})
+        losses: List[float] = []
+
+        for st in range(total_steps):
+            t_pick = int(rng.integers(0, len(task_banks)))
+            _, _, bank, A_t, held_a = task_banks[t_pick]
+            idx = rng.integers(0, bank.n, size=min(batch, bank.n))
+            a = A_t[idx]
+            t_f, eps = AD._flow_batch(len(idx), bk.H, bk.A, gen, bk.device)
+            xt = t_f[:, None, None] * eps + (1.0 - t_f[:, None, None]) * a
+            u = (eps - a).reshape(len(idx), -1)
+
+            rb_sz = max(6, batch // 2)
+            jr = rng.integers(0, anchor_bank.n, size=min(rb_sz, anchor_bank.n))
+            ra = torch.as_tensor(anchor_chunks[jr], dtype=torch.float32, device=bk.device)
+            tr, er = AD._flow_batch(len(jr), bk.H, bk.A, gen, bk.device)
+            xr = tr[:, None, None] * er + (1.0 - tr[:, None, None]) * ra
+            ur = (er - ra).reshape(len(jr), -1)
+
+            with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+                pre = bank.take(idx)
+                h_batch = held_a[idx]
+                if h_batch.any():
+                    ws, we = get_wrist_span(bk, "smolvla", int(pre.pad_masks.shape[1]))
+                    if we > ws:
+                        pm = pre.pad_masks.clone()
+                        pm[torch.as_tensor(h_batch, device=pm.device), ws:we] = False
+                        pre = Prefix(state=pre.state, pad_masks=pm, kv=pre.kv, n=pre.n)
+                rpre = anchor_bank.take(jr)
+                with on():
+                    v = bk.v_full(xt, t_f, pre)
+                    vr = bk.v_full(xr, tr, rpre)
+                loss = 0.75 * AD.flow_loss(bk, v, u, xt, t_f) + 0.25 * AD.flow_loss(bk, vr, ur, xr, tr)
+
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(shared_params, 1.0)
+            opt.step()
+            sched.step()
+            losses.append(float(loss.detach()))
+            if (st + 1) % 1500 == 0:
+                print(f"[PR43-A TRAIN] {arm} s{seed} step {st+1}/{total_steps} loss={float(np.mean(losses[-100:])):.4f}", flush=True)
+
+        keys_saved = ["shared"]
+        steps_meta = total_steps
+    else:
+        steps_per_task = 250 if is_isolated else 750
+        anchor_bank, anchor_chunks = None, None
+        if is_replay:
+            a_obs, anchor_chunks = load_anchor_data(bk, norm, n_frames=96, seed=seed)
+            anchor_bank = AD.LazyPrefixBank(bk, a_obs)
+
+        keys_saved = [b[2] for b in task_bundles] if is_isolated else ["shared"]
+        total_trainable = 0
+        if not is_isolated:
+            shared_params = add_node(banks, "shared", rank=rank)
+            total_trainable = sum(p.numel() for p in shared_params)
+            opt_shared = torch.optim.AdamW(shared_params, lr=lr, weight_decay=1e-4)
+
+        prior_task_banks = []
+        losses = []
+        for t_idx, (tid, letter, key, _txt, obs_l, chunks_f, held_a) in enumerate(task_bundles):
+            bank = AD.LazyPrefixBank(bk, obs_l)
+            A_t = torch.as_tensor(chunks_f, dtype=torch.float32, device=bk.device)
+            if is_isolated:
+                params = add_node(banks, key, rank=rank)
+                total_trainable += sum(p.numel() for p in params)
+                opt = torch.optim.AdamW(params, lr=lr, weight_decay=1e-4)
+                sched = None
+                on = keys_on(state, {key: scale})
+            else:
+                params = shared_params
+                for pg in opt_shared.param_groups:
+                    pg["lr"] = lr
+                sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt_shared, T_max=steps_per_task, eta_min=1e-5)
+                opt = opt_shared
+                on = keys_on(state, {"shared": scale})
+
+            t_losses = []
+            for _ in range(steps_per_task):
+                idx = rng.integers(0, len(obs_l), size=min(batch, len(obs_l)))
+                a = A_t[idx]
+                t_f, eps = AD._flow_batch(len(idx), bk.H, bk.A, gen, bk.device)
+                xt = t_f[:, None, None] * eps + (1.0 - t_f[:, None, None]) * a
+                u = (eps - a).reshape(len(idx), -1)
+
+                with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+                    pre = bank.take(idx)
+                    h_batch = held_a[idx]
+                    if h_batch.any():
+                        ws, we = get_wrist_span(bk, "smolvla", int(pre.pad_masks.shape[1]))
+                        if we > ws:
+                            pm = pre.pad_masks.clone()
+                            pm[torch.as_tensor(h_batch, device=pm.device), ws:we] = False
+                            pre = Prefix(state=pre.state, pad_masks=pm, kv=pre.kv, n=pre.n)
+                    with on():
+                        v = bk.v_full(xt, t_f, pre)
+                    loss_cur = AD.flow_loss(bk, v, u, xt, t_f)
+
+                    if is_replay and anchor_bank is not None:
+                        rb_sz = max(6, batch // 2)
+                        jr = rng.integers(0, anchor_bank.n, size=min(rb_sz, anchor_bank.n))
+                        rpre = anchor_bank.take(jr)
+                        ra = torch.as_tensor(anchor_chunks[jr], dtype=torch.float32, device=bk.device)
+                        tr, er = AD._flow_batch(len(jr), bk.H, bk.A, gen, bk.device)
+                        xr = tr[:, None, None] * er + (1.0 - tr[:, None, None]) * ra
+                        ur = (er - ra).reshape(len(jr), -1)
+                        with on():
+                            vr = bk.v_full(xr, tr, rpre)
+                        loss_base = AD.flow_loss(bk, vr, ur, xr, tr)
+
+                        if prior_task_banks:
+                            p_pick = int(rng.integers(0, len(prior_task_banks)))
+                            p_bank, p_A, p_held = prior_task_banks[p_pick]
+                            jl = rng.integers(0, p_bank.n, size=min(rb_sz, p_bank.n))
+                            lpre = p_bank.take(jl)
+                            lh = p_held[jl]
+                            if lh.any():
+                                ws, we = get_wrist_span(bk, "smolvla", int(lpre.pad_masks.shape[1]))
+                                if we > ws:
+                                    lpm = lpre.pad_masks.clone()
+                                    lpm[torch.as_tensor(lh, device=lpm.device), ws:we] = False
+                                    lpre = Prefix(state=lpre.state, pad_masks=lpm, kv=lpre.kv, n=lpre.n)
+                            la_t = p_A[jl]
+                            tl, el = AD._flow_batch(len(jl), bk.H, bk.A, gen, bk.device)
+                            xl = tl[:, None, None] * el + (1.0 - tl[:, None, None]) * la_t
+                            ul = (el - la_t).reshape(len(jl), -1)
+                            with on():
+                                vl = bk.v_full(xl, tl, lpre)
+                            loss_prior = AD.flow_loss(bk, vl, ul, xl, tl)
+                            loss = (loss_cur + loss_base + loss_prior) / 3.0
+                        else:
+                            loss = 0.5 * (loss_cur + loss_base)
+                    else:
+                        loss = loss_cur
+
+                opt.zero_grad(set_to_none=True)
+                loss.backward()
+                torch.nn.utils.clip_grad_norm_(params, 1.0)
+                opt.step()
+                if sched is not None:
+                    sched.step()
+                t_losses.append(float(loss.detach()))
+            losses.extend(t_losses)
+            print(f"[PR43-A TRAIN] {arm} s{seed} ({t_idx+1}/12) tid={tid} ({letter}) loss {t_losses[0]:.4f}->{t_losses[-1]:.4f}", flush=True)
+            if is_replay:
+                prior_task_banks.append((bank, A_t, held_a))
+
+        assert total_trainable == EXPECTED_PARAMS, f"Param mismatch: {total_trainable} != {EXPECTED_PARAMS}"
+        steps_meta = steps_per_task * len(task_bundles)
+
+    meta = {
+        "arm": arm, "rung": lora_rung, "k": 5, "rank": rank, "lora_scale": scale,
+        "total_steps": int(steps_meta), "lr": lr, "seed": int(seed),
+        "use_taskid_prefix": bool(use_taskid_prefix), "tasks": SAME_ROOM_12_TASKS,
+        "task_text_to_key": task_text_to_key, "total_trainable_params": int(total_trainable),
+        "loss_start": round(float(np.mean(losses[:50])), 4),
+        "loss_end": round(float(np.mean(losses[-100:])), 4),
+        "script_sha256": script_sha256(), "elapsed_sec": round(time.time() - t0, 1),
+    }
+    save_banks(banks, keys_saved, str(ckpt_p), meta)
+    print(f"[PR43-A TRAIN DONE] {arm} s{seed}: params={total_trainable:,} steps={steps_meta} ({time.time()-t0:.1f}s) -> {ckpt_p}", flush=True)
 
 
 def run_serve_ckpt(arm: str, seed: int, port: int) -> None:
-    import torch
+    from lifelong_ood.policy.backbone import Prefix
+    from lifelong_ood.policy.parts_flow import ProprioHeld
+    from lifelong_ood.policy.serve import GuidedPolicy, serve, warm
     from revival_ablate_serve import load_backbone
-    from revival_r38_b_12skill_continual import PR38BHooks
-    from lifelong_ood.policy import serve as S
+    from revival_fewshot_vla import get_wrist_span, load_banks
 
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
     ckpt_p = ckpt_path_for(arm, seed)
     assert ckpt_p.exists(), f"Missing ckpt {ckpt_p}"
     bk = load_backbone("smolvla", device="cuda")
-    payload = torch.load(ckpt_p, map_location="cpu", weights_only=False)
-    is_iso = (arm == "l4_skills_r8")
-    hooks = PR38BHooks(bk, payload["banks"], payload["meta"], is_isolated=is_iso)
-    print(f"[PR43-A SERVE] {arm} s{seed} on port {port} ({socket.gethostname()})", flush=True)
-    S.serve_policy(bk, port=port, hooks=hooks)
+    state, _banks, meta = load_banks(bk, "smolvla", str(ckpt_p))
+    scale = float(meta["lora_scale"])
+    is_isolated = (arm == "l4_skills_r8")
+
+    class PR43AHooks:
+        def __init__(self) -> None:
+            self.det = ProprioHeld(tw=0.010, lift=0.010)
+            self.last_grip = -1.0
+            self.held = False
+            self.apply_i1 = False
+            self.active_key: Optional[str] = None
+
+        def reset(self, meta_in=None):
+            self.det = ProprioHeld(tw=0.010, lift=0.010)
+            self.last_grip = -1.0
+            self.held = False
+            rk = (meta_in or {}).get("adapter_key")
+            self.active_key = rk if (rk and rk != "NONE") else None
+
+        def rewrite(self, obs, meta_in):
+            if "adapter_key" in meta_in:
+                rk = meta_in["adapter_key"]
+                self.active_key = rk if (rk and rk != "NONE") else None
+            if is_isolated:
+                state["on"] = {self.active_key: scale} if self.active_key is not None else {}
+            else:
+                state["on"] = {"shared": scale}
+            self.apply_i1 = self.active_key is not None
+            st = np.asarray(obs["observation/state"], dtype=np.float32)
+            if len(st) >= 8:
+                self.held = self.det.step(st[6:8], self.last_grip, float(st[2]))
+            return obs
+
+        def transform_prefix(self, pre):
+            if self.apply_i1 and self.held:
+                ws, we = get_wrist_span(bk, "smolvla", int(pre.pad_masks.shape[1]))
+                if we > ws:
+                    pm = pre.pad_masks.clone()
+                    pm[:, ws:we] = False
+                    return Prefix(state=pre.state, pad_masks=pm, kv=pre.kv, n=pre.n)
+            return pre
+
+        def observe(self, actions):
+            if actions is not None and len(actions) > 0:
+                self.last_grip = float(actions[0, -1]) if actions.ndim == 2 else float(actions[-1])
+
+        def __call__(self, obs, pre, meta_in):
+            return None, None
+
+    policy = GuidedPolicy(bk, PR43AHooks())
+    warm(policy)
+    print(f"[PR43-A SERVE] {arm} s{seed} (isolated={is_isolated}, scale={scale:.4f}) on 127.0.0.1:{port} ({socket.gethostname()})", flush=True)
+    serve(policy, host="127.0.0.1", port=port)
 
 
 def run_eval_2rep(arm: str, seed: int, vla_port: int, router_port: int) -> None:

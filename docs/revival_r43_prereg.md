@@ -7,7 +7,7 @@
 
 | File | SHA-256 |
 |---|---|
-| `experiments/revival_r43_a_6seed_pinned.py` | `f73d1dddf0a72cec29857292261621d3a1f9641eb8527b6a2f8855c414d1cb23` |
+| `experiments/revival_r43_a_6seed_pinned.py` | `90f84d4cb9a5c135a381b9e4fc60cfe4a193964fad80ed3d02ef674d290d0137` *(pre-run API amendment; see §5)* |
 | `experiments/revival_r43_b_autocal_blind_tool.py` | `9ff5457370e692404ba086c6384621f260ecdbad03f0708bee5812d3c24b0488` |
 | `slurm/jobs/rev_r43_train.sbatch` | `5ffd844838d578bc12806d7fd7aee6bc14ae94f5613329647fd8483a83ad9a24` |
 | `slurm/jobs/rev_r43_eval_a_n1.sbatch` | `bd41e8101a82985297e03061775c76a65e0bef9cc51459f79a4dc43ed481dc53` |
@@ -75,3 +75,6 @@ All 4 hypotheses are tested at the **independent training-seed level** ($N=6$ pa
 
 ## 4. Pre-Lock Engineering Sanity Disclosure
 Prior to this lock, `revival_r43_b_autocal_blind_tool.py --stage dev_sanity` was run strictly on 3 **already-seen existing training rooms** (`LIVING_ROOM_SCENE6` `tid=71`, `LIVING_ROOM_SCENE3` `tid=55`, `KITCHEN_SCENE4` `tid=25`, `init_idx=0` only) to verify non-privileged calibration and grasp execution before lock (fixing a RANSAC subset-size bug `6 -> 8`, replacing an offset-biased wrist-center assumption with 7-DoF physical-pinhole bundle refinement, and adding `hold=True` on grasp/release waypoints). All temporary dev calibration caches were deleted prior to locking, and **zero** of the 5 blind test rooms (`KITCHEN_SCENE1`, `KITCHEN_SCENE3`, `KITCHEN_SCENE7`, `LIVING_ROOM_SCENE1`, `STUDY_SCENE3`) were rendered, calibrated, or evaluated prior to this lock commit.
+
+## 5. Pre-Run API Amendment for PR43-A (Zero Steps / Checkpoints / Rollouts Executed)
+Initial `PR43-A` training launch failed immediately before training step 0 (`TypeError: load_l90_task_data() got an unexpected keyword argument 'k'`; 0 checkpoints written, 0 rollouts executed). Before re-submitting `PR43-A`, `run_train` and `run_serve_ckpt` in `experiments/revival_r43_a_6seed_pinned.py` were aligned verbatim with the existing battle-tested `PR42` training/serving implementation (`revival_r42_train_fresh_seeds.py`), updating its SHA-256 from `f73d1dddf0a72cec29857292261621d3a1f9641eb8527b6a2f8855c414d1cb23` to `90f84d4cb9a5c135a381b9e4fc60cfe4a193964fad80ed3d02ef674d290d0137` prior to any `PR43-A` execution. All seeds, arms, start offsets, hypotheses, `PR43-B` code, and all 4 SLURM launchers remain 100% unchanged.
