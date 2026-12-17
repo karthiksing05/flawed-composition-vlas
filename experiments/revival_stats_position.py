@@ -2575,6 +2575,8 @@ def main():
                     },
                 ))
     # --- Family 46: PR41-A 3x-Compute Joint-12 (9,000 steps) & Fresh-Start All-12 Continual ---
+    # Note: H-R41A-3 and H-R41A-5 (base slice) are excluded from the Holm test array due to the
+    # shared-arm base-prefix evaluation bug (replaced by bug-free PR42-A H-R42A-5a/5b).
     pr41a_p = REV / "r41_a_joint3x_fresh" / "pr41_a_summary.json"
     if pr41a_p.exists():
         r41a_fam = families.setdefault("prereg_r41_a_joint3x_fresh", [])
@@ -2582,9 +2584,7 @@ def main():
         for ck, rk in (
             ("H_R41A_1_l4_vs_rep3x_same12_fresh", "r41a_H_R41A_1_l4_vs_rep3x_same12_fresh"),
             ("H_R41A_2_l4_vs_joint3x_same12_fresh", "r41a_H_R41A_2_l4_vs_joint3x_same12_fresh"),
-            ("H_R41A_3_l4_vs_joint3x_base_fresh", "r41a_H_R41A_3_l4_vs_joint3x_base_fresh"),
             ("H_R41A_4_joint3x_vs_joint1x_same12_fresh", "r41a_H_R41A_4_joint3x_vs_joint1x_same12_fresh"),
-            ("H_R41A_5_l4_vs_rep3x_base_fresh", "r41a_H_R41A_5_l4_vs_rep3x_base_fresh"),
         ):
             if ck in c41a:
                 cv = c41a[ck]
@@ -2654,6 +2654,71 @@ def main():
                 n_i = int(cv["n"])
                 ra, rb = float(cv["a_k"]) / n_i, float(cv["b_k"]) / n_i
                 r41c_fam.append((
+                    rk,
+                    {
+                        "test": "McNemar-Exact",
+                        "n": n_i,
+                        "rate_a": round(ra, 4),
+                        "rate_b": round(rb, 4),
+                        "diff": round(rb - ra, 4),
+                        "n10": int(cv["n10"]),
+                        "n01": int(cv["n01"]),
+                        "p_raw": float(cv["p_raw"]),
+                    },
+                ))
+    # --- Family 49: PR42-A Brand-New Seeds {44,55,66} Equal-Compute, Continual & Clean-Base Study ---
+    pr42a_p = REV / "r42_a_fresh_seeds_continual" / "pr42_a_summary.json"
+    if pr42a_p.exists():
+        r42a_fam = families.setdefault("prereg_r42_a_fresh_seeds_continual", [])
+        c42a = json.loads(pr42a_p.read_text()).get("contrasts", {})
+        for ck, rk in (
+            ("H_R42A_1_l4_vs_joint1x_equal_compute", "r42a_H_R42A_1_l4_vs_joint1x_equal_compute"),
+            ("H_R42A_2_l4_vs_replay3x_continual", "r42a_H_R42A_2_l4_vs_replay3x_continual"),
+            ("H_R42A_3_l4_vs_joint3x_2s_tost", "r42a_H_R42A_3_l4_vs_joint3x_2s_tost"),
+            ("H_R42A_4_joint3x_vs_joint1x_lift", "r42a_H_R42A_4_joint3x_vs_joint1x_lift"),
+            ("H_R42A_5a_l4_vs_replay3x_base_clean", "r42a_H_R42A_5a_l4_vs_replay3x_base_clean"),
+            ("H_R42A_5b_l4_vs_joint3x_base_clean", "r42a_H_R42A_5b_l4_vs_joint3x_base_clean"),
+            ("H_R42A_6_noprefix_vs_prefixed_joint3x", "r42a_H_R42A_6_noprefix_vs_prefixed_joint3x"),
+        ):
+            if ck in c42a:
+                cv = c42a[ck]
+                n_i = int(cv["n"])
+                ra, rb = float(cv["a_k"]) / n_i, float(cv["b_k"]) / n_i
+                r42a_fam.append((
+                    rk,
+                    {
+                        "test": "McNemar-Exact",
+                        "n": n_i,
+                        "rate_a": round(ra, 4),
+                        "rate_b": round(rb, 4),
+                        "diff": round(rb - ra, 4),
+                        "n10": int(cv["n10"]),
+                        "n01": int(cv["n01"]),
+                        "p_raw": float(cv["p_raw"]),
+                    },
+                ))
+    # --- Family 50: PR42-B Exact 2x2 Unified Factorial, Frozen Tool on 6 Brand-New Unused-Room Pairs & Symmetric Edge ---
+    # Note: H-R42B-4a (unified) and H-R42B-4b (familiar) share identical discordant pairs (22/42) and are collapsed into one deduplicated row.
+    pr42b_p = REV / "r42_b_2x2_unified_newpairs" / "pr42_b_summary.json"
+    if pr42b_p.exists():
+        r42b_fam = families.setdefault("prereg_r42_b_2x2_unified_newpairs", [])
+        c42b = json.loads(pr42b_p.read_text()).get("contrasts", {})
+        for ck, rk in (
+            ("H_R42B_1_tool_effect_l4_newpairs", "r42b_H_R42B_1_tool_effect_l4_newpairs"),
+            ("H_R42B_2_tool_effect_joint3x_newpairs", "r42b_H_R42B_2_tool_effect_joint3x_newpairs"),
+            ("H_R42B_3_l4tool_vs_noprefix_joint3x_newpairs", "r42b_H_R42B_3_l4tool_vs_noprefix_joint3x_newpairs"),
+            ("H_R42B_4a_l4tool_vs_joint1xtool_unified", "r42b_H_R42B_4_l4tool_vs_joint1xtool_unified_fam"),
+            ("H_R42B_5a_l4tool_vs_replay3xtool_unified", "r42b_H_R42B_5a_l4tool_vs_replay3xtool_unified"),
+            ("H_R42B_5b_l4tool_vs_replay3xtool_familiar", "r42b_H_R42B_5b_l4tool_vs_replay3xtool_familiar"),
+            ("H_R42B_6a_l4tool_vs_joint3xtool_unified_2s", "r42b_H_R42B_6a_l4tool_vs_joint3xtool_unified_2s"),
+            ("H_R42B_6b_l4tool_vs_joint3xtool_familiar_2s", "r42b_H_R42B_6b_l4tool_vs_joint3xtool_familiar_2s"),
+            ("H_R42B_7_periodic_tool_perturb_halt_vs_zero", "r42b_H_R42B_7_periodic_tool_perturb_halt_vs_zero"),
+        ):
+            if ck in c42b:
+                cv = c42b[ck]
+                n_i = int(cv["n"])
+                ra, rb = float(cv["a_k"]) / n_i, float(cv["b_k"]) / n_i
+                r42b_fam.append((
                     rk,
                     {
                         "test": "McNemar-Exact",
@@ -2832,9 +2897,7 @@ def main():
         "r40c_H_R40C_3_l4_vs_l3a_perturb_halt": "registered_by_construction",
         "r40c_H_R40C_7_l3b_vs_l3a_perturb_halt": "registered_by_construction",
         "r41a_H_R41A_2_l4_vs_joint3x_same12_fresh": "registered_two_sided_architectural",
-        "r41a_H_R41A_3_l4_vs_joint3x_base_fresh": "excluded_prompt_prefix_bug",
         "r41a_H_R41A_4_joint3x_vs_joint1x_same12_fresh": "registered_two_sided_architectural",
-        "r41a_H_R41A_5_l4_vs_rep3x_base_fresh": "excluded_prompt_prefix_bug",
         "r41b_H_R41B_1_dose750_cv_1e4": "registered_two_sided_architectural",
         "r41b_H_R41B_2_dose750_zs_1e4": "registered_two_sided_architectural",
         "r41b_H_R41B_3_dose1500_cv_1e4": "registered_two_sided_architectural",
@@ -2846,6 +2909,14 @@ def main():
         "r41b_H_R41B_9_r39a_l1_50sem_cv_3e4": "registered_two_sided_architectural",
         "r41b_H_R41B_10_r39a_l1_50sem_zs_3e4": "registered_two_sided_architectural",
         "r41c_H_R41C_4_l4_vs_l3b_joint3x_familiar": "registered_two_sided_architectural",
+        "r42a_H_R42A_3_l4_vs_joint3x_2s_tost": "registered_two_sided_architectural",
+        "r42a_H_R42A_4_joint3x_vs_joint1x_lift": "registered_two_sided_architectural",
+        "r42a_H_R42A_5a_l4_vs_replay3x_base_clean": "registered_two_sided_architectural",
+        "r42a_H_R42A_5b_l4_vs_joint3x_base_clean": "registered_two_sided_architectural",
+        "r42a_H_R42A_6_noprefix_vs_prefixed_joint3x": "registered_two_sided_architectural",
+        "r42b_H_R42B_6a_l4tool_vs_joint3xtool_unified_2s": "registered_two_sided_architectural",
+        "r42b_H_R42B_6b_l4tool_vs_joint3xtool_familiar_2s": "registered_two_sided_architectural",
+        "r42b_H_R42B_7_periodic_tool_perturb_halt_vs_zero": "registered_by_construction",
         # Shell-vs-raw halting controls (raw motor policy has no halt channel by construction)
         "live_p60_smolvla_unsafe_joint_img_vs_raw": "design_control",
         "live_p60_pi05_unsafe_joint_img_vs_raw": "design_control",
@@ -2907,6 +2978,7 @@ def main():
         "r13_H_R13_5_prosp40_live_per_entity_gg_vs_nh_acc80",
         "r33_H_R33_7_registered_raw_vlm_prehalt_vs_l3_recomb30",
         "r34_H_R34_6_neso_4b_vs_l1_l3_openvla7b_recomb30",
+        "r42b_H_R42B_5b_l4tool_vs_replay3xtool_familiar",
     }
 
     def _reg_status(fam_name: str, key: str, row: dict) -> str:
@@ -2968,6 +3040,8 @@ def main():
             "prereg_r41_a_joint3x_fresh",
             "prereg_r41_b_jsondose_matched",
             "prereg_r41_c_unified_all12_fresh",
+            "prereg_r42_a_fresh_seeds_continual",
+            "prereg_r42_b_2x2_unified_newpairs",
         ):
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:
                 return "registered_zero_variance"
@@ -3007,6 +3081,8 @@ def main():
                 "prereg_r40_c_unified_hybrid_l4",
                 "prereg_r41_a_joint3x_fresh",
                 "prereg_r41_c_unified_all12_fresh",
+                "prereg_r42_a_fresh_seeds_continual",
+                "prereg_r42_b_2x2_unified_newpairs",
             ):
                 v["direction_matches_hypothesis"] = bool(v["diff"] > 0)
             else:

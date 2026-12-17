@@ -303,7 +303,8 @@ def run_summarize() -> None:
         for a in ("l4_skills_r8", "replay_3x_r96", "joint_12_1x_r96", "joint_12_3x_r96"):
             lst = []
             for sd in (11, 22, 33):
-                lst.extend(json.loads((pr41_dir / f"eval_{a}__s{sd}.json").read_text())["same12_episodes"])
+                d41 = json.loads((pr41_dir / f"eval_{a}__s{sd}.json").read_text())
+                lst.extend(d41.get("same12_episodes", d41.get("same12_eps", [])))
             lst.extend(data[a]["_s_eps"])
             p_eps[a] = lst
         for name, a_arm, b_arm, osd in [
@@ -354,3 +355,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
