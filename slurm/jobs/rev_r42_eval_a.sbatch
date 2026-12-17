@@ -51,7 +51,7 @@ wait_port() {
 }
 
 echo "=== PR42-A Eval arm=$ARM seed=$SEED (idx=$IDX) start $(date) on $(hostname) ==="
-$SMOL_PY -u experiments/revival_r38_b_12skill_continual.py --stage serve_router --router-port "$RPORT" &
+$SMOL_PY -u experiments/revival_r38_b_12skill_continual.py --stage serve_router --port "$RPORT" &
 PIDS+=("$!")
 wait_port "$RPORT"
 
