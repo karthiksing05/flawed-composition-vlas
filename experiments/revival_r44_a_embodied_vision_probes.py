@@ -53,6 +53,7 @@ sys.path[:0] = [str(HERE), str(REPO)]
 
 from revival_r37_a_real_causal_coupling import (  # noqa: E402
     LIBERO_GOAL_SLUGS,
+    REL680_PATH,
     _eval_qwen35_rel680,
     _resolve_hf_snapshot,
     _wrap_qwen35_lora,
@@ -532,7 +533,16 @@ def _run_qwen_encoder(
     )
 
     # Evaluate general cognitive capacity on zero-mirror REL_680!
-    rel = _eval_qwen35_rel680(model, proc)
+    items = json.loads(REL680_PATH.read_text())["items"]
+    proc.tokenizer.padding_side = "left"
+    rel_raw = _eval_qwen35_rel680(model, proc, items, blank_image=False)
+    rel = {
+        "cv_acc": float(rel_raw["rel680_probe"]["nested_acc"]),
+        "zs_acc": float(rel_raw["rel680_zeroshot"]["strict_acc"]),
+        "auroc": float(rel_raw["rel680_zeroshot"]["logodds_auroc"]),
+        "yn_mass": float(rel_raw["rel680_zeroshot"]["mean_yn_mass"]),
+        "zs_ok_vec": list(rel_raw["rel680_zeroshot"]["strict_ok_vec"]),
+    }
     del model
     torch.cuda.empty_cache()
 
