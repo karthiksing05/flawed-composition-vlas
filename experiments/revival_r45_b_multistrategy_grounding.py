@@ -479,7 +479,7 @@ def run_eval_baselines(seed: int, port_j3: int, port_l4: int) -> None:
     t0 = time.time()
     b_90 = benchmark.get_benchmark_dict()["libero_90"]()
     cfg = START_CONFIG_43[seed]
-    test_inits = [cfg["start_offset"] + i for i in range(N_TEST_STARTS)]
+    test_inits = [int(cfg["init_offset"]) + i for i in range(N_TEST_STARTS)]
     sim_seed_base = cfg["sim_seed_base"] + 2000
 
     cl_j3 = wcp.WebsocketClientPolicy(host="127.0.0.1", port=port_j3)
@@ -564,7 +564,7 @@ def run_eval_vlm(seed: int, vlm_tier: str, vla_port: int, vlm_port: int) -> None
     t0 = time.time()
     b_90 = benchmark.get_benchmark_dict()["libero_90"]()
     cfg = START_CONFIG_43[seed]
-    test_inits = [cfg["start_offset"] + i for i in range(N_TEST_STARTS)]
+    test_inits = [int(cfg["init_offset"]) + i for i in range(N_TEST_STARTS)]
     sim_seed_base = cfg["sim_seed_base"] + 2000
 
     client = wcp.WebsocketClientPolicy(host="127.0.0.1", port=vla_port)

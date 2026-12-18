@@ -36,3 +36,6 @@
   4. `H-R45B-4` [1-sided]: Grounded 7B > Always-STRAT_A on all-3-body $U_{\text{ground}}$ (`N=324`)
   5. `H-R45B-5` [1-sided]: Grounded 4B > Open-Loop 9B on all-3-body $U_{\text{ground}}$ (`N=324`)
   6. `H-R45B-6` [2-sided]: Grounded 9B vs. Grounded 4B on all-3-body $U_{\text{ground}}$ (`N=324`, zero-cost VLM scaling test)
+
+## Pre-Output Engineering Amendment (0 eval JSONs existed prior)
+- Fixed key name `cfg["start_offset"]` -> `cfg["init_offset"]` in `run_eval_baselines` and `run_eval_vlm` (`experiments/revival_r45_b_multistrategy_grounding.py`, new SHA-256: `7705cd16030e8c19c2988fd9d8c9059eb9c4e51ba24a471ec628d60dab1743e5`). Zero evaluation JSONs existed prior; calibration job `5138252` unaffected.
