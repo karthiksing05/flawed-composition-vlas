@@ -84,11 +84,11 @@ N_PERT_STARTS = 2         # 2 starts x 6 perturbed tasks = 12 pert eps/seed -> 3
 # 6 tasks across all 3 shared rooms for mid-episode physical target deletion at t=100 (B0 recovery test)
 PERTURB_6_BODY: Dict[int, str] = {
     25: "akita_black_bowl_1",   # KITCHEN_SCENE4: put black bowl on top of cabinet
-    26: "akita_black_bowl_1",   # KITCHEN_SCENE4: put black bowl in bottom drawer
+    26: "wine_bottle_1",        # KITCHEN_SCENE4: put wine bottle in bottom drawer
     55: "alphabet_soup_1",      # LIVING_ROOM_SCENE3: pick up alphabet soup -> tray
-    56: "cream_cheese_1",       # LIVING_ROOM_SCENE3: pick up cream cheese -> tray
+    56: "butter_1",             # LIVING_ROOM_SCENE3: pick up butter -> tray
     71: "red_coffee_mug_1",     # LIVING_ROOM_SCENE6: put red mug on plate
-    72: "white_yellow_mug_1",   # LIVING_ROOM_SCENE6: put white and yellow mug on plate
+    72: "porcelain_mug_1",      # LIVING_ROOM_SCENE6: put white mug on plate
 }
 
 VLM_REPO_MAP = {
