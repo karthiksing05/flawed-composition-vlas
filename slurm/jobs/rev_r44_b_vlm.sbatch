@@ -51,10 +51,15 @@ wait_port() {
   return 1
 }
 
+VLM_PY=$QWEN35_PY
+if [ "$VLM" = "qwen25_7b" ]; then
+  VLM_PY=$SMOL_PY
+fi
+
 echo "=== PR44-B/C Eval VLM=$VLM seed=$SEED on $(hostname) V=$VPORT M=$MPORT ==="
 $SMOL_PY -u experiments/revival_r43_a_6seed_pinned.py --stage serve_ckpt --arm l4_skills_r8 --seed "$SEED" --port "$VPORT" &
 PIDS+=($!)
-$QWEN35_PY -u experiments/revival_r44_b_action_grounded_detachment.py --stage serve_vlm --vlm "$VLM" --port "$MPORT" &
+$VLM_PY -u experiments/revival_r44_b_action_grounded_detachment.py --stage serve_vlm --vlm "$VLM" --port "$MPORT" &
 PIDS+=($!)
 wait_port "$VPORT"
 wait_port "$MPORT"

@@ -161,7 +161,7 @@ def run_serve_vlm(vlm_tier: str, port: int) -> None:
         lp = QWEN_LOCAL_PATH
         proc = AutoProcessor.from_pretrained(lp, local_files_only=True)
         model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
-            lp, dtype=torch.bfloat16, device_map="cuda", local_files_only=True,
+            lp, torch_dtype=torch.bfloat16, device_map="cuda", local_files_only=True,
         ).eval()
     else:
         lp = _resolve_hf_snapshot(repo_id)
