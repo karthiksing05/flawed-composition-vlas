@@ -88,6 +88,99 @@ def _resolve_dinov2_small() -> str:
     return _resolve_hf_snapshot("facebook/dinov2-small")
 
 
+def _auroc_binary(y_true: np.ndarray, y_score: np.ndarray) -> float:
+    y = np.asarray(y_true, dtype=int)
+    s = np.asarray(y_score, dtype=np.float64)
+    n1 = int(np.sum(y == 1))
+    n0 = int(np.sum(y == 0))
+    if n1 == 0 or n0 == 0:
+        return 0.5
+    order = np.argsort(s)
+    ranks = np.empty_like(order, dtype=np.float64)
+    # Average ranks for ties
+    i = 0
+    n = len(s)
+    while i < n:
+        j = i
+        while j + 1 < n and s[order[j + 1]] == s[order[i]]:
+            j += 1
+        avg_r = 0.5 * (i + j) + 1.0
+        ranks[order[i:j + 1]] = avg_r
+        i = j + 1
+    sum_r1 = float(np.sum(ranks[y == 1]))
+    return float((sum_r1 - n1 * (n1 + 1) / 2.0) / (n1 * n0))
+
+
+def _r2_score(y_true: np.ndarray, y_pred: np.ndarray) -> float:
+    yt = np.asarray(y_true, dtype=np.float64)
+    yp = np.asarray(y_pred, dtype=np.float64)
+    ss_res = np.sum((yt - yp) ** 2, axis=0)
+    ss_tot = np.sum((yt - np.mean(yt, axis=0, keepdims=True)) ** 2, axis=0)
+    valid = ss_tot > 1e-12
+    if not np.any(valid):
+        return 0.0
+    return float(np.mean(1.0 - ss_res[valid] / ss_tot[valid]))
+
+
+def _ridge_fit_predict(X_tr: np.ndarray, Y_tr: np.ndarray, X_va: np.ndarray, alpha: float = 10.0) -> np.ndarray:
+    """Exact closed-form L2-regularized linear regression with unpenalized intercept (float64)."""
+    Xtr = np.asarray(X_tr, dtype=np.float64)
+    Xva = np.asarray(X_va, dtype=np.float64)
+    Ytr = np.asarray(Y_tr, dtype=np.float64)
+    xm = Xtr.mean(axis=0, keepdims=True)
+    ym = Ytr.mean(axis=0, keepdims=True)
+    Xc = Xtr - xm
+    Yc = Ytr - ym
+    d = Xc.shape[1]
+    A = Xc.T @ Xc + alpha * np.eye(d, dtype=np.float64)
+    W = np.linalg.solve(A, Xc.T @ Yc)
+    return (Xva - xm) @ W + ym
+
+
+def _logreg_fit_predict(
+    X_tr: np.ndarray, y_tr: np.ndarray, X_va: np.ndarray, n_classes: int, l2_c: float = 1.0, seed: int = 0
+) -> Tuple[np.ndarray, np.ndarray]:
+    """Exact L2-regularized multinomial/binary logistic regression via PyTorch LBFGS (matches sklearn C=1.0)."""
+    import torch
+    import torch.nn as nn
+    import torch.nn.functional as F
+
+    torch.manual_seed(seed)
+    dev = "cuda" if torch.cuda.is_available() else "cpu"
+    Xt = torch.tensor(X_tr, dtype=torch.float32, device=dev)
+    yt = torch.tensor(y_tr, dtype=torch.long, device=dev)
+    Xv = torch.tensor(X_va, dtype=torch.float32, device=dev)
+    d = Xt.shape[1]
+    out_c = 1 if n_classes == 2 else n_classes
+    lin = nn.Linear(d, out_c).to(dev)
+    nn.init.zeros_(lin.weight)
+    nn.init.zeros_(lin.bias)
+    reg = 1.0 / (l2_c * max(1, len(Xt)))
+    opt = torch.optim.LBFGS(lin.parameters(), lr=1.0, max_iter=100, line_search_fn="strong_wolfe")
+
+    def _closure():
+        opt.zero_grad()
+        logits = lin(Xt)
+        if n_classes == 2:
+            loss = F.binary_cross_entropy_with_logits(logits.squeeze(-1), yt.float())
+        else:
+            loss = F.cross_entropy(logits, yt)
+        loss = loss + 0.5 * reg * (lin.weight ** 2).sum()
+        loss.backward()
+        return loss
+
+    opt.step(_closure)
+    with torch.no_grad():
+        lv = lin(Xv)
+        if n_classes == 2:
+            probs = torch.sigmoid(lv.squeeze(-1)).cpu().numpy()
+            preds = (probs >= 0.5).astype(int)
+        else:
+            probs = torch.softmax(lv, dim=-1).cpu().numpy()
+            preds = np.argmax(probs, axis=-1).astype(int)
+    return preds, probs
+
+
 def _fit_eval_probes(
     X_tr: np.ndarray,
     y_tr_grip: np.ndarray,
@@ -101,50 +194,40 @@ def _fit_eval_probes(
     y_va_act: np.ndarray,
     seed: int,
 ) -> Dict[str, Any]:
-    from sklearn.linear_model import LogisticRegression, Ridge
-    from sklearn.metrics import accuracy_score, r2_score, roc_auc_score
-    from sklearn.preprocessing import StandardScaler
-
     rng = np.random.default_rng(seed + 9001)
     perm = rng.permutation(len(X_tr))
     out: Dict[str, Any] = {}
+    n_slots = int(max(int(np.max(y_tr_slot)), int(np.max(y_va_slot)))) + 1
 
     for frac in PROBE_FRACS:
         n_sub = max(100, int(round(len(X_tr) * frac)))
         idx = perm[:n_sub]
-        sc = StandardScaler()
-        Xs = sc.fit_transform(X_tr[idx])
-        Xv = sc.transform(X_va)
+        mu = X_tr[idx].mean(axis=0, keepdims=True)
+        sd = X_tr[idx].std(axis=0, keepdims=True)
+        sd = np.where(sd < 1e-6, 1.0, sd)
+        Xs = (X_tr[idx] - mu) / sd
+        Xv = (X_va - mu) / sd
 
         # (P1) Gripper state classification (closed/grasping vs open)
-        clf_g = LogisticRegression(C=1.0, max_iter=500, random_state=seed)
-        clf_g.fit(Xs, y_tr_grip[idx])
-        p_g = clf_g.predict_proba(Xv)[:, 1]
-        pred_g = (p_g >= 0.5).astype(int)
-        grip_acc = float(accuracy_score(y_va_grip, pred_g))
-        grip_auc = float(roc_auc_score(y_va_grip, p_g)) if len(np.unique(y_va_grip)) > 1 else 0.5
+        pred_g, p_g = _logreg_fit_predict(Xs, y_tr_grip[idx], Xv, n_classes=2, l2_c=1.0, seed=seed)
+        grip_acc = float(np.mean(pred_g == y_va_grip))
+        grip_auc = _auroc_binary(y_va_grip, p_g)
 
         # (P2) 3D End-Effector Position (MAE in cm & R^2)
-        reg_ee = Ridge(alpha=10.0)
-        reg_ee.fit(Xs, y_tr_ee[idx])
-        pred_ee = reg_ee.predict(Xv)
+        pred_ee = _ridge_fit_predict(Xs, y_tr_ee[idx], Xv, alpha=10.0)
         ee_err_cm = np.linalg.norm(pred_ee - y_va_ee, axis=1) * 100.0
         ee_mae_cm = float(np.mean(ee_err_cm))
         ee_med_cm = float(np.median(ee_err_cm))
-        ee_r2 = float(r2_score(y_va_ee, pred_ee))
+        ee_r2 = _r2_score(y_va_ee, pred_ee)
 
         # (P3) Manipulation Phase Classification (5-way slot)
-        clf_s = LogisticRegression(C=1.0, max_iter=500, random_state=seed)
-        clf_s.fit(Xs, y_tr_slot[idx])
-        pred_s = clf_s.predict(Xv)
-        slot_acc = float(accuracy_score(y_va_slot, pred_s))
+        pred_s, _ = _logreg_fit_predict(Xs, y_tr_slot[idx], Xv, n_classes=n_slots, l2_c=1.0, seed=seed)
+        slot_acc = float(np.mean(pred_s == y_va_slot))
 
         # (P4) Next-Action 7-DoF linear decoding
-        reg_a = Ridge(alpha=10.0)
-        reg_a.fit(Xs, y_tr_act[idx])
-        pred_a = reg_a.predict(Xv)
+        pred_a = _ridge_fit_predict(Xs, y_tr_act[idx], Xv, alpha=10.0)
         act_l1 = float(np.mean(np.abs(pred_a - y_va_act)))
-        act_r2 = float(r2_score(y_va_act, pred_a))
+        act_r2 = _r2_score(y_va_act, pred_a)
 
         tag = f"f{int(round(frac * 100))}"
         entry: Dict[str, Any] = {

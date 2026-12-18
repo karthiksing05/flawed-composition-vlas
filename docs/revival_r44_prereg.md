@@ -75,3 +75,11 @@ We intentionally design `PR44` with **two-sided agnostic tests** alongside direc
     - `H-R44C-2` [1-sided paired Wilcoxon, $N=216$]: Grounded 4B > Open-Loop 4B on Embodiment-Shift $U_{\text{ground}}$.
     - `H-R44C-3` [1-sided paired Wilcoxon, $N=216$]: Grounded 9B > Open-Loop 9B on Embodiment-Shift $U_{\text{ground}}$.
     - `H-R44C-4` [2-sided paired Wilcoxon, $N=216$, agnostic]: Grounded 9B vs. Grounded 4B (measuring zero-cost 2.25× VLM scaling slope inside Arm ③).
+
+---
+
+## 4. Pre-Output Amendment Log
+
+- **Pre-Output Dependency Fix (`PR44-A`, 0 results / 0 probes completed prior):** Initial job `5136736_[0-2]` failed on `ModuleNotFoundError: No module named 'sklearn'` inside the `qwen35` venv before completing a single linear probe or writing any JSON. Replaced `sklearn.linear_model.{Ridge,LogisticRegression}` with exact closed-form float64 Ridge and PyTorch LBFGS L2-regularized logistic regression (identical objective, zero change to dataset, models, training, or hypotheses). Amended SHA-256 of `experiments/revival_r44_a_embodied_vision_probes.py`: `7aa2a699d319d9e0db08423a632501d26a1c106d761fd5972ee76e9edf4d7eab`.
+- **Host Pinning Note (`PR44-B/C`):** Because `dynamics` was fully allocated at launch time, all `PR44-B/C` jobs were redirected via `scontrol` to the single 8×L40S physical host `bishop` (preserving 100% single-host pinning across all arms). Task `5136737_0` landed on a transient bad CUDA slot (`No CUDA GPUs`) and was cancelled and resubmitted on `bishop` with zero script changes (`25a45957...` untouched).
+
