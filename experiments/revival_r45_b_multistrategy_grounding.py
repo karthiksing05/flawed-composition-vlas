@@ -63,6 +63,7 @@ from revival_r38_b_12skill_continual import (  # noqa: E402
     SKILL_BY_LETTER,
     _encode_png_b64,
     _post_json,
+    format_taskid_prompt,
 )
 from revival_r39_c_unified_hybrid_l4 import _quat2axisangle  # noqa: E402
 from revival_r43_a_6seed_pinned import START_CONFIG_43  # noqa: E402
@@ -503,6 +504,7 @@ def run_eval_baselines(seed: int, port_j3: int, port_l4: int) -> None:
                 letter = LETTER_BY_TASK[("libero_90", tid)]
                 sk = SKILL_BY_LETTER[letter]
                 akey_send = (sk["adapter_key"] or "NONE") if is_iso else "NONE"
+                exec_prompt = sk["prompt"] if is_iso else format_taskid_prompt(letter, sk["prompt"])
 
                 for idx_i, ti in enumerate(test_inits):
                     env = OffScreenRenderEnv(bddl_file_name=bddl, camera_heights=224, camera_widths=224)
@@ -512,7 +514,7 @@ def run_eval_baselines(seed: int, port_j3: int, port_l4: int) -> None:
                         obs = env.set_init_state(inits[ti % len(inits)])
                         for _ in range(10):
                             obs, _, _, _ = env.step([0.0] * 6 + [-1.0])
-                        r = _run_episode(env, obs, cl, sk["prompt"], akey_send, strat=strat, body=body)
+                        r = _run_episode(env, obs, cl, exec_prompt, akey_send, strat=strat, body=body)
                         r["task_id"] = int(tid)
                         r["room"] = ROOM_OF_TASK[tid]
                         r["init_idx"] = int(ti)

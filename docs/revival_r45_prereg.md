@@ -39,3 +39,4 @@
 
 ## Pre-Output Engineering Amendment (0 eval JSONs existed prior)
 - Fixed key name `cfg["start_offset"]` -> `cfg["init_offset"]` in `run_eval_baselines` and `run_eval_vlm` (`experiments/revival_r45_b_multistrategy_grounding.py`, new SHA-256: `7705cd16030e8c19c2988fd9d8c9059eb9c4e51ba24a471ec628d60dab1743e5`). Zero evaluation JSONs existed prior; calibration job `5138252` unaffected.
+- Baseline fairness fix (0 eval JSONs existed prior): passed `format_taskid_prompt(letter, sk["prompt"])` to `arm1_joint_3x_9k` in `run_eval_baselines` (matching its training prompt format, identical to `PR44-B`; new SHA-256: `663b96fca34340e2f9be0f59676ae62fbb6f7c66749013324624f8c5280c3de9`).
