@@ -348,7 +348,7 @@ def _run_dinov2_encoder(
                 with torch.amp.autocast("cuda", dtype=torch.bfloat16):
                     f_v = _encode_dual(va_imgs[i:i + 64])
                     p_v = act_head(f_v.float())
-                preds_v.append(p_v.cpu().numpy())
+                preds_v.append(p_v.float().cpu().numpy())
         preds_v = np.concatenate(preds_v, axis=0)
         val_action_l1 = round(float(np.mean(np.abs(preds_v - va_n.reshape(len(va_n), -1)))), 5)
 
