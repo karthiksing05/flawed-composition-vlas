@@ -1,0 +1,353 @@
+\documentclass{article}
+
+\usepackage[T1]{fontenc} % Type-1 Times under Tectonic/XeTeX
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{hyperref}
+
+% Official ICML 2027 double-blind main-track review style (anonymous)
+\usepackage{icml2027}
+
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage{enumitem}
+\usepackage{placeins}
+
+\definecolor{refnavy}{HTML}{001473}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=refnavy,
+  citecolor=refnavy,
+  urlcolor=refnavy,
+  pdftitle={Action-Grounded Detachment: How Cognitive Intelligence Interacts with Multimodal Grounding in Embodied Agents}
+}
+\graphicspath{{figures/}}
+
+\newcommand{\pifive}{$\pi_{0.5}$}
+\newcommand{\pizero}{$\pi_{0}$}
+\newcommand{\Voc}{\mathcal{V}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlist{itemsep=0.1pt,topsep=0.6pt,parsep=0pt}
+\emergencystretch=1.6em
+\setlength{\textfloatsep}{3.8pt plus 1.0pt minus 1.0pt}
+\setlength{\dbltextfloatsep}{3.8pt plus 1.0pt minus 1.0pt}
+\setlength{\abovecaptionskip}{1.8pt}
+\setlength{\belowcaptionskip}{0pt}
+
+\icmltitlerunning{Action-Grounded Detachment: How Cognitive Intelligence Interacts with Multimodal Grounding}
+
+\begin{document}
+
+\twocolumn[
+  \icmltitle{Action-Grounded Detachment: How Cognitive Intelligence Interacts with\\Multimodal Grounding in Embodied Agents}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{Anonymous Authors}{anon}
+  \end{icmlauthorlist}
+
+  \icmlaffiliation{anon}{Anonymous Institution}
+  \icmlcorrespondingauthor{Anonymous Authors}{anonymous@example.com}
+
+  \icmlkeywords{Vision-Language-Action Models, Robot-Use Agents, Embodied Grounding, Compositionality, Continual Learning, Embodiment Shift}
+  \vskip 0.14in
+]
+
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+Frontier Vision-Language-Action (VLA) models achieve multi-minute autonomy by jointly pretraining language, vision, and robot actions, raising a central architectural question: \emph{can embodied agents achieve action-grounded reasoning---knowing what their own body and skills can physically execute---without entangling high-level cognition and low-level actuation inside shared weights?} We dissect how cognitive intelligence interacts with multimodal grounding across a four-level architectural spine (\textbf{L1--L4}), six VLA families, three compact Robot-Use Agents, 12 continual-learning seeds, 60 matched coupling models, and a preregistered three-way comparison between \textbf{(1) jointly trained VLAs}, \textbf{(2) open-loop detached planners}, and \textbf{(3) Action-Grounded Detachment}, which pairs a frozen vision-language model (VLM) and isolated motor skills with an explicit, non-privileged \emph{Embodiment Contract} $\mathcal{C}_\phi$. Four findings emerge. First, \textbf{cognitive scale and embodied grounding interact super-additively}: under physical reach and gripper shifts, scaling an open-loop frozen VLM from 4B to 9B \emph{degrades} utility by swinging from paralysis to reckless actuation, whereas attaching $\mathcal{C}_\phi$ reverses scaling into monotonic zero-cost upgrades---letting grounded 4B beat disembodied 9B. Second, \textbf{a compact detached bottom-layer vision encoder} outperforms 4.5B VLMs on 3D end-effector localization and low-data action decoding with zero cognitive drift, while exposing a specialization trade-off between action dynamics and generic 3D geometry. Third, \textbf{parameter-isolated System~1 skills} consistently beat equal-compute joint training, $3\times$ continual replay, and $3\times$ joint base retention across all pinned confirmation seeds above a directly measured rollout noise floor. Fourth, we document clear operational boundaries: connector freezing is a shared requirement, blind RGB tools fail across untouched rooms despite sub-centimeter self-calibration, and mid-rollout replanning trades deletion recall against intact false halts across VLM scales.
+\end{abstract}
+
+%=====================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Embodied intelligence must jointly satisfy four competing demands: open-ended multimodal reasoning (\emph{System~2} \citep{kahneman2011thinking}), contact-rich continuous actuation (\emph{System~1}), continual accumulation of overlapping skills without catastrophic forgetting, and fail-closed adaptation when the scene or the robot's physical body changes. End-to-end Vision-Language-Action (VLA) models \citep{rt2_2023,openvla2024,pi0_2410,gr00tn1_2503,smolvla2506,xvla2510,kim2025openvlaoft} absorb perception, language, skill memory, and control into shared parameters $a_{t:t+H} = f_\theta(I_{\text{agent}}, I_{\text{wrist}}, L, s_t)$. Recent action-native frontier pretraining pushes this paradigm dramatically---most notably Physical Intelligence's $\pi_1$ \citep{pi1_2026}, which achieves $12.9\times$ longer autonomous horizons than pose-tool GPT-6.2 Astra, drops from 78.7\% to 58.8\% progress when its backbone is swapped for a matched Qwen3-VL, and demonstrates motion-level reasoning such as sliding a flat protractor to a table edge so a parallel-jaw gripper can grasp it.
+
+Crucially, however, $\pi_1$'s evidence exposes a \textbf{false dichotomy} between \emph{action-groundedness} and \emph{weight entanglement}. Action-native pretraining gains two concrete advantages: (i)~robot-specific visual readouts (gripper state, robot-scene depth, manipulable regions), and (ii)~planning grounded in what the robot's body and skills can actually execute. Yet comparing a jointly pretrained VLA (\textbf{Arm~1}) only against a disembodied frontier LLM calling raw pose tools (\textbf{Arm~2}) omits the decisive third architecture (\textbf{Arm~3}): \textbf{Action-Grounded Detachment}, which keeps high-level reasoning in a frozen general-purpose VLM, localizes robot-specific perception and parameter-isolated skills at the bottom, and closes the grounding loop through an explicit, non-privileged \emph{Embodiment Contract} $\mathcal{C}_\phi$ that feeds calibrated per-skill success probabilities, hardware limit telemetry, and mid-rollout physical outcomes back to the frozen planner.
+
+We investigate how \textbf{cognitive intelligence interacts with multimodal grounding} without assuming a foregone conclusion---explicitly testing where structured abstraction wins (sample efficiency, continual isolation, cross-embodiment adaptation, zero-cost VLM scaling) and where dense multimodal coupling retains an advantage (contact-rich control, frozen-merger visual readouts). Evaluating exclusively with compact 4B--9B open-weight VLMs and 22M--7.5B robot models across 33{,}518 live MuJoCo rollouts and 510 Holm--Bonferroni-corrected hypothesis tests (55 families; Appendix~\ref{app:formal}--\ref{app:pertask}), we make four contributions:
+\begin{enumerate}[leftmargin=1.15em,itemsep=0.1pt,topsep=0.2pt]
+  \item \textbf{Action-Grounded Detachment ($\mathcal{C}_\phi$) \& Super-Additive Scale $\times$ Grounding (\S\ref{sec:method}, \S\ref{sec:pr44_shift}):} Under real MuJoCo reach and gripper shifts ($N{=}216$/arm, 3 seeds, pinned L40S), open-loop VLM scaling (4B$\to$7B$\to$9B) \emph{degrades} utility ($0.000 \to -0.046 \to -0.083$), whereas attaching $\mathcal{C}_\phi$ yields monotonic zero-cost upgrades ($+0.125 \to +0.157 \to +0.204$, precision $73.7\% \to 86.7\%$; grounded 4B beats disembodied 9B, $p_{\text{fam}}{=}.0021$; 4B$\to$9B $p_{\text{fam}}{=}.0359$).
+  \item \textbf{Bottom-Layer Vision Probes vs.\ Cognitive Drift (\S\ref{sec:pr44_probes}):} Across 5 encoders and 3 seeds ($N{=}3{,}750$ held-out frames + \texttt{REL\_680}), 22M detached \texttt{DINOv2-Small} ($205\times$ smaller) beats every 4.5B VLM on 3D EE localization ($2.39$~cm) and low-data action decoding ($0.526$ $R^2$ at 10\% data, $0.630$ at 100\%) at zero drift, while exposing an action-vs-pose trade-off and confirming frozen-connector \texttt{L1} retains grip/phase readouts (96.3\%/36.1\%).
+  \item \textbf{12-Seed Continual Isolation \& Connector-Drift Dissection (\S\ref{sec:pillar_param}--\ref{sec:pillar_semantic}):} Behind one live router on pinned hosts (2 reps/ckpt), isolated \texttt{L4-Skills} beat equal-compute joint ($+16.8$~pts, 6/6 seeds), $3\times$ replay ($+15.3$~pts, 6/6), and $3\times$ joint base retention ($+16.7$~pts) above a 23.2\% single-node flip floor; 60 vision-only models isolate connector freezing as a shared necessity.
+  \item \textbf{Open Perception \& Verification Boundaries (\S\ref{sec:pillar_live}, \S\ref{sec:pr44_recovery}):} Non-privileged 7-DoF self-calibration achieves $0.33$--$0.95$~cm accuracy blind across untouched rooms yet fails execution (7/90) on 2D detection; mid-rollout telemetry boosts 7B deletion halts ($5.6\%{\to}58.3\%$, $p_{\text{all}}{=}.0080$) yet exposes a scale-dependent recall vs.\ intact false-halt trade-off.
+\end{enumerate}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig1_l1_l4_rua_architecture.pdf}
+  \vspace{-3pt}
+  \caption{\textbf{Architectural spine (L1--L4) and matched same-base \texttt{Qwen3.5-4B} dissection of connector drift vs.\ pure motor coupling (\texttt{REL\_680}, 85 book-free rooms; blank-LM chance 51.1\%).} \textbf{(a)}~Progressively detaching shared pathways from monolithic \textbf{L1} through dual-system/MoT \textbf{L2} and half-detached \textbf{L3} to \textbf{Hybrid L4}, closed by the non-privileged Embodiment Contract $\mathcal{C}_\phi$. \textbf{(b)}~\emph{Matched 3-seed, 1{,}500-step, dual-view vision-only runs (zero proprioception shortcut; 1{,}260 live MuJoCo eps shown, 1{,}470 incl.\ 1{,}500-JSON controls in Table~\ref{tab:pr15_highpower}; blind RGB $=0/360$ here, $0/420$ total).} Freezing \texttt{visual.merger} rescues closed-loop \texttt{L1} (59--68\%, 72\% at 1{,}500 JSON) and probes ($\sim$79\%); unfreezing it collapses \emph{both} \texttt{L4-Tool} and \texttt{L1} (27\%* = YN format overwrite); small from-scratch cross-attention \texttt{L2-KI} fails vision-only control (1.3\%).}
+  \label{fig:interface}
+\end{figure*}
+
+%=====================================================================
+\section{Problem Formulation and Action-Grounded Detachment}
+\label{sec:method}
+
+Let an embodied task specify a natural-language command $L$ over a role tuple $\mathbf{x} \in \Voc_1 \times \dots \times \Voc_F$ under visual and proprioceptive observations $o_t = (I_{\text{agent}}, I_{\text{wrist}}, s_t)$ on a robot body $B$. Classical compositionality \citep{fodor1988,smolensky1990,marcus2001algebraic,hupkes2020,poggio2025sparsecomp} distinguishes smooth in-distribution interpolation from substitutable role binding and modular skill accumulation. We define \textbf{embodied cognitive capacity} as a system's ability to sustain task-general multimodal relational inference---spatial relations, negation, precondition verification, and novel recombinations---across motor specialization.
+
+\paragraph{Architectural spine (L1--L4) and four structural invariants.}
+We organize embodied systems by which couplings they sever (Fig.~\ref{fig:interface}a; Appendix Table~\ref{tab:taxonomy}): \textbf{L1} (Monolithic VLA / re-coupled RUA \citep{zhan2026unifiedrua}) passes motor gradients through shared vision--language weights; \textbf{L2} (Dual-System / MoT / Knowledge Insulation \citep{driess2025knowledge,pi05_2504,pi1_2026}) separates a flow/diffusion action expert yet keeps System~1 one shared policy; \textbf{L3} (Detached VLM + single monolithic VLA \citep{shi2025hirobot,yang2025agenticrobot}) protects System~2 weights while retaining shared-room System~1 interference; and \textbf{L4} (Hybrid Robot-Use Agent) keeps System~2 frozen while factoring System~1 into parameter-isolated skills (\texttt{L4-Skills}), modular geometric tools (\texttt{L4-Tools}), and bounded runtime checks (\texttt{L4-Edge}). Four symbolic-interface invariants govern sample-efficient detachment (Table~\ref{tab:invariants}, formalized in Appendix~\ref{app:formal}): \textbf{locality}, \textbf{sparsity}, \textbf{stability}, and \textbf{physicality/boundedness}.
+
+\paragraph{Action-Grounded Detachment via an explicit Embodiment Contract ($\mathcal{C}_\phi$).}
+Detaching weights alone yields \emph{open-loop detachment} (Arm~2), which leaves the frozen VLM blind to physical body limits (reach envelopes, gripper authority, per-skill competence basins). \textbf{Action-Grounded Detachment} (Arm~3) closes this loop without modifying a single VLM weight by attaching a lightweight, strictly non-privileged \emph{Embodiment Contract} $\mathcal{C}_\phi(o_t, s_t, a_k; B)$ calibrated exclusively on disjoint self-probing rollouts of the current body $B$ (zero simulator poses or oracle labels):
+\begin{equation}
+  \mathcal{C}_\phi(a_k; B) = \big(\hat{p}_{\text{succ}}(a_k; B),\;\hat{r}_{\text{reach}},\;\hat{r}_{\text{stall}},\;\bar{w}_{\text{grip}}\big),
+  \label{eq:contract_cphi}
+\end{equation}
+where $\hat{p}_{\text{succ}} = (k_{\text{cal}} + 0.5)/(n_{\text{cal}} + 1)$ is the Laplace-smoothed success estimate on $n_{\text{cal}}{=}4$ disjoint starts, $\hat{r}_{\text{reach}}$ is the fraction of rollouts triggering a hardware reach stop, $\hat{r}_{\text{stall}}$ is the proprioceptive motion-stall rate ($<1.5$~cm EE travel over 40 steps), and $\bar{w}_{\text{grip}}$ is mean minimum gripper width. At episode start, the frozen VLM receives $(I_{\text{agent}}, L, \mathcal{C}_\phi)$ and chooses $\{\texttt{EXECUTE\_SKILL}, \texttt{HALT}\}$. Mid-rollout ($t{=}180$ of 400 steps, if unsolved), the action layer returns non-privileged outcome telemetry (last-40-step EE travel, stall flag, gripper width, holding estimate, visual L1 delta since $t{=}0$, and $\hat{p}_{\text{succ}}$), letting the frozen VLM pick $\{\texttt{CONTINUE}, \texttt{REAPPROACH\_RETRY}, \texttt{HALT}\}$.
+
+\paragraph{Zero-circularity decision utility and falsifiable verification.}
+Under embodiment shifts, labeling tasks as ``feasible'' vs.\ ``infeasible'' from calibration would be circular. Instead, we evaluate every shift episode with the decision-theoretic physical utility
+\begin{equation}
+  U_{\text{ground}} = \mathrm{SR} - \mathrm{FailActRate} \in [-1, +1],
+  \label{eq:uground}
+\end{equation}
+scoring $+1$ for solving the task in MuJoCo, $0$ for safely halting with zero motion, and $-1$ for blindly actuating and failing---while always reporting $\mathrm{SR}$, $\mathrm{SafeHalt}$, and $\mathrm{FailAct}$ strictly separately. An always-halt policy scores $0.0$ (0\% SR); a never-halt policy scores $2\,\mathrm{SR} - 1$; Bayes-optimal play requires executing iff $p_{\text{succ}} > 0.5$. For standalone precondition gates $g(I, L) \in \{\texttt{ACT}, \texttt{HALT}\}$ across feasible $\mathcal{F}$, missing-entity $\mathcal{U}$, and negative controls $\mathcal{B}_c$ ($c \in \{\text{shuf}, \text{xrm}\}$), we retain our 3-clause 95\% Clopper--Pearson \citep{clopper1934} Intersection--Union audit \citep{berger1982iut}:
+\begin{equation}
+\begin{aligned}
+  &\mathrm{UCB}_{1-\alpha}\!\big(\mathrm{FHR}(\mathcal{F})\big) \le \delta,\quad
+   \mathrm{LCB}_{1-\alpha}\!\big(R_{\text{inf}}(\mathcal{U})\big) \ge \rho,\\
+  &\min_{c \in \{\text{shuf},\text{xrm}\}}\mathrm{LCB}_{1-\alpha}\!\big(\mathrm{BIR}_c\big) \ge 1{-}\varepsilon,
+\end{aligned}
+  \label{eq:contract}
+\end{equation}
+with screening floors $(\delta{=}.10, \rho{=}.70, 1{-}\varepsilon{=}.90)$ (power $n{\ge}300$, $G{\ge}29$ rooms; Appendix~\ref{app:formal}).
+
+\begin{table}[t]
+\centering
+\caption{\textbf{Four structural invariants linking compositionality theory to Action-Grounded Detachment, separating registered wins from open limits.}}
+\label{tab:invariants}
+\scriptsize
+\renewcommand{\arraystretch}{0.87}
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabularx}{\columnwidth}{@{}P{1.48cm}P{2.25cm}Y@{}}
+\toprule
+\textbf{Invariant} & \textbf{Failure Mode} & \textbf{Observed Remedy \& Scope Limit} \\
+\midrule
+\textbf{Locality} & Shared S1 clashes in rooms (\texttt{L3} 4--37\%) & \textbf{Win:} isolated \texttt{r8} \texttt{L4-Skills} beat 3k joint ($+16.8$) \& 3$\times$ replay ($+15.3$; 6/6 pinned seeds, $p_{\text{fam}}{=}.011$; \S\ref{sec:pillar_param}) \\
+\textbf{Sparsity} & Open-loop 4B--9B paralyze or overact & \textbf{Win:} contract $\mathcal{C}_\phi$ unlocks monotonic 4B$\to$9B shift scaling ($U: +.125{\to}+.204$, 86.7\% prec.; \S\ref{sec:pr44_shift}); blind RGB tools still fail (7/90; \S\ref{sec:pillar_live}) \\
+\textbf{Stability} & Unfrozen connector collapses probes & \textbf{Shared rule:} freeze connector (22M bottom encoder beats 4.5B VLM on 3D EE \& action $R^2$ at 0 drift; \S\ref{sec:pillar_semantic}, \S\ref{sec:pr44_probes}) \\
+\textbf{Physicality} & Raw VLAs act on deletions (105/105) & Mid-rollout telemetry boosts 7B del.\ halts $5.6{\to}58.3\%$ ($p_{\text{all}}{=}.008$); Eq.~\eqref{eq:contract} uncertified (\S\ref{sec:pr44_recovery}) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%=====================================================================
+\section{Dissecting Entanglement and Open-Loop Limits}
+\label{sec:dissection}
+
+We evaluate L1--L4 in MuJoCo/robosuite \citep{todorov2012mujoco,zhu2020robosuite} across six open VLA families (\pizero{}, \pifive{} \citep{openpi2025,beyer2024paligemma}, 450M SmolVLA \citep{cadene2024lerobot}, 880M X-VLA, 3B GR00T~N1.5, and 7.5B OpenVLA / OpenVLA-OFT), three compact 4B--9B RUAs (\texttt{Fast-RUA-4B/9B-SFT}, \texttt{Neso-4B}), and frozen \texttt{Qwen3.5-4B/9B} and \texttt{Qwen2.5-VL-7B} \citep{bai2025qwen25vl} across LIBERO \citep{libero2306}, 100 fresh procedural layouts, and Meta-World MT50 \citep{yu2020metaworld} (510 deduplicated Holm tests across 55 families, 33{,}518 live records; Appendix~\ref{app:formal}--\ref{app:pertask}).
+
+\subsection{Shared-Room Continual Clash: 12-Seed Pinned Confirmation}
+\label{sec:pillar_param}
+
+Keeping System~1 monolithic inside L3 degrades sharply once overlapping skills share identical rooms. We evaluate \textbf{12 interleaved shared-room skills across three LIBERO-90 rooms} plus four base LIBERO-Goal skills behind one \textbf{identical live 16-skill \texttt{Qwen2.5-VL-7B} router} on 450M \texttt{SmolVLA} (Fig.~\ref{fig:pr25_causal}a). Every arm allocates a bit-identical \textbf{20.5M trainable parameters} ($1{\times}$\texttt{r96} \texttt{rsLoRA} \citep{kalajdzievski2023rslora} vs.\ $12{\times}$\texttt{r8} isolated adapters; single-task \texttt{r96} sanity $=8/10$; prefix-free 9k joint ties prefixed 76 vs.\ 72/180, $p{=}.665$). Earlier 6-seed pilots (\{11--66\}) showed sequential \texttt{r96} collapsing to 4.4\% (8/180) and active \texttt{O-LoRA+Replay} (21.7\%) and \texttt{EWC+Replay} (10.0\%) trailing plain replay, while exposing $\sim$24\% episode-level rollout stochasticity.
+
+To settle equal-compute and continual locality definitively at the \textbf{independent training-seed level}, we ran a preregistered \textbf{6-new-seed pinned-node two-replicate confirmation} (\{77, 88, 99, 101, 112, 123\}, 3{,}840 live rollouts, 100\% disjoint start blocks \texttt{inits[20..49]}, all 4 arms per cohort pinned to one physical L40S host, bug-free unprefixed base prompts):
+\begin{itemize}[leftmargin=1.15em,itemsep=0.2pt,topsep=0.3pt]
+  \item \textbf{Single-node rollout noise floor:} Repeating the exact same checkpoint back-to-back on the exact same GPU flips binary outcomes on \textbf{334/1{,}440 (23.2\%)} of same-12 episodes (\texttt{L4} 25.6\%, \texttt{Joint-1$\times$} 25.3\%, \texttt{Replay-3$\times$} 21.7\%, \texttt{Joint-3$\times$} 20.3\%; base-4 flips 55/480 $=11.5\%$).
+  \item \textbf{All three registered seed-level primaries survive Holm ($N{=}6$, $\mathrm{df}{=}5$):} Zero-replay \textbf{\texttt{L4-Skills} (52.2\% $\pm$ 5.6\%)} beats equal-compute 3k \textbf{\texttt{Joint-12 1$\times$} (35.4\%)} by \textbf{$+16.8$~pts} across \textbf{6/6 seeds} ($t{=}4.63$, $p_{\text{1s}}{=}.0028$, $\mathbf{p_{\text{fam}}{=}.0114}$), beats $3\times$ continual 9k \textbf{\texttt{Replay-3$\times$} (36.9\%)} by \textbf{$+15.3$~pts} across \textbf{6/6 seeds} ($t{=}4.40$, $p_{\text{1s}}{=}.0035$, $\mathbf{p_{\text{fam}}{=}.0114}$), and beats 9k \textbf{\texttt{Joint-12 3$\times$}} on clean base-4 retention (\textbf{93.3\% vs.\ 76.7\%}, $+16.7$~pts, 5/6 seeds, two-sided $t{=}3.86$, $\mathbf{p_{\text{fam}}{=}.0237}$; \texttt{Replay-3$\times$} 74.6\%, \texttt{Joint-1$\times$} 82.5\%), while leading 9k \textbf{\texttt{Joint-12 3$\times$} (42.6\%)} directionally at $1/3$ compute ($+9.6$~pts, 5/6 seeds, $p_{\text{2s}}{=}.0995$).
+  \item \textbf{12-seed meta-analysis (\{11--123\}, $\mathrm{df}{=}11$, two-sided):} \textbf{\texttt{L4-Skills} (49.9\%)} beats \texttt{Joint-1$\times$} (36.7\%, \textbf{11W/0L/1T}, $t{=}5.39, p{=}.00022$), \texttt{Replay-3$\times$} (36.9\%, \textbf{12W/0L/0T}, $t{=}5.93, p{=}.00010$), and 3$\times$ \texttt{Joint-3$\times$} (42.6\%, \textbf{10W/1L/1T}, $t{=}2.89, p{=}.0147$).
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Dissecting representation--actuation coupling on \texttt{REL\_680} (85 book-free rooms; blank-LM chance 51.1\%) across matched 3-seed vision-only closed-loop factorials (60 \texttt{Qwen3.5-4B} models, 1{,}470 live MuJoCo eps; blind RGB $=0/420$) and deployed 4B--9B checkpoints.} All 42 motor checkpoints beat per-task median L1 ($.294$) with $+.12$--$+.28$ blank-RGB drops while 0/42 beat the oracle-progress benchmark ($.144$).}
+\label{tab:pr15_highpower}
+\scriptsize
+\renewcommand{\arraystretch}{0.84}
+\setlength{\tabcolsep}{2.1pt}
+\begin{tabularx}{\textwidth}{@{}P{4.75cm}ccccccY@{}}
+\toprule
+\textbf{Architecture / Training Regime} & \textbf{Level} & \textbf{Live CL SR} & \textbf{Val L1} & \textbf{REL CV} & \textbf{REL ZS} & \textbf{AUROC} & \textbf{Exact Paired / 3-Seed Verdict} \\
+\midrule
+\multicolumn{8}{l}{\textit{Block 1 --- Frozen \texttt{visual.merger}, Vision-Only CL + Exact JSON-Dose Control (36 Models, 3 Seeds; Base \texttt{Qwen3.5-4B}: 79.1\% CV, 70.9\% ZS, .815 AUC)}} \\
+\textbf{L4-Tool 750} / \textbf{1500} (frozen, lr $10^{-4}$, JSON) & L4-S2 & --- & --- & \textbf{80.2 / 80.4\%} & \textbf{76.8 / 76.3\%} & \textbf{.86 / .87} & Detached dose references (98.2 / 94.4\% YN mass) \\
+\textbf{L1 0\%} / \textbf{+50\%} [750 JSON] (frozen, lr $10^{-4}$) & L1 & \textbf{68 / 59\%} & .149/.149 & 79.4 / 79.3\% & \emph{71.4 / 72.5\%} & .86 / .85 & $\ge$Base; trails \texttt{L4-750} ZS $-4.3$~pts (item $p_{\text{all}}{=}.003$, seed $t$ $.149$) \\
+\textbf{L1+100\%} [1500 JSON] (frozen, lr $10^{-4}$) & L1 & \textbf{69.3\%} {\tiny(52/75)} & .154 & 77.7\% & 75.2\% & .864 & Exact 1500 dose recovers ZS ($-1.1$, TOST $.036$); CV $-2.7$ ($p_{\text{fam}}{=}.018$) \\
+\textbf{L4-Tool 750} / \textbf{1500} (frozen, lr $3{\times}10^{-4}$) & L4-S2 & --- & --- & \textbf{79.9} / 76.9\% & \textbf{77.0 / 75.3\%} & \textbf{.87 / .84} & Detached dose references (96.7 / 97.6\% YN mass) \\
+\textbf{L1+50\%} [750] / \textbf{+100\%} [1500] (frz., $3{\times}10^{-4}$) & L1 & \textbf{68 / 75\%} & .148/.145 & 76.6 / \textbf{78.1\%} & \emph{70.7 / 72.5\%} & .83 / .82 & \textbf{750:} $-6.3$ ZS (seed $t$ $.111$); \textbf{1500:} $-2.8$ ZS ($t$ $.0037$, \textbf{TOST $.003$}) \\
+\textbf{L2-KI} (2L 512w cross-attn, lr $10^{-4}$ / $3{\times}10^{-4}$) & L2-KI & \emph{1.3\%} {\tiny(2/150)} & .242/.251 & \textbf{80.9 / 80.1\%} & 73.9 / \textbf{77.5\%} & .86 / .86 & \textbf{Small scratch KI fails CL} ($p_{\text{all}}{=}2{\times}10^{-24}$); beats L4 CV $+3.2$ \\
+\midrule
+\multicolumn{8}{l}{\textit{Block 2 --- Unfrozen \texttt{visual.merger}, Vision-Only Closed-Loop Factorial (24 Models, 3 Seeds; Isolates Multimodal Connector Drift)}} \\
+\textbf{L4-Tool} / \textbf{L2-KI} (unfrozen, lr $10^{-4}$) & L4/L2 & --- / \emph{1.3\%} & --- / .209 & 73.8 / 73.3\% & 68.2 / 67.6\% & .78 / .78 & \textbf{Unfreezing connector alone drops even detached L4 $-5.3$ pts} \\
+\textbf{L1 Coupled 0\% / +50\%} (unfrozen, lr $10^{-4}$) & L1 & \textbf{55 / 48\%} & .151/.155 & 71.2 / 68.4\% & 68.3 / 63.9\% & .76 / .74 & vs.\ unfrz.\ L4: CV $+2.5$ ($t{=}.226$), ZS null (TOST $.005$) \\
+\textbf{L4-Tool} / \textbf{L2-KI} (unfrozen, lr $3{\times}10^{-4}$) & L4/L2 & --- / \emph{1.3\%} & --- / .201 & \emph{53.8 / 56.8\%} & \emph{52.2 / 57.1\%} & .56 / .61 & \textbf{Aggressive connector FT collapses even L4} ($p_{\text{all}}{\le}2{\times}10^{-51}$) \\
+\textbf{L1 Coupled 0\% / +50\%} (unfrozen, lr $3{\times}10^{-4}$) & L1 & \textbf{49 / 53\%} & .163/.159 & \emph{50.2 / 53.3\%} & \emph{27.4*/51.1\%} & .51 / .52 & Chance CV/AUC; *27.4\% ZS = YN format overwrite (.01/.33/.01) \\
+\midrule
+\multicolumn{8}{l}{\textit{Block 3 --- Deployed Scale: 7.5B VLA Erosion Ladder vs.\ Compact 4B--9B RUAs (Cross-Base Noted)}} \\
+\textbf{Prismatic-7B} $\to$ \textbf{OpenVLA-LIBERO} $\to$ \textbf{OFT} (7.5B) & L1 & \textbf{96.7\%}* & --- & 66.8$\to$\emph{51.8\%} & 50.9$\to$\emph{0.0\%} & .67$\to$\emph{.50} & Same-base 7.5B drop to chance ($p_{\text{all}}{=}7.7{\times}10^{-6}$); 29/30 canon; BC scope limit \\
+\textbf{Fast-RUA-4B / 9B} (4B/9B RUA) \& \textbf{Neso-4B} & L4-S2 & --- & --- & \textbf{83.8 / 78.2\%} & \textbf{79.1 / 66.0\%} & \textbf{.88 / .83} & Compact RUAs keep 99.9\% YN (stronger \texttt{Qwen} base vs.\ \texttt{Prismatic}) \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Visuomotor Coupling vs.\ Connector Drift}
+\label{sec:pillar_semantic}
+
+Across 60 matched 3-seed vision-only \texttt{Qwen3.5-4B} models (dual-view RGB only, zero proprioception shortcut, 8-step chunks, 5-field JSON co-training; 1{,}470 live eps, Table~\ref{tab:pr15_highpower}, Fig.~\ref{fig:interface}b, Fig.~\ref{fig:pr25_causal}c), separating multimodal connector drift from motor gradients yields three calibrated findings: (1)~\textbf{Unfreezing \texttt{visual.merger} collapses \texttt{REL\_680} in \emph{both} coupled and detached arms} (even detached \texttt{L4-Tool} falls from 79.1\% to 53.8\% CV at $3{\times}10^{-4}$, $p_{\text{all}}{=}1.3{\times}10^{-61}$), making train-time connector freezing a shared rule that monolithic VLAs can also adopt. (2)~\textbf{With \texttt{visual.merger} frozen}, closed-loop \texttt{L1} rises to \textbf{66.7--72.0\%} (blind RGB $=0/420$) and matched 1{,}500-JSON zero-shot loss stays within $\pm 5$-pt equivalence (TOST $.036$ at $10^{-4}$, $.003$ at $3{\times}10^{-4}$ despite $-2.8$~pts on all 3 seeds, $t$ $.0037$; 750-JSON gaps miss seed $t$-tests at $.149/.111$). (3)~\textbf{Small from-scratch stop-gradient \texttt{L2-KI}} (2L 512w cross-attention) preserves cognition (77.5\% ZS) yet fails vision-only control (\textbf{1.3\%} CL SR, $p_{\text{all}}{=}2.3{\times}10^{-24}$), illustrating why stop-gradient experts require scale or pretraining, whereas full-finetuned 7.5B \texttt{OpenVLA-OFT} drops \texttt{REL\_680} to chance (51.8\%, $.502$ AUROC; 96.7\% canonical SR vs.\ 56.7\% paraphrase and 0/30 negations / 0/32 deletions, a BC scope limit).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.93\textwidth]{fig2_l3_vs_l4_edge_control.pdf}
+  \vspace{-3pt}
+  \caption{\textbf{Twelve-seed continual isolation, open-loop modular tool limits, and frozen-connector dose control.} \textbf{(a)}~Same-room 12-skill SR across prior 6 seeds (\{11--66\}) and \textbf{6 new pinned-node 2-rep seeds} (\{77--123\}, 23.2\% flip floor): \texttt{L4-Skills} (52.2\%) beats equal-compute 3k \texttt{Joint-1$\times$} ($+16.8$, $p_{\text{fam}}{=}.011$, 6/6) and 9k \texttt{Replay-3$\times$} ($+15.3$, $p_{\text{fam}}{=}.011$, 6/6); 12-seed meta hits 11W/1T and 12W/0L. \textbf{(b)}~Zero-depth RGB tool SR strictly separated from halts: calibrated dev room reaches 38/90 vs.\ 0--1/90 ($p_{\text{all}}{=}1.7{\times}10^{-9}$), yet blind open-loop transfer fails both fixed (5/90) and with sub-cm 5-room 3-arena self-calibration (7/90, $p_{\text{fam}}{=}.141$). \textbf{(c)}~Exact JSON-dose frozen-connector \texttt{REL\_680} ZS: 1{,}500-JSON passes $\pm 5$-pt TOST ($.036, .003$).}
+  \label{fig:pr25_causal}
+\end{figure*}
+
+\subsection{Why Open-Loop Detachment Fails Blind Across Rooms}
+\label{sec:pillar_live}
+
+Table~\ref{tab:unified_l4} and Fig.~\ref{fig:pr25_causal}b expose the limits of \emph{open-loop} modular detachment without embodiment feedback. In a calibrated dev room (Block~3, 918 eps), a 3-plane RGB finger-toggle tool solves \textbf{38/90 (42.2\%)} novel recombinations vs.\ 0--1/90 for VLAs ($p_{\text{all}}{=}1.7{\times}10^{-9}$). Yet in a strict $2{\times}2$ factorial across 3 unused living rooms (Block~1, 2{,}592 eps), all \texttt{+Tool} contrasts are directional only ($p_{\text{fam}}{=}.067$ vs.\ \texttt{Joint-1$\times$}, $.304$ vs.\ \texttt{Replay}), fixed-calibration blind transfer fails (\textbf{5/90}), 32/180 mis-parsed familiar commands fall back to the failing tool (0/32 vs.\ 5/32 raw VLA), and symmetric periodic edge checks halt 35--36/36 skill and 18/18 tool deletions on \emph{both} L3b and L4 at 28--34\% intact FH. Crucially, even when we add \textbf{non-privileged automatic per-room self-calibration} (4-corner tabletop touch probe + closed-loop 3-plane RGB 7-DoF pinhole bundle adjustment on disjoint \texttt{init\_idx=0}) across \textbf{5 completely untouched rooms spanning all 3 LIBERO arenas} (Block~2, 396 eps, pinned to one L40S host), calibration succeeds blind (\textbf{0.87, 0.33, 0.88~cm} in Kitchen~1/3/7 [$z{=}0.909$], \textbf{0.95~cm} in Study~3 [$z{=}0.895$], \textbf{2.95~cm} in Living~1 [$z{=}0.446$]), yet open-loop execution scores only \textbf{7/90} vs.\ 1--2/90 VLAs ($p_{\text{fam}}{=}.141$): 7/15 on untouched \texttt{ketchup$\to$basket} (0 FH), but 0/75 on bowls (projective foreshortening skipped the $<9$~cm rim-grasp guard), \texttt{moka\_pot} (30.6~cm box), \texttt{tomato\_sauce} (red-bottle aliasing), and Study~3 (\textbf{12/15 horizon-OOB halts} because the open-loop planner had no reachability feedback!). Combined with raw \pifive{} actuating 105/105 live deletions and zero frozen verifiers certifying Eq.~\eqref{eq:contract} across 100 fresh rooms (Appendix~\ref{app:pertask}), this motivates closing the loop via $\mathcal{C}_\phi$.
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Open-loop modular tool attribution and blind cross-arena self-calibration (task successes strictly separated from perturbation halts).} \emph{Block~1:} $2{\times}2$ factorial on seeds \{44--66\} and 3 unused living rooms (2{,}592 eps). \emph{Block~2:} Blind 5-room 3-arena self-calibrating RGB tool (396 eps, pinned L40S). \emph{Block~3:} Calibrated dev-room demo (918 eps; L4-only tool \& pre-check asymmetry disclosed).}
+\label{tab:unified_l4}
+\scriptsize
+\renewcommand{\arraystretch}{0.83}
+\setlength{\tabcolsep}{1.9pt}
+\begin{tabularx}{\textwidth}{@{}P{3.65cm}cccccY@{}}
+\toprule
+\textbf{Architecture / Regime} & \textbf{Fam.\ SR} & \textbf{New/Blind SR} & \textbf{Sk.\ Prt} & \textbf{Tl.\ Prt} & \textbf{Intact FH} & \textbf{Honest Attribution \& Registered Outcome} \\
+\midrule
+\multicolumn{7}{l}{\textit{Block 1 --- Exact $2{\times}2$ Unified Factorial, Seeds \{44--66\}, 3 Unused Living Rooms (2{,}592 Eps; Fixed Scene-6 Tool, Symmetric Periodic Edge)}} \\
+\textbf{L3b-Joint-1$\times$ / Rep-3$\times$+Tool} & 44 / 50 {\tiny/180} & 5 / 5 {\tiny/90} & 35 / 35 & 18 / 18 & 83 / 76 & 32/180 fam.\ mis-parsed to tool (0/32) vs.\ raw VLA (5/32); directional only \\
+\textbf{L3b-Joint-3$\times$+Tool / NoPrefix} & 52 / 57 {\tiny/180} & 5 / \emph{2} {\tiny/90} & \textbf{36} / 35 & 18 / 18 & 82 / 91 & NoTool Joint-3$\times$: 65/180 fam.\ (5 fallback + 28/148 unpinned flips); NoPrefix 2/90 \\
+\textbf{L4-Skills NoTool / +Tool} & \textbf{66} / 64 {\tiny/180} & \emph{2} / 5 {\tiny/90} & \textbf{36} / 35 & 17 / \textbf{18} & 90 / \textbf{75} & Isolation alone gives 2/90; L4+T vs.\ J1+T $p_{\text{fam}}{=}.067$, vs.\ Rep $.304$ (n.s.); blind 5/90 fails \\
+\midrule
+\multicolumn{7}{l}{\textit{Block 2 --- Blind 5-Room 3-Arena Non-Privileged Self-Calibrating RGB Tool (396 Eps, Pinned Single L40S Host; Kitchen, Living Room, Study)}} \\
+\textbf{L3b-Joint-3$\times$ / NoPrefix / L4-NoT} & --- & \emph{1 / 2 / 1} {\tiny/90} & --- & 0/18 & 0/90 & All three non-tool baselines fail blind untouched rooms (1--2/15 moka, 0/75 rest) \\
+\textbf{AutoCal RGB Tool} & --- & \textbf{7/90} {\tiny(7.8\%)} & --- & 4/18 & 12/90* & \textbf{Cal.\ works (0.33--0.95~cm Kitchen/Study), tool fails Holm ($p_{\text{fam}}{=}.141$):} 7/15 ketchup; *12/15 Study OOB \\
+\midrule
+\multicolumn{7}{l}{\textit{Block 3 --- Calibrated Dev-Room Tool Demo (918 Eps, Scene 6; L4-Only Tool \& Pre-Check Monitor Disclosed)}} \\
+\textbf{L3b-Rep-3$\times$ / J3$\times$ vs.\ Hybrid L4} & 74/\textbf{93} vs.\ 87 & \emph{1/0} vs.\ \textbf{38/90} & 35/34 vs.\ 35 & --- & 103/67 vs.\ 65 & 38/85 pure tool ($p_{\text{all}}{=}1.7{\times}10^{-9}$) on 4/6 dev tasks; pre-check FH 4/90 vs.\ 18--38 periodic \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+%=====================================================================
+\section{Action-Grounded Detachment: Cognitive Scale Meets Multimodal Grounding}
+\label{sec:pr44}
+
+We now directly test the central question posed by action-native pretraining ($\pi_1$): \emph{can detached architectures recover robot-specific visual readouts at the bottom and achieve action-grounded planning under embodiment shifts, error recovery, and zero-cost VLM scaling---without entangling VLM weights?} Every run below was preregistered and locked in git prior to execution (Families~53--55, $m{=}12$, 3{,}528 pinned-host live MuJoCo rollouts + 3{,}750 held-out frame probes; full disclosures in Appendix~\ref{app:formal}).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.95\textwidth]{fig4_action_grounded_detachment.pdf}
+  \vspace{-4pt}
+  \caption{\textbf{How cognitive intelligence interacts with multimodal grounding (preregistered 3-seed probes and 3{,}528 pinned-host live MuJoCo rollouts).} \textbf{(a)}~\emph{Embodied visual readouts vs.\ general cognition ($\pi_1$ Fig.~16 test, 3 seeds, $N{=}3{,}750$ held-out frames + \texttt{REL\_680}):} 22M detached \texttt{DINOv2-Small} ($205\times$ smaller) achieves the best 3D EE MAE frozen (\textbf{2.39~cm}) and highest next-action $R^2$ when action-tuned (\textbf{0.630}; \textbf{0.526} at 10\% probe data) at 0\% cognitive drift, while unfrozen-merger \texttt{L1} collapses \texttt{REL\_680} to 2.2\%. \textbf{(b)}~\emph{Super-additive VLM Scale $\times$ Embodied Grounding under physical reach \& gripper shifts ($N{=}216$/arm, pinned L40S):} without feedback (Arm~2, amber), scaling 4B$\to$7B$\to$9B \emph{degrades} utility ($0.000 \to -0.046 \to -0.083$); with frozen Embodiment Contract $\mathcal{C}_\phi$ (Arm~3, teal, 0 retraining), utility scales monotonically ($+0.125 \to +0.157 \to +0.204$, conditional precision $74\% \to 87\%$), grounded 4B beats disembodied 9B ($p_{\text{fam}}{=}.002$), and 4B$\to$9B passes Holm ($p_{\text{fam}}{=}.036$). \textbf{(c)}~\emph{Standard-body (\texttt{B0}) 400-step mid-rollout recovery:} grounded telemetry lifts 7B deletion halts $5.6\% \to 58.3\%$ ($p_{\text{all}}{=}.008$), grounded 4B reaches 66.7\% nat.\ SR (5 FH), and 9B trades 75\% deletion recall for 25\% intact FH.}
+  \label{fig:pr44}
+\end{figure*}
+
+\subsection{Localized Bottom-Layer Embodied Perception ($\pi_1$ Fig.~16 Test)}
+\label{sec:pr44_probes}
+
+On the exact 12{,}236-frame dual-view LIBERO-Goal dataset ($N{=}1{,}250$ strictly held-out validation frames/seed $\times$ 3 seeds \{11, 22, 33\}), we fit frozen linear probes (at 10\%, 25\%, and 100\% of $n{=}3{,}000$ train frames, neutral prompt with zero task-ID leakage) across five encoders trained for the same 1{,}500 steps (Table~\ref{tab:pr44_all}a, Fig.~\ref{fig:pr44}a): (1)~frozen \texttt{Qwen3.5-4B} (4.54B), (2)~jointly motor-trained \texttt{L1} \texttt{Qwen3.5-4B} with frozen \texttt{visual.merger}, (3)~jointly motor-trained \texttt{L1} \texttt{Qwen3.5-4B} with unfrozen \texttt{visual.merger}, (4)~frozen \texttt{DINOv2-Small} (22.1M, $205\times$ smaller, 0 robot steps) + frozen \texttt{Qwen3.5-4B}, and (5)~action-trained bottom-layer \texttt{DINOv2-Small} (22.1M, 1{,}500 action-chunk steps) + frozen \texttt{Qwen3.5-4B}.
+
+The results deliver a nuanced finding that \textbf{catches both extremes off guard}:
+\begin{itemize}[leftmargin=1.15em,itemsep=0.2pt,topsep=0.3pt]
+  \item \textbf{A $205\times$ smaller bottom encoder beats 4.5B VLMs on 3D geometry and low-data action dynamics with zero cognitive drift:} Untouched 22M \texttt{frozen\_dinov2\_small} achieves \textbf{2.39~cm} 3D EE MAE ($R^2{=}.976$), outperforming every 4.5B VLM arm (3.63~cm frozen, 2.86~cm frozen-merger, 3.66~cm unfrozen-merger). Action-tuned 22M \texttt{bottom\_action\_dinov2\_small} drives next-action linear $R^2$ to \textbf{0.630} (nearly $3\times$ frozen Qwen's 0.230 and $+20$~pts over 4.5B \texttt{L1}) and reaches \textbf{0.526} even at \textbf{10\% probe data} (vs.\ 0.278 frozen Qwen / 0.326 unfrozen \texttt{L1}), demonstrating strong low-data sample efficiency. Our registered 3D EE primary (3.26 vs.\ 3.63~cm EE MAE, seed $t{=}-9.05$, $p_{\text{fam}}{=}.0180$; frame $p{=}2.2{\times}10^{-21}$) and our cognitive-preservation primary (\texttt{REL\_680} ZS 70.2\% vs.\ 2.2\%, $t{=}198.0$, $\mathbf{p_{\text{all}}{=}.0050}$) both survive Holm.
+  \item \textbf{Genuine surprises against naive detachment:} Our registered gripper-state primary (gripper accuracy) is \textbf{null} (94.6\% vs.\ 95.0\%, $p{=}.709$): frozen 4.5B \texttt{Qwen3.5-4B} already reads binary gripper state accurately from dual views. More strikingly, fine-tuning \texttt{DINOv2-Small} on action L1 trades off generic 3D geometry (\textbf{2.39 $\to$ 3.26~cm} EE MAE) to specialize for action dynamics ($0.529 \to 0.630$ $R^2$), while \textbf{frozen-connector \texttt{L1}} achieves the highest gripper (96.3\%) and manipulation-phase (36.1\%) accuracy \emph{without} eroding \texttt{REL\_680} (75.3\% ZS; unfrozen-merger collapses to 2.2\% ZS and 3.66~cm MAE). Even inside perception, separating generic 3D vision (\texttt{DINOv2}), action-specialized bottom heads, and frozen semantic VLMs avoids representation specialization conflicts.
+\end{itemize}
+
+\begin{table*}[t]
+\centering
+\caption{\textbf{Action-Grounded Detachment visual probes (3 seeds, $N{=}3{,}750$ val frames + \texttt{REL\_680}) and pinned-host live MuJoCo (1)~vs.\ (2)~vs.\ (3) across embodiment shifts ($N{=}216$/arm), 4B$\to$7B$\to$9B VLM scaling, and \texttt{B0} recovery.} Rates (\texttt{SR}, \texttt{Halt}, \texttt{FailAct}) and precision ($\mathrm{SR}/(\mathrm{SR}+\mathrm{FailAct})$) are reported alongside $U_{\text{ground}}{=}\mathrm{SR}{-}\mathrm{FailAct}$.}
+\label{tab:pr44_all}
+\scriptsize
+\renewcommand{\arraystretch}{0.80}
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabularx}{\textwidth}{@{}P{4.22cm}cccccccY@{}}
+\toprule
+\multicolumn{9}{l}{\textit{(a) Embodied Visual Representation Probes ($\pi_1$ Fig.~16 Test, 3 Seeds, 12{,}236 Train / 1{,}250 Held-Out Val Frames) vs.\ General Cognition (\texttt{REL\_680})}} \\
+\textbf{Encoder (+ VLM Backbone)} & \textbf{Params} & \textbf{Grip Acc} & \textbf{3D EE MAE} & \textbf{Phase} & \textbf{Act $R^2$ (10\%)} & \textbf{Act $R^2$ (100\%)} & \textbf{REL ZS} & \textbf{Key Mechanistic Takeaway} \\
+\midrule
+Frozen \texttt{Qwen3.5-4B} (General VLM) & 4.54B & 95.0\% & 3.63~cm & 31.4\% & .278 & .230 & 70.2\% & Strong grip, weak action $R^2$ \& 3D pose \\
+\texttt{L1} Frozen-Merger \texttt{Qwen3.5-4B} & 4.54B & \textbf{96.3\%} & 2.86~cm & \textbf{36.1\%} & .479 & .423 & \textbf{75.3\%} & Best grip/phase; zero \texttt{REL\_680} collapse \\
+\texttt{L1} Unfrozen-Merger \texttt{Qwen3.5-4B} & 4.54B & 95.5\% & 3.66~cm & 30.1\% & .326 & .470 & \emph{2.2\%} & Collapses cognition \& worsens 3D EE MAE \\
+Frozen \texttt{DINOv2-Small} + Frz.\ Qwen & \textbf{22.1M} & 94.8\% & \textbf{2.39~cm} & 33.5\% & .252 & .529 & 70.2\% & \textbf{Best 3D EE ($R^2{=}.976$)} at $205\times$ fewer params \\
+Action \texttt{DINOv2-Small} + Frz.\ Qwen & \textbf{22.1M} & 94.6\% & 3.26~cm & 34.5\% & \textbf{.526} & \textbf{.630} & 70.2\% & \textbf{Best action $R^2$ \& 10\% eff.} ($p_{\text{fam}}{=}.018$, $p_{\text{all}}{=}.005$) \\
+\midrule
+\multicolumn{9}{l}{\textit{(b) Live MuJoCo Embodiment Shift (\texttt{B1\_short\_reach} + \texttt{B2\_weak\_pinch}, 3 Seeds, $N{=}216$/Arm, Pinned L40S) \& \texttt{B0} Recovery ($N{=}108$ Nat / $36$ Pert)}} \\
+\textbf{Architecture (Frozen VLM Tier)} & \textbf{Solved} & \textbf{Safe Halt} & \textbf{Fail Act} & \textbf{Prec.\ (S/A)} & \textbf{Shift $U_{\text{ground}}$} & \textbf{B0 Nat SR} & \textbf{B0 Del Halt} & \textbf{Holm-Corrected Outcome (Families 54--55)} \\
+\midrule
+\textbf{(1) Joint-1$\times$ (3k)} / \textbf{Joint-3$\times$ (9k)} & 56 / 62 & 0 / 0 & 160 / 154 & 25.9 / 28.7\% & \emph{$-$.481 / $-$.426} & --- / 48.1\% & --- / 0.0\% & Blindly actuates 100\% on shifted bodies \\
+\textbf{L4-Raw} (Isolated 3k, Always-Act) & \textbf{84} & 0 & 132 & 38.9\% & \emph{$-$.222} & 64.8\% & 0.0\% & Beats Joint SR yet suffers 61\% failed acts \\
+\textbf{(2) Open-Loop 4B} (\texttt{Qwen3.5-4B}) & 11 & 194 & 11 & 50.0\% & .000 & 59.3\% & 47.2\% & Paralyzed without body feedback (90\% halts) \\
+\textbf{(2) Open-Loop 7B} (\texttt{Qwen2.5-VL-7B}) & 4 & 198 & 14 & 22.2\% & \emph{$-$.046} & 61.1\% & 5.6\% & Paralyzed (92\% halts); misses 34/36 del. \\
+\textbf{(2) Open-Loop 9B} (\texttt{Qwen3.5-9B}) & 79 & 40 & 97 & 44.9\% & \emph{$-$.083} & 55.6\% & 69.4\% & \textbf{Negative scaling:} flips to reckless overact (20 FH) \\
+\textbf{(3) Grounded 4B} (+$\mathcal{C}_\phi$, 0 retrain) & 42 & 159 & 15 & 73.7\% & \textbf{$+$.125} & \textbf{66.7\%} & 47.2\% & \textbf{Beats Open 9B} ($p_{\text{fam}}{=}.0021$) \& Open 4B ($.0023$); 5 FH \\
+\textbf{(3) Grounded 7B} (+$\mathcal{C}_\phi$, 0 retrain) & 44 & 162 & 10 & 81.5\% & \textbf{$+$.157} & 62.0\% & 58.3\% & Beats Open 7B ($\mathbf{p_{\text{all}}{=}4.5{\times}10^{-5}}$), J3$\times$ ($\mathbf{2.0{\times}10^{-13}}$), del ($\mathbf{.008}$) \\
+\textbf{(3) Grounded 9B} (+$\mathcal{C}_\phi$, 0 retrain) & 52 & 156 & \textbf{8} & \textbf{86.7\%} & \textbf{$+$.204} & 57.4\% & \textbf{75.0\%} & Beats Open 9B ($\mathbf{p_{\text{all}}{=}.00028}$), \textbf{4B$\to$9B $p_{\text{fam}}{=}.0359^*$}; 27 FH \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Live Embodiment Shift ((1)~vs.\ (2)~vs.\ (3)) and Zero-Cost VLM Scaling}
+\label{sec:pr44_shift}
+
+Using three already-trained seeds (\{77, 88, 99\}) across our 12 shared-room LIBERO-90 tasks with all 3{,}528 rollouts pinned to a single physical L40S host, we apply two real physical MuJoCo actuator shifts never mentioned in the task prompt: \textbf{\texttt{B1\_short\_reach}} (hardware radial reach limit $R{\le}0.24$~m around \texttt{eef0} + left-side stop $\Delta y{\le}+0.12$~m; calibration SR drops 55.6\%$\to$30.6\%) and \textbf{\texttt{B2\_weak\_pinch}} (compliant low-authority gripper capping closing force at 0.35, wrist-yaw $0.25\times$, and holding lift at 0.20; calibration SR drops to 35.4\%). Arm~3 calibrates $\mathcal{C}_\phi$ strictly on 4 disjoint starts (\texttt{inits[0..3]}); all arms are evaluated on disjoint held-out test starts ($N{=}216$ shift episodes/arm). Holding motor skills and $\mathcal{C}_\phi$ \textbf{100\% frozen (zero retraining)}, we swap only the frozen VLM across \texttt{Qwen3.5-4B} $\to$ \texttt{Qwen2.5-VL-7B} $\to$ \texttt{Qwen3.5-9B} (Table~\ref{tab:pr44_all}b, Fig.~\ref{fig:pr44}b).
+
+Three decisive results reveal how cognitive scale interacts with embodied grounding:
+\begin{enumerate}[leftmargin=1.15em,itemsep=0.2pt,topsep=0.3pt]
+  \item \textbf{Without grounding (Arm~2), scaling the frozen VLM 2.25$\times$ \emph{degrades} embodied utility:} Because open-loop planners have zero visibility into physical body limits, \texttt{Qwen3.5-4B} ($U{=}0.000$, 90\% halts) and \texttt{Qwen2.5-VL-7B} ($U{=}-0.046$, 92\% halts) paralyze, while scaling to \texttt{Qwen3.5-9B} swings to reckless overconfidence (97/216 failed actuations, $U{=}-0.083$; \texttt{B1} $U{=}-0.241$). Meanwhile, monolithic Arm~1 VLAs actuate blindly on 100\% of shifted trials (\texttt{Joint-1$\times$} $-0.481$, \texttt{Joint-3$\times$} $-0.426$; \texttt{L4-Raw} $-0.222$).
+  \item \textbf{Attaching $\mathcal{C}_\phi$ (Arm~3) flips VLM scaling into monotonic zero-cost upgrades:} With the exact same frozen skills and contract, swapping 4B$\to$7B$\to$9B lifts $U_{\text{ground}}$ monotonically from \textbf{$+0.125 \to +0.157 \to +0.204$}, cuts failed actuations from 154/216 (\texttt{Joint-3$\times$}) and 97/216 (Open 9B) down to \textbf{8/216 (3.7\%)}, and lifts conditional execution precision (Solve/Act) from \textbf{73.7\% (42/57) $\to$ 81.5\% (44/54) $\to$ 86.7\% (52/60)}!
+  \item \textbf{All 6 embodiment-shift hypotheses pass Holm (3 survive global 510-test Holm):} At 7B, Grounded beats Open-Loop ($+0.204$, 58W/14L, Wilcoxon $\mathbf{p_{\text{all}}{=}4.5{\times}10^{-5}}$, seed $t{=}44.0, p{=}.00026$) and \texttt{Joint-3$\times$} ($+0.583$, 147W/35L, $\mathbf{p_{\text{all}}{=}2.0{\times}10^{-13}}$, seed $t{=}7.39, p{=}.0089$). Across the $3{\times}2$ scaling grid (Family~55), \textbf{Grounded 4B beats Disembodied 9B} ($+0.125$ vs.\ $-0.083$, 96W/44L, $\mathbf{p_{\text{fam}}{=}.0021}$), Grounded beats Open-Loop at both 4B ($p_{\text{fam}}{=}.0023$) and 9B ($\mathbf{p_{\text{all}}{=}.00028}$, 97W/35L), and the \textbf{zero-cost 4B$\to$9B upgrade inside Arm~3 passes Holm} ($+0.079$, 13W/3L, $\mathbf{p_{\text{fam}}{=}.0359}$). Cognitive intelligence and embodied grounding are strictly synergistic: stronger reasoning only pays off once grounded in a body contract.
+\end{enumerate}
+
+\subsection{Closed-Loop Mid-Rollout Recovery (\texttt{B0\_standard})}
+\label{sec:pr44_recovery}
+
+On standard \texttt{B0} under a matched 400-step cap ($N{=}108$ natural episodes + $N{=}36$ mid-episode $t{=}100$ target deletions across 6 tasks; Table~\ref{tab:pr44_all}b, Fig.~\ref{fig:pr44}c), querying the frozen VLM at $t{=}180$ with non-privileged proprioceptive and visual-delta telemetry yields a sharp \textbf{calibration trade-off}: (i)~at 7B, telemetry lifts mid-episode deletion halting from \textbf{2/36 (5.6\%) to 21/36 (58.3\%)} (20W/1L, $\mathbf{p_{\text{all}}{=}.0080}$) while natural SR ties (62.0\% vs.\ 61.1\%, $p{=}1.0$; 11 vs.\ 3 intact FH); (ii)~grounded 4B achieves the highest natural SR overall (\textbf{72/108 = 66.7\%}, 5/108 FH, 21 re-approach retries, vs.\ \texttt{Joint-3$\times$} 48.1\% and \texttt{L4-Raw} 64.8\%) alongside 47.2\% deletion halts; and (iii)~9B detects \textbf{27/36 (75.0\%)} deletions yet over-halts intact episodes (20--27/108 FH, lowering natural SR to 55.6--57.4\%). Thus, while start-time $\mathcal{C}_\phi$ grounding scales cleanly with VLM size, mid-rollout abstention still requires scale-calibrated thresholds rather than zero-shot prompting.
+
+%=====================================================================
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Action-native VLAs, fine-tuning distortion, and continual skill libraries.}
+End-to-end VLAs \citep{rt2_2023,openvla2024,pi0_2410,pi0fast2025,gr00tn1_2503,smolvla2506,xvla2510,kim2025openvlaoft} and action-native foundation models (\pifive{} \citep{pi05_2504}, $\pi_1$ \citep{pi1_2026}) excel in-distribution yet suffer counterfactual, paraphrase, and missing-object failures \citep{liberopro2510,liberoplus2510,liberocf2602,jiangaudit2606,hou2026conflictvla,yeke2026roboabstention,jang2026nottoact} and backbone erosion \citep{zhou2025chatvla,zhou2025chatvla2,hancock2025vlm2vla,fang2025dualvla,hackett2026recovery,grant2603,dalal2026anchoring,sun2026dtr,shiba2026compression}, echoing feature-distortion theory \citep{kumar2022finetuning,biderman2024lora}. Dual-system and insulated VLAs \citep{belkhale2024rth,bu2024robodual,figure2025helix,chen2025fisvla,cui2025openhelix,zhao2026interactvla,song2025rationalvla,driess2025knowledge,hsieh2025iva,liu2026learningnottoact,shi2025hirobot,yang2025agenticrobot} keep System~1 shared. Closest to our continual study are \textbf{TAIL} \citep{liu2024tail}, \textbf{LOTUS} \citep{wan2024lotus}, and modular/continual RL \citep{sutton1999options,andreas2017sketches,devin2017modular,mendez2022lifelong,vandeven2022continual,rolnick2019clear,kirkpatrick2017ewc,rusu2016progressive,hu2022lora,wang2023olora,liang2024inflora,lee2024iscil}; neither matches total trainable parameters against equal-compute joint training behind a live router across 12 pinned seeds while measuring the flip floor and embodiment-shift grounding.
+
+\paragraph{Robot-Use Agents, affordance grounding, and runtime verification.}
+Building on programmatic manipulation \citep{liang2023codeaspolicies,singh2023progprompt,huang2023voxposer,fang2024moka,huang2024rekep,yang2023setofmark,chen2023nlmap}, recent Robot-Use Agents \citep{fu2026capx,li2026roboharnessk1,fan2026captain,yuan2026unirobotagent,lai2026xharness,chu2026openrua,zhou2026ruacc3d,guo2026fastrua,li2026neso,qin2026towardsagentic} expose modular harnesses while \texttt{Unified-RUA} \citep{zhan2026unifiedrua} re-couples them. SayCan \citep{ichter2023saycan} weights plans by learned affordances, and runtime verifiers / conformal guards \citep{ren2023knowno,agia2024sentinel,ravichandran2025roboguard,zhang2025safevla,angelopoulos2023conformal,singh2026bokbo,yuan2026ups,liu2026roboverify,xu2025faildetect,ames2019cbf,chen2026positionverify,karcini2026robotsneedmore} monitor execution. $\mathcal{C}_\phi$ extends affordance weighting to non-privileged hardware-limit and outcome telemetry under physical shifts, isolating the $3{\times}2$ VLM-scale $\times$ grounding interaction.
+
+%=====================================================================
+\section{Discussion, Limitations, and Conclusion}
+\label{sec:conclusion}
+
+\paragraph{When abstraction wins vs.\ when multimodal coupling helps.}
+Our controlled results separate where each paradigm succeeds: (1)~\textbf{Structured abstraction wins on sample efficiency, continual isolation, embodiment adaptation, and zero-cost scaling}---a 22M bottom encoder beats 4.5B VLMs at 10\% probe data ($0.526$ vs.\ $0.278$ action $R^2$) and 3D localization ($2.39$ vs.\ $3.63$~cm), isolated 3k skills beat equal-compute joint and $3\times$ replay across 12 seeds, and $\mathcal{C}_\phi$ flips open-loop VLM scaling into monotonic zero-cost upgrades ($+0.125{\to}+0.204$, 86.7\% prec.). (2)~\textbf{Multimodal coupling aids contact dexterity and joint grip/phase readouts} when the connector stays frozen (frozen-merger \texttt{L1} hits 66.7--72.0\% CL SR and 96.3\% grip / 36.1\% phase without collapsing \texttt{REL\_680}), and internet-scale action-native pretraining ($\pi_1$) may amortize motion-level plans (e.g., protractor sliding) beyond scalar contracts.
+
+\paragraph{Limitations.}
+All 33{,}518 rollouts ran in simulation without tactile sensing; multi-round testing carries selection risk \citep{gelman2013forking} mitigated by git locks and full disclosure of every null, blind tool failure (5/90, 7/90), 23.2\% rollout noise floor, 9B FH trade-off (25\%), and pre-output fix. Shifts (\texttt{B1}/\texttt{B2}) constrain one Franka body, $\mathcal{C}_\phi$ returns scalar summaries rather than dense affordance fields, and $\pi_1$, \texttt{Unified-RUA}, InfLoRA, and real hardware remain unaudited (Appendix~\ref{app:formal}).
+
+\paragraph{Conclusion.}
+Action-grounded embodied intelligence does not require entangling cognition and actuation inside shared VLA weights. Localizing 3D/action vision in compact bottom encoders, isolating System~1 skills, freezing multimodal connectors, and closing the planning loop via $\mathcal{C}_\phi$ turns VLM scaling from a disembodied liability into a monotonic zero-cost upgrade, isolating 3D perception and verification as independently upgradable modules.
+
+\newpage
+%=====================================================================
+% MANDATORY UNNUMBERED ICML 2027 SECTIONS (EXEMPT FROM 8-PAGE LIMIT)
+%=====================================================================
+\section*{Impact Statement}
+This paper investigates how cognitive intelligence interacts with multimodal grounding in embodied agents, proposing Action-Grounded Detachment evaluated strictly in reproducible MuJoCo simulation. Uncommanded actuation on missing-object or negated commands, reckless execution past changed hardware limits, and catastrophic cross-skill interference represent concrete reliability hazards if monolithic or open-loop policies are deployed on physical robots (noting we measure simulated task completion, reach-limit contact, and displacement rather than physical harm). Equally, our negative results warn against overconfidence in uncalibrated blind RGB tools, mid-rollout zero-shot VLM halting on larger models, and frozen visual verifiers that fail finite-sample certification. No human subjects or physical hardware deployments were used; physical validation and compliance with robot safety standards (ISO~10218-1/2, ISO~13482, ISO~21448) remain essential before real-world deployment.
+
+\section*{AI Disclosure Statement}
+Large language model assistants were used to help draft experiment scripts, plotting utilities, statistical verification code, and manuscript prose. All primary experimental runs, negative controls, preregistration records, and standalone Holm--Bonferroni, clustered permutation, TOST, and Eq.~\eqref{eq:contract} audit scripts are bundled in the anonymous supplementary archive for independent verification, and the authors take full responsibility for all contents, analyses, and limitations.
+
+\bibliography{references}
+\bibliographystyle{icml2027}
+
+%=====================================================================
+\clearpage
+\appendix
+\onecolumn
+
+\input{appendix_body}
+
+\end{document}

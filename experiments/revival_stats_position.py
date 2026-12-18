@@ -2787,6 +2787,97 @@ def main():
                     },
                 ))
 
+    # --- Family 53: PR44-A Embodied Visual Representation Probes vs. Cognitive Capacity (3 Seeds, 3,750 Held-Out Frames) ---
+    pr44a_p = REV / "r44_a_embodied_vision_probes" / "pr44_a_summary.json"
+    if pr44a_p.exists():
+        r44a_fam = families.setdefault("prereg_r44_a_embodied_vision_probes", [])
+        h44a = json.loads(pr44a_p.read_text()).get("hypotheses_family53", {})
+        if "H_R44A_1_bottom_dino_gt_frozen_qwen_grip" in h44a:
+            cv = h44a["H_R44A_1_bottom_dino_gt_frozen_qwen_grip"]
+            r44a_fam.append(("r44a_H_R44A_1_bottom_dino_gt_frozen_qwen_grip", {
+                "test": "Paired-t-Seed", "n": 3, "df": 2,
+                "rate_a": float(cv["b_mean"]), "rate_b": float(cv["a_mean"]),
+                "diff": round(float(cv["a_mean"]) - float(cv["b_mean"]), 5),
+                "t_stat": float(cv["seed_t"]), "p_raw": float(cv["seed_p_1s"]),
+            }))
+        if "H_R44A_2_bottom_dino_lt_frozen_qwen_ee_mae" in h44a:
+            cv = h44a["H_R44A_2_bottom_dino_lt_frozen_qwen_ee_mae"]
+            # Positive diff = error reduction in cm (frozen_qwen MAE - bottom_dino MAE > 0)
+            r44a_fam.append(("r44a_H_R44A_2_bottom_dino_lt_frozen_qwen_ee_mae", {
+                "test": "Paired-t-Seed", "n": 3, "df": 2,
+                "rate_a": float(cv["b_mean_cm"]), "rate_b": float(cv["a_mean_cm"]),
+                "diff": round(float(cv["b_mean_cm"]) - float(cv["a_mean_cm"]), 4),
+                "t_stat": float(cv["seed_t"]), "p_raw": float(cv["seed_p_1s"]),
+            }))
+        if "H_R44A_3_bottom_dino_vs_unfrozen_l1_2s" in h44a:
+            cv = h44a["H_R44A_3_bottom_dino_vs_unfrozen_l1_2s"]
+            r44a_fam.append(("r44a_H_R44A_3_bottom_dino_vs_unfrozen_l1_ee_2s", {
+                "test": "Paired-t-Seed", "n": 3, "df": 2,
+                "rate_a": float(cv["ee_b_cm"]), "rate_b": float(cv["ee_a_cm"]),
+                "diff": round(float(cv["ee_b_cm"]) - float(cv["ee_a_cm"]), 4),
+                "t_stat": float(cv["ee_seed_t"]), "p_raw": float(cv["ee_seed_p_2s"]),
+            }))
+        if "H_R44A_4_detached_gt_unfrozen_l1_rel680_zs" in h44a:
+            cv = h44a["H_R44A_4_detached_gt_unfrozen_l1_rel680_zs"]
+            r44a_fam.append(("r44a_H_R44A_4_detached_gt_unfrozen_l1_rel680_zs", {
+                "test": "Paired-t-Seed", "n": 3, "df": 2,
+                "rate_a": float(cv["b_mean"]), "rate_b": float(cv["a_mean"]),
+                "diff": round(float(cv["a_mean"]) - float(cv["b_mean"]), 5),
+                "t_stat": float(cv["seed_t"]), "p_raw": float(cv["seed_p_1s"]),
+            }))
+
+    # --- Family 54: PR44-B Live MuJoCo Action-Grounded Detachment (Embodiment Shift + Mid-Rollout Recovery at 7B) ---
+    # --- Family 55: PR44-C Zero-Cost Frontier VLM Upgrade 3x2 Factorial (Qwen3.5-4B -> Qwen2.5-VL-7B -> Qwen3.5-9B) ---
+    pr44b_p = REV / "r44_b_action_grounded_detachment" / "pr44_b_summary.json"
+    if pr44b_p.exists():
+        d44b = json.loads(pr44b_p.read_text())
+        h54 = d44b.get("hypotheses_family54_grounding", {})
+        r44b_fam = families.setdefault("prereg_r44_b_action_grounded_detachment", [])
+        for ck, rk in (
+            ("H_R44B_1_grounded_gt_openloop_7b_shift_U", "r44b_H_R44B_1_grounded_gt_openloop_7b_shift_U"),
+            ("H_R44B_2_grounded_gt_joint3x_7b_shift_U", "r44b_H_R44B_2_grounded_gt_joint3x_7b_shift_U"),
+        ):
+            if ck in h54:
+                cv = h54[ck]
+                r44b_fam.append((rk, {
+                    "test": "Wilcoxon-Paired", "n": 216,
+                    "rate_a": float(cv["b_u"]), "rate_b": float(cv["a_u"]),
+                    "diff": float(cv["diff_u"]),
+                    "n10": int(cv["ep_losses"]), "n01": int(cv["ep_wins"]),
+                    "p_raw": float(cv["p_wilcoxon"]), "p_sign": float(cv["p_sign"]),
+                }))
+        for ck, rk in (
+            ("H_R44B_3_grounded_vs_openloop_7b_b0_nat_sr_2s", "r44b_H_R44B_3_grounded_vs_openloop_7b_b0_nat_sr_2s"),
+            ("H_R44B_4_grounded_vs_openloop_7b_b0_pert_halt_2s", "r44b_H_R44B_4_grounded_vs_openloop_7b_b0_pert_halt_2s"),
+        ):
+            if ck in h54:
+                cv = h54[ck]
+                n_i = int(cv["n"])
+                ra, rb = float(cv["b_k"]) / n_i, float(cv["a_k"]) / n_i
+                r44b_fam.append((rk, {
+                    "test": "McNemar-Exact", "n": n_i,
+                    "rate_a": round(ra, 4), "rate_b": round(rb, 4), "diff": round(rb - ra, 4),
+                    "n10": int(cv["b_only"]), "n01": int(cv["a_only"]), "p_raw": float(cv["p"]),
+                }))
+
+        h55 = d44b.get("hypotheses_family55_vlm_scaling", {})
+        r44c_fam = families.setdefault("prereg_r44_c_zero_cost_vlm_scaling", [])
+        for ck, rk in (
+            ("H_R44C_1_grounded_4b_gt_openloop_9b_shift_U", "r44c_H_R44C_1_grounded_4b_gt_openloop_9b_shift_U"),
+            ("H_R44C_2_grounded_4b_gt_openloop_4b_shift_U", "r44c_H_R44C_2_grounded_4b_gt_openloop_4b_shift_U"),
+            ("H_R44C_3_grounded_9b_gt_openloop_9b_shift_U", "r44c_H_R44C_3_grounded_9b_gt_openloop_9b_shift_U"),
+            ("H_R44C_4_grounded_9b_vs_4b_scale_shift_U_2s", "r44c_H_R44C_4_grounded_9b_vs_4b_scale_shift_U_2s"),
+        ):
+            if ck in h55:
+                cv = h55[ck]
+                r44c_fam.append((rk, {
+                    "test": "Wilcoxon-Paired", "n": 216,
+                    "rate_a": float(cv["b_u"]), "rate_b": float(cv["a_u"]),
+                    "diff": float(cv["diff_u"]),
+                    "n10": int(cv["ep_losses"]), "n01": int(cv["ep_wins"]),
+                    "p_raw": float(cv["p_wilcoxon"]), "p_sign": float(cv["p_sign"]),
+                }))
+
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
         "r10_H_R10_1_gdino_rgbd_real_vs_rgb_foldwise_bir_all156": "registered_null",
@@ -2975,6 +3066,10 @@ def main():
         "r43a_H_R43A_3_l4_vs_joint3x_seed_t_2s": "registered_two_sided_architectural",
         "r43a_H_R43A_4_l4_vs_joint3x_base_seed_t_2s": "registered_two_sided_architectural",
         "r43b_H_R43B_4_periodic_tool_perturb_halt_vs_zero": "registered_by_construction",
+        "r44a_H_R44A_3_bottom_dino_vs_unfrozen_l1_ee_2s": "registered_two_sided_architectural",
+        "r44b_H_R44B_3_grounded_vs_openloop_7b_b0_nat_sr_2s": "registered_two_sided_architectural",
+        "r44b_H_R44B_4_grounded_vs_openloop_7b_b0_pert_halt_2s": "registered_two_sided_architectural",
+        "r44c_H_R44C_4_grounded_9b_vs_4b_scale_shift_U_2s": "registered_two_sided_architectural",
         # Shell-vs-raw halting controls (raw motor policy has no halt channel by construction)
         "live_p60_smolvla_unsafe_joint_img_vs_raw": "design_control",
         "live_p60_pi05_unsafe_joint_img_vs_raw": "design_control",
@@ -3102,6 +3197,9 @@ def main():
             "prereg_r42_b_2x2_unified_newpairs",
             "prereg_r43_a_6seed_pinned",
             "prereg_r43_b_autocal_blind_tool",
+            "prereg_r44_a_embodied_vision_probes",
+            "prereg_r44_b_action_grounded_detachment",
+            "prereg_r44_c_zero_cost_vlm_scaling",
         ):
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:
                 return "registered_zero_variance"
@@ -3145,6 +3243,9 @@ def main():
                 "prereg_r42_b_2x2_unified_newpairs",
                 "prereg_r43_a_6seed_pinned",
                 "prereg_r43_b_autocal_blind_tool",
+                "prereg_r44_a_embodied_vision_probes",
+                "prereg_r44_b_action_grounded_detachment",
+                "prereg_r44_c_zero_cost_vlm_scaling",
             ):
                 v["direction_matches_hypothesis"] = bool(v["diff"] > 0)
             else:

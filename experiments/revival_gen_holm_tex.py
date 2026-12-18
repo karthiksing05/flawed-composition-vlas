@@ -571,6 +571,19 @@ LABELS = {
     "r43b_H_R43B_2_autocal_tool_vs_noprefix_blind6": (r"R43-B H-2 [blind 3-arena]: NoPrefix $\to$ AutoCal Tool", r"5 Rms ($n{=}90$)"),
     "r43b_H_R43B_3_autocal_tool_vs_l4_notool_blind6": (r"R43-B H-3 [blind 3-arena]: L4-NoTool $\to$ AutoCal Tool", r"5 Rms ($n{=}90$)"),
     "r43b_H_R43B_4_periodic_tool_perturb_halt_vs_zero": (r"R43-B H-4 [by-constr., periodic edge]: 0 $\to$ Tool Pert.\ Halt", r"3 Rms ($n{=}18$)"),
+    # Round-44 Action-Grounded Detachment (PR44-A vision probes, PR44-B live grounding 7B, PR44-C 3x2 VLM scaling)
+    "r44a_H_R44A_1_bottom_dino_gt_frozen_qwen_grip": (r"R44-A H-1 [3-seed $t$, null]: Frozen Qwen3.5 $\to$ 22M Action-DINOv2 Grip Acc", r"3 sds ($N{=}3{,}750$)"),
+    "r44a_H_R44A_2_bottom_dino_lt_frozen_qwen_ee_mae": (r"R44-A H-2 [3-seed $t$, cm]: Frozen Qwen3.5 $\to$ 22M Action-DINOv2 3D EE MAE", r"3 sds ($N{=}3{,}750$)"),
+    "r44a_H_R44A_3_bottom_dino_vs_unfrozen_l1_ee_2s": (r"R44-A H-3 [2s, 3-seed $t$, cm]: Unfrz.\ L1 $\to$ 22M Action-DINOv2 3D EE MAE", r"3 sds ($N{=}3{,}750$)"),
+    "r44a_H_R44A_4_detached_gt_unfrozen_l1_rel680_zs": (r"R44-A H-4 [3-seed $t$]: Unfrz.\ L1 $\to$ Detached (22M+Frz.\ Qwen) REL\_680 ZS", r"3 sds ($N{=}680$)"),
+    "r44b_H_R44B_1_grounded_gt_openloop_7b_shift_U": (r"R44-B H-1 [Wilc., $U_{\text{ground}}$]: Open-Loop 7B $\to$ Grounded 7B (B1+B2)", r"3 sds ($n{=}216$)"),
+    "r44b_H_R44B_2_grounded_gt_joint3x_7b_shift_U": (r"R44-B H-2 [Wilc., $U_{\text{ground}}$]: Joint-3$\times$ $\to$ Grounded 7B (B1+B2)", r"3 sds ($n{=}216$)"),
+    "r44b_H_R44B_3_grounded_vs_openloop_7b_b0_nat_sr_2s": (r"R44-B H-3 [2s, B0 nat.\ SR]: Open-Loop 7B $\to$ Grounded 7B", r"3 sds ($n{=}108$)"),
+    "r44b_H_R44B_4_grounded_vs_openloop_7b_b0_pert_halt_2s": (r"R44-B H-4 [2s, B0 pert.\ halt]: Open-Loop 7B $\to$ Grounded 7B", r"3 sds ($n{=}36$)"),
+    "r44c_H_R44C_1_grounded_4b_gt_openloop_9b_shift_U": (r"R44-C H-1 [Wilc., $U_{\text{ground}}$]: Disembodied 9B $\to$ Grounded 4B (B1+B2)", r"3 sds ($n{=}216$)"),
+    "r44c_H_R44C_2_grounded_4b_gt_openloop_4b_shift_U": (r"R44-C H-2 [Wilc., $U_{\text{ground}}$]: Open-Loop 4B $\to$ Grounded 4B (B1+B2)", r"3 sds ($n{=}216$)"),
+    "r44c_H_R44C_3_grounded_9b_gt_openloop_9b_shift_U": (r"R44-C H-3 [Wilc., $U_{\text{ground}}$]: Open-Loop 9B $\to$ Grounded 9B (B1+B2)", r"3 sds ($n{=}216$)"),
+    "r44c_H_R44C_4_grounded_9b_vs_4b_scale_shift_U_2s": (r"R44-C H-4 [2s, zero-cost scale]: Grounded 4B $\to$ Grounded 9B (B1+B2)", r"3 sds ($n{=}216$)"),
 }
 
 
@@ -693,6 +706,9 @@ def main():
         ("prereg_r42_b_2x2_unified_newpairs", r"Family 50 [PR42-B]: Exact $2{\times}2$ Unified Factorial, Unused-Room Tool \& Symm.\ Edge (2,592 Eps)"),
         ("prereg_r43_a_6seed_pinned", r"Family 51 [PR43-A, pinned L40S]: 6 Brand-New Seeds \{77--123\}, 2 Reps/Ckpt, Primary Seed-$t$ (3,840 Eps)"),
         ("prereg_r43_b_autocal_blind_tool", r"Family 52 [PR43-B, pinned zhurong]: Blind 5-Room 3-Arena Self-Calibrating RGB Tool (396 Eps)"),
+        ("prereg_r44_a_embodied_vision_probes", r"Family 53 [PR44-A, 3 seeds]: Embodied Visual Probes ($\pi_1$ Fig.\ 16 Test) vs.\ REL\_680 (3,750 Held-Out Frames)"),
+        ("prereg_r44_b_action_grounded_detachment", r"Family 54 [PR44-B, pinned bishop]: Action-Grounded Detachment vs.\ Open-Loop \& Joint-3$\times$ (7B, Shift+Recovery)"),
+        ("prereg_r44_c_zero_cost_vlm_scaling", r"Family 55 [PR44-C, pinned bishop]: Zero-Cost Frontier VLM Scaling $3{\times}2$ (4B/7B/9B $\times$ Open-Loop/Grounded)"),
     ]
     part_e_fams = [
         ("fewshot_continual", r"Family 9 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls (R3 base rows compare vs.\ frozen base)"),
@@ -735,11 +751,15 @@ def main():
             _tbl("tab:app_stats_r37", f"Holm-Bonferroni significance table---Part F6: Round-37 3-seed validated causal coupling/real L2-KI (PR37-A/A2) and moderate-lambda O-LoRA (PR37-C; {total} tests globally).", part_d3f_fams),
             _tbl("tab:app_stats_r38", f"Holm-Bonferroni significance table---Part F7: Round-38 unconfounded vision-only closed-loop factorial (PR38-A), 12-skill 3-room continual isolation (PR38-B), and non-privileged RGB-only Hybrid L4 (PR38-C; {total} tests globally).", part_d3g_fams),
             _tbl("tab:app_stats_r39", f"Holm-Bonferroni significance table---Part F8: Round-39 frozen-merger coupling/KI (PR39-A), matched-compute Joint-12 (PR39-B), disclosed failed integration (PR39-C), and Round-40 unified Hybrid L4 (PR40-C; {total} tests globally).", part_d3h_fams),
-            _tbl("tab:app_stats_r41", f"Holm-Bonferroni significance table---Part F9: Round-41 (PR41-A/B/C), Round-42 (PR42-A/B), and Round-43 6-new-seed pinned-node 2-rep confirmation (PR43-A) and blind 5-room 3-arena self-calibrating tool (PR43-B; {total} tests globally).", part_d3i_fams),
+            _tbl("tab:app_stats_r41", f"Holm-Bonferroni significance table---Part F9: Round-41 (PR41-A/B/C), Round-42 (PR42-A/B), Round-43 (PR43-A/B), and Round-44 Action-Grounded Detachment (PR44-A/B/C; {total} tests globally).", part_d3i_fams),
             _tbl("tab:app_stats_d", f"Holm-Bonferroni significance table---Part G: Retrospective few-shot sequential continual-learning and autonomous router families ({total} tests globally).", part_e_fams),
         ] if t
     )
     OUT_P.write_text(tex)
+    main_p = OUT_P.parent.parent / "icml2027_main" / "holm_table.tex"
+    if main_p.parent.exists():
+        main_p.write_text(tex)
+        print(f"Wrote {main_p} ({total} exact rows across {nfam} families)")
     print(f"Wrote {OUT_P} ({total} exact rows across {nfam} families)")
 
 

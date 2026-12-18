@@ -94,7 +94,7 @@ def make_fig1() -> None:
         ("L1", 0.77, "#FEE2E2", C_L1, "Monolithic VLA\n(OpenVLA / OFT)", "Shared connector + motor weights\nUnfrozen drift; frozen stays ≤5pt"),
         ("L2", 0.53, "#FEF3C7", C_L2, "Dual-Sys / MoT\n(pi0.5 / pi1 / KI)", "Detached expert; small from-scratch KI\nneeds scale (1.3% vision-only CL)"),
         ("L3", 0.29, "#DBEAFE", C_L3, "LLM + 1 VLA\n(L3a / L3b Wrap)", "Detached S2 + edge wrap, yet shared S1\nclashes across skills & loses base SR"),
-        ("L4", 0.04, "#CCFBF1", C_L4, "Hybrid L4 RUA\n(Position)", "Detached S2 + isolated L4-Skills\n+ modular tools/edge (blind open)"),
+        ("L4", 0.04, "#CCFBF1", C_L4, "Hybrid L4 RUA\n(+ Contract C$_\\phi$)", "Detached S2 + isolated L4-Skills\n+ grounded C$_\\phi$ & modular edge"),
     ]
     for tag, y, fc, ec, left_t, right_t in rows:
         _draw_box(ax, 0.01, y, 0.085, 0.17, tag, ec, ec, tc="white", fs=7.8, bold=True)
