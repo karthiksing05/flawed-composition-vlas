@@ -9,7 +9,7 @@ Locked in git prior to submitting any `PR48` GPU job.
 - `slurm/jobs/rev_r48_b_dose.sbatch`: `8b80329b85b4cc90dd9d08f8ee11301e8c8d062f008666b30be1687aa8d36081` (`dynamics` L40S)
 - `slurm/jobs/rev_r48_b_screen.sbatch`: `dda1e5459c2a3678daac7aa05c1b43694aa472ccd734f1ae052d5951875b6cdf` (`dynamics` L40S)
 - `slurm/jobs/rev_r48_b_cal.sbatch`: `d5c62676a5ce70d07c064bf54699c9a37472fa7916805283a64456fff3e5fc3a` (`dynamics` L40S)
-- `slurm/jobs/rev_r48_b_eval.sbatch`: `72a0cd4b17cd67d4231e2e4ccc80b41a294b0f9b064f8caab4136152410d27c3` (`dynamics` L40S)
+- `slurm/jobs/rev_r48_b_eval.sbatch`: `72a0cd4b...` (2h timed out at ~95% before any `eval_live` JSON written) → `f6e4c97fd97cdf420b00e8d3bc42144900be18e3164fc21bf7a3f4030ca3e415` (wall-time `2h → 3h30m` on `dynamics` L40S; `PR48-B` Python script `89870c9b...` bit-identical across 0 edits)
 
 ---
 
