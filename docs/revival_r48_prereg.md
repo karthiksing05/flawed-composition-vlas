@@ -3,13 +3,13 @@
 Locked in git prior to submitting any `PR48` GPU job.
 
 ## Locked Files & Exact SHA-256 Digests
-- `experiments/revival_r48_a_native512_layer_probes.py`: `dda1e3e716ab4db2fd70e49ab2dba83785ddc00f710727c11f8406de63c2ac03`
-- `experiments/revival_r48_b_doseresponse_and_calibrated_grounding.py`: `5f83fce18914e6244c8b1feb3bb83755f0928afa2f3f170a10b92491ccc0268d`
-- `slurm/jobs/rev_r48_a.sbatch`: `3a1eb97a02d03206749a1d33f1e9aae83aaea82ffce0c741b8e65a2e348db7e7`
-- `slurm/jobs/rev_r48_b_dose.sbatch`: `5fe2f87b9c7bed508d79f9ec7f1f5c64e4907fb218f392de133e44b0604e24ac`
-- `slurm/jobs/rev_r48_b_screen.sbatch`: `a5a5318d5b1525ecde47f43db5057d35e7074264f4a527ff0a79f6f80b57dfe0`
-- `slurm/jobs/rev_r48_b_cal.sbatch`: `a858bdefacc76c50085896dacecc53ee99c75eed6c1c3177552ff77edeb35a97`
-- `slurm/jobs/rev_r48_b_eval.sbatch`: `47f5dbd0f935c15c63dde8663e0e55d135381242410ba44b5ae18757fa046a6e`
+- `experiments/revival_r48_a_native512_layer_probes.py`: initial `dda1e3e716ab4db2fd70e49ab2dba83785ddc00f710727c11f8406de63c2ac03` → pre-output Amendment #1 `9c436756a45dfc6b79a54f18d24a021b75fc9017aa792e2eb47a5d51e7561a46` (inlined `_holm` helper after `t=2s` `ImportError` before any output existed)
+- `experiments/revival_r48_b_doseresponse_and_calibrated_grounding.py`: initial `5f83fce18914e6244c8b1feb3bb83755f0928afa2f3f170a10b92491ccc0268d` → pre-output Amendment #1 `89870c9bd1720765e1b6e94ff6fda1c6c1b27b618e180ef44ea5eaec805e9135` (inlined `_holm` helper before any output existed; zero protocol/prompt/hypothesis edits)
+- `slurm/jobs/rev_r48_a.sbatch`: `77afed85cd7342b6f76f329c621cc9b150ea72b9e2825dbfa7bce5a11e91ebb6` (`dynamics` L40S)
+- `slurm/jobs/rev_r48_b_dose.sbatch`: `8b80329b85b4cc90dd9d08f8ee11301e8c8d062f008666b30be1687aa8d36081` (`dynamics` L40S)
+- `slurm/jobs/rev_r48_b_screen.sbatch`: `dda1e5459c2a3678daac7aa05c1b43694aa472ccd734f1ae052d5951875b6cdf` (`dynamics` L40S)
+- `slurm/jobs/rev_r48_b_cal.sbatch`: `d5c62676a5ce70d07c064bf54699c9a37472fa7916805283a64456fff3e5fc3a` (`dynamics` L40S)
+- `slurm/jobs/rev_r48_b_eval.sbatch`: `72a0cd4b17cd67d4231e2e4ccc80b41a294b0f9b064f8caab4136152410d27c3` (`dynamics` L40S)
 
 ---
 
@@ -38,7 +38,7 @@ Locked in git prior to submitting any `PR48` GPU job.
 ## Study `PR48-B` — Threshold-Free Sweep, 5-Gain Non-Reciprocal Dose-Response, Sanity-Checked Instance-Count `GroundingDINO`, & Zero-Rollout 1D Calibrated Grounding (Family 63, $m=7$)
 
 ### Protocol
-- **Single-Host Pinning:** All `PR48-B` jobs are pinned to a single 4×L40S host (`zhurong`).
+- **Single-Host Pinning:** All `PR48-B` jobs are pinned to a single 8×L40S host (`dynamics`; pre-start `scontrol update NodeList=dynamics` redirected all pending `PR48` jobs from full 4×L40S `zhurong` at `t=0` before any job started or any output existed; all scripts remain bit-identical).
 - **Threshold-Free Proprioceptive Sweep:** Fixed 112-step empty-motion sweep using strictly `1.0x` nominal commands throughout (12-step $+Z$ pulse + 50-step $-Y$ + 50-step $+Y$); ZERO `gain < 0.60` branching inside measurement.
 - **Exact Controller Fidelity & Non-Reciprocal Scaling:** `CTRL_A = 1.0x`, `CTRL_B = 2.5x`, `CTRL_C = 0.5x` on 6-DoF arm velocity `u[:6]` with gripper `u[6]` untouched (matches prompt text verbatim). Physical bodies: `B0_nominal` (`g=1.00`), `B3_slow` (`g=0.35`, non-reciprocal to `2.5x`; `0.35 × 2.5 = 0.875`).
 - **Stage 1 (Dose-Response, Permuted Options, & Non-Degenerate Text-Scene Control):** On 18 intact scenes (`CANDIDATE_6_TASKS` × `inits[20..22]`) for `Qwen3.5-9B` & `Qwen3.5-4B`: (a) 5 gains `{0.35, 0.60, 1.00, 1.40, 2.00}` under canonical 4-option zero-rule prompt; (b) permuted option order (`A=0.5x, B=1.0x, C=2.5x, D=HALT`) at `{0.35, 1.00, 2.00}`; (c) non-degenerate text-only scene status (`PRESENT`/`MISSING`, no image) × `{open-loop, grounded g in 0.35/1.00/2.00}`.

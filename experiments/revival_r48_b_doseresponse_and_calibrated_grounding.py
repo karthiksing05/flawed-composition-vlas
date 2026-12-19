@@ -74,7 +74,19 @@ from revival_r46_b_visual_body_grounding import (  # noqa: E402
     TARGET_BODY_BY_TID,
     _prep_env_for_ep,
 )
-from revival_r47_a_token_parity_probes import _holm, _paired_t_2sided  # noqa: E402
+from revival_r47_a_token_parity_probes import _paired_t_2sided  # noqa: E402
+
+
+def _holm(pvals: List[float]) -> List[float]:
+    m = len(pvals)
+    order = sorted(range(m), key=lambda i: pvals[i])
+    out = [1.0] * m
+    prev = 0.0
+    for rank, idx in enumerate(order):
+        val = min(1.0, max(prev, float(pvals[idx]) * (m - rank)))
+        out[idx] = val
+        prev = val
+    return out
 
 OUT_DIR = REPO / "results" / "revival" / "r48_b_doseresponse_and_calibrated_grounding"
 OUT_DIR.mkdir(parents=True, exist_ok=True)

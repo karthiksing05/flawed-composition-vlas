@@ -60,9 +60,20 @@ from revival_r47_a_token_parity_probes import (  # noqa: E402
     POSES_PER_SCENE,
     ROOM_BY_TID,
     _aggregate_clusters,
-    _holm,
     _paired_t_2sided,
 )
+
+
+def _holm(pvals: List[float]) -> List[float]:
+    m = len(pvals)
+    order = sorted(range(m), key=lambda i: pvals[i])
+    out = [1.0] * m
+    prev = 0.0
+    for rank, idx in enumerate(order):
+        val = min(1.0, max(prev, float(pvals[idx]) * (m - rank)))
+        out[idx] = val
+        prev = val
+    return out
 
 OUT_DIR = REPO / "results" / "revival" / "r48_a_native512_layer_probes"
 OUT_DIR.mkdir(parents=True, exist_ok=True)

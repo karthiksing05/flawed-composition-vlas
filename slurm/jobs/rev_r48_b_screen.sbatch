@@ -3,7 +3,7 @@
 #SBATCH --partition=overcap
 #SBATCH --account=overcap
 #SBATCH --qos=debug
-#SBATCH --nodelist=zhurong
+#SBATCH --nodelist=dynamics
 #SBATCH --gres=gpu:l40s:1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=32G
