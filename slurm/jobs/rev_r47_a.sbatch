@@ -2,7 +2,7 @@
 #SBATCH --job-name=rev_pr47_a
 #SBATCH --partition=overcap
 #SBATCH --account=overcap
-#SBATCH --qos=short
+#SBATCH --qos=debug
 #SBATCH --gres=gpu:a40:1
 #SBATCH --cpus-per-task=6
 #SBATCH --mem=48G

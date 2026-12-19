@@ -2,7 +2,7 @@
 #SBATCH --job-name=rev_pr47_bbase
 #SBATCH --partition=overcap
 #SBATCH --account=overcap
-#SBATCH --qos=short
+#SBATCH --qos=debug
 #SBATCH --nodelist=kitt
 #SBATCH --gres=gpu:a40:1
 #SBATCH --cpus-per-task=6

@@ -1,16 +1,16 @@
 # Preregistration Lock: PR47-A & PR47-B (Token-Parity Probes & Strictly Zero-Rule 2×2 Visual–Body Grounding)
 
 - **Lock timestamp:** `2026-12-19` (prior to launching ANY PR47 compute job)
-- **Status:** LOCKED before execution. Zero PR47 result JSONs exist at lock time.
+- **Status:** LOCKED before execution. Pre-execution QOS update (`short` $\rightarrow$ `debug`) applied while all 3 initial jobs were `PENDING` with zero runs started and zero output files created.
 
 ## Locked Artifacts & SHA-256 Hashes
 | File | SHA-256 |
 |---|---|
 | `experiments/revival_r47_a_token_parity_probes.py` | `28fc9539e2c53c669d35bae53865d572bca47d2ddff3d4aba2742b697a5c686e` |
 | `experiments/revival_r47_b_zerorule_2x2_grounding.py` | `af091e9b887b17a8380d244ae32de0204a2e5ec1ab38bc742c46d38d3983a1b6` |
-| `slurm/jobs/rev_r47_a.sbatch` | `be788db65f4516e03f907a68fee0e2d10e55d508d50c64a72b9bc5c278ea3a19` |
-| `slurm/jobs/rev_r47_b_base.sbatch` | `f814abeeee89eef4f647c1f988d9a1352672c78a1062f3bd07f1a8dd993db00c` |
-| `slurm/jobs/rev_r47_b_vlm.sbatch` | `ff66b2b02fec3876250a8d042c2a11f26bc9fa573ad5539bc10d0fee32d0a49e` |
+| `slurm/jobs/rev_r47_a.sbatch` | `a76fc0257855934ab4ab6b520c847d818ffe8bc2d8098d536a3a03edaa79f84a` (pre-exec QOS `short->debug`) |
+| `slurm/jobs/rev_r47_b_base.sbatch` | `9c99e95f86d2133e21983650a2ad1c94ce8f6e274568a14c5293e1e033dbddfe` (pre-exec QOS `short->debug`, host `kitt`) |
+| `slurm/jobs/rev_r47_b_vlm.sbatch` | `98b9b8451e4393e8c882de0b2cc562befab7fc05df552d3a271259a48167aac5` (pre-exec QOS `short->debug`, host `kitt`) |
 
 ---
 
