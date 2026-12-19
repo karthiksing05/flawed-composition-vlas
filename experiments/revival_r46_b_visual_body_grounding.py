@@ -418,7 +418,7 @@ def _run_motor_rollout(
                 "observation/wrist_image": wrist,
                 "observation/state": state,
                 "prompt": prompt_send,
-                "adapter_key": akey_send,
+                "meta/adapter_key": akey_send,
             }
             acts = np.asarray(client.infer(req)["actions"], dtype=np.float64)
             plan = [acts[j] for j in range(min(5, len(acts)))]

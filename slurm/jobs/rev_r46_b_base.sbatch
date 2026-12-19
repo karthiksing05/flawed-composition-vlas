@@ -2,8 +2,8 @@
 #SBATCH --job-name=rev_pr46_bbase
 #SBATCH --partition=overcap
 #SBATCH --account=overcap
-#SBATCH --qos=short
-#SBATCH --nodelist=dynamics
+#SBATCH --qos=debug
+#SBATCH --nodelist=bishop
 #SBATCH --gres=gpu:l40s:1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=36G

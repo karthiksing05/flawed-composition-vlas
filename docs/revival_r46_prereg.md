@@ -2,8 +2,8 @@
 
 - **Locked prior to any job submission or output generation.**
 - **Locked File SHA-256 Hashes:**
-  - `experiments/revival_r46_a_fair_cv_probes.py`: `07ddb4f2afcd1f3d1713b8f66b5979085cfed0283ba25bb1aadd42aba10048be`
-  - `experiments/revival_r46_b_visual_body_grounding.py`: `e40dcfdcdf5b0c3f6c6d50b4ce91b92514e8a04a9817a3526140babca0e4baf2`
+  - `experiments/revival_r46_a_fair_cv_probes.py`: `07ddb4f2afcd1f3d1713b8f66b5979085cfed0283ba25bb1aadd42aba10048be` (ran verbatim, 0 edits)
+  - `experiments/revival_r46_b_visual_body_grounding.py`: initial lock `e40dcfdcdf5b0c3f6c6d50b4ce91b92514e8a04a9817a3526140babca0e4baf2`; **Amendment #1** `cc32886d41bfaba09574cbfc740368537cfb133027582898d5a2cc0d168b6a89` (1-line WebSocket request key fix `"adapter_key"` → `"meta/adapter_key"` matching `revival_r43_a` / `revival_r45_b` server schema; caught during first run when `L4-Skills` ran with untrained base weights `adapter_key=NONE` scoring 5/72 vs `Joint-3x` 11/21; all pre-fix runs cancelled and 3 partial pre-fix JSONs discarded prior to rerun; zero prompts, bodies, seeds, or hypotheses modified; pinned to idle L40S host `bishop`)
   - `slurm/jobs/rev_r46_a.sbatch`: `ffea65b36ec0045e34ff7bbeaa13cb919cb3d8cce68206c1342b6afffcb3c958`
   - `slurm/jobs/rev_r46_b_base.sbatch`: `351ee6f6c0f1082d6e8978b0fe874bf62a3743503801f81350b8e1daca350c29`
   - `slurm/jobs/rev_r46_b_vlm.sbatch`: `6bf780abe89619909a3a38ac081c7f7db4118d8439ca02a9bffe8104e09b0436`
