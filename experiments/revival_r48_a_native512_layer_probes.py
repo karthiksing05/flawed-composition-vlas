@@ -89,14 +89,14 @@ MLP_WDS = (1e-4, 1e-3, 1e-2, 1e-1)
 # Stage 1: Native 512x512 MuJoCo Rendering (ZERO upsampling!)
 # ---------------------------------------------------------------------------
 def run_render_native512() -> None:
+    if PACK_512_PATH.exists():
+        print(f"[PR48-A] Skip existing {PACK_512_PATH}", flush=True)
+        return
+
     os.environ.setdefault("MUJOCO_GL", "egl")
     from PIL import Image
     from libero.libero import benchmark, get_libero_path
     from libero.libero.envs import OffScreenRenderEnv
-
-    if PACK_512_PATH.exists():
-        print(f"[PR48-A] Skip existing {PACK_512_PATH}", flush=True)
-        return
 
     t0 = time.time()
     rng = np.random.default_rng(45001)  # Exact same exploration seed as PR45-A

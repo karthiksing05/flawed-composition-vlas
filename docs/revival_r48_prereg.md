@@ -3,7 +3,7 @@
 Locked in git prior to submitting any `PR48` GPU job.
 
 ## Locked Files & Exact SHA-256 Digests
-- `experiments/revival_r48_a_native512_layer_probes.py`: initial `dda1e3e716ab4db2fd70e49ab2dba83785ddc00f710727c11f8406de63c2ac03` → pre-output Amendment #1 `9c436756a45dfc6b79a54f18d24a021b75fc9017aa792e2eb47a5d51e7561a46` (inlined `_holm` helper after `t=2s` `ImportError` before any output existed)
+- `experiments/revival_r48_a_native512_layer_probes.py`: initial `dda1e3e7...` → Amendment #1 `9c436756...` (inlined `_holm`, rendered `native512_dense_pack.npz` verbatim) → pre-probe Amendment #2 `4c2fc0c2631e2c11e35cd5850b9bf9ec073d402048150d3f459d74e57032b357` (moved `if PACK_512_PATH.exists(): return` above `robosuite` import so Stage 2 runs in `qwen35` venv before any probe output existed; zero probe/metric/hypothesis edits)
 - `experiments/revival_r48_b_doseresponse_and_calibrated_grounding.py`: initial `5f83fce18914e6244c8b1feb3bb83755f0928afa2f3f170a10b92491ccc0268d` → pre-output Amendment #1 `89870c9bd1720765e1b6e94ff6fda1c6c1b27b618e180ef44ea5eaec805e9135` (inlined `_holm` helper before any output existed; zero protocol/prompt/hypothesis edits)
 - `slurm/jobs/rev_r48_a.sbatch`: `77afed85cd7342b6f76f329c621cc9b150ea72b9e2825dbfa7bce5a11e91ebb6` (`dynamics` L40S)
 - `slurm/jobs/rev_r48_b_dose.sbatch`: `8b80329b85b4cc90dd9d08f8ee11301e8c8d062f008666b30be1687aa8d36081` (`dynamics` L40S)
