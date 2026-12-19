@@ -1,25 +1,7 @@
 """Generate publication-grade Figure 4 for the ICML 2027 Main Track paper:
-`fig4_action_grounded_detachment.pdf` — How Cognitive Intelligence Interacts with Multimodal Grounding.
-
-Panel (a): PR47-A Exact Token-Parity (16x16) & Pixel+Token-Parity (8x8) Dense Probes (Scene-Clustered N=30)
-  - Shows the exact mechanistic split across unfamiliar rooms:
-    * At 8x8 pixel+token parity (224px, 64 tok): 22M frozen DINOv2-S beats 4.54B Qwen3.5-4B on BOTH
-      OOD depth delta_1 (64.7% vs 60.7%, p_fam=7.7e-6) and OOD foreground IoU (22.5% vs 15.1%, p_fam=.033).
-    * At 16x16 native token parity (DINOv2@224 vs Qwen@512, 256 tok): Qwen visual.merger jumps to
-      38.1% pooled fgIoU (beating DINOv2 28.3%, p_fam=2.3e-5) while llm_vis catches up on depth (61.0% vs 62.6%)
-      yet collapses on fgIoU (38.1% -> 6.4%) after passing through the LLM layers.
-    * 5-room motor FT directionally drops DINOv2 OOD depth -30.0 pts (p_fam=.104, n.s.).
-
-Panel (b): PR45-B Calibrated C_phi vs. Strong No-VLM Baselines (No-VLM Table & Per-Body Switch, N=324/arm)
-  - Explicitly foregrounds the 1-line No-VLM Table (U=+0.173, 33.3% B0+B3 SR) and trivial Per-Body Switch
-    (58.8% B0+B3 SR, U=+0.176 on B0+B3) alongside Joint-3x, Always-A, Open-Loop 9B, and Grounded 4B/7B/9B.
-
-Panel (c): PR47-B Strictly Zero-Rule, Raw-Number 2x2 Visual-Body Grounding (High-Mastery 6 Tasks, zhurong, N=252/arm)
-  - Zero prompt rules, zero thresholds, matched init_idx scenes:
-    * Frozen 9B spontaneously switches A->B on 27/54 B3_intact (vs 0/54 open-loop, p_fam=1.2e-7) and beats
-      halting proprio rule (+0.155 U, p_fam=.024) with 0.72 missing-target AUROC (vs 0.44 GroundingDINO).
-    * Yet uncalibrated false accepts keep Grounded 9B (-0.194) and Joint-3x+9BGate (-0.107) significantly
-      below Always-Halt (0.000, p_fam=.0004) and Open-Loop 9B (-0.024, p_fam=.0034).
+`fig4_action_grounded_detachment.pdf` — Native-512px Layer-Depth Geometry Divergence (PR48-A),
+Zero-Rule Surface Magnitude Matching vs. Inverse Physics (PR48-B Stage 1), and Held-Out Live Utility
+vs. Oracle Ceiling & Sanity-Checked Count-GDINO (PR48-B Stage 2).
 """
 from __future__ import annotations
 
@@ -31,19 +13,18 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 REPO = Path(__file__).resolve().parent.parent
-R45B_P = REPO / "results/revival/r45_b_multistrategy_grounding/pr45_b_summary.json"
-R47A_P = REPO / "results/revival/r47_a_token_parity_probes/pr47_a_summary.json"
-R47B_P = REPO / "results/revival/r47_b_zerorule_2x2_grounding/pr47_b_summary.json"
+R48A_P = REPO / "results/revival/r48_a_native512_layer_probes/pr48_a_summary.json"
+R48B_P = REPO / "results/revival/r48_b_doseresponse_and_calibrated_grounding/pr48_b_summary.json"
 OUT_PDF = REPO / "paper/icml2027_main/figures/fig4_action_grounded_detachment.pdf"
 
 plt.rcParams.update({
     "font.family": "DejaVu Sans",
-    "font.size": 7.6,
-    "axes.titlesize": 8.0,
-    "axes.labelsize": 7.4,
+    "font.size": 7.5,
+    "axes.titlesize": 7.9,
+    "axes.labelsize": 7.2,
     "xtick.labelsize": 6.2,
-    "ytick.labelsize": 6.6,
-    "legend.fontsize": 5.6,
+    "ytick.labelsize": 6.4,
+    "legend.fontsize": 5.5,
     "axes.spines.top": False,
     "axes.spines.right": False,
     "pdf.fonttype": 42,
@@ -52,168 +33,152 @@ plt.rcParams.update({
 
 
 def main() -> None:
-    d45b = json.loads(R45B_P.read_text())
-    d47a = json.loads(R47A_P.read_text())
-    d47b = json.loads(R47B_P.read_text())
+    d48a = json.loads(R48A_P.read_text())
+    d48b = json.loads(R48B_P.read_text())
 
-    fig = plt.figure(figsize=(11.6, 3.70))
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.22, 1.00, 1.25], wspace=0.28, left=0.046, right=0.992, top=0.86, bottom=0.24)
+    fig = plt.figure(figsize=(11.6, 3.65))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.22, 1.05, 1.25], wspace=0.28, left=0.048, right=0.988, top=0.86, bottom=0.20)
 
     # =========================================================================
-    # PANEL (a): PR47-A Exact Token-Parity (16x16) & Pixel+Token-Parity (8x8)
+    # PANEL (a): PR48-A Native-512px Layer-Depth Divergence (Linear & 2L-MLP)
     # =========================================================================
     ax = fig.add_subplot(gs[0, 0])
-    enc = d47a["encoders"]
-    act = d47a["bottom_action_dinov2_16x16_by_seed"]
-    act_d1 = float(np.mean([act[s]["unfamiliar_ood"]["depth_delta1"] * 100.0 for s in ("11", "22", "33")]))
-    act_fg = float(np.mean([act[s]["unfamiliar_ood"]["seg_fg_iou_pooled"] * 100.0 for s in ("11", "22", "33")]))
+    lin = d48a["linear_probes"]
+    mlp = d48a["mlp_probes"]
 
-    labels_a = [
-        "Qwen224\nmerger\n(8x8)",
-        "DINO224\npooled\n(8x8)",
-        "Qwen512\nmerger\n(16x16)",
-        "Qwen512\nllm_vis\n(16x16)",
-        "DINO224\nnative\n(16x16)",
-        "ActDINO\n5-rm FT\n(16x16)",
-    ]
-    d1_vals = [
-        enc["frozen_qwen35_224_vis_merger"]["unfamiliar_ood"]["depth_delta1"] * 100.0,
-        enc["frozen_dinov2_small_8x8"]["unfamiliar_ood"]["depth_delta1"] * 100.0,
-        enc["frozen_qwen35_512_vis_merger"]["unfamiliar_ood"]["depth_delta1"] * 100.0,
-        enc["frozen_qwen35_512_llm_vis"]["unfamiliar_ood"]["depth_delta1"] * 100.0,
-        enc["frozen_dinov2_small_16x16"]["unfamiliar_ood"]["depth_delta1"] * 100.0,
-        act_d1,
-    ]
-    fg_vals = [
-        enc["frozen_qwen35_224_vis_merger"]["unfamiliar_ood"]["seg_fg_iou_pooled"] * 100.0,
-        enc["frozen_dinov2_small_8x8"]["unfamiliar_ood"]["seg_fg_iou_pooled"] * 100.0,
-        enc["frozen_qwen35_512_vis_merger"]["unfamiliar_ood"]["seg_fg_iou_pooled"] * 100.0,
-        enc["frozen_qwen35_512_llm_vis"]["unfamiliar_ood"]["seg_fg_iou_pooled"] * 100.0,
-        enc["frozen_dinov2_small_16x16"]["unfamiliar_ood"]["seg_fg_iou_pooled"] * 100.0,
-        act_fg,
-    ]
+    layers = ["qwen512_vis_merger", "qwen512_llm_L8", "qwen512_llm_L16", "qwen512_llm_L24", "qwen512_llm_L32"]
+    x_q = np.array([1.2, 2.2, 3.2, 4.2, 5.2])
 
-    x = np.arange(len(labels_a))
-    w = 0.36
-    ax.bar(x - w / 2, d1_vals, width=w, color="#2E86C1", edgecolor="#1B4F72", lw=0.55, label="OOD Depth $\\delta_1$ (%)")
-    ax.bar(x + w / 2, fg_vals, width=w, color="#0F766E", edgecolor="#0A4C47", lw=0.55, label="OOD Fg Object IoU (%)")
-    ax.axvline(1.5, color="#94A3B8", ls="--", lw=0.8)
+    d1_lin = [lin[k]["unfamiliar_ood"]["depth_delta1"] * 100.0 for k in layers]
+    d1_mlp = [mlp[k]["unfamiliar_ood"]["depth_delta1"] * 100.0 for k in layers]
+    fg_lin = [lin[k]["unfamiliar_ood"]["seg_fg_iou_pooled"] * 100.0 for k in layers]
+    fg_mlp = [mlp[k]["unfamiliar_ood"]["seg_fg_iou_pooled"] * 100.0 for k in layers]
 
-    for i in range(len(labels_a)):
-        ax.text(x[i] - w / 2, d1_vals[i] + 1.2, f"{d1_vals[i]:.1f}", ha="center", va="bottom", fontsize=5.1, color="#1B4F72", fontweight="bold")
-        ax.text(x[i] + w / 2, fg_vals[i] + 1.2, f"{fg_vals[i]:.1f}", ha="center", va="bottom", fontsize=5.1, color="#0A4C47", fontweight="bold")
+    dino_d1 = lin["dinov2_448_16x16"]["unfamiliar_ood"]["depth_delta1"] * 100.0
+    dino_fg = lin["dinov2_448_16x16"]["unfamiliar_ood"]["seg_fg_iou_pooled"] * 100.0
 
-    ax.annotate("8x8 parity:\nDINO wins $\\delta_1$ & fgIoU",
-                xy=(1.0, 69.0), xytext=(0.85, 86.0),
-                fontsize=5.0, color="#1B4F72", fontweight="bold", ha="center",
-                bbox=dict(boxstyle="round,pad=0.14", fc="#EFF6FF", ec="#BFDBFE", lw=0.55),
-                arrowprops=dict(arrowstyle="->", color="#1B4F72", lw=0.7))
-    ax.annotate("LLM erases fgIoU\n38.1%$\\to$6.4%\n(16x16 merger wins)",
-                xy=(3 + w / 2, 11.5), xytext=(3.15, 85.0),
-                fontsize=5.0, color="#991B1B", fontweight="bold", ha="center",
-                bbox=dict(boxstyle="round,pad=0.14", fc="#FEF2F2", ec="#FECACA", lw=0.55),
-                arrowprops=dict(arrowstyle="->", color="#991B1B", lw=0.7))
+    # DINOv2@448 matched 32x32->16x16 reference markers at x=0
+    ax.scatter([0.0], [dino_d1], s=42, marker="D", color="#1D4ED8", zorder=5, label="DINO@448 (22M, Lin)")
+    ax.scatter([0.0], [dino_fg], s=42, marker="D", color="#DC2626", zorder=5)
+    ax.text(0.0, dino_d1 + 2.3, f"{dino_d1:.1f}", ha="center", va="bottom", fontsize=5.2, color="#1D4ED8", fontweight="bold")
+    ax.text(0.0, dino_fg - 4.8, f"{dino_fg:.1f}", ha="center", va="top", fontsize=5.2, color="#DC2626", fontweight="bold")
+    ax.axvline(0.6, color="#94A3B8", ls=":", lw=0.8)
 
-    ax.set_xticks(x)
-    ax.set_xticklabels(labels_a, fontsize=5.4)
-    ax.set_ylim(0, 108)
-    ax.set_ylabel("Unfamiliar-Room Probe (%, $N_{\\mathrm{scene}}{=}30$)")
-    ax.set_title("(a) Token-Parity Dense Probes (8x8 vs. 16x16)", fontweight="bold", pad=8)
-    ax.legend(loc="upper right", frameon=True, facecolor="white", framealpha=0.95, edgecolor="#D5D8DC", fontsize=4.9)
-    ax.grid(axis="y", ls=":", alpha=0.45)
+    # Qwen3.5-4B 5-depth trajectories
+    ax.plot(x_q, d1_mlp, "-o", color="#1D4ED8", lw=1.6, ms=4.2, label="Qwen Depth $\\delta_1$ (2L-MLP)")
+    ax.plot(x_q, d1_lin, "--s", color="#60A5FA", lw=1.2, ms=3.5, label="Qwen Depth $\\delta_1$ (Lin)")
+    ax.plot(x_q, fg_mlp, "-o", color="#DC2626", lw=1.6, ms=4.2, label="Qwen Fg IoU (2L-MLP)")
+    ax.plot(x_q, fg_lin, "--s", color="#F87171", lw=1.2, ms=3.5, label="Qwen Fg IoU (Lin)")
+
+    # Key point labels
+    ax.text(x_q[0], d1_mlp[0] + 2.3, f"{d1_mlp[0]:.1f}", ha="center", va="bottom", fontsize=5.0, color="#1D4ED8", fontweight="bold")
+    ax.text(x_q[2], d1_mlp[2] + 2.0, f"{d1_mlp[2]:.1f}", ha="center", va="bottom", fontsize=5.2, color="#1D4ED8", fontweight="bold")
+    ax.text(x_q[4], d1_mlp[4] + 2.0, f"{d1_mlp[4]:.1f}", ha="center", va="bottom", fontsize=5.0, color="#1D4ED8")
+    ax.text(x_q[0], fg_mlp[0] - 4.2, f"{fg_mlp[0]:.1f}", ha="center", va="top", fontsize=5.1, color="#DC2626", fontweight="bold")
+    ax.text(x_q[4], fg_mlp[4] + 2.0, f"{fg_mlp[4]:.1f}", ha="center", va="bottom", fontsize=5.1, color="#DC2626", fontweight="bold")
+    ax.text(x_q[4], fg_lin[4] - 3.6, f"{fg_lin[4]:.1f}", ha="center", va="top", fontsize=5.0, color="#B91C1C")
+
+    ax.annotate("MLP fgIoU drops -28.8 pts\n($p_{\\mathrm{all}}{=}6.5{\\times}10^{-7}$)",
+                xy=(x_q[4], fg_mlp[4]), xytext=(2.75, 13.0),
+                fontsize=4.9, color="#991B1B", fontweight="bold", ha="center",
+                bbox=dict(boxstyle="round,pad=0.16", fc="#FEF2F2", ec="#FECACA", lw=0.55),
+                arrowprops=dict(arrowstyle="->", color="#991B1B", lw=0.75))
+
+    ax.set_xticks([0.0] + list(x_q))
+    ax.set_xticklabels(["DINO\n@448", "Merger\n/ L0", "L8", "L16", "L24", "L32\n(Final)"], fontsize=5.6)
+    ax.set_ylim(4, 106)
+    ax.set_ylabel("Unfamiliar-Room OOD Probe (%, $N_{\\mathrm{scene}}{=}30$)")
+    ax.set_title("(a) Native 512px Layer Divergence (PR48-A)", fontweight="bold", pad=4)
+    ax.grid(axis="y", ls=":", alpha=0.4)
+    ax.legend(loc="upper center", frameon=True, framealpha=0.92, ncol=2, fontsize=4.8, columnspacing=0.6, handlelength=1.4, borderpad=0.25)
 
     # =========================================================================
-    # PANEL (b): PR45-B Calibrated C_phi vs. Strong No-VLM Baselines
+    # PANEL (b): PR48-B Stage 1 — Surface Magnitude Matching vs. Inverse Physics
     # =========================================================================
     ax = fig.add_subplot(gs[0, 1])
-    st45 = d45b["arms"]
-    arms_b = [
-        ("arm1_joint_3x_9k", "Joint\n3x"),
-        ("always_strat_a", "Alw.\nA"),
-        ("qwen35_9b__arm2_open_loop", "Open\n9B"),
-        ("qwen35_4b__arm3_grounded_cphi", "Grd\n4B"),
-        ("qwen25_7b__arm3_grounded_cphi", "Grd\n7B"),
-        ("qwen35_9b__arm3_grounded_cphi", "Grd\n9B"),
-    ]
-    xb = np.arange(len(arms_b))
-    u45 = [st45[k]["all_3_bodies"]["u_ground"] for k, _ in arms_b]
-    sr45 = [st45[k]["switch_b0_b3"]["sr"] * 100.0 for k, _ in arms_b]
-    cols_b = ["#DC2626", "#64748B", "#D97706", "#0D9488", "#0F766E", "#115E59"]
+    bg = d48b["stage1_doseresponse_9b"]["by_gain"]
+    gains = [0.35, 0.60, 1.00, 1.40, 2.00]
+    xg = np.arange(len(gains))
+    p10 = [bg[f"{g:.2f}"]["mean_p_10x"] for g in gains]
+    p25 = [bg[f"{g:.2f}"]["mean_p_25x"] for g in gains]
+    p05 = [bg[f"{g:.2f}"]["mean_p_05x"] for g in gains]
+    ph  = [bg[f"{g:.2f}"]["mean_p_halt"] for g in gains]
 
-    ax.axhline(0.0, color="#64748B", ls="-", lw=0.8)
-    ax.axhline(0.173, color="#7C3AED", ls="--", lw=1.25, label="No-VLM Table (+0.173 U; 33% SR)")
-    ax.bar(xb, u45, width=0.58, color=cols_b, edgecolor="#1F2937", lw=0.55)
-    for i in range(len(arms_b)):
-        ytxt = u45[i] + 0.022 if u45[i] >= 0 else u45[i] - 0.024
-        va = "bottom" if u45[i] >= 0 else "top"
-        ax.text(xb[i], ytxt, f"{u45[i]:+.2f}\n({sr45[i]:.0f}%)", ha="center", va=va, fontsize=5.3, fontweight="bold",
-                color="#0F766E" if i >= 3 else "#334155")
+    ax.plot(xg, p25, "-o", color="#DC2626", lw=1.7, ms=4.5, label="$P(\\mathrm{2.5\\times\\ Amp.})$ [wrong sign!]")
+    ax.plot(xg, p10, "-s", color="#1D4ED8", lw=1.4, ms=4.0, label="$P(\\mathrm{1.0\\times\\ Nom.})$")
+    ax.plot(xg, p05, "-^", color="#0F766E", lw=1.4, ms=4.2, label="$P(\\mathrm{0.5\\times\\ Atten.})$")
+    ax.plot(xg, ph,  ":d", color="#64748B", lw=1.1, ms=3.4, label="$P(\\mathrm{HALT})$")
 
-    ax.annotate("Table matches VLM U;\nNo-VLM body switch hits\n58.8% B0+B3 SR (>45.4%)",
-                xy=(4.8, 0.275), xytext=(1.55, 0.365),
-                fontsize=5.0, color="#5B21B6", fontweight="bold", ha="center",
-                bbox=dict(boxstyle="round,pad=0.14", fc="#F5F3FF", ec="#DDD6FE", lw=0.55),
-                arrowprops=dict(arrowstyle="->", color="#5B21B6", lw=0.7))
+    ax.text(xg[0] + 0.14, p25[0] - 0.010, f"{p25[0]:.2f}", ha="left", va="top", fontsize=5.0, color="#DC2626", fontweight="bold")
+    ax.text(xg[2], p25[2] + 0.025, f"{p25[2]:.2f}", ha="center", va="bottom", fontsize=5.0, color="#DC2626", fontweight="bold")
+    ax.text(xg[4], p25[4] + 0.028, f"{p25[4]:.2f}", ha="center", va="bottom", fontsize=5.0, color="#DC2626", fontweight="bold")
+    ax.text(xg[2], p10[2] + 0.026, f"{p10[2]:.2f}", ha="center", va="bottom", fontsize=5.0, color="#1D4ED8", fontweight="bold")
+    ax.text(xg[0], p05[0] + 0.028, f"{p05[0]:.2f}", ha="center", va="bottom", fontsize=5.0, color="#0F766E", fontweight="bold")
 
-    ax.set_xticks(xb)
-    ax.set_xticklabels([l for _, l in arms_b], fontsize=5.9)
-    ax.set_ylim(-0.52, 0.50)
-    ax.set_ylabel("All-3-Body Utility $U$ (B0+B3 SR%)")
-    ax.set_title("(b) Calibrated $\\mathcal{C}_\\phi$ vs. No-VLM Baselines", fontweight="bold", pad=8)
-    ax.legend(loc="lower right", frameon=True, facecolor="white", framealpha=0.92, edgecolor="#D5D8DC", fontsize=5.1)
-    ax.grid(axis="y", ls=":", alpha=0.45)
+    ax.annotate("Spearman $\\bar{\\rho}{=}+0.606$\n($p_{\\mathrm{all}}{=}6.8{\\times}10^{-23}$)\nPicks 2.5x when 2x TOO FAST!",
+                xy=(4, p25[4]), xytext=(3.15, 0.72),
+                fontsize=4.8, color="#991B1B", fontweight="bold", ha="center",
+                bbox=dict(boxstyle="round,pad=0.16", fc="#FEF2F2", ec="#FECACA", lw=0.55),
+                arrowprops=dict(arrowstyle="->", color="#991B1B", lw=0.75))
+
+    ax.set_xticks(xg)
+    ax.set_xticklabels([f"{g:.2f}" for g in gains], fontsize=6.0)
+    ax.set_xlabel("Measured Velocity Gain $g$ (Nominal $=1.00$)")
+    ax.set_ylim(0.0, 0.94)
+    ax.set_ylabel("Frozen Qwen3.5-9B Choice Prob.")
+    ax.set_title("(b) Magnitude Matching vs. $1/g$ Physics", fontweight="bold", pad=4)
+    ax.grid(axis="y", ls=":", alpha=0.4)
+    ax.legend(loc="upper left", frameon=True, framealpha=0.92, fontsize=4.9, borderpad=0.22)
 
     # =========================================================================
-    # PANEL (c): PR47-B Strictly Zero-Rule, Raw-Number 2x2 Grounding (zhurong)
+    # PANEL (c): PR48-B Stage 2 — Live Utility vs. Oracle Ceiling & Count-GDINO
     # =========================================================================
     ax = fig.add_subplot(gs[0, 2])
-    st47 = d47b["arms"]
-    arms_c = [
-        ("no_vlm_always_a", "NoVLM\nAlw.A"),
-        ("joint3x_raw", "Joint3x\nRaw"),
-        ("no_vlm_proprio_halt_blocked", "Proprio\nHaltBlk"),
-        ("no_vlm_gdino_proprio", "GDINO+\nProprio"),
-        ("grounded_9b", "Grd 9B\n(0-rule)"),
-        ("joint3x_grounded_9b", "J3x+\n9BGate"),
-        ("open_loop_9b", "Open\n9B"),
-        ("always_halt", "Always\nHalt"),
+    arms = d48b["arms"]
+    oracle_u = float(d48b["realized_vs_expected"]["oracle_gate_ceiling_l4_U"])
+
+    rows_c = [
+        ("Always-Halt (ref)", 0.0, "#64748B", "0% SR"),
+        ("Count-GDINO+Prop.", arms["no_vlm_count_gdino_proprio"]["U"], "#0F766E", f"{arms['no_vlm_count_gdino_proprio']['sr']*100:.1f}% SR"),
+        ("Open-Loop 9B", arms["open_loop_9b"]["U"], "#94A3B8", f"{arms['open_loop_9b']['sr']*100:.1f}% SR"),
+        ("Cal-9B (L4, 1D $\\tau$)", arms["grounded_9b_cal"]["U"], "#2563EB", f"{arms['grounded_9b_cal']['sr']*100:.1f}% SR"),
+        ("Cal-9B (Joint-3x)", arms["joint3x_grounded_9b_cal"]["U"], "#6366F1", f"{arms['joint3x_grounded_9b_cal']['sr']*100:.1f}% SR"),
+        ("Proprio Switch", arms["no_vlm_proprio_switch"]["U"], "#0EA5E9", f"{arms['no_vlm_proprio_switch']['sr']*100:.1f}% SR"),
+        ("Raw 9B (L4)", arms["grounded_9b_raw"]["U"], "#F59E0B", f"{arms['grounded_9b_raw']['sr']*100:.1f}% SR"),
+        ("Always-A (L4)", arms["no_vlm_always_a"]["U"], "#FB923C", f"{arms['no_vlm_always_a']['sr']*100:.1f}% SR"),
+        ("Joint-3x Raw", arms["joint3x_raw"]["U"], "#DC2626", f"{arms['joint3x_raw']['sr']*100:.1f}% SR"),
     ]
-    xc = np.arange(len(arms_c))
-    u47 = [st47[k]["u_ground"] for k, _ in arms_c]
-    sr47 = [st47[k]["sr_rate"] * 100.0 for k, _ in arms_c]
-    cols_c = ["#991B1B", "#DC2626", "#EA580C", "#B45309", "#0F766E", "#2563EB", "#64748B", "#94A3B8"]
+    y_c = np.arange(len(rows_c))[::-1]
+    vals_c = [r[1] for r in rows_c]
+    cols_c = [r[2] for r in rows_c]
 
-    ax.axhline(0.0, color="#64748B", ls="-", lw=0.85)
-    ax.bar(xc, u47, width=0.62, color=cols_c, edgecolor="#1F2937", lw=0.55)
-    for i in range(len(arms_c)):
-        if u47[i] < -0.01:
-            ax.text(xc[i], u47[i] - 0.020, f"{u47[i]:+.2f}\n({sr47[i]:.0f}%)", ha="center", va="top", fontsize=5.0, fontweight="bold",
-                    color="#0F766E" if i == 4 else ("#1D4ED8" if i == 5 else "#334155"))
+    ax.barh(y_c, vals_c, height=0.62, color=cols_c, edgecolor="#1E293B", lw=0.45, alpha=0.92)
+    ax.axvline(0.0, color="#1E293B", lw=0.9)
+    ax.axvline(oracle_u, color="#15803D", ls="--", lw=1.2)
+    ax.text(oracle_u - 0.012, 0.85, f"Oracle L4\nCeiling\n({oracle_u:+.3f})",
+            ha="right", va="center", fontsize=5.0, color="#15803D", fontweight="bold",
+            bbox=dict(boxstyle="round,pad=0.15", fc="#F0FDF4", ec="#BBF7D0", lw=0.5))
+
+    for yi, (lbl, val, _, sr_txt) in zip(y_c, rows_c):
+        if abs(val) < 0.02:
+            ax.text(0.012, yi, f"{val:+.3f} ({sr_txt})", ha="left", va="center", fontsize=5.1, color="#1E293B", fontweight="bold")
         else:
-            ax.text(xc[i], 0.020, f"{u47[i]:+.2f}\n(0%SR)", ha="center", va="bottom", fontsize=5.0, fontweight="bold", color="#475569")
+            ax.text(val - 0.012, yi, f"{val:+.3f}", ha="right", va="center", fontsize=5.1, color="#1E293B", fontweight="bold")
+            ax.text(0.012, yi, sr_txt, ha="left", va="center", fontsize=4.9, color="#475569")
 
-    ax.annotate("Zero-rule 9B:\n27/54 B3-B ($p_{\\mathrm{fam}}{=}10^{-7}$)\n>ProprioHalt ($p_{\\mathrm{fam}}{=}.024$)",
-                xy=(4.0, -0.32), xytext=(3.95, -0.68),
-                fontsize=4.9, color="#0A4C47", fontweight="bold", ha="center",
-                bbox=dict(boxstyle="round,pad=0.14", fc="#F0FDFB", ec="#99F6E4", lw=0.55),
-                arrowprops=dict(arrowstyle="->", color="#0A4C47", lw=0.7))
-    ax.annotate("Uncalibrated false accepts\nkeep all active arms $< 0$\n& gate helps J3x equally",
-                xy=(5.2, -0.22), xytext=(6.05, -0.45),
-                fontsize=4.9, color="#1D4ED8", fontweight="bold", ha="center",
-                bbox=dict(boxstyle="round,pad=0.14", fc="#EFF6FF", ec="#BFDBFE", lw=0.55),
-                arrowprops=dict(arrowstyle="->", color="#1D4ED8", lw=0.7))
-
-    ax.set_xticks(xc)
-    ax.set_xticklabels([l for _, l in arms_c], fontsize=5.4)
-    ax.set_ylim(-0.84, 0.16)
-    ax.set_ylabel("Zero-Rule Utility $U_{\\mathrm{ground}}$ (SR%)")
-    ax.set_title("(c) Strictly Zero-Rule 2$\\times$2 Grounding (High-SR)", fontweight="bold", pad=8)
-    ax.grid(axis="y", ls=":", alpha=0.45)
+    ax.set_yticks(y_c)
+    ax.set_yticklabels([r[0] for r in rows_c], fontsize=5.7)
+    ax.set_xlim(-0.56, 0.25)
+    ax.set_xlabel("Live Utility $U_{\\mathrm{ground}}$ ($N{=}216$/arm, 67% Intact)")
+    ax.set_title("(c) Held-Out Live Grounding vs. Baselines", fontweight="bold", pad=4)
+    ax.grid(axis="x", ls=":", alpha=0.4)
 
     OUT_PDF.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT_PDF, dpi=300)
+    out_png = OUT_PDF.with_suffix(".png")
+    fig.savefig(out_png, dpi=220)
     plt.close(fig)
-    print(f"Saved {OUT_PDF}")
+    print(f"Saved {OUT_PDF} and {out_png}")
 
 
 if __name__ == "__main__":

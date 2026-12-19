@@ -3070,6 +3070,56 @@ def main():
                 "p_raw": float(cv["p_2sided"]),
             }))
 
+    # --- Family 62: PR48-A (Native 512x512 Patch/Token-Parity & 5-Depth Linear vs MLP Probing) ---
+    r48a_p = REV / "r48_a_native512_layer_probes" / "pr48_a_summary.json"
+    if r48a_p.exists():
+        d48a = load_json(r48a_p)
+        t48a = d48a.get("family_62_tests", {})
+        r48a_fam = families.setdefault("prereg_r48_a_native512_layer_probes", [])
+        for ck, rk in (
+            ("H_R48A_1_dino224_8x8_vs_qwen224_llm_ood_d1_scene30", "r48a_H_R48A_1_dino224_8x8_vs_qwen224_llm_ood_d1_scene30"),
+            ("H_R48A_2_dino448_16x16_vs_qwen512_merger_ood_d1_scene30", "r48a_H_R48A_2_dino448_16x16_vs_qwen512_merger_ood_d1_scene30"),
+            ("H_R48A_3_dino448_16x16_vs_qwen512_merger_ood_fgiou_scene30", "r48a_H_R48A_3_dino448_16x16_vs_qwen512_merger_ood_fgiou_scene30"),
+            ("H_R48A_4_qwen512_merger_vs_llm_L32_ood_fgiou_linear_scene30", "r48a_H_R48A_4_qwen512_merger_vs_llm_L32_ood_fgiou_linear_scene30"),
+            ("H_R48A_5_qwen512_merger_vs_llm_L32_ood_fgiou_mlp_scene30", "r48a_H_R48A_5_qwen512_merger_vs_llm_L32_ood_fgiou_mlp_scene30"),
+            ("H_R48A_6_qwen512_llm_vs_qwen224_llm_ood_d1_scene30", "r48a_H_R48A_6_qwen512_llm_vs_qwen224_llm_ood_d1_scene30"),
+        ):
+            if ck in t48a:
+                cv = t48a[ck]
+                r48a_fam.append((rk, {
+                    "test": "Paired-Scene-t-2s(N=30)", "n": int(cv["n"]),
+                    "rate_a": float(cv["mean_a"]), "rate_b": float(cv["mean_b"]),
+                    "diff": float(cv["diff"]), "p_raw": float(cv["p_2sided"]),
+                    "task6_p": float(cv["sensitivity_task6"]["p_2sided"]),
+                    "room5_p": float(cv["sensitivity_room5"]["p_2sided"]),
+                }))
+
+    # --- Family 63: PR48-B (Threshold-Free Dose-Response, Count-GDINO & Zero-Rollout 1D Calibrated Grounding) ---
+    r48b_p = REV / "r48_b_doseresponse_and_calibrated_grounding" / "pr48_b_summary.json"
+    if r48b_p.exists():
+        d48b = load_json(r48b_p)
+        t48b = d48b.get("family_63_tests", {})
+        r48b_fam = families.setdefault("prereg_r48_b_doseresponse_and_calibrated_grounding", [])
+        for ck, rk, tname in (
+            ("H_R48B_1_spearman_dose_response_p25x_9b_scene18", "r48b_H_R48B_1_spearman_dose_response_p25x_9b_scene18", "Paired-Scene-t-2s(N=18)"),
+            ("H_R48B_2_gain_above_1_p05x_g20_vs_g10_9b_scene18", "r48b_H_R48B_2_gain_above_1_p05x_g20_vs_g10_9b_scene18", "Paired-Scene-t-2s(N=18)"),
+            ("H_R48B_3_within_arm_b3_vs_b0_25x_intact_9b_scene24", "r48b_H_R48B_3_within_arm_b3_vs_b0_25x_intact_9b_scene24", "Paired-Scene-t-2s(N=24)"),
+            ("H_R48B_4_grounded9b_cal_vs_always_halt_scene24", "r48b_H_R48B_4_grounded9b_cal_vs_always_halt_scene24", "Paired-Scene-t-2s(N=24)"),
+            ("H_R48B_5_grounded9b_cal_vs_grounded9b_raw_scene24", "r48b_H_R48B_5_grounded9b_cal_vs_grounded9b_raw_scene24", "Paired-Scene-t-2s(N=24)"),
+            ("H_R48B_6_grounded9b_cal_vs_count_gdino_proprio_scene24", "r48b_H_R48B_6_grounded9b_cal_vs_count_gdino_proprio_scene24", "Paired-Scene-t-2s(N=24)"),
+            ("H_R48B_7_grounded9b_cal_vs_joint3x_grounded9b_cal_scene24", "r48b_H_R48B_7_grounded9b_cal_vs_joint3x_grounded9b_cal_scene24", "Paired-Scene-t-2s(N=24)"),
+        ):
+            if ck in t48b:
+                cv = t48b[ck]
+                row_d = {
+                    "test": tname, "n": int(cv["n"]),
+                    "rate_a": float(cv["mean_a"]), "rate_b": float(cv["mean_b"]),
+                    "diff": float(cv["diff"]), "p_raw": float(cv["p_2sided"]),
+                }
+                if "seed3_test" in cv:
+                    row_d["seed_p_df2"] = float(cv["seed3_test"]["p_2sided"])
+                r48b_fam.append((rk, row_d))
+
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
         "r10_H_R10_1_gdino_rgbd_real_vs_rgb_foldwise_bir_all156": "registered_null",
@@ -3404,8 +3454,15 @@ def main():
             "prereg_r46_b_visual_body_grounding",
             "prereg_r47_a_token_parity_probes",
             "prereg_r47_b_zerorule_2x2_grounding",
+            "prereg_r48_a_native512_layer_probes",
+            "prereg_r48_b_doseresponse_and_calibrated_grounding",
         ):
-            if fam_name in ("prereg_r47_a_token_parity_probes", "prereg_r47_b_zerorule_2x2_grounding"):
+            if fam_name in (
+                "prereg_r47_a_token_parity_probes",
+                "prereg_r47_b_zerorule_2x2_grounding",
+                "prereg_r48_a_native512_layer_probes",
+                "prereg_r48_b_doseresponse_and_calibrated_grounding",
+            ):
                 return "registered_two_sided_architectural"
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:
                 return "registered_zero_variance"

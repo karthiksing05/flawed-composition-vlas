@@ -1147,7 +1147,7 @@ def run_summarize() -> None:
         "H_R48B_6_grounded9b_cal_vs_count_gdino_proprio_scene24": _u_test_multi("grounded_9b_cal", "no_vlm_count_gdino_proprio"),
         "H_R48B_7_grounded9b_cal_vs_joint3x_grounded9b_cal_scene24": _u_test_multi("grounded_9b_cal", "joint3x_grounded_9b_cal"),
     }
-    hp = _holm([fam63[k]["p_raw_2sided"] for k in fam63])
+    hp = _holm([fam63[k]["p_2sided"] for k in fam63])
     for k, v in zip(fam63.keys(), hp):
         fam63[k]["p_holm_family"] = round(float(v), 8)
 
@@ -1179,8 +1179,8 @@ def run_summarize() -> None:
     out_p.write_text(json.dumps(summary, indent=2))
     print(f"\n[PR48-B] Saved {out_p} | Oracle ceiling U={oracle_l4_u:+.3f}", flush=True)
     for k, v in fam63.items():
-        sd_str = f" (seed3 p={v['seed3_test']['p_raw_2sided']:.3f})" if "seed3_test" in v else ""
-        print(f"  {k}: diff={v['diff_a_minus_b']:+.4f} t={v['t_stat']:+.2f} p_raw={v['p_raw_2sided']:.3e} p_fam={v['p_holm_family']:.4f}{sd_str}", flush=True)
+        sd_str = f" (seed3 p={v['seed3_test']['p_2sided']:.3f})" if "seed3_test" in v else ""
+        print(f"  {k}: diff={v['diff']:+.4f} t={v['t']:+.2f} p_raw={v['p_2sided']:.3e} p_fam={v['p_holm_family']:.4f}{sd_str}", flush=True)
 
 
 def main() -> None:
