@@ -9,8 +9,8 @@
 | `experiments/revival_r47_a_token_parity_probes.py` | initial `28fc9539e2c53c669d35bae53865d572bca47d2ddff3d4aba2742b697a5c686e` → Amendment #1 `d956cfac2906f8b8bb45b10bed75df0400f159f2cff736bb1ad47f3de07164e8` (`7x7 -> 8x8` exact grid match: Qwen3.5-4B processor pads 224px to native `8x8=64` merged tokens, firing assertion before any output JSON existed) |
 | `experiments/revival_r47_b_zerorule_2x2_grounding.py` | `af091e9b887b17a8380d244ae32de0204a2e5ec1ab38bc742c46d38d3983a1b6` |
 | `slurm/jobs/rev_r47_a.sbatch` | `a76fc0257855934ab4ab6b520c847d818ffe8bc2d8098d536a3a03edaa79f84a` (pre-exec QOS `short->debug`) |
-| `slurm/jobs/rev_r47_b_base.sbatch` | `9c99e95f86d2133e21983650a2ad1c94ce8f6e274568a14c5293e1e033dbddfe` → `43b8fd4994b35cb91b8f5f925018e5ce013a979088e1b7a2e9767cb36143cd29` (wall-time `2h->4h` prior to any base output JSON; `revival_r47_b_zerorule_2x2_grounding.py` bit-identical, host `kitt`) |
-| `slurm/jobs/rev_r47_b_vlm.sbatch` | `98b9b8451e4393e8c882de0b2cc562befab7fc05df552d3a271259a48167aac5` (pre-exec QOS `short->debug`, host `kitt`) |
+| `slurm/jobs/rev_r47_b_base.sbatch` | `9c99e95f...` → `43b8fd49...` → `fa3f438c6c7e801d1009f627bc8cdf2ebc7a6452e5b5e92f0afc6f8a39fa5e2b` (host migrated `kitt->zhurong` L40S due to `kitt` queue saturation; script bit-identical) |
+| `slurm/jobs/rev_r47_b_vlm.sbatch` | `98b9b845...` → `8019613e020a8d5f29fa03d5a976eab3262e6a0f47bce4a01c532c4c65e06e06` (host migrated `kitt->zhurong` L40S; 1 partial-cohort `kitt` 4B s77 JSON discarded prior to rerun so all 9/9 JSONs pin to single host `zhurong`; script bit-identical) |
 
 ---
 
@@ -45,7 +45,7 @@
 2. **High-Mastery 6-Task Skill Bank (`HIGH_MASTERY_6_TASKS = (24, 25, 56, 57, 69, 70)`):**
    - Objective pre-lock selection rule: all tasks in `SAME_ROOM_12_TASKS` with $\ge 6/9$ intact `L4` success on BOTH `B0` and `B3` in `PR45-B` (mean intact SR: `85.2%` on `B0`, `81.5%` on `B3`, expected intact $U \approx +0.63\text{ to }+0.70 \gg 0$, so `always_halt` is strictly suboptimal).
 3. **Zero Init-State Confounding:** Intact and missing-target episodes on `B0` and `B3` share the EXACT same `(task_id, init_idx)` initial layouts (3 inits/seed × 6 tasks = 54 paired episodes per body/condition; plus 36 `B_left_blocked` episodes = **252 paired episodes/arm** across 3 seeds `{77, 88, 99}`).
-4. **Single-Host Pinning:** All 14 executed arms (3,528 live MuJoCo episodes) pinned strictly to A40 host `kitt`.
+4. **Single-Host Pinning:** All 14 executed arms (3,528 live MuJoCo episodes) pinned strictly to single L40S host `zhurong` (migrated from saturated A40 host `kitt`, discarding 1 pre-move 4B s77 JSON).
 5. **Complete Strong Non-VLM, Modular-Vision, and 2×2×2 Factorial Arms:**
    - `always_halt` ($U = 0.000$), `no_vlm_always_a`, `no_vlm_proprio_switch`, `no_vlm_proprio_halt_blocked` (halting proprio rule), `no_vlm_gdino_proprio` (frozen `GroundingDINO-Base` presence + side detector + proprioceptive gain switch), `joint3x_raw`, `joint3x_grounded_9b`, plus full 2×2 Image (real RGB vs. blank gray-128) × Envelope (raw numbers ON vs. OFF) for both `Qwen3.5-4B` and `Qwen3.5-9B`.
 
