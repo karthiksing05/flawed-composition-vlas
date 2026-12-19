@@ -3,12 +3,12 @@
 #SBATCH --partition=overcap
 #SBATCH --account=overcap
 #SBATCH --qos=debug
-#SBATCH --nodelist=kitt
-#SBATCH --gres=gpu:a40:1
+#SBATCH --nodelist=zhurong
+#SBATCH --gres=gpu:l40s:1
 #SBATCH --cpus-per-task=6
 #SBATCH --mem=48G
 #SBATCH --time=02:00:00
-#SBATCH --array=0-5%3
+#SBATCH --array=0-5%4
 #SBATCH --output=/nethome/ksingara3/flash/flawed-composition-vlas/slurm/logs/rev_pr47_bvlm_%A_%a.out
 #SBATCH --error=/nethome/ksingara3/flash/flawed-composition-vlas/slurm/logs/rev_pr47_bvlm_%A_%a.err
 
