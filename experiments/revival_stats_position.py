@@ -2943,14 +2943,14 @@ def main():
             cv = t46a["H_R46A_1_frozen_dino_lt_best_qwen_ee_mae_unique1250"]
             r46a_fam.append(("r46a_H_R46A_1_frozen_dino_lt_best_qwen_ee_mae_unique1250", {
                 "test": "Paired-t(N=1250)", "n": int(cv["n_unique"]),
-                "rate_a": float(cv["qwen_mean"]), "rate_b": float(cv["dino_mean"]),
+                "rate_a": float(cv["dino_mean"]), "rate_b": float(cv["qwen_mean"]),
                 "diff": float(cv["diff"]), "p_raw": float(cv["p"]),
             }))
         if "H_R46A_2_frozen_dino_gt_best_qwen_ood_miou_unique240" in t46a:
             cv = t46a["H_R46A_2_frozen_dino_gt_best_qwen_ood_miou_unique240"]
             r46a_fam.append(("r46a_H_R46A_2_frozen_dino_gt_best_qwen_ood_miou_unique240", {
                 "test": "Paired-t(N=240)", "n": int(cv["n_unique"]),
-                "rate_a": float(cv["qwen_mean"]), "rate_b": float(cv["dino_mean"]),
+                "rate_a": float(cv["dino_mean"]), "rate_b": float(cv["qwen_mean"]),
                 "diff": float(cv["diff"]), "p_raw": float(cv["p"]),
             }))
         if "H_R46A_3_frozen_dino_vs_best_qwen_ood_d1_unique240_2s" in t46a:
@@ -2996,6 +2996,78 @@ def main():
                 "rate_a": float(cv["open_9b_minus_4b"]), "rate_b": float(cv["grounded_9b_minus_4b"]),
                 "diff": float(cv["did_mean"]), "p_raw": float(cv["p"]),
                 "seed_p_df2": float(cv["seed_p_df2"]),
+            }))
+
+    # --- Family 60: PR47-A (Exact 16x16 & 8x8 Token-Parity Probes, Cluster-Robust Scene/Task/Room Inference) ---
+    r47a_p = REV / "r47_a_token_parity_probes" / "pr47_a_summary.json"
+    if r47a_p.exists():
+        d47a = load_json(r47a_p)
+        t47a = d47a.get("family_60_tests", {})
+        r47a_fam = families.setdefault("prereg_r47_a_token_parity_probes", [])
+        for ck, rk in (
+            ("H_R47A_1_dino16_vs_qwen512_ood_d1_scene30", "r47a_H_R47A_1_dino16_vs_qwen512_ood_d1_scene30"),
+            ("H_R47A_2_dino16_vs_qwen512_ood_fgiou_scene30", "r47a_H_R47A_2_dino16_vs_qwen512_ood_fgiou_scene30"),
+            ("H_R47A_3_dino8_vs_qwen224_ood_d1_scene30", "r47a_H_R47A_3_dino8_vs_qwen224_ood_d1_scene30"),
+            ("H_R47A_4_dino8_vs_qwen224_ood_fgiou_scene30", "r47a_H_R47A_4_dino8_vs_qwen224_ood_fgiou_scene30"),
+            ("H_R47A_5_qwen512_vs_qwen224_ood_d1_scene30", "r47a_H_R47A_5_qwen512_vs_qwen224_ood_d1_scene30"),
+        ):
+            if ck in t47a:
+                s30 = t47a[ck]["scene30"]
+                r47a_fam.append((rk, {
+                    "test": "Scene-Cluster-t-2s(N=30)", "n": int(s30["n"]),
+                    "rate_a": float(s30["mean_a"]), "rate_b": float(s30["mean_b"]),
+                    "diff": float(s30["diff"]), "p_raw": float(s30["p_2sided"]),
+                    "task6_p": float(t47a[ck]["task6"]["p_2sided"]),
+                    "room5_p": float(t47a[ck]["room5"]["p_2sided"]),
+                }))
+        if "H_R47A_6_action_dino16_vs_frozen_dino16_ood_d1_3seed" in t47a:
+            cv = t47a["H_R47A_6_action_dino16_vs_frozen_dino16_ood_d1_3seed"]
+            r47a_fam.append(("r47a_H_R47A_6_action_dino16_vs_frozen_dino16_ood_d1_3seed", {
+                "test": "Paired-Seed-t-2s(df=2)", "n": 3,
+                "rate_a": float(cv["action_mean"]), "rate_b": float(cv["frozen_mean"]),
+                "diff": float(cv["diff"]), "p_raw": float(cv["p_2sided"]),
+            }))
+
+    # --- Family 61: PR47-B (Strictly Zero-Rule Raw-Number 2x2 Visual-Body Grounding on High-Mastery Skills, zhurong) ---
+    r47b_p = REV / "r47_b_zerorule_2x2_grounding" / "pr47_b_summary.json"
+    if r47b_p.exists():
+        d47b = load_json(r47b_p)
+        t47b = d47b.get("family_61_tests", {})
+        r47b_fam = families.setdefault("prereg_r47_b_zerorule_2x2_grounding", [])
+        for ck, rk in (
+            ("H_R47B_1_grounded9b_vs_always_halt", "r47b_H_R47B_1_grounded9b_vs_always_halt"),
+            ("H_R47B_2_grounded9b_vs_proprio_halt_blocked", "r47b_H_R47B_2_grounded9b_vs_proprio_halt_blocked"),
+            ("H_R47B_3_grounded9b_vs_gdino_proprio", "r47b_H_R47B_3_grounded9b_vs_gdino_proprio"),
+            ("H_R47B_4_grounded9b_vs_open_loop9b", "r47b_H_R47B_4_grounded9b_vs_open_loop9b"),
+            ("H_R47B_5_grounded9b_vs_img_ablated9b", "r47b_H_R47B_5_grounded9b_vs_img_ablated9b"),
+            ("H_R47B_6_grounded9b_vs_joint3x_grounded9b", "r47b_H_R47B_6_grounded9b_vs_joint3x_grounded9b"),
+        ):
+            if ck in t47b:
+                cv = t47b[ck]
+                r47b_fam.append((rk, {
+                    "test": "Paired-t-2s(N=252)", "n": int(cv["n"]),
+                    "rate_a": float(cv["mean_a"]), "rate_b": float(cv["mean_b"]),
+                    "diff": float(cv["diff"]), "p_raw": float(cv["p_2sided"]),
+                    "seed_p_df2": float(cv["seed_p_2sided"]),
+                }))
+        if "H_R47B_7_image_x_envelope_did_9b" in t47b:
+            cv = t47b["H_R47B_7_image_x_envelope_did_9b"]
+            r47b_fam.append(("r47b_H_R47B_7_image_x_envelope_did_9b", {
+                "test": "Paired-DiD-2s(N=252)", "n": int(cv["n"]),
+                "rate_a": 0.0, "rate_b": float(cv["did"]),
+                "diff": float(cv["did"]), "p_raw": float(cv["p_2sided"]),
+                "seed_p_df2": float(cv["seed_p_2sided"]),
+            }))
+        if "H_R47B_8_zerorule_b3_switch_grounded9b_vs_open9b" in t47b:
+            cv = t47b["H_R47B_8_zerorule_b3_switch_grounded9b_vs_open9b"]
+            n_b3 = int(cv["n"])
+            r47b_fam.append(("r47b_H_R47B_8_zerorule_b3_switch_grounded9b_vs_open9b", {
+                "test": "Exact-McNemar-2s(N=54)", "n": n_b3,
+                "rate_a": float(cv["grounded_9b_b3_strat_b"]) / n_b3,
+                "rate_b": float(cv["open_loop_9b_b3_strat_b"]) / n_b3,
+                "diff": float(cv["grounded_9b_b3_strat_b"] - cv["open_loop_9b_b3_strat_b"]) / n_b3,
+                "n10": int(cv["n10"]), "n01": int(cv["n01"]),
+                "p_raw": float(cv["p_2sided"]),
             }))
 
     EXPLORATORY_EXPLICIT = {
@@ -3330,7 +3402,11 @@ def main():
             "prereg_r45_b_multistrategy_grounding",
             "prereg_r46_a_fair_cv_probes",
             "prereg_r46_b_visual_body_grounding",
+            "prereg_r47_a_token_parity_probes",
+            "prereg_r47_b_zerorule_2x2_grounding",
         ):
+            if fam_name in ("prereg_r47_a_token_parity_probes", "prereg_r47_b_zerorule_2x2_grounding"):
+                return "registered_two_sided_architectural"
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:
                 return "registered_zero_variance"
             return "registered"
