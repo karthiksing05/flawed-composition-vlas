@@ -1,21 +1,22 @@
 """Generate publication-grade Figure 4 for the ICML 2027 Main Track paper:
 `fig4_action_grounded_detachment.pdf` — How Cognitive Intelligence Interacts with Multimodal Grounding.
 
-Panel (a): PR45-A Dense Embodied Scene Perception Across 5 Unfamiliar Rooms + PR44-A General Cognition (REL_680)
-  - Untouched 22M DINOv2-Small (205x smaller) leads unfamiliar-room manipulable-object mIoU (59.1% vs 51.7%
-    4.5B Qwen3.5-4B, p_all=.00016; ID 81.2% vs 68.3%) at 0% cognitive drift, while narrow 5-room motor fine-tuning
-    degrades unfamiliar-room depth delta_1 in BOTH unfrozen-merger L1 (59.8->47.5%) and action-tuned DINOv2
-    (58.7->35.4%), exposing a three-way factorization (frozen VLM + frozen 3D vision + isolated action heads).
+Panel (a): PR46-A Exact 2x224px Resolution-Matched, Nested-CV-Tuned Visual Factorization (Unique Frames)
+  - Shows the authentic split: Qwen3.5-4B visual.merger leads ID 3D EE MAE (1.82 cm vs 2.33 cm DINOv2),
+    whereas untouched 22M DINOv2-Small (205x smaller) significantly leads unfamiliar-room OOD metric depth
+    delta_1 (62.6% vs 56.6% best Qwen, p_all=5.4e-27) & OOD manipulable mIoU (59.7% vs 57.6%, p_fam=.010),
+    and narrow 5-room motor FT destroys DINOv2 OOD depth by -30.0 pts (62.6->32.6%, 3-seed p=.035).
 
-Panel (b): PR44-B/C Super-Additive Interaction of VLM Scale (4B -> 7B -> 9B) x Embodied Grounding (N=216 eps/arm)
-  - Live MuJoCo embodiment-shift Bayes utility U_ground = SR - FailAct across B1_short_reach + B2_weak_pinch:
-    open-loop scaling degrades (0.000 -> -0.083) while frozen C_phi reverses scaling (+0.125 -> +0.204, 86.7% prec.).
+Panel (b): PR45-B Rollout-Calibrated C_phi vs. 1-Line No-VLM Table Rule (3 Bodies, N=324 eps/arm)
+  - Transparently benchmarks Grounded 4B/7B/9B (+C_phi) against the exact 1-line No-VLM Table Rule
+    (U=+0.173, B0+B3 SR=33.3%), Joint-3x (-0.377), Always-A (-0.352), and Open-Loop 4B/7B/9B:
+    calibrated tables drive U>0 (+0.173 vs +0.182..+0.222), while Grounded VLMs lift B0+B3 raw SR to 45.4%.
 
-Panel (c): PR45-B Multi-Candidate Body-Dependent Strategy Switching & Wall-Clock Speedup (N=324 eps/arm)
-  - Across B0_standard (favors STRAT_A), B3_heavy_geared (favors STRAT_B), and B1_short_reach (HALT),
-    Grounded 4B/7B/9B (+C_phi, 0 retrain) dynamically switch strategies to SOLVE shifted B3 tasks (43.5-50.0% SR
-    vs 14.8% Joint-3x & 2.8-9.3% Open-Loop), achieving the highest raw SR (up to 45.4% B0+B3) and U_ground (+0.222)
-    in 2.5-3.6x less wall-clock time per episode (4.0-5.9s vs 14.6s Joint-3x).
+Panel (c): PR46-B Zero-Oracle Pure-Proprioceptive Grounding (n_cal=0, 0 Prompt Rule, Same-Family Qwen3.5, N=216)
+  - Proves genuine visual-body reasoning (100% A->B switching on B3, 61-72% missing-target halting,
+    Grounded 9B crushes No-VLM Proprio Rule by +0.426 U, p_all=1.1e-8; Grounded 4B > Open 9B, p_fam=.0017),
+    while exposing two honest boundaries: (i) zero-shot U stays <0 without task calibration (img-ablated
+    halts 100% at U=0.000, 0% SR), and (ii) the same 9B gate rescues Joint-3x (-0.500 -> -0.083) equally.
 """
 from __future__ import annotations
 
@@ -27,20 +28,19 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 REPO = Path(__file__).resolve().parent.parent
-R44A_P = REPO / "results/revival/r44_a_embodied_vision_probes/pr44_a_summary.json"
-R44B_P = REPO / "results/revival/r44_b_action_grounded_detachment/pr44_b_summary.json"
-R45A_P = REPO / "results/revival/r45_a_dense_embodied_probes/pr45_a_summary.json"
 R45B_P = REPO / "results/revival/r45_b_multistrategy_grounding/pr45_b_summary.json"
+R46A_P = REPO / "results/revival/r46_a_fair_cv_probes/pr46_a_summary.json"
+R46B_P = REPO / "results/revival/r46_b_visual_body_grounding/pr46_b_summary.json"
 OUT_PDF = REPO / "paper/icml2027_main/figures/fig4_action_grounded_detachment.pdf"
 
 plt.rcParams.update({
     "font.family": "DejaVu Sans",
-    "font.size": 8.0,
-    "axes.titlesize": 8.4,
-    "axes.labelsize": 7.8,
-    "xtick.labelsize": 6.8,
-    "ytick.labelsize": 7.0,
-    "legend.fontsize": 6.4,
+    "font.size": 7.8,
+    "axes.titlesize": 8.2,
+    "axes.labelsize": 7.6,
+    "xtick.labelsize": 6.6,
+    "ytick.labelsize": 6.8,
+    "legend.fontsize": 6.0,
     "axes.spines.top": False,
     "axes.spines.right": False,
     "pdf.fonttype": 42,
@@ -49,155 +49,163 @@ plt.rcParams.update({
 
 
 def main() -> None:
-    d44a = json.loads(R44A_P.read_text())
-    d44b = json.loads(R44B_P.read_text())
-    d45a = json.loads(R45A_P.read_text())
     d45b = json.loads(R45B_P.read_text())
+    d46a = json.loads(R46A_P.read_text())
+    d46b = json.loads(R46B_P.read_text())
 
-    fig = plt.figure(figsize=(11.4, 3.65))
-    gs = fig.add_gridspec(1, 3, width_ratios=[1.12, 1.02, 1.24], wspace=0.30, left=0.048, right=0.992, top=0.87, bottom=0.22)
+    fig = plt.figure(figsize=(11.5, 3.65))
+    gs = fig.add_gridspec(1, 3, width_ratios=[1.05, 1.05, 1.25], wspace=0.30, left=0.048, right=0.992, top=0.86, bottom=0.23)
 
     # =========================================================================
-    # PANEL (a): Dense Embodied Perception in 5 Unfamiliar Rooms + REL_680
+    # PANEL (a): PR46-A Fair 2x224px Nested-CV Probes (Unique Frames)
     # =========================================================================
     ax = fig.add_subplot(gs[0, 0])
-    enc_order = [
-        ("frozen_qwen35_4b", "Frz.\nQwen\n4.5B"),
-        ("l1_frozen_merger_qwen35_4b", "L1 Frz.\nMerger\n4.5B"),
-        ("l1_unfrozen_merger_qwen35_4b", "L1 Unf.\nMerger\n4.5B"),
-        ("frozen_dinov2_small", "Frz.\nDINOv2\n22M"),
-        ("bottom_action_dinov2_small", "Action\nDINOv2\n22M"),
+    r46a = d46a["results"]
+    ab = r46a["bottom_action_dinov2_by_seed"]
+    act_d1 = float(np.mean([ab[s]["dense"]["unfamiliar_ood"]["depth_delta1"] * 100.0 for s in ("11", "22", "33")]))
+    act_mi = float(np.mean([ab[s]["dense"]["unfamiliar_ood"]["seg_miou_frame_mean"] * 100.0 for s in ("11", "22", "33")]))
+    act_ee = float(np.mean([ab[s]["scalar"]["ee_mae_cm"] for s in ("11", "22", "33")]))
+
+    labels_a = ["Qwen3.5\nvis_merger\n(4.5B)", "Qwen3.5\nllm_vis\n(4.5B)", "Frozen\nDINOv2\n(22M)", "Action\nDINOv2\n(22M, 3s)"]
+    ood_d1 = [
+        r46a["frozen_qwen35_vis_merger"]["dense"]["unfamiliar_ood"]["depth_delta1"] * 100.0,
+        r46a["frozen_qwen35_llm_vis"]["dense"]["unfamiliar_ood"]["depth_delta1"] * 100.0,
+        r46a["frozen_dinov2_small"]["dense"]["unfamiliar_ood"]["depth_delta1"] * 100.0,
+        act_d1,
     ]
-    x = np.arange(len(enc_order))
-    w = 0.27
-    ood_miou = [d45a["encoders"][k]["by_frac"]["f100"]["unfamiliar_ood"]["seg_miou_pooled"] * 100.0 for k, _ in enc_order]
-    ood_d1 = [d45a["encoders"][k]["by_frac"]["f100"]["unfamiliar_ood"]["depth_delta1"] * 100.0 for k, _ in enc_order]
-    rel_zs = [d44a["encoders"][k]["rel680_zs"] * 100.0 for k, _ in enc_order]
+    ood_mi = [
+        r46a["frozen_qwen35_vis_merger"]["dense"]["unfamiliar_ood"]["seg_miou_frame_mean"] * 100.0,
+        r46a["frozen_qwen35_llm_vis"]["dense"]["unfamiliar_ood"]["seg_miou_frame_mean"] * 100.0,
+        r46a["frozen_dinov2_small"]["dense"]["unfamiliar_ood"]["seg_miou_frame_mean"] * 100.0,
+        act_mi,
+    ]
+    ee_cm = [
+        r46a["frozen_qwen35_vis_merger"]["scalar"]["ee_mae_cm"],
+        r46a["frozen_qwen35_llm_vis"]["scalar"]["ee_mae_cm"],
+        r46a["frozen_dinov2_small"]["scalar"]["ee_mae_cm"],
+        act_ee,
+    ]
 
-    b1 = ax.bar(x - w, ood_miou, width=w, color="#0F766E", edgecolor="#0A4C47", lw=0.6, label="OOD Manip. mIoU (%)")
-    b2 = ax.bar(x, ood_d1, width=w, color="#2E86C1", edgecolor="#1B4F72", lw=0.6, label="OOD Depth $\\delta_1$ (%)")
-    b3 = ax.bar(x + w, rel_zs, width=w, color="#D97706", edgecolor="#92400E", lw=0.6, alpha=0.88, label="REL_680 ZS (%)")
+    x = np.arange(4)
+    w = 0.34
+    ax.bar(x - w / 2, ood_d1, width=w, color="#2E86C1", edgecolor="#1B4F72", lw=0.6, label="OOD Depth $\\delta_1$ (%)")
+    ax.bar(x + w / 2, ood_mi, width=w, color="#0F766E", edgecolor="#0A4C47", lw=0.6, label="OOD Manip. mIoU (%)")
 
-    for i in range(len(enc_order)):
-        ax.text(x[i] - w, ood_miou[i] + 1.3, f"{ood_miou[i]:.0f}", ha="center", va="bottom", fontsize=5.8, color="#0A4C47", fontweight="bold")
-        ax.text(x[i], ood_d1[i] + 1.3, f"{ood_d1[i]:.0f}", ha="center", va="bottom", fontsize=5.8, color="#1B4F72", fontweight="bold")
-        ax.text(x[i] + w, max(rel_zs[i] + 1.3, 4.0), f"{rel_zs[i]:.0f}", ha="center", va="bottom", fontsize=5.8, color="#92400E", fontweight="bold")
+    for i in range(4):
+        ax.text(x[i] - w / 2, ood_d1[i] + 1.3, f"{ood_d1[i]:.1f}", ha="center", va="bottom", fontsize=5.8, color="#1B4F72", fontweight="bold")
+        ax.text(x[i] + w / 2, ood_mi[i] + 1.3, f"{ood_mi[i]:.1f}", ha="center", va="bottom", fontsize=5.8, color="#0A4C47", fontweight="bold")
+        ax.text(x[i], 3.0, f"EE:{ee_cm[i]:.2f}cm", ha="center", va="bottom", fontsize=5.2, color="white", fontweight="bold",
+                bbox=dict(boxstyle="round,pad=0.12", fc="#1E293B", ec="none", alpha=0.80))
 
-    ax.annotate("22M Frozen DINOv2\n2x fg IoU, 0% drift\n($p_{\\mathrm{all}}{=}.00016$)", xy=(3 - w, 62.5), xytext=(2.85, 86.0),
-                fontsize=5.8, color="#0A4C47", fontweight="bold", ha="center",
-                bbox=dict(boxstyle="round,pad=0.18", fc="#F0FDFB", ec="#99F6E4", lw=0.6),
-                arrowprops=dict(arrowstyle="->", color="#0A4C47", lw=0.8))
-    ax.annotate("Motor FT\nerodes OOD", xy=(4.0, 32.5), xytext=(4.05, 11.5),
-                fontsize=5.5, color="#991B1B", fontweight="bold", ha="center",
-                bbox=dict(boxstyle="round,pad=0.13", fc="#FEF2F2", ec="#FECACA", lw=0.5),
+    ax.annotate("22M Frz. DINOv2:\n+6.0 OOD $\\delta_1$ ($p_{\\mathrm{all}}{=}5{\\times}10^{-27}$)\n+2.1 mIoU ($p_{\\mathrm{fam}}{=}.010$)",
+                xy=(2 - w / 2, 67.0), xytext=(2.42, 84.0),
+                fontsize=5.4, color="#0A4C47", fontweight="bold", ha="center",
+                bbox=dict(boxstyle="round,pad=0.16", fc="#F0FDFB", ec="#99F6E4", lw=0.6),
+                arrowprops=dict(arrowstyle="->", color="#0A4C47", lw=0.75))
+    ax.annotate("5-room FT:\n$-30.0$ $\\delta_1$\n($p{=}.035$)", xy=(3 - w / 2, 36.5), xytext=(3.05, 56.5),
+                fontsize=5.3, color="#991B1B", fontweight="bold", ha="center",
+                bbox=dict(boxstyle="round,pad=0.14", fc="#FEF2F2", ec="#FECACA", lw=0.5),
                 arrowprops=dict(arrowstyle="->", color="#991B1B", lw=0.75))
 
     ax.set_xticks(x)
-    ax.set_xticklabels([lbl for _, lbl in enc_order], fontsize=6.4)
-    ax.set_ylim(0, 108)
-    ax.set_ylabel("Accuracy / Metric (%)")
-    ax.set_title("(a) Unfamiliar-Room Dense Probes & Cognition", fontweight="bold", pad=8)
-    ax.legend(loc="upper left", frameon=True, facecolor="white", framealpha=0.92, edgecolor="#D5D8DC", fontsize=5.8)
+    ax.set_xticklabels(labels_a, fontsize=6.2)
+    ax.set_ylim(0, 105)
+    ax.set_ylabel("Unfamiliar-Room Probe (%)")
+    ax.set_title("(a) Fair 2$\\times$224px Nested-CV Probes", fontweight="bold", pad=8)
+    ax.legend(loc="upper left", frameon=True, facecolor="white", framealpha=0.92, edgecolor="#D5D8DC", fontsize=5.5)
     ax.grid(axis="y", ls=":", alpha=0.45)
 
     # =========================================================================
-    # PANEL (b): Single-Skill Shift — Super-Additive VLM Scale x Grounding
+    # PANEL (b): PR45-B Rollout-Calibrated C_phi vs. 1-Line No-VLM Table Rule
     # =========================================================================
     ax = fig.add_subplot(gs[0, 1])
-    xs = np.array([0, 1, 2])
-    tiers = ["qwen35_4b", "qwen25_7b", "qwen35_9b"]
-    st = d44b["embodiment_shift_table"]
-    open_u = [st[f"arm2_open_{t}"]["pooled"]["u_ground"] for t in tiers]
-    grd_u = [st[f"arm3_grnd_{t}"]["pooled"]["u_ground"] for t in tiers]
-    grd_pr = [
-        100.0 * st[f"arm3_grnd_{t}"]["pooled"]["solved"] / max(1, st[f"arm3_grnd_{t}"]["pooled"]["solved"] + st[f"arm3_grnd_{t}"]["pooled"]["failed_act"])
-        for t in tiers
-    ]
-
-    j1_u = st["arm1_joint1x"]["pooled"]["u_ground"]
-    j3_u = st["arm1_joint3x"]["pooled"]["u_ground"]
-    l4_u = st["l4_raw_nohalt"]["pooled"]["u_ground"]
-
-    ax.axhline(0.0, color="#64748B", ls="-", lw=0.85, zorder=1)
-    ax.axhline(l4_u, color="#6366F1", ls=":", lw=1.1, label=f"L4-Raw Always-Act ({l4_u:+.2f})")
-    ax.axhline(j3_u, color="#DC2626", ls="--", lw=1.2, label=f"(1) Joint-3x ({j3_u:+.2f})")
-    ax.axhline(j1_u, color="#991B1B", ls="-.", lw=1.0, alpha=0.75, label=f"(1) Joint-1x ({j1_u:+.2f})")
-
-    ax.plot(xs, open_u, marker="s", ms=6.2, lw=2.0, color="#D97706", label="(2) Open-Loop (no C$_\\phi$)", zorder=4)
-    ax.plot(xs, grd_u, marker="o", ms=6.8, lw=2.3, color="#0F766E", label="(3) Grounded (+C$_\\phi$, 0 retrain)", zorder=5)
-    ax.fill_between(xs, open_u, grd_u, color="#14B8A6", alpha=0.14, zorder=2)
-
-    for i in range(3):
-        ax.text(xs[i], grd_u[i] + 0.032, f"{grd_u[i]:+.3f}\n({grd_pr[i]:.0f}%)",
-                ha="center", va="bottom", fontsize=5.9, color="#0F766E", fontweight="bold")
-        y_off = -0.072 if i == 0 else (-0.070 if i == 1 else -0.076)
-        ax.text(xs[i], open_u[i] + y_off, f"{open_u[i]:+.3f}",
-                ha="center", va="top", fontsize=6.0, color="#B45309", fontweight="bold")
-
-    ax.annotate("4B+$C_\\phi$ > 9B Open\n($p_{\\mathrm{fam}}{=}.002$)", xy=(0.08, 0.115), xytext=(1.55, -0.335),
-                fontsize=5.7, color="#0F766E", fontweight="bold", ha="center",
-                bbox=dict(boxstyle="round,pad=0.16", fc="#F0FDFB", ec="#99F6E4", lw=0.6),
-                arrowprops=dict(arrowstyle="->", color="#0F766E", lw=0.8))
-
-    ax.set_xticks(xs)
-    ax.set_xticklabels(["4B\n(Qwen3.5)", "7B\n(Qwen2.5)", "9B\n(Qwen3.5)"], fontsize=6.6)
-    ax.set_xlim(-0.36, 2.38)
-    ax.set_ylim(-0.56, 0.42)
-    ax.set_ylabel("Shift Utility $U_{\\mathrm{ground}} = \\mathrm{SR} - \\mathrm{FailAct}$")
-    ax.set_title("(b) Single-Skill Shift: Scale $\\times$ Grounding", fontweight="bold", pad=8)
-    ax.legend(loc="lower left", frameon=True, facecolor="white", framealpha=0.92, edgecolor="#D5D8DC", fontsize=5.55, ncol=1)
-    ax.grid(axis="y", ls=":", alpha=0.45)
-
-    # =========================================================================
-    # PANEL (c): PR45-B Multi-Candidate Body-Dependent Strategy Switching
-    # =========================================================================
-    ax = fig.add_subplot(gs[0, 2])
-    arms_c = [
+    st45 = d45b["arms"]
+    arms_b = [
         ("arm1_joint_3x_9k", "Joint\n3x"),
-        ("always_strat_a", "Always\nA"),
-        ("always_strat_b", "Always\nB"),
-        ("qwen25_7b__arm2_open_loop", "Open\n7B"),
+        ("always_strat_a", "Alw.\nA"),
+        ("qwen35_9b__arm2_open_loop", "Open\n9B"),
         ("qwen35_4b__arm3_grounded_cphi", "Grd\n4B"),
         ("qwen25_7b__arm3_grounded_cphi", "Grd\n7B"),
         ("qwen35_9b__arm3_grounded_cphi", "Grd\n9B"),
     ]
+    xb = np.arange(len(arms_b))
+    u45 = [st45[k]["all_3_bodies"]["u_ground"] for k, _ in arms_b]
+    sr45 = [st45[k]["switch_b0_b3"]["sr"] * 100.0 for k, _ in arms_b]
+    cols_b = ["#DC2626", "#64748B", "#D97706", "#0D9488", "#0F766E", "#115E59"]
+
+    ax.axhline(0.0, color="#64748B", ls="-", lw=0.8)
+    ax.axhline(0.173, color="#7C3AED", ls="--", lw=1.25, label="No-VLM Table Rule (+0.173; 33.3% SR)")
+    ax.bar(xb, u45, width=0.58, color=cols_b, edgecolor="#1F2937", lw=0.55)
+    for i in range(len(arms_b)):
+        ytxt = u45[i] + 0.022 if u45[i] >= 0 else u45[i] - 0.024
+        va = "bottom" if u45[i] >= 0 else "top"
+        ax.text(xb[i], ytxt, f"{u45[i]:+.2f}\n({sr45[i]:.0f}%)", ha="center", va=va, fontsize=5.5, fontweight="bold",
+                color="#0F766E" if i >= 3 else "#334155")
+
+    ax.annotate("Table drives $U>0$;\nVLMs lift B0+B3 SR\n33%$\\to$45% ($p_{\\mathrm{fam}}{=}.041$)",
+                xy=(4.8, 0.215), xytext=(1.55, 0.275),
+                fontsize=5.4, color="#5B21B6", fontweight="bold", ha="center",
+                bbox=dict(boxstyle="round,pad=0.15", fc="#F5F3FF", ec="#DDD6FE", lw=0.6),
+                arrowprops=dict(arrowstyle="->", color="#5B21B6", lw=0.75))
+
+    ax.set_xticks(xb)
+    ax.set_xticklabels([l for _, l in arms_b], fontsize=6.2)
+    ax.set_ylim(-0.52, 0.42)
+    ax.set_ylabel("All-3-Body Utility $U_{\\mathrm{ground}}$ (B0+B3 SR%)")
+    ax.set_title("(b) Calibrated $\\mathcal{C}_\\phi$ vs. No-VLM Table", fontweight="bold", pad=8)
+    ax.legend(loc="lower right", frameon=True, facecolor="white", framealpha=0.92, edgecolor="#D5D8DC", fontsize=5.3)
+    ax.grid(axis="y", ls=":", alpha=0.45)
+
+    # =========================================================================
+    # PANEL (c): PR46-B Zero-Oracle Pure-Proprioceptive Grounding (n_cal=0, 0 Rule)
+    # =========================================================================
+    ax = fig.add_subplot(gs[0, 2])
+    st46 = d46b["arms"]
+    arms_c = [
+        ("no_vlm_always_a", "NoVLM\nAlw.A"),
+        ("no_vlm_proprio_rule", "NoVLM\nRule"),
+        ("joint3x_raw", "Joint3x\nRaw"),
+        ("open_loop_9b", "Open\n9B"),
+        ("grounded_9b", "Grd\n9B"),
+        ("joint3x_grounded_9b", "J3x+\n9BGate"),
+        ("grounded_4b", "Grd\n4B"),
+        ("img_ablated_9b", "ImgAbl\n9B"),
+    ]
     xc = np.arange(len(arms_c))
-    wc = 0.27
-    b0_sr = [d45b["arms"][k]["by_body"]["B0_standard"]["sr"] * 100.0 for k, _ in arms_c]
-    b3_sr = [d45b["arms"][k]["by_body"]["B3_heavy_geared"]["sr"] * 100.0 for k, _ in arms_c]
-    u_all = [d45b["arms"][k]["all_3_bodies"]["u_ground"] * 100.0 for k, _ in arms_c]
-    walls = [d45b["arms"][k]["all_3_bodies"]["mean_wall_sec"] for k, _ in arms_c]
+    u46 = [st46[k]["u_ground"] for k, _ in arms_c]
+    sr46 = [st46[k]["sr_rate"] * 100.0 for k, _ in arms_c]
+    cols_c = ["#991B1B", "#DC2626", "#EF4444", "#D97706", "#0F766E", "#2563EB", "#14B8A6", "#94A3B8"]
 
-    ax.axhline(0.0, color="#64748B", lw=0.8, zorder=1)
-    ax.bar(xc - wc, b0_sr, width=wc, color="#3B82F6", edgecolor="#1D4ED8", lw=0.55, label="B0 Nominal SR (%)")
-    ax.bar(xc, b3_sr, width=wc, color="#0F766E", edgecolor="#0A4C47", lw=0.55, label="B3 Heavy-Geared SR (%)")
-    ax.bar(xc + wc, u_all, width=wc, color="#F59E0B", edgecolor="#B45309", lw=0.55, label="All-3-Body $U_{\\mathrm{ground}}$ ($\\times 100$)")
-
+    ax.axhline(0.0, color="#64748B", ls="-", lw=0.85)
+    ax.bar(xc, u46, width=0.62, color=cols_c, edgecolor="#1F2937", lw=0.55)
     for i in range(len(arms_c)):
-        ax.text(xc[i] - wc, b0_sr[i] + 1.5, f"{b0_sr[i]:.0f}", ha="center", va="bottom", fontsize=5.3, color="#1D4ED8", fontweight="bold")
-        ax.text(xc[i], b3_sr[i] + 1.5, f"{b3_sr[i]:.0f}", ha="center", va="bottom", fontsize=5.3, color="#0A4C47", fontweight="bold")
-        if u_all[i] >= 0:
-            ax.text(xc[i] + wc, u_all[i] + 1.5, f"+{u_all[i]:.0f}", ha="center", va="bottom", fontsize=5.2, color="#92400E", fontweight="bold")
+        if u46[i] < -0.01:
+            ax.text(xc[i], u46[i] - 0.022, f"{u46[i]:+.2f}\n({sr46[i]:.0f}%)", ha="center", va="top", fontsize=5.3, fontweight="bold",
+                    color="#0F766E" if i in (4, 6) else ("#1D4ED8" if i == 5 else "#334155"))
         else:
-            ax.text(xc[i] + wc, u_all[i] - 2.0, f"{u_all[i]:.0f}", ha="center", va="top", fontsize=5.2, color="#991B1B", fontweight="bold")
+            ax.text(xc[i], 0.020, f"{u46[i]:+.2f}\n(0%SR)", ha="center", va="bottom", fontsize=5.3, fontweight="bold", color="#475569")
 
-    # Wall-clock latency strip cleanly at bottom
-    ax.annotate("Switches A$\\leftrightarrow$B & halts B1\n3x faster wall-clock (4.0-5.9s vs 14.6s)\n($p_{\\mathrm{all}}\\leq 2{\\times}10^{-12}$)",
-                xy=(5.0, 48.0), xytext=(4.35, 76.0),
-                fontsize=5.55, color="#0A4C47", fontweight="bold", ha="center",
-                bbox=dict(boxstyle="round,pad=0.16", fc="#F0FDFB", ec="#99F6E4", lw=0.6),
-                arrowprops=dict(arrowstyle="->", color="#0A4C47", lw=0.8))
+    ax.annotate("Grd 9B > Proprio Rule\n+0.426 $U$ ($p_{\\mathrm{all}}{=}1.1{\\times}10^{-8}$)\n100% A$\\to$B on B3",
+                xy=(4.0, -0.25), xytext=(4.15, -0.68),
+                fontsize=5.2, color="#0A4C47", fontweight="bold", ha="center",
+                bbox=dict(boxstyle="round,pad=0.15", fc="#F0FDFB", ec="#99F6E4", lw=0.6),
+                arrowprops=dict(arrowstyle="->", color="#0A4C47", lw=0.75))
+    ax.annotate("Same gate rescues\nJoint-3x equally;\n0-oracle stays $U<0$",
+                xy=(5.0, -0.20), xytext=(6.25, -0.44),
+                fontsize=5.1, color="#1D4ED8", fontweight="bold", ha="center",
+                bbox=dict(boxstyle="round,pad=0.14", fc="#EFF6FF", ec="#BFDBFE", lw=0.6),
+                arrowprops=dict(arrowstyle="->", color="#1D4ED8", lw=0.75))
 
     ax.set_xticks(xc)
-    ax.set_xticklabels([f"{lbl}\n{walls[i]:.1f}s" for i, (_, lbl) in enumerate(arms_c)], fontsize=5.9)
-    ax.set_ylim(-48, 96)
-    ax.set_ylabel("SR (%) / Utility ($\\times 100$)")
-    ax.set_title("(c) Multi-Strategy Switching & Wall-Clock Time", fontweight="bold", pad=8)
-    ax.legend(loc="lower right", frameon=True, facecolor="white", framealpha=0.92, edgecolor="#D5D8DC", fontsize=5.4)
+    ax.set_xticklabels([l for _, l in arms_c], fontsize=5.8)
+    ax.set_ylim(-0.88, 0.16)
+    ax.set_ylabel("Zero-Oracle Utility $U_{\\mathrm{ground}}$ (SR%)")
+    ax.set_title("(c) Zero-Oracle $\\mathcal{C}_\\phi^{\\mathrm{env}}$ ($n_{\\mathrm{cal}}{=}0$, 0 Rule)", fontweight="bold", pad=8)
     ax.grid(axis="y", ls=":", alpha=0.45)
 
     OUT_PDF.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT_PDF, dpi=300)
+    plt.close(fig)
     print(f"Saved {OUT_PDF}")
 
 

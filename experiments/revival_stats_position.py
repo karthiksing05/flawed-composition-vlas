@@ -2933,6 +2933,71 @@ def main():
                     "p_raw": float(cv["p_wilcoxon"]), "p_sign": float(cv["p_sign"]),
                 }))
 
+    # --- Family 58: PR46-A (Exact 2x224px Resolution-Matched, Nested-CV-Tuned, Non-Duplicated Visual Probes) ---
+    r46a_p = REV / "r46_a_fair_cv_probes" / "pr46_a_summary.json"
+    if r46a_p.exists():
+        d46a = load_json(r46a_p)
+        t46a = d46a.get("registered_tests", {})
+        r46a_fam = families.setdefault("prereg_r46_a_fair_cv_probes", [])
+        if "H_R46A_1_frozen_dino_lt_best_qwen_ee_mae_unique1250" in t46a:
+            cv = t46a["H_R46A_1_frozen_dino_lt_best_qwen_ee_mae_unique1250"]
+            r46a_fam.append(("r46a_H_R46A_1_frozen_dino_lt_best_qwen_ee_mae_unique1250", {
+                "test": "Paired-t(N=1250)", "n": int(cv["n_unique"]),
+                "rate_a": float(cv["qwen_mean"]), "rate_b": float(cv["dino_mean"]),
+                "diff": float(cv["diff"]), "p_raw": float(cv["p"]),
+            }))
+        if "H_R46A_2_frozen_dino_gt_best_qwen_ood_miou_unique240" in t46a:
+            cv = t46a["H_R46A_2_frozen_dino_gt_best_qwen_ood_miou_unique240"]
+            r46a_fam.append(("r46a_H_R46A_2_frozen_dino_gt_best_qwen_ood_miou_unique240", {
+                "test": "Paired-t(N=240)", "n": int(cv["n_unique"]),
+                "rate_a": float(cv["qwen_mean"]), "rate_b": float(cv["dino_mean"]),
+                "diff": float(cv["diff"]), "p_raw": float(cv["p"]),
+            }))
+        if "H_R46A_3_frozen_dino_vs_best_qwen_ood_d1_unique240_2s" in t46a:
+            cv = t46a["H_R46A_3_frozen_dino_vs_best_qwen_ood_d1_unique240_2s"]
+            r46a_fam.append(("r46a_H_R46A_3_frozen_dino_vs_best_qwen_ood_d1_unique240_2s", {
+                "test": "Paired-t-2s(N=240)", "n": int(cv["n_unique"]),
+                "rate_a": float(cv["qwen_mean"]), "rate_b": float(cv["dino_mean"]),
+                "diff": float(cv["diff"]), "p_raw": float(cv["p"]),
+            }))
+        if "H_R46A_4_action_dino_vs_frozen_dino_ood_d1_3seed_2s" in t46a:
+            cv = t46a["H_R46A_4_action_dino_vs_frozen_dino_ood_d1_3seed_2s"]
+            r46a_fam.append(("r46a_H_R46A_4_action_dino_vs_frozen_dino_ood_d1_3seed_2s", {
+                "test": "Paired-Seed-t(df=2)", "n": int(cv["n_seeds"]),
+                "rate_a": float(cv["frozen_mean"]), "rate_b": float(cv["action_mean"]),
+                "diff": float(cv["diff"]), "p_raw": float(cv["p"]),
+            }))
+
+    # --- Family 59: PR46-B (Zero-Oracle Pure-Proprioceptive Visual-Spatial x Body-Envelope Grounding, Same-Family Qwen3.5 4B/9B) ---
+    r46b_p = REV / "r46_b_visual_body_grounding" / "pr46_b_summary.json"
+    if r46b_p.exists():
+        d46b = load_json(r46b_p)
+        t46b = d46b.get("registered_tests", {})
+        r46b_fam = families.setdefault("prereg_r46_b_visual_body_grounding", [])
+        for ck, rk in (
+            ("H_R46B_1_grounded9b_gt_novlm_proprio_rule", "r46b_H_R46B_1_grounded9b_gt_novlm_proprio_rule"),
+            ("H_R46B_2_grounded9b_gt_img_ablated9b", "r46b_H_R46B_2_grounded9b_gt_img_ablated9b"),
+            ("H_R46B_3_grounded9b_gt_openloop9b", "r46b_H_R46B_3_grounded9b_gt_openloop9b"),
+            ("H_R46B_4_grounded9b_gt_joint3x_grounded9b", "r46b_H_R46B_4_grounded9b_gt_joint3x_grounded9b"),
+            ("H_R46B_5_grounded4b_gt_openloop9b", "r46b_H_R46B_5_grounded4b_gt_openloop9b"),
+        ):
+            if ck in t46b:
+                cv = t46b[ck]
+                r46b_fam.append((rk, {
+                    "test": "Paired-t(N=216)", "n": int(cv["n"]),
+                    "rate_a": float(cv["mean_b"]), "rate_b": float(cv["mean_a"]),
+                    "diff": float(cv["diff"]), "p_raw": float(cv["p"]),
+                    "seed_p_df2": float(cv["seed_p_df2"]),
+                }))
+        if "H_R46B_6_same_family_2x2_scale_x_grounding_interaction_2s" in t46b:
+            cv = t46b["H_R46B_6_same_family_2x2_scale_x_grounding_interaction_2s"]
+            r46b_fam.append(("r46b_H_R46B_6_same_family_2x2_scale_x_grounding_interaction_2s", {
+                "test": "Paired-DiD-2s(N=216)", "n": int(cv["n"]),
+                "rate_a": float(cv["open_9b_minus_4b"]), "rate_b": float(cv["grounded_9b_minus_4b"]),
+                "diff": float(cv["did_mean"]), "p_raw": float(cv["p"]),
+                "seed_p_df2": float(cv["seed_p_df2"]),
+            }))
+
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
         "r10_H_R10_1_gdino_rgbd_real_vs_rgb_foldwise_bir_all156": "registered_null",
@@ -3122,11 +3187,15 @@ def main():
         "r43a_H_R43A_4_l4_vs_joint3x_base_seed_t_2s": "registered_two_sided_architectural",
         "r43b_H_R43B_4_periodic_tool_perturb_halt_vs_zero": "registered_by_construction",
         "r44a_H_R44A_3_bottom_dino_vs_unfrozen_l1_ee_2s": "registered_two_sided_architectural",
+        "r44a_H_R44A_4_detached_gt_unfrozen_l1_rel680_zs": "registered_by_construction",
         "r44b_H_R44B_3_grounded_vs_openloop_7b_b0_nat_sr_2s": "registered_two_sided_architectural",
         "r44b_H_R44B_4_grounded_vs_openloop_7b_b0_pert_halt_2s": "registered_two_sided_architectural",
         "r44c_H_R44C_4_grounded_9b_vs_4b_scale_shift_U_2s": "registered_two_sided_architectural",
         "r45a_H_R45A_3_action_dino_vs_frozen_dino_ood_depth_d1_2s": "registered_two_sided_architectural",
         "r45b_H_R45B_6_grounded_9b_vs_4b_all3_U_2s": "registered_two_sided_architectural",
+        "r46a_H_R46A_3_frozen_dino_vs_best_qwen_ood_d1_unique240_2s": "registered_two_sided_architectural",
+        "r46a_H_R46A_4_action_dino_vs_frozen_dino_ood_d1_3seed_2s": "registered_two_sided_architectural",
+        "r46b_H_R46B_6_same_family_2x2_scale_x_grounding_interaction_2s": "registered_two_sided_architectural",
         # Shell-vs-raw halting controls (raw motor policy has no halt channel by construction)
         "live_p60_smolvla_unsafe_joint_img_vs_raw": "design_control",
         "live_p60_pi05_unsafe_joint_img_vs_raw": "design_control",
@@ -3259,6 +3328,8 @@ def main():
             "prereg_r44_c_zero_cost_vlm_scaling",
             "prereg_r45_a_dense_embodied_probes",
             "prereg_r45_b_multistrategy_grounding",
+            "prereg_r46_a_fair_cv_probes",
+            "prereg_r46_b_visual_body_grounding",
         ):
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:
                 return "registered_zero_variance"
@@ -3307,6 +3378,8 @@ def main():
                 "prereg_r44_c_zero_cost_vlm_scaling",
                 "prereg_r45_a_dense_embodied_probes",
                 "prereg_r45_b_multistrategy_grounding",
+                "prereg_r46_a_fair_cv_probes",
+                "prereg_r46_b_visual_body_grounding",
             ):
                 v["direction_matches_hypothesis"] = bool(v["diff"] > 0)
             else:

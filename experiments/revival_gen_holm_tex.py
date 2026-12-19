@@ -595,6 +595,17 @@ LABELS = {
     "r45b_H_R45B_4_grounded_7b_gt_always_a_all3_U": (r"R45-B H-4 [Wilc., $U_{\text{ground}}$]: Always-A $\to$ Grounded 7B (All 3)", r"3 sds ($n{=}324$)"),
     "r45b_H_R45B_5_grounded_4b_gt_openloop_9b_all3_U": (r"R45-B H-5 [Wilc., $U_{\text{ground}}$]: Open-Loop 9B $\to$ Grounded 4B (All 3)", r"3 sds ($n{=}324$)"),
     "r45b_H_R45B_6_grounded_9b_vs_4b_all3_U_2s": (r"R45-B H-6 [2s, scale frontier]: Grounded 4B $\to$ Grounded 9B (All 3)", r"3 sds ($n{=}324$)"),
+    # Round-46 Fair-CV Resolution-Matched Probes & Zero-Oracle Visual-Spatial x Body-Envelope Grounding
+    "r46a_H_R46A_1_frozen_dino_lt_best_qwen_ee_mae_unique1250": (r"R46-A H-1 [2$\times$224px CV, cm, fails]: Best Frz.\ Qwen $\to$ 22M Frz.\ DINOv2 EE MAE", r"Uniq.\ ($N{=}1{,}250$)"),
+    "r46a_H_R46A_2_frozen_dino_gt_best_qwen_ood_miou_unique240": (r"R46-A H-2 [2$\times$224px CV]: Best Frz.\ Qwen $\to$ 22M Frz.\ DINOv2 OOD mIoU", r"Uniq.\ ($N{=}240$)"),
+    "r46a_H_R46A_3_frozen_dino_vs_best_qwen_ood_d1_unique240_2s": (r"R46-A H-3 [2s, 2$\times$224px CV]: Best Frz.\ Qwen $\to$ 22M Frz.\ DINOv2 OOD Depth $\delta_1$", r"Uniq.\ ($N{=}240$)"),
+    "r46a_H_R46A_4_action_dino_vs_frozen_dino_ood_d1_3seed_2s": (r"R46-A H-4 [2s, 3-seed $t$]: Frz.\ DINOv2 $\to$ Action-DINOv2 OOD Depth $\delta_1$", r"3 sds ($\mathrm{df}{=}2$)"),
+    "r46b_H_R46B_1_grounded9b_gt_novlm_proprio_rule": (r"R46-B H-1 [0-oracle, $U_{\text{ground}}$]: No-VLM Proprio Rule $\to$ Grounded 9B", r"3 sds ($n{=}216$)"),
+    "r46b_H_R46B_2_grounded9b_gt_img_ablated9b": (r"R46-B H-2 [0-oracle, $U_{\text{ground}}$]: Image-Ablated 9B $\to$ Grounded 9B", r"3 sds ($n{=}216$)"),
+    "r46b_H_R46B_3_grounded9b_gt_openloop9b": (r"R46-B H-3 [0-oracle, $U_{\text{ground}}$]: Open-Loop 9B $\to$ Grounded 9B", r"3 sds ($n{=}216$)"),
+    "r46b_H_R46B_4_grounded9b_gt_joint3x_grounded9b": (r"R46-B H-4 [0-oracle, matched gate]: Joint-3$\times$+9B Gate $\to$ L4+9B Gate", r"3 sds ($n{=}216$)"),
+    "r46b_H_R46B_5_grounded4b_gt_openloop9b": (r"R46-B H-5 [0-oracle, $U_{\text{ground}}$]: Open-Loop 9B $\to$ Grounded 4B", r"3 sds ($n{=}216$)"),
+    "r46b_H_R46B_6_same_family_2x2_scale_x_grounding_interaction_2s": (r"R46-B H-6 [2s, same-family $2{\times}2$ DiD]: (G9B$-$G4B)$-$(O9B$-$O4B) on $U$", r"3 sds ($n{=}216$)"),
 }
 
 
@@ -722,6 +733,8 @@ def main():
         ("prereg_r44_c_zero_cost_vlm_scaling", r"Family 55 [PR44-C, pinned bishop]: Zero-Cost Frontier VLM Scaling $3{\times}2$ (4B/7B/9B $\times$ Open-Loop/Grounded)"),
         ("prereg_r45_a_dense_embodied_probes", r"Family 56 [PR45-A, 3 seeds]: Dense Metric Depth ($\delta_1$) \& Manipulable-Object mIoU on ID + 5 Unfamiliar Rooms (840 Frames)"),
         ("prereg_r45_b_multistrategy_grounding", r"Family 57 [PR45-B, pinned dynamics]: Multi-Candidate Body-Dependent Strategy Switching \& Latency (3,780 Eps)"),
+        ("prereg_r46_a_fair_cv_probes", r"Family 58 [PR46-A, exact 2$\times$224px + nested CV, unique frames]: Fair Visual Representation Probes (22M DINOv2 vs.\ Best Qwen3.5-4B Readout)"),
+        ("prereg_r46_b_visual_body_grounding", r"Family 59 [PR46-B, pinned bishop, 0-oracle, 0-rule, same-family Qwen3.5]: Visual-Spatial $\times$ Pure-Proprioceptive Grounding (2,160 Eps)"),
     ]
     part_e_fams = [
         ("fewshot_continual", r"Family 9 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls (R3 base rows compare vs.\ frozen base)"),
@@ -764,7 +777,7 @@ def main():
             _tbl("tab:app_stats_r37", f"Holm-Bonferroni significance table---Part F6: Round-37 3-seed validated causal coupling/real L2-KI (PR37-A/A2) and moderate-lambda O-LoRA (PR37-C; {total} tests globally).", part_d3f_fams),
             _tbl("tab:app_stats_r38", f"Holm-Bonferroni significance table---Part F7: Round-38 unconfounded vision-only closed-loop factorial (PR38-A), 12-skill 3-room continual isolation (PR38-B), and non-privileged RGB-only Hybrid L4 (PR38-C; {total} tests globally).", part_d3g_fams),
             _tbl("tab:app_stats_r39", f"Holm-Bonferroni significance table---Part F8: Round-39 frozen-merger coupling/KI (PR39-A), matched-compute Joint-12 (PR39-B), disclosed failed integration (PR39-C), and Round-40 unified Hybrid L4 (PR40-C; {total} tests globally).", part_d3h_fams),
-            _tbl("tab:app_stats_r41", f"Holm-Bonferroni significance table---Part F9: Round-41 (PR41-A/B/C), Round-42 (PR42-A/B), Round-43 (PR43-A/B), Round-44 (PR44-A/B/C), and Round-45 Dense Probes \\& Multi-Strategy Grounding (PR45-A/B; {total} tests globally).", part_d3i_fams),
+            _tbl("tab:app_stats_r41", f"Holm-Bonferroni significance table---Part F9: Round-41 (PR41-A/B/C), Round-42 (PR42-A/B), Round-43 (PR43-A/B), Round-44 (PR44-A/B/C), Round-45 (PR45-A/B), and Round-46 Fair-CV Probes \\& Zero-Oracle Grounding (PR46-A/B; {total} tests globally).", part_d3i_fams),
             _tbl("tab:app_stats_d", f"Holm-Bonferroni significance table---Part G: Retrospective few-shot sequential continual-learning and autonomous router families ({total} tests globally).", part_e_fams),
         ] if t
     )
