@@ -9,7 +9,7 @@
 | `experiments/revival_r47_a_token_parity_probes.py` | initial `28fc9539e2c53c669d35bae53865d572bca47d2ddff3d4aba2742b697a5c686e` → Amendment #1 `d956cfac2906f8b8bb45b10bed75df0400f159f2cff736bb1ad47f3de07164e8` (`7x7 -> 8x8` exact grid match: Qwen3.5-4B processor pads 224px to native `8x8=64` merged tokens, firing assertion before any output JSON existed) |
 | `experiments/revival_r47_b_zerorule_2x2_grounding.py` | `af091e9b887b17a8380d244ae32de0204a2e5ec1ab38bc742c46d38d3983a1b6` |
 | `slurm/jobs/rev_r47_a.sbatch` | `a76fc0257855934ab4ab6b520c847d818ffe8bc2d8098d536a3a03edaa79f84a` (pre-exec QOS `short->debug`) |
-| `slurm/jobs/rev_r47_b_base.sbatch` | `9c99e95f86d2133e21983650a2ad1c94ce8f6e274568a14c5293e1e033dbddfe` (pre-exec QOS `short->debug`, host `kitt`) |
+| `slurm/jobs/rev_r47_b_base.sbatch` | `9c99e95f86d2133e21983650a2ad1c94ce8f6e274568a14c5293e1e033dbddfe` → `43b8fd4994b35cb91b8f5f925018e5ce013a979088e1b7a2e9767cb36143cd29` (wall-time `2h->4h` prior to any base output JSON; `revival_r47_b_zerorule_2x2_grounding.py` bit-identical, host `kitt`) |
 | `slurm/jobs/rev_r47_b_vlm.sbatch` | `98b9b8451e4393e8c882de0b2cc562befab7fc05df552d3a271259a48167aac5` (pre-exec QOS `short->debug`, host `kitt`) |
 
 ---
