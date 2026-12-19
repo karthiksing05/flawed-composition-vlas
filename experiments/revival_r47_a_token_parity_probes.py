@@ -6,9 +6,9 @@ Directly resolves every fairness & statistical-unit critique of dense cross-enco
        - frozen_dinov2_small_16x16:   224x224, patch 14 -> native 16x16 = 256 tokens (22.1M)
        - frozen_qwen35_512_vis_merger / llm_vis: 512x512, patch 16 x merge 2 (stride 32) -> native 16x16 = 256 tokens (4.54B)
        - bottom_action_dinov2_small_16x16: 3 independent training seeds {11, 22, 33}, native 16x16
-  2. Exact 7x7 Pixel + Token Parity (224x224 input, 49 spatial tokens, ZERO upsampling before probe):
-       - frozen_dinov2_small_7x7:     224x224 -> adaptive_avg_pool2d(7, 7) = 49 tokens
-       - frozen_qwen35_224_vis_merger / llm_vis: 224x224 -> native 7x7 = 49 tokens
+  2. Exact 8x8 Pixel + Token Parity (224x224 input, 64 spatial tokens, ZERO upsampling before probe):
+       - frozen_dinov2_small_8x8:     224x224 -> avg_pool2d(2, 2) = 8x8 = 64 tokens
+       - frozen_qwen35_224_vis_merger / llm_vis: 224x224 -> native 8x8 = 64 merged tokens
   3. Independent nested-CV tuning of Ridge alpha in {1e-2..1e4} and LogReg C in {0.01..10} per encoder on train ONLY.
   4. Full metric transparency: Depth delta_1, Depth RMSE (cm), Frame-mean mIoU, Pooled mIoU, AND Foreground (manipulable-object) IoU.
   5. Cluster-robust inference eliminating pseudo-replication:
@@ -18,9 +18,9 @@ Directly resolves every fairness & statistical-unit critique of dense cross-enco
 Registered Family 60 (m=6, all 2-sided; primary unit = N_scene=30 independent scenes, except H-R47A-6 at 3 seeds df=2):
   H-R47A-1 [2-sided, N_scene=30]: frozen_dinov2_small_16x16 vs best frozen_qwen35_512 readout on OOD Depth delta_1 (16x16 token parity)
   H-R47A-2 [2-sided, N_scene=30]: frozen_dinov2_small_16x16 vs best frozen_qwen35_512 readout on OOD Foreground IoU (16x16 token parity)
-  H-R47A-3 [2-sided, N_scene=30]: frozen_dinov2_small_7x7   vs best frozen_qwen35_224 readout on OOD Depth delta_1 (7x7 pixel+token parity)
-  H-R47A-4 [2-sided, N_scene=30]: frozen_dinov2_small_7x7   vs best frozen_qwen35_224 readout on OOD Foreground IoU (7x7 pixel+token parity)
-  H-R47A-5 [2-sided, N_scene=30]: best frozen_qwen35_512 (16x16) vs best frozen_qwen35_224 (7x7) on OOD Depth delta_1 (grid-density effect)
+  H-R47A-3 [2-sided, N_scene=30]: frozen_dinov2_small_8x8   vs best frozen_qwen35_224 readout on OOD Depth delta_1 (8x8 pixel+token parity)
+  H-R47A-4 [2-sided, N_scene=30]: frozen_dinov2_small_8x8   vs best frozen_qwen35_224 readout on OOD Foreground IoU (8x8 pixel+token parity)
+  H-R47A-5 [2-sided, N_scene=30]: best frozen_qwen35_512 (16x16) vs best frozen_qwen35_224 (8x8) on OOD Depth delta_1 (grid-density effect)
   H-R47A-6 [2-sided, 3 seeds df=2]: bottom_action_dinov2_small_16x16 vs frozen_dinov2_small_16x16 on OOD Depth delta_1
 """
 from __future__ import annotations
@@ -260,8 +260,8 @@ def _extract_dinov2_grids(encoder_name: str, seed: int, dense_pack) -> Tuple[np.
                 assert s == 16, f"Expected DINOv2 16x16 grid, got {s}x{s}"
                 hg = h.float().view(b, s, s, d).permute(0, 3, 1, 2)
                 g16_list.append(hg.permute(0, 2, 3, 1).cpu().numpy())
-                hg7 = F.adaptive_avg_pool2d(hg, (7, 7))
-                g7_list.append(hg7.permute(0, 2, 3, 1).cpu().numpy())
+                hg8 = F.adaptive_avg_pool2d(hg, (8, 8))
+                g7_list.append(hg8.permute(0, 2, 3, 1).cpu().numpy())
         return np.concatenate(g16_list, axis=0), np.concatenate(g7_list, axis=0)
 
     tr16, tr7 = _encode(dense_pack["tr_rgb"])
@@ -359,7 +359,7 @@ def main() -> None:
         "script_sha256": SCRIPT_SHA256,
         "protocol": {
             "token_parity_16x16": "DINOv2-Small @ 224x224 (patch 14 -> 16x16) vs Qwen3.5-4B @ 512x512 (patch 16 x merge 2 -> 16x16), ZERO interpolation",
-            "pixel_token_parity_7x7": "DINOv2-Small @ 224x224 (avg-pooled -> 7x7) vs Qwen3.5-4B @ 224x224 (native 7x7), ZERO upsampling before probe",
+            "pixel_token_parity_8x8": "DINOv2-Small @ 224x224 (avg-pooled -> 8x8) vs Qwen3.5-4B @ 224x224 (native 8x8 = 64 merged tokens), ZERO upsampling before probe",
             "n_ood_frames": 240,
             "n_ood_scenes": 30,
             "n_ood_tasks": 6,
@@ -386,9 +386,9 @@ def main() -> None:
             flush=True,
         )
 
-    print("=== [PR47-A] 2) Qwen3.5-4B @ 224x224 (NATIVE 7x7 = 49 tokens, exact pixel+token parity!) ===", flush=True)
+    print("=== [PR47-A] 2) Qwen3.5-4B @ 224x224 (NATIVE 8x8 = 64 tokens, exact pixel+token parity!) ===", flush=True)
     (tr_v224, id_v224, ood_v224), (tr_l224, id_l224, ood_l224) = _extract_qwen_native_grids(
-        dense_pack, img_size=224, expected_hw=7, batch_size=16
+        dense_pack, img_size=224, expected_hw=8, batch_size=16
     )
     for name, (ftr, fid, food) in [
         ("frozen_qwen35_224_vis_merger", (tr_v224, id_v224, ood_v224)),
@@ -398,16 +398,16 @@ def main() -> None:
         results["encoders"][name] = dn
         o = dn["unfamiliar_ood"]
         print(
-            f"  [DONE] {name:30s} ( 7x7 ): OOD d1={o['depth_delta1']*100:.1f}% RMSE={o['depth_rmse_cm']:.1f}cm "
+            f"  [DONE] {name:30s} ( 8x8 ): OOD d1={o['depth_delta1']*100:.1f}% RMSE={o['depth_rmse_cm']:.1f}cm "
             f"fgIoU={o['seg_fg_iou_pooled']*100:.1f}% mIoU_pool={o['seg_miou_pooled']*100:.1f}% mIoU_fm={o['seg_miou_frame_mean']*100:.1f}%",
             flush=True,
         )
 
-    print("=== [PR47-A] 3) Frozen DINOv2-Small (native 16x16 AND pooled 7x7) ===", flush=True)
-    d_tr16, d_id16, d_ood16, d_tr7, d_id7, d_ood7 = _extract_dinov2_grids("frozen_dinov2_small", 11, dense_pack)
+    print("=== [PR47-A] 3) Frozen DINOv2-Small (native 16x16 AND pooled 8x8) ===", flush=True)
+    d_tr16, d_id16, d_ood16, d_tr8, d_id8, d_ood8 = _extract_dinov2_grids("frozen_dinov2_small", 11, dense_pack)
     for name, (ftr, fid, food) in [
         ("frozen_dinov2_small_16x16", (d_tr16, d_id16, d_ood16)),
-        ("frozen_dinov2_small_7x7", (d_tr7, d_id7, d_ood7)),
+        ("frozen_dinov2_small_8x8", (d_tr8, d_id8, d_ood8)),
     ]:
         dn = _eval_dense_native(ftr, D_tr, M_tr, fid, D_id, M_id, food, D_ood, M_ood, ood_tid, seed=11)
         results["encoders"][name] = dn
@@ -443,7 +443,7 @@ def main() -> None:
     q224_fg = _best_qwen("frozen_qwen35_224", "seg_fg_iou_pooled")
 
     fd16 = enc["frozen_dinov2_small_16x16"]["unfamiliar_ood"]
-    fd7 = enc["frozen_dinov2_small_7x7"]["unfamiliar_ood"]
+    fd8 = enc["frozen_dinov2_small_8x8"]["unfamiliar_ood"]
 
     def _cluster_block(a_ood: Dict[str, Any], b_ood: Dict[str, Any], metric_prefix: str) -> Dict[str, Any]:
         return {
@@ -467,15 +467,15 @@ def main() -> None:
             "qwen_pooled_fgiou": enc[q512_fg]["unfamiliar_ood"]["seg_fg_iou_pooled"],
             **_cluster_block(fd16, enc[q512_fg]["unfamiliar_ood"], "fg_iou"),
         },
-        "H_R47A_3_dino7_vs_qwen224_ood_d1_scene30": {
+        "H_R47A_3_dino8_vs_qwen224_ood_d1_scene30": {
             "best_qwen_readout": q224_d1,
-            **_cluster_block(fd7, enc[q224_d1]["unfamiliar_ood"], "d1"),
+            **_cluster_block(fd8, enc[q224_d1]["unfamiliar_ood"], "d1"),
         },
-        "H_R47A_4_dino7_vs_qwen224_ood_fgiou_scene30": {
+        "H_R47A_4_dino8_vs_qwen224_ood_fgiou_scene30": {
             "best_qwen_readout": q224_fg,
-            "dino_pooled_fgiou": fd7["seg_fg_iou_pooled"],
+            "dino_pooled_fgiou": fd8["seg_fg_iou_pooled"],
             "qwen_pooled_fgiou": enc[q224_fg]["unfamiliar_ood"]["seg_fg_iou_pooled"],
-            **_cluster_block(fd7, enc[q224_fg]["unfamiliar_ood"], "fg_iou"),
+            **_cluster_block(fd8, enc[q224_fg]["unfamiliar_ood"], "fg_iou"),
         },
         "H_R47A_5_qwen512_vs_qwen224_ood_d1_scene30": {
             "q512_readout": q512_d1,

@@ -6,7 +6,7 @@
 ## Locked Artifacts & SHA-256 Hashes
 | File | SHA-256 |
 |---|---|
-| `experiments/revival_r47_a_token_parity_probes.py` | `28fc9539e2c53c669d35bae53865d572bca47d2ddff3d4aba2742b697a5c686e` |
+| `experiments/revival_r47_a_token_parity_probes.py` | initial `28fc9539e2c53c669d35bae53865d572bca47d2ddff3d4aba2742b697a5c686e` → Amendment #1 `d956cfac2906f8b8bb45b10bed75df0400f159f2cff736bb1ad47f3de07164e8` (`7x7 -> 8x8` exact grid match: Qwen3.5-4B processor pads 224px to native `8x8=64` merged tokens, firing assertion before any output JSON existed) |
 | `experiments/revival_r47_b_zerorule_2x2_grounding.py` | `af091e9b887b17a8380d244ae32de0204a2e5ec1ab38bc742c46d38d3983a1b6` |
 | `slurm/jobs/rev_r47_a.sbatch` | `a76fc0257855934ab4ab6b520c847d818ffe8bc2d8098d536a3a03edaa79f84a` (pre-exec QOS `short->debug`) |
 | `slurm/jobs/rev_r47_b_base.sbatch` | `9c99e95f86d2133e21983650a2ad1c94ce8f6e274568a14c5293e1e033dbddfe` (pre-exec QOS `short->debug`, host `kitt`) |
@@ -21,18 +21,18 @@
    - `frozen_dinov2_small_16x16` (22.1M): `224×224`, patch 14 $\rightarrow$ native `16×16 = 256` tokens.
    - `frozen_qwen35_512_vis_merger` & `frozen_qwen35_512_llm_vis` (4.54B): `512×512`, patch 16 $\times$ spatial merge 2 (stride 32) $\rightarrow$ native `16×16 = 256` tokens.
    - `bottom_action_dinov2_small_16x16` (3 independent training seeds `{11, 22, 33}`): native `16×16 = 256` tokens.
-2. **Exact `7×7` Pixel+Token Parity (`224×224`, 49 tokens, ZERO upsampling before probe):**
-   - `frozen_dinov2_small_7x7` (22.1M): `224×224` $\rightarrow$ `adaptive_avg_pool2d(7, 7) = 49` tokens.
-   - `frozen_qwen35_224_vis_merger` & `frozen_qwen35_224_llm_vis` (4.54B): `224×224` $\rightarrow$ native `7×7 = 49` tokens.
+2. **Exact `8×8` Pixel+Token Parity (`224×224`, 64 tokens, ZERO upsampling before probe):**
+   - `frozen_dinov2_small_8x8` (22.1M): `224×224` $\rightarrow$ `adaptive_avg_pool2d(8, 8) = 64` tokens.
+   - `frozen_qwen35_224_vis_merger` & `frozen_qwen35_224_llm_vis` (4.54B): `224×224` $\rightarrow$ native `8×8 = 64` merged tokens.
 3. **Independent Nested-CV Tuning:** Ridge $\alpha \in \{10^{-2}, 10^{-1}, 1, 10, 10^2, 10^3, 10^4\}$ and LogReg $C \in \{0.01, 0.1, 1.0, 10.0\}$ tuned on the training split ONLY per encoder.
 4. **Cluster-Robust Inference (Zero Pseudo-Replication):** Primary unit is $N_{\text{scene}}=30$ independent unfamiliar-room scenes (`6 tasks × 5 distinct initial layouts`, 8 poses averaged per scene, $\text{df}=29$), with $N_{\text{task}}=6$ ($\text{df}=5$) and $N_{\text{room}}=5$ ($\text{df}=4$) sensitivity checks reported alongside. All three segmentation metrics (`seg_fg_iou_pooled`, `seg_miou_pooled`, `seg_miou_frame_mean`) are logged and reported.
 
 ### Registered Primary Hypotheses — Family 60 ($m=6$, all 2-sided, Holm-corrected)
 - **H-R47A-1** [$N_{\text{scene}}=30$]: `frozen_dinov2_small_16x16` vs. stronger `frozen_qwen35_512` readout on OOD Depth $\delta_1$ (`16×16` token parity).
 - **H-R47A-2** [$N_{\text{scene}}=30$]: `frozen_dinov2_small_16x16` vs. stronger `frozen_qwen35_512` readout on OOD Foreground (manipulable-object) IoU (`16×16` token parity).
-- **H-R47A-3** [$N_{\text{scene}}=30$]: `frozen_dinov2_small_7x7` vs. stronger `frozen_qwen35_224` readout on OOD Depth $\delta_1$ (`7×7` pixel+token parity).
-- **H-R47A-4** [$N_{\text{scene}}=30$]: `frozen_dinov2_small_7x7` vs. stronger `frozen_qwen35_224` readout on OOD Foreground IoU (`7×7` pixel+token parity).
-- **H-R47A-5** [$N_{\text{scene}}=30$]: stronger `frozen_qwen35_512` (`16×16`) vs. stronger `frozen_qwen35_224` (`7×7`) on OOD Depth $\delta_1$ (grid-density effect).
+- **H-R47A-3** [$N_{\text{scene}}=30$]: `frozen_dinov2_small_8x8` vs. stronger `frozen_qwen35_224` readout on OOD Depth $\delta_1$ (`8×8` pixel+token parity).
+- **H-R47A-4** [$N_{\text{scene}}=30$]: `frozen_dinov2_small_8x8` vs. stronger `frozen_qwen35_224` readout on OOD Foreground IoU (`8×8` pixel+token parity).
+- **H-R47A-5** [$N_{\text{scene}}=30$]: stronger `frozen_qwen35_512` (`16×16`) vs. stronger `frozen_qwen35_224` (`8×8`) on OOD Depth $\delta_1$ (grid-density effect).
 - **H-R47A-6** [3 seeds, $\text{df}=2$]: `bottom_action_dinov2_small_16x16` vs. `frozen_dinov2_small_16x16` on OOD Depth $\delta_1$.
 
 ---
