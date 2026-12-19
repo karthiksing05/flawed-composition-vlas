@@ -718,7 +718,7 @@ def run_all() -> None:
             linear_res["qwen512_llm_L32"], linear_res["qwen224_llm_final"], "d1"
         ),
     }
-    holm_p = _holm([fam62[k]["p_raw_2sided"] for k in fam62])
+    holm_p = _holm([fam62[k]["p_2sided"] for k in fam62])
     for k, hp in zip(fam62.keys(), holm_p):
         fam62[k]["p_holm_family"] = round(float(hp), 8)
 
@@ -756,9 +756,9 @@ def run_all() -> None:
     print(f"\n[PR48-A] Saved {out_p} ({time.time()-t0:.1f}s)", flush=True)
     for k, v in fam62.items():
         print(
-            f"  {k}: diff={v['diff_a_minus_b']:+.4f} t={v['t_stat']:+.2f} "
-            f"p_raw={v['p_raw_2sided']:.3e} p_fam={v['p_holm_family']:.4f} "
-            f"(t6={v['sensitivity_task6']['p_raw_2sided']:.3f}, r5={v['sensitivity_room5']['p_raw_2sided']:.3f})",
+            f"  {k}: diff={v['diff']:+.4f} t={v['t']:+.2f} "
+            f"p_raw={v['p_2sided']:.3e} p_fam={v['p_holm_family']:.4f} "
+            f"(t6={v['sensitivity_task6']['p_2sided']:.3f}, r5={v['sensitivity_room5']['p_2sided']:.3f})",
             flush=True,
         )
 
