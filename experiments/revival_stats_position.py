@@ -2878,6 +2878,61 @@ def main():
                     "p_raw": float(cv["p_wilcoxon"]), "p_sign": float(cv["p_sign"]),
                 }))
 
+    # --- Family 56: PR45-A (Dense Metric Depth delta_1 & Manipulable-Object Segmentation mIoU, ID + Unfamiliar Rooms, 3 seeds) ---
+    r45a_p = REV / "r45_a_dense_embodied_probes" / "pr45_a_summary.json"
+    if r45a_p.exists():
+        d45a = load_json(r45a_p)
+        t45a = d45a.get("registered_tests", {})
+        r45a_fam = families.setdefault("prereg_r45_a_dense_embodied_probes", [])
+        for ck, rk in (
+            ("H_R45A_1_frozen_dino_gt_frozen_qwen_ood_depth_d1", "r45a_H_R45A_1_frozen_dino_gt_frozen_qwen_ood_depth_d1"),
+            ("H_R45A_2_frozen_dino_gt_frozen_qwen_ood_seg_miou", "r45a_H_R45A_2_frozen_dino_gt_frozen_qwen_ood_seg_miou"),
+            ("H_R45A_3_action_dino_vs_frozen_dino_ood_depth_d1_2s", "r45a_H_R45A_3_action_dino_vs_frozen_dino_ood_depth_d1_2s"),
+            ("H_R45A_4_action_dino_gt_unfrozen_l1_ood_depth_d1", "r45a_H_R45A_4_action_dino_gt_unfrozen_l1_ood_depth_d1"),
+        ):
+            if ck in t45a:
+                cv = t45a[ck]
+                r45a_fam.append((rk, {
+                    "test": "Paired-Seed-t(df=2)", "n": 3,
+                    "rate_a": float(cv["b_mean"]), "rate_b": float(cv["a_mean"]),
+                    "diff": float(cv["diff"]), "p_raw": float(cv["seed_p"]),
+                }))
+
+    # --- Family 57: PR45-B (Multi-Candidate Body-Dependent Strategy Switching & Wall-Clock Latency, 3 seeds, pinned dynamics) ---
+    r45b_p = REV / "r45_b_multistrategy_grounding" / "pr45_b_summary.json"
+    if r45b_p.exists():
+        d45b = load_json(r45b_p)
+        t45b = d45b.get("registered_tests", {})
+        r45b_fam = families.setdefault("prereg_r45_b_multistrategy_grounding", [])
+        for ck, rk in (
+            ("H_R45B_1_grounded_7b_gt_always_a_b0_b3_sr", "r45b_H_R45B_1_grounded_7b_gt_always_a_b0_b3_sr"),
+            ("H_R45B_2_grounded_7b_gt_joint3x_b0_b3_sr", "r45b_H_R45B_2_grounded_7b_gt_joint3x_b0_b3_sr"),
+        ):
+            if ck in t45b:
+                cv = t45b[ck]
+                r45b_fam.append((rk, {
+                    "test": "McNemar-Exact", "n": 216,
+                    "rate_a": float(cv["b_sr"]), "rate_b": float(cv["a_sr"]),
+                    "diff": float(cv["diff"]),
+                    "n10": int(cv["b_wins"]), "n01": int(cv["a_wins"]),
+                    "p_raw": float(cv["p_mcnemar"]),
+                }))
+        for ck, rk in (
+            ("H_R45B_3_grounded_7b_gt_openloop_7b_all3_U", "r45b_H_R45B_3_grounded_7b_gt_openloop_7b_all3_U"),
+            ("H_R45B_4_grounded_7b_gt_always_a_all3_U", "r45b_H_R45B_4_grounded_7b_gt_always_a_all3_U"),
+            ("H_R45B_5_grounded_4b_gt_openloop_9b_all3_U", "r45b_H_R45B_5_grounded_4b_gt_openloop_9b_all3_U"),
+            ("H_R45B_6_grounded_9b_vs_4b_all3_U_2s", "r45b_H_R45B_6_grounded_9b_vs_4b_all3_U_2s"),
+        ):
+            if ck in t45b:
+                cv = t45b[ck]
+                r45b_fam.append((rk, {
+                    "test": "Wilcoxon-Paired", "n": 324,
+                    "rate_a": float(cv["b_u"]), "rate_b": float(cv["a_u"]),
+                    "diff": float(cv["diff"]),
+                    "n10": int(cv["b_wins"]), "n01": int(cv["a_wins"]),
+                    "p_raw": float(cv["p_wilcoxon"]), "p_sign": float(cv["p_sign"]),
+                }))
+
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
         "r10_H_R10_1_gdino_rgbd_real_vs_rgb_foldwise_bir_all156": "registered_null",
@@ -3070,6 +3125,8 @@ def main():
         "r44b_H_R44B_3_grounded_vs_openloop_7b_b0_nat_sr_2s": "registered_two_sided_architectural",
         "r44b_H_R44B_4_grounded_vs_openloop_7b_b0_pert_halt_2s": "registered_two_sided_architectural",
         "r44c_H_R44C_4_grounded_9b_vs_4b_scale_shift_U_2s": "registered_two_sided_architectural",
+        "r45a_H_R45A_3_action_dino_vs_frozen_dino_ood_depth_d1_2s": "registered_two_sided_architectural",
+        "r45b_H_R45B_6_grounded_9b_vs_4b_all3_U_2s": "registered_two_sided_architectural",
         # Shell-vs-raw halting controls (raw motor policy has no halt channel by construction)
         "live_p60_smolvla_unsafe_joint_img_vs_raw": "design_control",
         "live_p60_pi05_unsafe_joint_img_vs_raw": "design_control",
@@ -3200,6 +3257,8 @@ def main():
             "prereg_r44_a_embodied_vision_probes",
             "prereg_r44_b_action_grounded_detachment",
             "prereg_r44_c_zero_cost_vlm_scaling",
+            "prereg_r45_a_dense_embodied_probes",
+            "prereg_r45_b_multistrategy_grounding",
         ):
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:
                 return "registered_zero_variance"
@@ -3246,6 +3305,8 @@ def main():
                 "prereg_r44_a_embodied_vision_probes",
                 "prereg_r44_b_action_grounded_detachment",
                 "prereg_r44_c_zero_cost_vlm_scaling",
+                "prereg_r45_a_dense_embodied_probes",
+                "prereg_r45_b_multistrategy_grounding",
             ):
                 v["direction_matches_hypothesis"] = bool(v["diff"] > 0)
             else:
