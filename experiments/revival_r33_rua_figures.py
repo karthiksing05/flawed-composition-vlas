@@ -28,35 +28,42 @@ from PIL import Image
 REPO = Path(__file__).resolve().parent.parent
 REV = REPO / "results" / "revival"
 FIG_DIR = REPO / "paper" / "icml2027_position" / "figures"
+MAIN_FIG_DIR = REPO / "paper" / "icml2027_main" / "figures"
 FIG_DIR.mkdir(parents=True, exist_ok=True)
+MAIN_FIG_DIR.mkdir(parents=True, exist_ok=True)
 
 plt.rcParams.update({
-    "font.family": "DejaVu Sans",
-    "font.size": 8.0,
-    "axes.titlesize": 8.6,
-    "axes.labelsize": 8.0,
-    "xtick.labelsize": 7.3,
-    "ytick.labelsize": 7.3,
-    "legend.fontsize": 6.9,
+    "font.family": "sans-serif",
+    "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
+    "font.size": 8.5,
+    "axes.titlesize": 9.2,
+    "axes.labelsize": 8.5,
+    "xtick.labelsize": 7.8,
+    "ytick.labelsize": 7.8,
+    "legend.fontsize": 7.4,
+    "axes.edgecolor": "#000000",
+    "text.color": "#000000",
+    "axes.labelcolor": "#000000",
+    "xtick.color": "#000000",
+    "ytick.color": "#000000",
     "axes.spines.top": False,
     "axes.spines.right": False,
     "pdf.fonttype": 42,
     "ps.fonttype": 42,
 })
 
-C_L1 = "#C63D2F"      # Brick red (coupled / monolithic)
-C_L2 = "#D97706"      # Amber (latent-coupled / L2-KI)
-C_L3 = "#3B82F6"      # Cobalt blue (L3 half-detached)
-C_L4 = "#0F766E"      # Deep teal (L4 decoupled / Hybrid L4)
-C_L4L = "#14B8A6"     # Bright teal (L4-Tools / ZS)
-C_GRAY = "#64748B"    # Slate gray
+C_L1 = "#dc8969"      # Terracotta / warm coral (coupled / monolithic)
+C_L2 = "#d99b26"      # Ochre amber (dual-system / KI)
+C_L3 = "#1b76d2"      # Clean cobalt blue (half-detached / L3)
+C_L4 = "#483e8c"      # Deep indigo-purple (delocalized L4)
+C_L4L = "#7c72bd"     # Soft indigo (zero-shot / secondary)
+C_GRAY = "#64748B"    # Muted slate
 C_BASE = "#334155"    # Dark slate
 
 
-def _draw_box(ax, x, y, w, h, text, fc, ec, tc="#111827", fs=6.8, bold=False, lw=1.0, ls="-"):
-    p = patches.FancyBboxPatch(
-        (x, y), w, h, boxstyle="round,pad=0.012,rounding_size=0.025",
-        facecolor=fc, edgecolor=ec, linewidth=lw, linestyle=ls, zorder=3,
+def _draw_box(ax, x, y, w, h, text, fc, ec="#000000", tc="#000000", fs=7.4, bold=False, lw=0.85, ls="-"):
+    p = patches.Rectangle(
+        (x, y), w, h, facecolor=fc, edgecolor=ec, linewidth=lw, linestyle=ls, zorder=3,
     )
     ax.add_patch(p)
     ax.text(
@@ -65,51 +72,46 @@ def _draw_box(ax, x, y, w, h, text, fc, ec, tc="#111827", fs=6.8, bold=False, lw
     )
 
 
-def _draw_arrow(ax, x1, y1, x2, y2, color="#334155", lw=1.0, ls="-", style="->"):
+def _draw_arrow(ax, x1, y1, x2, y2, color="#000000", lw=1.0, ls="-", style="->"):
     ax.annotate(
         "", xy=(x2, y2), xytext=(x1, y1),
-        arrowprops=dict(arrowstyle=style, color=color, lw=lw, ls=ls, shrinkA=1, shrinkB=1),
-        zorder=2,
+        arrowprops=dict(arrowstyle=style, color=color, lw=lw, ls=ls, shrinkA=0, shrinkB=0),
+        zorder=4,
     )
 
 
 # ===========================================================================
-# FIGURE 1: L1-L4 WIRING SPINE + VISUOMOTOR COUPLING DILEMMA & DEPLOYED LADDER
+# FIGURE 1: L1-L4 DELOCALIZATION SPINE + CONNECTOR DRIFT VS. MOTOR COUPLING
 # ===========================================================================
 def make_fig1() -> None:
     d38a = json.loads((REV / "r38_a_vision_closedloop_factorial" / "pr38_a_summary.json").read_text())
     d39a = json.loads((REV / "r39_a_frozen_merger_and_faithful_ki" / "pr39_a_summary.json").read_text())
 
-    fig = plt.figure(figsize=(11.0, 3.95))
-    gs = fig.add_gridspec(1, 2, width_ratios=[0.95, 1.48], wspace=0.22)
+    fig = plt.figure(figsize=(11.2, 3.85))
+    gs = fig.add_gridspec(1, 2, width_ratios=[0.96, 1.48], wspace=0.22)
 
-    # --- Panel (a): Clean L1-L4 Architectural Spine ---
+    # --- Panel (a): Clean L1-L4 Architectural Spine (Zhuang Liu style: sharp thin black borders, no bold spam) ---
     ax = fig.add_subplot(gs[0, 0])
-    ax.set_xlim(0, 1)
-    ax.set_ylim(0, 1)
+    ax.set_xlim(-0.01, 1.01)
+    ax.set_ylim(0.0, 1.0)
     ax.axis("off")
-    ax.set_title("(a) Severing Entanglement Across L1 → L4", fontweight="bold", pad=8)
+    ax.set_title("(a) Delocalizing cognition from L1 to L4", fontweight="normal", pad=8)
 
     rows = [
-        ("L1", 0.77, "#FEE2E2", C_L1, "Monolithic VLA\n(OpenVLA / OFT)", "Shared connector + motor weights\nUnfrozen drift; frozen stays ≤5pt"),
-        ("L2", 0.53, "#FEF3C7", C_L2, "Dual-Sys / MoT\n(pi0.5 / pi1 / KI)", "Detached expert; small from-scratch KI\nneeds scale (1.3% vision-only CL)"),
-        ("L3", 0.29, "#DBEAFE", C_L3, "LLM + 1 VLA\n(L3a / L3b Wrap)", "Detached S2 + edge wrap, yet shared S1\nclashes across skills & loses base SR"),
-        ("L4", 0.04, "#CCFBF1", C_L4, "Hybrid L4 RUA\n(+ Contract C$_\\phi$)", "Detached S2 + isolated L4-Skills\n+ grounded C$_\\phi$ & modular edge"),
+        ("L1", 0.77, "#FAE7E0", C_L1, "Monolithic VLA\n(OpenVLA, OFT)", "Shared connector + motor weights\nUnfrozen drift erodes reasoning"),
+        ("L2", 0.53, "#FBF2DC", C_L2, "Dual-system / KI\n(pi0.5, pi1, KI)", "Separate expert, shared S1 policy\nSmall scratch KI fails control (1.3%)"),
+        ("L3", 0.29, "#E3EFFB", C_L3, "Frozen VLM + 1 VLA\n(L3a / L3b wrapper)", "Delocalized S2, monolithic S1\nShared-room skills still clash"),
+        ("L4", 0.05, "#EAE8F5", C_L4, "Typed-interface RUA\n(isolated skills + $C_{\\mathrm{kin}}$)", "Delocalized S2 + isolated skills\n+ typed physical contract"),
     ]
-    for tag, y, fc, ec, left_t, right_t in rows:
-        _draw_box(ax, 0.01, y, 0.085, 0.17, tag, ec, ec, tc="white", fs=7.8, bold=True)
-        _draw_box(ax, 0.115, y, 0.315, 0.17, left_t, fc, ec, fs=6.6, bold=(tag == "L4"), lw=(1.5 if tag == "L4" else 0.9))
-        _draw_box(ax, 0.49, y, 0.50, 0.17, right_t, "#FFFFFF", ec, fs=6.5, bold=(tag == "L4"), lw=(1.5 if tag == "L4" else 0.9))
-        if tag == "L1":
-            _draw_arrow(ax, 0.43, y + 0.085, 0.49, y + 0.085, color=C_L1, lw=1.4, style="<->")
-        elif tag == "L2":
-            _draw_arrow(ax, 0.43, y + 0.085, 0.49, y + 0.085, color=C_L2, lw=1.2, ls="--", style="->")
-        elif tag == "L3":
-            _draw_arrow(ax, 0.43, y + 0.085, 0.49, y + 0.085, color=C_L3, lw=1.2, style="->")
-        else:
-            _draw_arrow(ax, 0.43, y + 0.085, 0.49, y + 0.085, color=C_L4, lw=1.5, style="->")
+    for tag, y, fc, badge_c, left_t, right_t in rows:
+        _draw_box(ax, 0.00, y, 0.085, 0.175, tag, badge_c, "#000000", tc="white", fs=8.0, bold=True, lw=0.8)
+        _draw_box(ax, 0.095, y, 0.345, 0.175, left_t, fc, "#000000", tc="#000000", fs=7.1, bold=False, lw=0.8)
+        _draw_box(ax, 0.495, y, 0.505, 0.175, right_t, "#FFFFFF", "#000000", tc="#000000", fs=7.0, bold=False, lw=0.8)
+        style = "<->" if tag == "L1" else "->"
+        ls = "--" if tag == "L2" else "-"
+        _draw_arrow(ax, 0.440, y + 0.0875, 0.495, y + 0.0875, color="#000000", lw=1.0, ls=ls, style=style)
 
-    # --- Panel (b): Matched Same-Base Qwen3.5-4B Frozen vs Unfrozen Merger (ZERO swapped rows!) ---
+    # --- Panel (b): Matched Same-Base Qwen3.5-4B Frozen vs Unfrozen Merger ---
     ax2 = fig.add_subplot(gs[0, 1])
     g39 = d39a["grid"]
     g38 = d38a["grid"]
@@ -119,7 +121,7 @@ def make_fig1() -> None:
         "L4 Tool\n(1e-4)",
         "L1 0%\n(1e-4)",
         "L1+50%\n(1e-4)",
-        "KI-Faith\n(1e-4)",
+        "KI\n(1e-4)",
         "L4 Tool\n(1e-4)",
         "L1 0%\n(1e-4)",
         "L4 Tool\n(3e-4)",
@@ -147,45 +149,47 @@ def make_fig1() -> None:
         g38["l4_tool_100sem__lr3em4"]["zs_mean"] * 100,
         g38["l1_coupled_0sem__lr3em4"]["zs_mean"] * 100,
     ]
-    cl_tags = ["", "", "CL:68%", "CL:59%", "CL:1%", "", "CL:55%", "", "CL:49%"]
+    cl_tags = ["", "", "68%", "59%", "1%", "", "55%", "", "49%"]
 
     x = np.arange(len(labels))
     w = 0.36
     c_cv = [C_BASE, C_L4, C_L1, C_L1, C_L2, C_L4, C_L1, C_L4, C_L1]
-    c_zs = [C_BASE, C_L4L, "#EF4444", "#EF4444", "#F59E0B", C_L4L, "#EF4444", C_L4L, "#EF4444"]
-    ax2.bar(x - w / 2, cv_vals, w, color=c_cv, alpha=0.90, label="REL_680 Probe (5F CV)")
-    ax2.bar(x + w / 2, zs_vals, w, color=c_zs, alpha=0.52, hatch="///", edgecolor="#1E293B", lw=0.4, label="REL_680 Zero-Shot")
+    c_zs = [C_BASE, C_L4L, "#E9B09A", "#E9B09A", "#ECC474", C_L4L, "#E9B09A", C_L4L, "#E9B09A"]
+    ax2.grid(axis="y", linestyle="--", alpha=0.28, color="#64748B", zorder=0)
+    ax2.bar(x - w / 2, cv_vals, w, color=c_cv, edgecolor="#000000", lw=0.45, label="Linear probe (5-fold CV)", zorder=3)
+    ax2.bar(x + w / 2, zs_vals, w, color=c_zs, hatch="///", edgecolor="#000000", lw=0.45, label="Zero-shot accuracy", zorder=3)
 
-    ax2.axhline(51.1, color="#475569", ls="--", lw=0.9, label="Blank-LM Chance (51.1%)")
-    ax2.axvline(4.5, color="#94A3B8", ls=":", lw=1.1)
-    ax2.text(2.0, 99.0, "Frozen Connector (3 Seeds)", ha="center", va="top", fontsize=6.7, fontweight="bold", color="#0F766E")
-    ax2.text(6.5, 99.0, "Unfrozen Connector (3 Seeds)", ha="center", va="top", fontsize=6.7, fontweight="bold", color="#991B1B")
+    ax2.axhline(51.1, color="#000000", ls="--", lw=0.85, label="Blank-LM chance (51.1%)", zorder=4)
+    ax2.axvline(4.5, color="#000000", ls=":", lw=0.95, zorder=4)
+    ax2.text(2.0, 96.5, "Frozen connector (3 seeds)", ha="center", va="top", fontsize=7.6, color="#000000")
+    ax2.text(6.5, 96.5, "Unfrozen connector (3 seeds)", ha="center", va="top", fontsize=7.6, color="#000000")
 
     for i, (cv, zs, cl) in enumerate(zip(cv_vals, zs_vals, cl_tags)):
-        ax2.text(x[i] - w / 2, cv + 1.3, f"{cv:.0f}", ha="center", va="bottom", fontsize=6.1, fontweight="bold")
+        ax2.text(x[i] - w / 2, cv + 1.4, f"{cv:.0f}", ha="center", va="bottom", fontsize=7.0, color="#000000")
         z_lbl = f"{zs:.0f}*" if i == 8 else f"{zs:.0f}"
-        ax2.text(x[i] + w / 2, zs + 1.3, z_lbl, ha="center", va="bottom", fontsize=5.9, color="#334155")
+        ax2.text(x[i] + w / 2, zs + 1.4, z_lbl, ha="center", va="bottom", fontsize=6.8, color="#000000")
         if cl:
-            ax2.text(x[i], 3.5, cl, ha="center", va="bottom", fontsize=5.6, fontweight="bold",
-                     color="white",
-                     bbox=dict(boxstyle="round,pad=0.14", fc=("#0F766E" if "1%" not in cl else "#B45309"), ec="none", alpha=0.92))
+            ax2.text(x[i], 3.5, f"SR:{cl}", ha="center", va="bottom", fontsize=6.4, color="white",
+                     bbox=dict(boxstyle="square,pad=0.16", fc="#1E293B", ec="none", alpha=0.90), zorder=5)
 
     ax2.set_xticks(x)
-    ax2.set_xticklabels(labels, fontsize=6.4)
-    ax2.set_ylim(0, 116)
-    ax2.set_ylabel("REL_680 Accuracy (%)")
-    ax2.set_title("(b) Same-Base Qwen3.5-4B: Connector Drift vs. Pure Motor Coupling", fontweight="bold", pad=8)
-    ax2.legend(loc="upper center", bbox_to_anchor=(0.50, 0.995), frameon=True, framealpha=0.95, ncol=3, fontsize=6.0, handlelength=1.4, columnspacing=0.9)
+    ax2.set_xticklabels(labels, fontsize=7.2)
+    ax2.set_yticks([0, 20, 40, 60, 80, 100])
+    ax2.set_ylim(0, 112)
+    ax2.set_ylabel("Relational accuracy (%)")
+    ax2.set_title("(b) Qwen3.5-4B: connector drift vs. motor coupling", fontweight="normal", pad=8)
+    ax2.legend(loc="upper center", bbox_to_anchor=(0.50, 1.00), frameon=True, edgecolor="#000000", framealpha=0.95, ncol=3, fontsize=7.0, handlelength=1.4, columnspacing=0.9)
 
-    fig.subplots_adjust(left=0.02, right=0.99, top=0.90, bottom=0.15)
-    out_p = FIG_DIR / "fig1_l1_l4_rua_architecture.pdf"
-    fig.savefig(out_p, bbox_inches="tight", dpi=240)
+    fig.subplots_adjust(left=0.01, right=0.99, top=0.90, bottom=0.16)
+    for d_out in (FIG_DIR, MAIN_FIG_DIR):
+        out_p = d_out / "fig1_l1_l4_rua_architecture.pdf"
+        fig.savefig(out_p, bbox_inches="tight", dpi=240)
+        print(f"Saved {out_p}")
     plt.close(fig)
-    print(f"Saved {out_p}")
 
 
 # ===========================================================================
-# FIGURE 2: 6-SEED CONTINUAL (PR41-A+PR42-A) + EXACT 2x2 UNIFIED (PR42-B) + JSON-DOSE CONTROL (PR41-B)
+# FIGURE 2: 12-SEED CONTINUAL + CALIBRATED VS. BLIND TOOL + EXACT JSON DOSE
 # ===========================================================================
 def make_fig2() -> None:
     d38a = json.loads((REV / "r38_a_vision_closedloop_factorial" / "pr38_a_summary.json").read_text())
@@ -196,12 +200,12 @@ def make_fig2() -> None:
     d43a = json.loads((REV / "r43_a_6seed_pinned" / "pr43_a_summary.json").read_text())
     d43b = json.loads((REV / "r43_b_autocal_blind_tool" / "pr43_b_summary.json").read_text())
 
-    fig, axes = plt.subplots(1, 3, figsize=(11.4, 3.60), gridspec_kw={"width_ratios": [1.26, 1.18, 1.22], "wspace": 0.28})
+    fig, axes = plt.subplots(1, 3, figsize=(11.4, 3.55), gridspec_kw={"width_ratios": [1.24, 1.14, 1.22], "wspace": 0.28})
 
-    # --- Panel (a): 12-Seed Continual & Equal-Compute (Pinned 2-Rep New 6 Seeds Primary + Prior 6 Seeds) ---
+    # --- Panel (a): 12-Seed Continual & Equal-Compute ---
     ax = axes[0]
     a43 = d43a["arms"]
-    names_a = ["Replay 3×\n(9k)", "Joint 1×\n(3k)", "Joint 3×\n(9k)", "L4-Skills\n(3k, 0 Rep)"]
+    names_a = ["Replay 3×\n(9k)", "Joint 1×\n(3k)", "Joint 3×\n(9k)", "Isolated L4\n(3k, 0 rep)"]
     keys_a = ["replay_3x_r96", "joint_12_1x_r96", "joint_12_3x_r96", "l4_skills_r8"]
     prev6_means = {
         "replay_3x_r96": 133 / 360 * 100,
@@ -211,40 +215,34 @@ def make_fig2() -> None:
     }
     s_prev = [prev6_means[k] for k in keys_a]
     s_new = [a43[k]["same12_mean_sr"] * 100 for k in keys_a]
-    sd_new = [a43[k]["same12_sd_seeds"] * 100 for k in keys_a]
     xa = np.arange(len(names_a))
     wa = 0.36
-    cols_a = [C_L2, "#818CF8", "#4F46E5", C_L4]
+    cols_a = [C_L2, "#7aaee6", C_L3, C_L4]
+    ax.grid(axis="y", linestyle="--", alpha=0.28, color="#64748B", zorder=0)
     for i, k in enumerate(keys_a):
-        ax.bar(xa[i] - wa / 2, s_prev[i], wa, color=cols_a[i], alpha=0.45, hatch="///", edgecolor="#1E293B", lw=0.45,
-               label=("Prior 6 Seeds (s11–66)" if i == 3 else None))
-        ax.bar(xa[i] + wa / 2, s_new[i], wa, color=cols_a[i], alpha=0.92,
-               label=("New 6 Pinned Seeds (2-rep)" if i == 3 else None))
-        # Individual new-seed points
+        ax.bar(xa[i] - wa / 2, s_prev[i], wa, color=cols_a[i], alpha=0.42, hatch="///", edgecolor="#000000", lw=0.45,
+               label=("Pilot 6 seeds" if i == 3 else None), zorder=3)
+        ax.bar(xa[i] + wa / 2, s_new[i], wa, color=cols_a[i], alpha=0.95, edgecolor="#000000", lw=0.45,
+               label=("Pinned 6 seeds" if i == 3 else None), zorder=3)
         pts_s = [a43[k]["per_seed"][str(s)]["mean_s12_sr"] * 100 for s in (77, 88, 99, 101, 112, 123)]
-        jx = np.linspace(-0.08, 0.08, len(pts_s))
-        ax.scatter(xa[i] + wa / 2 + jx, pts_s, s=11, color="#0F172A", alpha=0.68, zorder=5)
-        ax.text(xa[i] - wa / 2, s_prev[i] + 1.4, f"{s_prev[i]:.1f}", ha="center", va="bottom", fontsize=5.6, color="#334155")
-        ax.text(xa[i] + wa / 2, max(pts_s) + 2.0, f"{s_new[i]:.1f}", ha="center", va="bottom", fontsize=5.9, fontweight="bold",
-                color=("#0F766E" if i == 3 else "#1E293B"))
-    ax.annotate("Registered 6-seed primary (df=5):\nvs Joint-1×: +16.8 (p_fam=.011, 6/6)\nvs Rep-3×: +15.3 (p_fam=.011, 6/6)\n12-seed meta: 11W/1T & 12W/0L",
-                xy=(2.95, 55.0), xytext=(1.32, 74.0),
-                fontsize=5.2, fontweight="bold", color=C_L4, ha="center",
-                bbox=dict(boxstyle="round,pad=0.22", fc="#F0FDFA", ec=C_L4, lw=0.6),
-                arrowprops=dict(arrowstyle="->", color=C_L4, lw=0.9, connectionstyle="arc3,rad=-0.12"))
+        jx = np.linspace(-0.07, 0.07, len(pts_s))
+        ax.scatter(xa[i] + wa / 2 + jx, pts_s, s=12, color="#000000", alpha=0.72, zorder=5)
+        ax.text(xa[i] - wa / 2, s_prev[i] + 1.5, f"{s_prev[i]:.1f}", ha="center", va="bottom", fontsize=6.6, color="#334155")
+        ax.text(xa[i] + wa / 2, max(pts_s) + 2.2, f"{s_new[i]:.1f}", ha="center", va="bottom", fontsize=7.1, color="#000000")
     ax.set_xticks(xa)
-    ax.set_xticklabels(names_a, fontsize=6.3)
-    ax.set_ylim(0, 102)
-    ax.set_ylabel("All-12 Same-Room SR (%)")
-    ax.set_title("(a) 12-Seed Continual & Equal-Compute\n(20.5M Params; 23.2% Single-Node Flip Floor)", fontweight="bold", pad=5)
-    ax.legend(loc="upper left", frameon=True, framealpha=0.92, fontsize=5.2)
+    ax.set_xticklabels(names_a, fontsize=7.3)
+    ax.set_yticks([0, 20, 40, 60, 80])
+    ax.set_ylim(0, 82)
+    ax.set_ylabel("All-12 same-room SR (%)")
+    ax.set_title("(a) 12-seed continual skill isolation", fontweight="normal", pad=6)
+    ax.legend(loc="upper left", frameon=True, edgecolor="#000000", framealpha=0.95, fontsize=7.0)
 
-    # --- Panel (b): Calibrated-Room vs. Blind Cross-Arena Modular Tool Transfer (SR ONLY, No Summed Halts!) ---
+    # --- Panel (b): Calibrated-Room vs. Blind Cross-Arena Modular Tool Transfer ---
     ax = axes[1]
     a41c = d41c["arms"]
     a42b = d42b["arms"]
     a43b = d43b["arms"]
-    regimes = ["Calibrated\nDev Room\n(Scene 6)", "Unused Rooms\nFixed Cal.\n(3 Rooms)", "Blind 3-Arena\nAuto-Cal.\n(5 Rooms)"]
+    regimes = ["Calibrated\ndev room", "Unused rooms\n(fixed cal.)", "Blind 3-arena\n(self-cal.)"]
     vla_best = [
         max(a41c["l3b_joint3x_edge"]["recomb_k"], a41c["l3b_replay3x_edge"]["recomb_k"]) / 90.0 * 100,
         max(a42b["l4_skills_notool"]["new_pairs_k"], a42b["l3b_joint3x_noprefix_notool"]["new_pairs_k"]) / 90.0 * 100,
@@ -256,35 +254,27 @@ def make_fig2() -> None:
         a43b["autocal_rgb_tool"]["blind_k"] / 90.0 * 100,
     ]
     xb = np.arange(len(regimes))
-    wb = 0.35
-    ax.bar(xb - wb / 2, vla_best, wb, color=C_L3, alpha=0.88, label="Best No-Tool VLA (Shared / Iso.)")
-    ax.bar(xb + wb / 2, tool_sr, wb, color=C_L4, alpha=0.92, label="Zero-Depth RGB Modular Tool")
+    wb = 0.34
+    ax.grid(axis="y", linestyle="--", alpha=0.28, color="#64748B", zorder=0)
+    ax.bar(xb - wb / 2, vla_best, wb, color=C_L3, edgecolor="#000000", lw=0.45, label="Best no-tool VLA", zorder=3)
+    ax.bar(xb + wb / 2, tool_sr, wb, color=C_L4, edgecolor="#000000", lw=0.45, label="RGB modular tool", zorder=3)
     for i, (vb, vt) in enumerate(zip(vla_best, tool_sr)):
-        ax.text(xb[i] - wb / 2, vb + 1.0, f"{vb:.1f}%", ha="center", va="bottom", fontsize=5.8, color="#1E3A8A", fontweight="bold")
-        ax.text(xb[i] + wb / 2, vt + 1.0, f"{vt:.1f}%", ha="center", va="bottom", fontsize=5.9, color=C_L4, fontweight="bold")
-    ax.annotate("Calibrated dev room:\n38/90 vs 0–1/90\n(p_all = 1.7e-9)",
-                xy=(0.24, 46.5), xytext=(0.68, 54.0),
-                fontsize=5.2, fontweight="bold", color=C_L4, ha="center",
-                bbox=dict(boxstyle="round,pad=0.20", fc="#F0FDFA", ec=C_L4, lw=0.6),
-                arrowprops=dict(arrowstyle="->", color=C_L4, lw=0.85))
-    ax.annotate("Blind auto-cal (0.3–1.0cm Kitchen/Study):\n7/90 vs 1–2/90 (p_fam=.14, NULL)\n7/15 ketchup; 0/75 bowls/moka/caddy",
-                xy=(2.18, 12.2), xytext=(1.55, 29.0),
-                fontsize=5.1, fontweight="bold", color="#991B1B", ha="center",
-                bbox=dict(boxstyle="round,pad=0.20", fc="#FEF2F2", ec="#DC2626", lw=0.6),
-                arrowprops=dict(arrowstyle="->", color="#DC2626", lw=0.85))
+        ax.text(xb[i] - wb / 2, vb + 1.2, f"{vb:.1f}%", ha="center", va="bottom", fontsize=7.0, color="#000000")
+        ax.text(xb[i] + wb / 2, vt + 1.2, f"{vt:.1f}%", ha="center", va="bottom", fontsize=7.0, color="#000000")
     ax.set_xticks(xb)
-    ax.set_xticklabels(regimes, fontsize=6.2)
-    ax.set_ylim(0, 68)
-    ax.set_ylabel("Novel-Pair / Blind SR (%) [N=90]")
-    ax.set_title("(b) Calibrated vs. Blind Tool Transfer\n(Separate from Halts; Blind Transfer Fails)", fontweight="bold", pad=5)
-    ax.legend(loc="upper right", frameon=True, framealpha=0.92, fontsize=5.1)
+    ax.set_xticklabels(regimes, fontsize=7.3)
+    ax.set_yticks([0, 15, 30, 45, 60])
+    ax.set_ylim(0, 60)
+    ax.set_ylabel("Novel-pair SR (%)")
+    ax.set_title("(b) Calibrated vs. blind tool transfer", fontweight="normal", pad=6)
+    ax.legend(loc="upper right", frameon=True, edgecolor="#000000", framealpha=0.95, fontsize=7.0)
 
     # --- Panel (c): Exact JSON-Dose-Matched Frozen-Connector Control ---
     ax = axes[2]
     g39 = d39a["grid"]
     a41b = d41b["arms"]
     base_zs = d38a["base_qwen35_4b"]["zs"] * 100
-    groups = ["750 JSON\n(1e-4)", "1500 JSON\n(1e-4)", "750 JSON\n(3e-4)", "1500 JSON\n(3e-4)"]
+    groups = ["750\n(1e-4)", "1500\n(1e-4)", "750\n(3e-4)", "1500\n(3e-4)"]
     l1_zs = [
         g39["l1_coupled_50sem_frozen__lr1em4"]["zs_mean"] * 100,
         a41b["l1_coupled_100sem_frozen__1em4"]["zs"] * 100,
@@ -299,29 +289,28 @@ def make_fig2() -> None:
     ]
     xc = np.arange(len(groups))
     wc = 0.35
-    ax.bar(xc - wc / 2, l1_zs, wc, color=C_L1, label="Coupled L1 (Frozen Connector)")
-    ax.bar(xc + wc / 2, l4_zs, wc, color=C_L4, label="Detached L4-Tool (Exact Dose)")
-    ax.axhline(base_zs, color="#475569", ls="--", lw=1.0, label=f"Untrained Base ({base_zs:.1f}%)")
-    ax.axhline(51.1, color="#94A3B8", ls=":", lw=0.9, label="Blank-LM Chance (51.1%)")
+    ax.grid(axis="y", linestyle="--", alpha=0.28, color="#64748B", zorder=0)
+    ax.bar(xc - wc / 2, l1_zs, wc, color=C_L1, edgecolor="#000000", lw=0.45, label="Coupled L1 (frozen conn.)", zorder=3)
+    ax.bar(xc + wc / 2, l4_zs, wc, color=C_L4, edgecolor="#000000", lw=0.45, label="Detached L4-Tool", zorder=3)
+    ax.axhline(base_zs, color="#000000", ls="--", lw=0.9, label=f"Untrained base ({base_zs:.1f}%)", zorder=4)
+    ax.axhline(51.1, color="#64748B", ls=":", lw=0.9, label="Blank-LM chance (51.1%)", zorder=4)
     for i, (v1, v4) in enumerate(zip(l1_zs, l4_zs)):
-        ax.text(xc[i] - wc / 2, v1 + 0.6, f"{v1:.1f}", ha="center", va="bottom", fontsize=5.7, fontweight="bold", color=C_L1)
-        ax.text(xc[i] + wc / 2, v4 + 0.6, f"{v4:.1f}", ha="center", va="bottom", fontsize=5.7, fontweight="bold", color=C_L4)
-    ax.text(0.0, 79.4, "−4.3\n(seed t .15)", ha="center", fontsize=5.1, color="#991B1B")
-    ax.text(1.0, 79.4, "−1.1\nTOST .036", ha="center", fontsize=5.1, color="#475569")
-    ax.text(2.0, 79.4, "−6.3\n(seed t .11)", ha="center", fontsize=5.1, color="#991B1B")
-    ax.text(3.0, 79.4, "−2.8 (t .004)\nTOST .003", ha="center", fontsize=5.1, fontweight="bold", color="#334155")
+        ax.text(xc[i] - wc / 2, v1 + 0.7, f"{v1:.1f}", ha="center", va="bottom", fontsize=6.8, color="#000000")
+        ax.text(xc[i] + wc / 2, v4 + 0.7, f"{v4:.1f}", ha="center", va="bottom", fontsize=6.8, color="#000000")
     ax.set_xticks(xc)
-    ax.set_xticklabels(groups, fontsize=6.2)
-    ax.set_ylim(48, 86.5)
-    ax.set_ylabel("REL_680 Zero-Shot Acc. (%)")
-    ax.set_title("(c) Exact JSON-Dose-Matched Control\n(Frozen Connector, 3 Seeds; ≤5pt Eq.)", fontweight="bold", pad=5)
-    ax.legend(loc="lower right", frameon=True, framealpha=0.94, fontsize=5.1)
+    ax.set_xticklabels(groups, fontsize=7.3)
+    ax.set_yticks([50, 60, 70, 80])
+    ax.set_ylim(48, 86)
+    ax.set_ylabel("Zero-shot relational acc. (%)")
+    ax.set_title("(c) Exact JSON-dose control (frozen conn.)", fontweight="normal", pad=6)
+    ax.legend(loc="lower right", frameon=True, edgecolor="#000000", framealpha=0.95, fontsize=6.5)
 
-    fig.subplots_adjust(left=0.05, right=0.99, top=0.86, bottom=0.16, wspace=0.28)
-    out_p = FIG_DIR / "fig2_l3_vs_l4_edge_control.pdf"
-    fig.savefig(out_p, bbox_inches="tight", dpi=240)
+    fig.subplots_adjust(left=0.05, right=0.99, top=0.88, bottom=0.16, wspace=0.28)
+    for d_out in (FIG_DIR, MAIN_FIG_DIR):
+        out_p = d_out / "fig2_l3_vs_l4_edge_control.pdf"
+        fig.savefig(out_p, bbox_inches="tight", dpi=240)
+        print(f"Saved {out_p}")
     plt.close(fig)
-    print(f"Saved {out_p}")
 
 
 # ===========================================================================

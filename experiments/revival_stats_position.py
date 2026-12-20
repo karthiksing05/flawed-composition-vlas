@@ -3120,6 +3120,61 @@ def main():
                     row_d["seed_p_df2"] = float(cv["seed3_test"]["p_2sided"])
                 r48b_fam.append((rk, row_d))
 
+    # --- Family 64: PR49-A (Strict-Downward Native 512^2 DINOv2-Large + Warm-Started Residual MLP Probes) ---
+    r49a_p = REV / "r49_a_native512_residual_probes" / "pr49_a_summary.json"
+    if r49a_p.exists():
+        d49a = load_json(r49a_p)
+        t49a = d49a.get("family_64_tests", {})
+        r49a_fam = families.setdefault("prereg_r49_a_native512_residual_probes", [])
+        for ck, rk in (
+            ("H_R49A_1_qwen512_merger_vs_L32_ood_fgiou_linear_scene30", "r49a_H_R49A_1_qwen512_merger_vs_L32_ood_fgiou_linear_scene30"),
+            ("H_R49A_2_qwen512_merger_vs_L32_ood_fgiou_resmlp_scene30", "r49a_H_R49A_2_qwen512_merger_vs_L32_ood_fgiou_resmlp_scene30"),
+            ("H_R49A_3_qwen512_L8_vs_merger_ood_d1_linear_scene30", "r49a_H_R49A_3_qwen512_L8_vs_merger_ood_d1_linear_scene30"),
+            ("H_R49A_4_qwen512_L8_vs_L32_ood_d1_linear_scene30", "r49a_H_R49A_4_qwen512_L8_vs_L32_ood_d1_linear_scene30"),
+            ("H_R49A_5_dino_small448_vs_qwen512_merger_ood_fgiou_linear_scene30", "r49a_H_R49A_5_dino_small448_vs_qwen512_merger_ood_fgiou_linear_scene30"),
+            ("H_R49A_6_dino_large448_vs_qwen512_merger_ood_fgiou_resmlp_scene30", "r49a_H_R49A_6_dino_large448_vs_qwen512_merger_ood_fgiou_resmlp_scene30"),
+        ):
+            if ck in t49a:
+                cv = t49a[ck]
+                row_d = {
+                    "test": "Paired-Scene-t-2s(N=30)", "n": int(cv["n"]),
+                    "rate_a": float(cv["mean_a"]), "rate_b": float(cv["mean_b"]),
+                    "diff": float(cv["diff"]), "p_raw": float(cv["p_2sided"]),
+                    "task6_p_holm": float(cv["task6_p_holm_fam"]),
+                    "room5_p_holm": float(cv["room5_p_holm_fam"]),
+                }
+                if "tost_005" in cv:
+                    row_d["p_tost_005"] = float(cv["tost_005"]["p_tost"])
+                r49a_fam.append((rk, row_d))
+
+    # --- Family 65: PR49-B (3-Order Cyclic Latin-Square & Deterministic CRN Typed Physical Interface Grounding) ---
+    r49b_p = REV / "r49_b_crn_latinsquare_typed_grounding" / "pr49_b_summary.json"
+    if r49b_p.exists():
+        d49b = load_json(r49b_p)
+        t49b = d49b.get("family_65_tests", {})
+        r49b_fam = families.setdefault("prereg_r49_b_crn_latinsquare_typed_grounding", [])
+        for ck, rk, tname in (
+            ("H_R49B_1_typed_vs_raw_latin_inv_acc_9b_img_task12", "r49b_H_R49B_1_typed_vs_raw_latin_inv_acc_9b_img_task12", "Paired-Task-t-2s(N=12)"),
+            ("H_R49B_2_rule_vs_raw_latin_inv_acc_9b_img_task12", "r49b_H_R49B_2_rule_vs_raw_latin_inv_acc_9b_img_task12", "Paired-Task-t-2s(N=12)"),
+            ("H_R49B_3_typed_vs_raw_latin_inv_acc_qwen25_7b_img_task12", "r49b_H_R49B_3_typed_vs_raw_latin_inv_acc_qwen25_7b_img_task12", "Paired-Task-t-2s(N=12)"),
+            ("H_R49B_4_raw_offnom_letter_b_bias_vs_chance_9b_img_task12", "r49b_H_R49B_4_raw_offnom_letter_b_bias_vs_chance_9b_img_task12", "Paired-Task-t-2s(N=12)"),
+            ("H_R49B_5_live_crn_typed9b_vs_raw9b_L4_scene24", "r49b_H_R49B_5_live_crn_typed9b_vs_raw9b_L4_scene24", "Paired-CRN-Scene-t-2s(N=24)"),
+            ("H_R49B_6_live_crn_typed9b_vs_openloop9b_L4_scene24", "r49b_H_R49B_6_live_crn_typed9b_vs_openloop9b_L4_scene24", "Paired-CRN-Scene-t-2s(N=24)"),
+            ("H_R49B_7_live_crn_typed9b_vs_gdino_global_scene24", "r49b_H_R49B_7_live_crn_typed9b_vs_gdino_global_scene24", "Paired-CRN-Scene-t-2s(N=24)"),
+            ("H_R49B_8_live_crn_typed9b_L4_vs_joint3x_scene24", "r49b_H_R49B_8_live_crn_typed9b_L4_vs_joint3x_scene24", "Paired-CRN-Scene-t-2s(N=24)"),
+        ):
+            if ck in t49b:
+                cv = t49b[ck]
+                row_d = {
+                    "test": tname, "n": int(cv["n"]),
+                    "rate_a": float(cv["mean_a"]), "rate_b": float(cv["mean_b"]),
+                    "diff": float(cv["diff"]), "p_raw": float(cv["p_2sided"]),
+                    "p_perm_2sided": float(cv["p_perm_2sided"]),
+                }
+                if "seed3_p_2sided" in cv:
+                    row_d["seed_p_df2"] = float(cv["seed3_p_2sided"])
+                r49b_fam.append((rk, row_d))
+
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
         "r10_H_R10_1_gdino_rgbd_real_vs_rgb_foldwise_bir_all156": "registered_null",
@@ -3456,12 +3511,16 @@ def main():
             "prereg_r47_b_zerorule_2x2_grounding",
             "prereg_r48_a_native512_layer_probes",
             "prereg_r48_b_doseresponse_and_calibrated_grounding",
+            "prereg_r49_a_native512_residual_probes",
+            "prereg_r49_b_crn_latinsquare_typed_grounding",
         ):
             if fam_name in (
                 "prereg_r47_a_token_parity_probes",
                 "prereg_r47_b_zerorule_2x2_grounding",
                 "prereg_r48_a_native512_layer_probes",
                 "prereg_r48_b_doseresponse_and_calibrated_grounding",
+                "prereg_r49_a_native512_residual_probes",
+                "prereg_r49_b_crn_latinsquare_typed_grounding",
             ):
                 return "registered_two_sided_architectural"
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:

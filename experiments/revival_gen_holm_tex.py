@@ -633,6 +633,21 @@ LABELS = {
     "r48b_H_R48B_5_grounded9b_cal_vs_grounded9b_raw_scene24": (r"R48-B H-5 [2s, 1D-cal $U$, seed $p{=}.246$]: Cal-9B vs.\ Raw-9B (L4)", r"Scenes ($N{=}24$)"),
     "r48b_H_R48B_6_grounded9b_cal_vs_count_gdino_proprio_scene24": (r"R48-B H-6 [2s, 1D-cal $U$, seed $p{=}.141$]: Cal-9B vs.\ Count-GDINO+Proprio", r"Scenes ($N{=}24$)"),
     "r48b_H_R48B_7_grounded9b_cal_vs_joint3x_grounded9b_cal_scene24": (r"R48-B H-7 [2s, matched gate, seed $p{=}.893$]: Cal-9B (L4) vs.\ Cal-9B (Joint-3$\times$)", r"Scenes ($N{=}24$)"),
+    # PR49-A & PR49-B (Families 64-65)
+    "r49a_H_R49A_1_qwen512_merger_vs_L32_ood_fgiou_linear_scene30": (r"R49-A H-1 [2s, Linear, scene-CV]: Qwen-512 Merger vs.\ LLM-L32 OOD fgIoU", r"Scenes ($N{=}30$)"),
+    "r49a_H_R49A_2_qwen512_merger_vs_L32_ood_fgiou_resmlp_scene30": (r"R49-A H-2 [2s, ResMLP, scene-CV]: Qwen-512 Merger vs.\ LLM-L32 OOD fgIoU", r"Scenes ($N{=}30$)"),
+    "r49a_H_R49A_3_qwen512_L8_vs_merger_ood_d1_linear_scene30": (r"R49-A H-3 [2s, depth peak asc., room5 $p_{\text{fam}}{=}.008$]: Qwen-512 L8 vs.\ Merger $\delta_1$", r"Scenes ($N{=}30$)"),
+    "r49a_H_R49A_4_qwen512_L8_vs_L32_ood_d1_linear_scene30": (r"R49-A H-4 [2s, depth peak desc.]: Qwen-512 L8 vs.\ L32 OOD $\delta_1$", r"Scenes ($N{=}30$)"),
+    "r49a_H_R49A_5_dino_small448_vs_qwen512_merger_ood_fgiou_linear_scene30": (r"R49-A H-5 [2s, TOST $.931$]: DINOv2-Small@448 vs.\ Qwen-512 Merger fgIoU", r"Scenes ($N{=}30$)"),
+    "r49a_H_R49A_6_dino_large448_vs_qwen512_merger_ood_fgiou_resmlp_scene30": (r"R49-A H-6 [2s, 304M vs.\ 334M ResMLP]: DINOv2-Large@448 vs.\ Qwen Merger fgIoU", r"Scenes ($N{=}30$)"),
+    "r49b_H_R49B_1_typed_vs_raw_latin_inv_acc_9b_img_task12": (r"R49-B H-1 [2s, 3-order Latin sq.]: Typed vs.\ Raw 9B Inv.\ Acc.\ (Image)", r"Tasks ($N{=}12$)"),
+    "r49b_H_R49B_2_rule_vs_raw_latin_inv_acc_9b_img_task12": (r"R49-B H-2 [2s, 3-order Latin sq.]: Rule-Stated vs.\ Raw 9B Inv.\ Acc.\ (Image)", r"Tasks ($N{=}12$)"),
+    "r49b_H_R49B_3_typed_vs_raw_latin_inv_acc_qwen25_7b_img_task12": (r"R49-B H-3 [2s, cross-family]: Typed vs.\ Raw Qwen2.5-VL-7B Inv.\ Acc.\ (Image)", r"Tasks ($N{=}12$)"),
+    "r49b_H_R49B_4_raw_offnom_letter_b_bias_vs_chance_9b_img_task12": (r"R49-B H-4 [2s, off-nom.\ 3-order]: Raw 9B Letter-B Rate vs.\ $1/3$ Chance", r"Tasks ($N{=}12$)"),
+    "r49b_H_R49B_5_live_crn_typed9b_vs_raw9b_L4_scene24": (r"R49-B H-5 [2s, CRN, seed $p{=}.034$]: Typed 9B vs.\ Raw 9B Live $U$ (L4)", r"Scenes ($N{=}24$)"),
+    "r49b_H_R49B_6_live_crn_typed9b_vs_openloop9b_L4_scene24": (r"R49-B H-6 [2s, CRN, seed $p{=}.009$]: Typed 9B vs.\ Open-Loop 9B Live $U$ (L4)", r"Scenes ($N{=}24$)"),
+    "r49b_H_R49B_7_live_crn_typed9b_vs_gdino_global_scene24": (r"R49-B H-7 [2s, CRN, equal 1D cal.]: Typed 9B vs.\ Global GDINO+Proprio $U$", r"Scenes ($N{=}24$)"),
+    "r49b_H_R49B_8_live_crn_typed9b_L4_vs_joint3x_scene24": (r"R49-B H-8 [2s, CRN, seed $p{=}.0003$]: Typed 9B (L4) vs.\ Typed 9B (Joint-3$\times$)", r"Scenes ($N{=}24$)"),
 }
 
 
@@ -770,8 +785,12 @@ def main():
         ("prereg_r47_b_zerorule_2x2_grounding", r"Family 61 [PR47-B, pinned L40S, strictly 0-rule raw numbers, high-mastery skills]: 2$\times$2 Visual--Body Grounding vs.\ Always-Halt, Proprio-Halt, GDINO \& Joint-3$\times$ (3,528 Eps)"),
     ]
     part_d3l_fams = [
-        ("prereg_r48_a_native512_layer_probes", r"Family 62 [PR48-A, native $512^2$, zero upsampling, $32^2{\to}16^2$ parity, 5-depth Linear+MLP]: DINOv2@448 vs.\ Qwen3.5-4B Visual/LLM Layers ($N_{\text{scene}}{=}30$)"),
-        ("prereg_r48_b_doseresponse_and_calibrated_grounding", r"Family 63 [PR48-B, pinned L40S, threshold-free sweep, 5-gain dose-response, Count-GDINO \& 1D cal.]: 7 Distinct Scene-Clustered Grounding Tests (2,016 Live Eps)"),
+        ("prereg_r48_a_native512_layer_probes", r"Family 62 [PR48-A, native $512^2$, $32^2{\to}16^2$ parity, Linear+MLP]: DINOv2@448 vs.\ Qwen3.5-4B Visual/LLM Layers ($N_{\text{scene}}{=}30$)"),
+        ("prereg_r48_b_doseresponse_and_calibrated_grounding", r"Family 63 [PR48-B, pinned L40S, threshold-free sweep, 5-gain dose-response, Count-GDINO \& 1D cal.]: 7 Distinct Scene-Clustered Grounding Tests (2,016 Eval Records / 1,698 Rollouts)"),
+    ]
+    part_d3m_fams = [
+        ("prereg_r49_a_native512_residual_probes", r"Family 64 [PR49-A, strict-downward $512^2$, DINOv2-Large 304M, scene-CV ResMLP, image-free priors]: Visual Layer Divergence \& Depth Peak ($N_{\text{scene}}{=}30$)"),
+        ("prereg_r49_b_crn_latinsquare_typed_grounding", r"Family 65 [PR49-B, pinned L40S, 3-order Latin sq., 2 VLM families, 72/72 CRN, virgin starts]: Typed Kinematic Contract Grounding (2,736 Eval Records / 2,284 Rollouts)"),
     ]
     part_e_fams = [
         ("fewshot_continual", r"Family 9 [Retrospective]: Few-Shot Sequential Continual Ladder \& Anchor/Replay Controls (R3 base rows compare vs.\ frozen base)"),
@@ -801,7 +820,7 @@ def main():
     nfam = len(d)
     tex = "\n".join(
         t for t in [
-            _tbl("tab:app_stats", f"Holm-Bonferroni significance table---Part A: Retrospective Meta-World and LIBERO zero-shot diagnostic families ({total} deduplicated tests across {nfam} families; zero-variance and frozen-base comparators flagged explicitly).", part_a_fams),
+            _tbl("tab:app_stats", f"Holm-Bonferroni significance table---Part A: Retrospective Meta-World and LIBERO zero-shot diagnostic families ({total} tests across {nfam} families; zero-variance and frozen-base comparators flagged explicitly).", part_a_fams),
             _tbl("tab:app_stats_b", f"Holm-Bonferroni significance table---Part B: Round-5 3-family real-image factorial and 2x2 interactions on PREREG60 ({total} tests globally).", part_b_fams),
             _tbl("tab:app_stats_c", f"Holm-Bonferroni significance table---Part C: Round-5 verifier frontier (3 H-B3 + 8 arm contrasts) and deduplicated live PREREG60/PRECOND15 gating (5 registered + 7 promoted joint\\_img; {total} tests globally).", part_c_fams),
             _tbl("tab:app_stats_r6", f"Holm-Bonferroni significance table---Part D: Round-6 and Round-7 deduplicated same-room and CAL\\_V2 families ({total} tests globally).", part_d_fams),
@@ -817,7 +836,8 @@ def main():
             _tbl("tab:app_stats_r41", f"Holm-Bonferroni significance table---Part F9: Round-41 (PR41-A/B/C), Round-42 (PR42-A/B), and Round-43 (PR43-A/B; {total} tests globally).", part_d3i_fams),
             _tbl("tab:app_stats_r44", f"Holm-Bonferroni significance table---Part F10: Round-44 (PR44-A/B/C) and Round-45 (PR45-A/B; {total} tests globally).", part_d3j_fams),
             _tbl("tab:app_stats_r46", f"Holm-Bonferroni significance table---Part F11: Round-46 Fair-CV Probes \\& Verbalized Grounding (PR46-A/B) and Round-47 Token-Parity Probes \\& Zero-Rule $2{{\\times}}2$ Grounding (PR47-A/B; {total} tests globally).", part_d3k_fams),
-            _tbl("tab:app_stats_r48", f"Holm-Bonferroni significance table---Part F12: Round-48 Native-512px 5-Depth Linear/MLP Probes (PR48-A) and Threshold-Free Dose-Response, Count-GDINO \\& 1D Calibrated Grounding (PR48-B; {total} tests globally).", part_d3l_fams),
+            _tbl("tab:app_stats_r48", f"Holm-Bonferroni significance table---Part F12: Round-48 Native-512px Probes (PR48-A) and Dose-Response / Calibrated Grounding (PR48-B; {total} tests globally).", part_d3l_fams),
+            _tbl("tab:app_stats_r49", f"Holm-Bonferroni significance table---Part F13: Round-49 Strict-Downward Residual-MLP Probes (PR49-A) and 3-Order Latin-Square / Deterministic CRN Typed-Interface Grounding (PR49-B; {total} tests globally).", part_d3m_fams),
             _tbl("tab:app_stats_d", f"Holm-Bonferroni significance table---Part G: Retrospective few-shot sequential continual-learning and autonomous router families ({total} tests globally).", part_e_fams),
         ] if t
     )

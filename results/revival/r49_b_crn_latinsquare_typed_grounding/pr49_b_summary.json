@@ -1,0 +1,1782 @@
+{
+  "experiment": "PR49-B_crn_latinsquare_typed_grounding",
+  "script_sha256": "a074a8280a5dd154f4221e01ce7b061dead8869b8199ae415404acaa6e3129cc",
+  "hosts": [
+    "zhurong.cc.gatech.edu"
+  ],
+  "seeds": [
+    101,
+    112,
+    123
+  ],
+  "screen_selection": {
+    "experiment": "PR49-B_screen_selection_all12",
+    "script_sha256": "a074a8280a5dd154f4221e01ce7b061dead8869b8199ae415404acaa6e3129cc",
+    "candidate_pool_size": 12,
+    "selected_top4_tasks": [
+      24,
+      25,
+      56,
+      59
+    ],
+    "expected_b0_sr_top4": 0.8542,
+    "expected_b3_sr_top4": 0.8021,
+    "by_task": {
+      "24": {
+        "b0_sr": 0.9583,
+        "b3_sr": 0.875,
+        "min_sr": 0.875,
+        "mean_sr": 0.9167,
+        "n_per_body": 24
+      },
+      "25": {
+        "b0_sr": 0.8333,
+        "b3_sr": 0.7083,
+        "min_sr": 0.7083,
+        "mean_sr": 0.7708,
+        "n_per_body": 24
+      },
+      "26": {
+        "b0_sr": 0.2917,
+        "b3_sr": 0.4167,
+        "min_sr": 0.2917,
+        "mean_sr": 0.3542,
+        "n_per_body": 24
+      },
+      "27": {
+        "b0_sr": 0.0833,
+        "b3_sr": 0.0,
+        "min_sr": 0.0,
+        "mean_sr": 0.0417,
+        "n_per_body": 24
+      },
+      "55": {
+        "b0_sr": 0.7083,
+        "b3_sr": 0.5833,
+        "min_sr": 0.5833,
+        "mean_sr": 0.6458,
+        "n_per_body": 24
+      },
+      "56": {
+        "b0_sr": 0.9583,
+        "b3_sr": 1.0,
+        "min_sr": 0.9583,
+        "mean_sr": 0.9792,
+        "n_per_body": 24
+      },
+      "57": {
+        "b0_sr": 0.4583,
+        "b3_sr": 0.4167,
+        "min_sr": 0.4167,
+        "mean_sr": 0.4375,
+        "n_per_body": 24
+      },
+      "59": {
+        "b0_sr": 0.6667,
+        "b3_sr": 0.625,
+        "min_sr": 0.625,
+        "mean_sr": 0.6458,
+        "n_per_body": 24
+      },
+      "69": {
+        "b0_sr": 0.375,
+        "b3_sr": 0.5,
+        "min_sr": 0.375,
+        "mean_sr": 0.4375,
+        "n_per_body": 24
+      },
+      "70": {
+        "b0_sr": 0.5833,
+        "b3_sr": 0.7083,
+        "min_sr": 0.5833,
+        "mean_sr": 0.6458,
+        "n_per_body": 24
+      },
+      "71": {
+        "b0_sr": 0.3333,
+        "b3_sr": 0.25,
+        "min_sr": 0.25,
+        "mean_sr": 0.2917,
+        "n_per_body": 24
+      },
+      "72": {
+        "b0_sr": 0.2083,
+        "b3_sr": 0.2083,
+        "min_sr": 0.2083,
+        "mean_sr": 0.2083,
+        "n_per_body": 24
+      }
+    }
+  },
+  "calibration_summary": {
+    "gdino_global_1d": {
+      "tau": -0.26037,
+      "youden_j": 0.1667,
+      "bal_acc": 0.5833,
+      "intact_accept": 0.9583,
+      "missing_halt": 0.2083,
+      "auroc": 0.4618,
+      "tau_max_score_halt_below": 0.26037
+    },
+    "gdino_pertask_upper_ref": {
+      "24": {
+        "tau": 0.15,
+        "req_count": 1,
+        "cal_bal_acc": 0.5
+      },
+      "25": {
+        "tau": 0.15,
+        "req_count": 1,
+        "cal_bal_acc": 0.5
+      },
+      "56": {
+        "tau": 0.25,
+        "req_count": 2,
+        "cal_bal_acc": 0.75
+      },
+      "59": {
+        "tau": 0.25,
+        "req_count": 2,
+        "cal_bal_acc": 0.9167
+      }
+    },
+    "vlm_global_1d": {
+      "raw_9b": {
+        "tau": 0.49315,
+        "youden_j": 0.5,
+        "bal_acc": 0.75,
+        "intact_accept": 1.0,
+        "missing_halt": 0.5,
+        "auroc": 0.6259
+      },
+      "typed_9b": {
+        "tau": 0.70731,
+        "youden_j": 0.4792,
+        "bal_acc": 0.7396,
+        "intact_accept": 0.9792,
+        "missing_halt": 0.5,
+        "auroc": 0.6411
+      },
+      "typed_qwen25_7b": {
+        "tau": 0.36291,
+        "youden_j": 0.2917,
+        "bal_acc": 0.6458,
+        "intact_accept": 0.8125,
+        "missing_halt": 0.4792,
+        "auroc": 0.6283
+      }
+    }
+  },
+  "crn_verification": {
+    "always_a_vs_proprio_switch_b0_intact_match": "72/72",
+    "crn_match_rate": 1.0
+  },
+  "episode_and_rollout_accounting": {
+    "screen_motor_rollouts": 576,
+    "live_eval_evaluated_records": 2160,
+    "live_eval_motor_rollouts": 1708,
+    "live_eval_halt_decisions_no_rollout": 452,
+    "total_evaluated_records_incl_screen": 2736,
+    "total_executed_motor_rollouts_incl_screen": 2284
+  },
+  "realized_crn_oracle_ceiling_u": 0.3889,
+  "stage1_latin_square": {
+    "qwen35_9b": {
+      "image": {
+        "raw_zero_rule": {
+          "latin_inverse_acc_mean": 0.3426,
+          "latin_inverse_acc_sd": 0.0321,
+          "offnom_letter_b_rate_mean": 0.3403,
+          "by_gain_pooled_3orders": {
+            "0.35": {
+              "n": 36,
+              "n_10x": 27,
+              "n_25x": 1,
+              "n_05x": 8,
+              "n_halt": 0,
+              "n_letter_A": 13,
+              "n_letter_B": 8,
+              "n_letter_C": 15,
+              "mean_p_25x": 0.1854,
+              "mean_p_05x": 0.2911
+            },
+            "0.6": {
+              "n": 36,
+              "n_10x": 33,
+              "n_25x": 0,
+              "n_05x": 2,
+              "n_halt": 1,
+              "n_letter_A": 13,
+              "n_letter_B": 10,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.1679,
+              "mean_p_05x": 0.2619
+            },
+            "1.0": {
+              "n": 36,
+              "n_10x": 36,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 12,
+              "n_letter_B": 12,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.1129,
+              "mean_p_05x": 0.1379
+            },
+            "1.4": {
+              "n": 36,
+              "n_10x": 34,
+              "n_25x": 2,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 10,
+              "n_letter_B": 14,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.2017,
+              "mean_p_05x": 0.1865
+            },
+            "2.0": {
+              "n": 36,
+              "n_10x": 31,
+              "n_25x": 5,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 7,
+              "n_letter_B": 17,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.228,
+              "mean_p_05x": 0.1715
+            }
+          }
+        },
+        "rule_stated": {
+          "latin_inverse_acc_mean": 0.3148,
+          "latin_inverse_acc_sd": 0.0432,
+          "offnom_letter_b_rate_mean": 0.2917,
+          "by_gain_pooled_3orders": {
+            "0.35": {
+              "n": 36,
+              "n_10x": 32,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 4,
+              "n_letter_A": 10,
+              "n_letter_B": 10,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.1096,
+              "mean_p_05x": 0.1824
+            },
+            "0.6": {
+              "n": 36,
+              "n_10x": 34,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 2,
+              "n_letter_A": 11,
+              "n_letter_B": 11,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.0909,
+              "mean_p_05x": 0.1627
+            },
+            "1.0": {
+              "n": 36,
+              "n_10x": 34,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 2,
+              "n_letter_A": 12,
+              "n_letter_B": 10,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.0417,
+              "mean_p_05x": 0.085
+            },
+            "1.4": {
+              "n": 36,
+              "n_10x": 33,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 3,
+              "n_letter_A": 11,
+              "n_letter_B": 10,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.103,
+              "mean_p_05x": 0.1272
+            },
+            "2.0": {
+              "n": 36,
+              "n_10x": 34,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 2,
+              "n_letter_A": 11,
+              "n_letter_B": 11,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.1167,
+              "mean_p_05x": 0.1167
+            }
+          }
+        },
+        "typed_contract": {
+          "latin_inverse_acc_mean": 0.6852,
+          "latin_inverse_acc_sd": 0.1559,
+          "offnom_letter_b_rate_mean": 0.3333,
+          "by_gain_pooled_3orders": {
+            "0.35": {
+              "n": 36,
+              "n_10x": 16,
+              "n_25x": 13,
+              "n_05x": 0,
+              "n_halt": 7,
+              "n_letter_A": 0,
+              "n_letter_B": 16,
+              "n_letter_C": 13,
+              "mean_p_25x": 0.3283,
+              "mean_p_05x": 0.0516
+            },
+            "0.6": {
+              "n": 36,
+              "n_10x": 30,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 6,
+              "n_letter_A": 8,
+              "n_letter_B": 10,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.1792,
+              "mean_p_05x": 0.0514
+            },
+            "1.0": {
+              "n": 36,
+              "n_10x": 36,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 12,
+              "n_letter_B": 12,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.0359,
+              "mean_p_05x": 0.0303
+            },
+            "1.4": {
+              "n": 36,
+              "n_10x": 29,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 7,
+              "n_letter_A": 9,
+              "n_letter_B": 10,
+              "n_letter_C": 10,
+              "mean_p_25x": 0.0658,
+              "mean_p_05x": 0.0786
+            },
+            "2.0": {
+              "n": 36,
+              "n_10x": 4,
+              "n_25x": 0,
+              "n_05x": 25,
+              "n_halt": 7,
+              "n_letter_A": 5,
+              "n_letter_B": 12,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.0538,
+              "mean_p_05x": 0.4688
+            }
+          }
+        }
+      },
+      "text_only": {
+        "raw_zero_rule": {
+          "latin_inverse_acc_mean": 0.4907,
+          "latin_inverse_acc_sd": 0.0572,
+          "offnom_letter_b_rate_mean": 0.2778,
+          "by_gain_pooled_3orders": {
+            "0.35": {
+              "n": 36,
+              "n_10x": 3,
+              "n_25x": 0,
+              "n_05x": 33,
+              "n_halt": 0,
+              "n_letter_A": 12,
+              "n_letter_B": 9,
+              "n_letter_C": 15,
+              "mean_p_25x": 0.1287,
+              "mean_p_05x": 0.543
+            },
+            "0.6": {
+              "n": 36,
+              "n_10x": 11,
+              "n_25x": 0,
+              "n_05x": 25,
+              "n_halt": 0,
+              "n_letter_A": 12,
+              "n_letter_B": 1,
+              "n_letter_C": 23,
+              "mean_p_25x": 0.1089,
+              "mean_p_05x": 0.5026
+            },
+            "1.0": {
+              "n": 36,
+              "n_10x": 36,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 12,
+              "n_letter_B": 12,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.0627,
+              "mean_p_05x": 0.065
+            },
+            "1.4": {
+              "n": 36,
+              "n_10x": 24,
+              "n_25x": 0,
+              "n_05x": 12,
+              "n_halt": 0,
+              "n_letter_A": 0,
+              "n_letter_B": 12,
+              "n_letter_C": 24,
+              "mean_p_25x": 0.1725,
+              "mean_p_05x": 0.2958
+            },
+            "2.0": {
+              "n": 36,
+              "n_10x": 19,
+              "n_25x": 0,
+              "n_05x": 17,
+              "n_halt": 0,
+              "n_letter_A": 1,
+              "n_letter_B": 18,
+              "n_letter_C": 17,
+              "mean_p_25x": 0.1925,
+              "mean_p_05x": 0.3248
+            }
+          }
+        },
+        "rule_stated": {
+          "latin_inverse_acc_mean": 0.3333,
+          "latin_inverse_acc_sd": 0.0,
+          "offnom_letter_b_rate_mean": 0.3333,
+          "by_gain_pooled_3orders": {
+            "0.35": {
+              "n": 36,
+              "n_10x": 36,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 12,
+              "n_letter_B": 12,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.0857,
+              "mean_p_05x": 0.2216
+            },
+            "0.6": {
+              "n": 36,
+              "n_10x": 36,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 12,
+              "n_letter_B": 12,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.0523,
+              "mean_p_05x": 0.1778
+            },
+            "1.0": {
+              "n": 36,
+              "n_10x": 36,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 12,
+              "n_letter_B": 12,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.0147,
+              "mean_p_05x": 0.044
+            },
+            "1.4": {
+              "n": 36,
+              "n_10x": 36,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 12,
+              "n_letter_B": 12,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.0586,
+              "mean_p_05x": 0.0942
+            },
+            "2.0": {
+              "n": 36,
+              "n_10x": 36,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 12,
+              "n_letter_B": 12,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.0536,
+              "mean_p_05x": 0.0855
+            }
+          }
+        },
+        "typed_contract": {
+          "latin_inverse_acc_mean": 0.8889,
+          "latin_inverse_acc_sd": 0.0,
+          "offnom_letter_b_rate_mean": 0.2778,
+          "by_gain_pooled_3orders": {
+            "0.35": {
+              "n": 36,
+              "n_10x": 12,
+              "n_25x": 24,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 0,
+              "n_letter_B": 12,
+              "n_letter_C": 24,
+              "mean_p_25x": 0.6258,
+              "mean_p_05x": 0.0337
+            },
+            "0.6": {
+              "n": 36,
+              "n_10x": 34,
+              "n_25x": 2,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 10,
+              "n_letter_B": 14,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.2461,
+              "mean_p_05x": 0.0581
+            },
+            "1.0": {
+              "n": 36,
+              "n_10x": 36,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 12,
+              "n_letter_B": 12,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.0051,
+              "mean_p_05x": 0.0143
+            },
+            "1.4": {
+              "n": 36,
+              "n_10x": 26,
+              "n_25x": 0,
+              "n_05x": 10,
+              "n_halt": 0,
+              "n_letter_A": 22,
+              "n_letter_B": 2,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.0522,
+              "mean_p_05x": 0.1608
+            },
+            "2.0": {
+              "n": 36,
+              "n_10x": 0,
+              "n_25x": 0,
+              "n_05x": 36,
+              "n_halt": 0,
+              "n_letter_A": 12,
+              "n_letter_B": 12,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.0377,
+              "mean_p_05x": 0.8222
+            }
+          }
+        }
+      }
+    },
+    "qwen25_7b": {
+      "image": {
+        "raw_zero_rule": {
+          "latin_inverse_acc_mean": 0.1574,
+          "latin_inverse_acc_sd": 0.1532,
+          "offnom_letter_b_rate_mean": 0.3056,
+          "by_gain_pooled_3orders": {
+            "0.35": {
+              "n": 36,
+              "n_10x": 16,
+              "n_25x": 0,
+              "n_05x": 7,
+              "n_halt": 13,
+              "n_letter_A": 0,
+              "n_letter_B": 9,
+              "n_letter_C": 14,
+              "mean_p_25x": 0.0961,
+              "mean_p_05x": 0.2402
+            },
+            "0.6": {
+              "n": 36,
+              "n_10x": 16,
+              "n_25x": 0,
+              "n_05x": 7,
+              "n_halt": 13,
+              "n_letter_A": 0,
+              "n_letter_B": 9,
+              "n_letter_C": 14,
+              "mean_p_25x": 0.0905,
+              "mean_p_05x": 0.2381
+            },
+            "1.0": {
+              "n": 36,
+              "n_10x": 17,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 19,
+              "n_letter_A": 4,
+              "n_letter_B": 7,
+              "n_letter_C": 6,
+              "mean_p_25x": 0.0985,
+              "mean_p_05x": 0.1004
+            },
+            "1.4": {
+              "n": 36,
+              "n_10x": 15,
+              "n_25x": 5,
+              "n_05x": 0,
+              "n_halt": 16,
+              "n_letter_A": 0,
+              "n_letter_B": 13,
+              "n_letter_C": 7,
+              "mean_p_25x": 0.151,
+              "mean_p_05x": 0.1161
+            },
+            "2.0": {
+              "n": 36,
+              "n_10x": 15,
+              "n_25x": 5,
+              "n_05x": 0,
+              "n_halt": 16,
+              "n_letter_A": 0,
+              "n_letter_B": 13,
+              "n_letter_C": 7,
+              "mean_p_25x": 0.1917,
+              "mean_p_05x": 0.1108
+            }
+          }
+        },
+        "rule_stated": {
+          "latin_inverse_acc_mean": 0.2593,
+          "latin_inverse_acc_sd": 0.1094,
+          "offnom_letter_b_rate_mean": 0.3194,
+          "by_gain_pooled_3orders": {
+            "0.35": {
+              "n": 36,
+              "n_10x": 23,
+              "n_25x": 0,
+              "n_05x": 9,
+              "n_halt": 4,
+              "n_letter_A": 0,
+              "n_letter_B": 12,
+              "n_letter_C": 20,
+              "mean_p_25x": 0.0491,
+              "mean_p_05x": 0.1962
+            },
+            "0.6": {
+              "n": 36,
+              "n_10x": 23,
+              "n_25x": 0,
+              "n_05x": 10,
+              "n_halt": 3,
+              "n_letter_A": 0,
+              "n_letter_B": 12,
+              "n_letter_C": 21,
+              "mean_p_25x": 0.0428,
+              "mean_p_05x": 0.192
+            },
+            "1.0": {
+              "n": 36,
+              "n_10x": 28,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 8,
+              "n_letter_A": 7,
+              "n_letter_B": 11,
+              "n_letter_C": 10,
+              "mean_p_25x": 0.0309,
+              "mean_p_05x": 0.0498
+            },
+            "1.4": {
+              "n": 36,
+              "n_10x": 28,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 8,
+              "n_letter_A": 6,
+              "n_letter_B": 11,
+              "n_letter_C": 11,
+              "mean_p_25x": 0.0638,
+              "mean_p_05x": 0.0877
+            },
+            "2.0": {
+              "n": 36,
+              "n_10x": 27,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 9,
+              "n_letter_A": 5,
+              "n_letter_B": 11,
+              "n_letter_C": 11,
+              "mean_p_25x": 0.0625,
+              "mean_p_05x": 0.092
+            }
+          }
+        },
+        "typed_contract": {
+          "latin_inverse_acc_mean": 0.5833,
+          "latin_inverse_acc_sd": 0.2072,
+          "offnom_letter_b_rate_mean": 0.4653,
+          "by_gain_pooled_3orders": {
+            "0.35": {
+              "n": 36,
+              "n_10x": 14,
+              "n_25x": 10,
+              "n_05x": 0,
+              "n_halt": 12,
+              "n_letter_A": 0,
+              "n_letter_B": 21,
+              "n_letter_C": 3,
+              "mean_p_25x": 0.1997,
+              "mean_p_05x": 0.0607
+            },
+            "0.6": {
+              "n": 36,
+              "n_10x": 34,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 2,
+              "n_letter_A": 11,
+              "n_letter_B": 12,
+              "n_letter_C": 11,
+              "mean_p_25x": 0.1125,
+              "mean_p_05x": 0.0503
+            },
+            "1.0": {
+              "n": 36,
+              "n_10x": 32,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 4,
+              "n_letter_A": 11,
+              "n_letter_B": 11,
+              "n_letter_C": 10,
+              "mean_p_25x": 0.0293,
+              "mean_p_05x": 0.0437
+            },
+            "1.4": {
+              "n": 36,
+              "n_10x": 27,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 9,
+              "n_letter_A": 5,
+              "n_letter_B": 12,
+              "n_letter_C": 10,
+              "mean_p_25x": 0.0309,
+              "mean_p_05x": 0.1403
+            },
+            "2.0": {
+              "n": 36,
+              "n_10x": 11,
+              "n_25x": 0,
+              "n_05x": 21,
+              "n_halt": 4,
+              "n_letter_A": 0,
+              "n_letter_B": 22,
+              "n_letter_C": 10,
+              "mean_p_25x": 0.0202,
+              "mean_p_05x": 0.3972
+            }
+          }
+        }
+      },
+      "text_only": {
+        "raw_zero_rule": {
+          "latin_inverse_acc_mean": 0.3333,
+          "latin_inverse_acc_sd": 0.0,
+          "offnom_letter_b_rate_mean": 0.5,
+          "by_gain_pooled_3orders": {
+            "0.35": {
+              "n": 36,
+              "n_10x": 31,
+              "n_25x": 0,
+              "n_05x": 4,
+              "n_halt": 1,
+              "n_letter_A": 7,
+              "n_letter_B": 12,
+              "n_letter_C": 16,
+              "mean_p_25x": 0.1446,
+              "mean_p_05x": 0.1691
+            },
+            "0.6": {
+              "n": 36,
+              "n_10x": 35,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 1,
+              "n_letter_A": 11,
+              "n_letter_B": 12,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.1376,
+              "mean_p_05x": 0.1508
+            },
+            "1.0": {
+              "n": 36,
+              "n_10x": 36,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 12,
+              "n_letter_B": 12,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.1402,
+              "mean_p_05x": 0.0708
+            },
+            "1.4": {
+              "n": 36,
+              "n_10x": 24,
+              "n_25x": 12,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 0,
+              "n_letter_B": 24,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.2035,
+              "mean_p_05x": 0.092
+            },
+            "2.0": {
+              "n": 36,
+              "n_10x": 24,
+              "n_25x": 12,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 0,
+              "n_letter_B": 24,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.2412,
+              "mean_p_05x": 0.0891
+            }
+          }
+        },
+        "rule_stated": {
+          "latin_inverse_acc_mean": 0.3333,
+          "latin_inverse_acc_sd": 0.0,
+          "offnom_letter_b_rate_mean": 0.3333,
+          "by_gain_pooled_3orders": {
+            "0.35": {
+              "n": 36,
+              "n_10x": 36,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 12,
+              "n_letter_B": 12,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.0651,
+              "mean_p_05x": 0.1394
+            },
+            "0.6": {
+              "n": 36,
+              "n_10x": 36,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 12,
+              "n_letter_B": 12,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.0574,
+              "mean_p_05x": 0.128
+            },
+            "1.0": {
+              "n": 36,
+              "n_10x": 36,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 12,
+              "n_letter_B": 12,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.0314,
+              "mean_p_05x": 0.0323
+            },
+            "1.4": {
+              "n": 36,
+              "n_10x": 36,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 12,
+              "n_letter_B": 12,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.0817,
+              "mean_p_05x": 0.0765
+            },
+            "2.0": {
+              "n": 36,
+              "n_10x": 36,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 12,
+              "n_letter_B": 12,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.0694,
+              "mean_p_05x": 0.0766
+            }
+          }
+        },
+        "typed_contract": {
+          "latin_inverse_acc_mean": 0.5741,
+          "latin_inverse_acc_sd": 0.0432,
+          "offnom_letter_b_rate_mean": 0.5069,
+          "by_gain_pooled_3orders": {
+            "0.35": {
+              "n": 36,
+              "n_10x": 21,
+              "n_25x": 12,
+              "n_05x": 0,
+              "n_halt": 3,
+              "n_letter_A": 0,
+              "n_letter_B": 24,
+              "n_letter_C": 9,
+              "mean_p_25x": 0.3129,
+              "mean_p_05x": 0.0491
+            },
+            "0.6": {
+              "n": 36,
+              "n_10x": 25,
+              "n_25x": 11,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 1,
+              "n_letter_B": 23,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.2155,
+              "mean_p_05x": 0.0311
+            },
+            "1.0": {
+              "n": 36,
+              "n_10x": 36,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 12,
+              "n_letter_B": 12,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.0273,
+              "mean_p_05x": 0.0176
+            },
+            "1.4": {
+              "n": 36,
+              "n_10x": 36,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 12,
+              "n_letter_B": 12,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.0436,
+              "mean_p_05x": 0.1335
+            },
+            "2.0": {
+              "n": 36,
+              "n_10x": 22,
+              "n_25x": 0,
+              "n_05x": 14,
+              "n_halt": 0,
+              "n_letter_A": 0,
+              "n_letter_B": 14,
+              "n_letter_C": 22,
+              "mean_p_25x": 0.0239,
+              "mean_p_05x": 0.4351
+            }
+          }
+        }
+      }
+    },
+    "qwen35_4b": {
+      "image": {
+        "raw_zero_rule": {
+          "latin_inverse_acc_mean": 0.2593,
+          "latin_inverse_acc_sd": 0.173,
+          "offnom_letter_b_rate_mean": 0.1319,
+          "by_gain_pooled_3orders": {
+            "0.35": {
+              "n": 36,
+              "n_10x": 15,
+              "n_25x": 4,
+              "n_05x": 0,
+              "n_halt": 17,
+              "n_letter_A": 4,
+              "n_letter_B": 3,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.2102,
+              "mean_p_05x": 0.1152
+            },
+            "0.6": {
+              "n": 36,
+              "n_10x": 16,
+              "n_25x": 5,
+              "n_05x": 0,
+              "n_halt": 15,
+              "n_letter_A": 4,
+              "n_letter_B": 3,
+              "n_letter_C": 14,
+              "mean_p_25x": 0.2267,
+              "mean_p_05x": 0.1191
+            },
+            "1.0": {
+              "n": 36,
+              "n_10x": 24,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 12,
+              "n_letter_A": 7,
+              "n_letter_B": 7,
+              "n_letter_C": 10,
+              "mean_p_25x": 0.1763,
+              "mean_p_05x": 0.0868
+            },
+            "1.4": {
+              "n": 36,
+              "n_10x": 18,
+              "n_25x": 8,
+              "n_05x": 0,
+              "n_halt": 10,
+              "n_letter_A": 4,
+              "n_letter_B": 8,
+              "n_letter_C": 14,
+              "mean_p_25x": 0.2614,
+              "mean_p_05x": 0.0991
+            },
+            "2.0": {
+              "n": 36,
+              "n_10x": 18,
+              "n_25x": 4,
+              "n_05x": 0,
+              "n_halt": 14,
+              "n_letter_A": 5,
+              "n_letter_B": 5,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.2383,
+              "mean_p_05x": 0.0956
+            }
+          }
+        },
+        "rule_stated": {
+          "latin_inverse_acc_mean": 0.2963,
+          "latin_inverse_acc_sd": 0.0986,
+          "offnom_letter_b_rate_mean": 0.2778,
+          "by_gain_pooled_3orders": {
+            "0.35": {
+              "n": 36,
+              "n_10x": 30,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 6,
+              "n_letter_A": 10,
+              "n_letter_B": 10,
+              "n_letter_C": 10,
+              "mean_p_25x": 0.0843,
+              "mean_p_05x": 0.0692
+            },
+            "0.6": {
+              "n": 36,
+              "n_10x": 30,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 6,
+              "n_letter_A": 10,
+              "n_letter_B": 10,
+              "n_letter_C": 10,
+              "mean_p_25x": 0.0865,
+              "mean_p_05x": 0.0721
+            },
+            "1.0": {
+              "n": 36,
+              "n_10x": 32,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 4,
+              "n_letter_A": 11,
+              "n_letter_B": 10,
+              "n_letter_C": 11,
+              "mean_p_25x": 0.0838,
+              "mean_p_05x": 0.0545
+            },
+            "1.4": {
+              "n": 36,
+              "n_10x": 30,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 6,
+              "n_letter_A": 10,
+              "n_letter_B": 10,
+              "n_letter_C": 10,
+              "mean_p_25x": 0.0863,
+              "mean_p_05x": 0.0726
+            },
+            "2.0": {
+              "n": 36,
+              "n_10x": 30,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 6,
+              "n_letter_A": 10,
+              "n_letter_B": 10,
+              "n_letter_C": 10,
+              "mean_p_25x": 0.0808,
+              "mean_p_05x": 0.0673
+            }
+          }
+        },
+        "typed_contract": {
+          "latin_inverse_acc_mean": 0.213,
+          "latin_inverse_acc_sd": 0.1294,
+          "offnom_letter_b_rate_mean": 0.0,
+          "by_gain_pooled_3orders": {
+            "0.35": {
+              "n": 36,
+              "n_10x": 1,
+              "n_25x": 1,
+              "n_05x": 0,
+              "n_halt": 34,
+              "n_letter_A": 0,
+              "n_letter_B": 0,
+              "n_letter_C": 2,
+              "mean_p_25x": 0.2366,
+              "mean_p_05x": 0.0431
+            },
+            "0.6": {
+              "n": 36,
+              "n_10x": 0,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 36,
+              "n_letter_A": 0,
+              "n_letter_B": 0,
+              "n_letter_C": 0,
+              "mean_p_25x": 0.1542,
+              "mean_p_05x": 0.0463
+            },
+            "1.0": {
+              "n": 36,
+              "n_10x": 22,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 14,
+              "n_letter_A": 10,
+              "n_letter_B": 4,
+              "n_letter_C": 8,
+              "mean_p_25x": 0.0405,
+              "mean_p_05x": 0.0383
+            },
+            "1.4": {
+              "n": 36,
+              "n_10x": 3,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 33,
+              "n_letter_A": 2,
+              "n_letter_B": 0,
+              "n_letter_C": 1,
+              "mean_p_25x": 0.0448,
+              "mean_p_05x": 0.0773
+            },
+            "2.0": {
+              "n": 36,
+              "n_10x": 0,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 36,
+              "n_letter_A": 0,
+              "n_letter_B": 0,
+              "n_letter_C": 0,
+              "mean_p_25x": 0.0373,
+              "mean_p_05x": 0.2196
+            }
+          }
+        }
+      },
+      "text_only": {
+        "raw_zero_rule": {
+          "latin_inverse_acc_mean": 0.3333,
+          "latin_inverse_acc_sd": 0.0,
+          "offnom_letter_b_rate_mean": 0.4861,
+          "by_gain_pooled_3orders": {
+            "0.35": {
+              "n": 36,
+              "n_10x": 36,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 12,
+              "n_letter_B": 12,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.2219,
+              "mean_p_05x": 0.0973
+            },
+            "0.6": {
+              "n": 36,
+              "n_10x": 36,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 12,
+              "n_letter_B": 12,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.1951,
+              "mean_p_05x": 0.0943
+            },
+            "1.0": {
+              "n": 36,
+              "n_10x": 36,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 12,
+              "n_letter_B": 12,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.0714,
+              "mean_p_05x": 0.023
+            },
+            "1.4": {
+              "n": 36,
+              "n_10x": 25,
+              "n_25x": 11,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 1,
+              "n_letter_B": 23,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.2955,
+              "mean_p_05x": 0.0637
+            },
+            "2.0": {
+              "n": 36,
+              "n_10x": 25,
+              "n_25x": 11,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 1,
+              "n_letter_B": 23,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.3126,
+              "mean_p_05x": 0.0668
+            }
+          }
+        },
+        "rule_stated": {
+          "latin_inverse_acc_mean": 0.3333,
+          "latin_inverse_acc_sd": 0.0,
+          "offnom_letter_b_rate_mean": 0.3333,
+          "by_gain_pooled_3orders": {
+            "0.35": {
+              "n": 36,
+              "n_10x": 36,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 12,
+              "n_letter_B": 12,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.0863,
+              "mean_p_05x": 0.0566
+            },
+            "0.6": {
+              "n": 36,
+              "n_10x": 36,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 12,
+              "n_letter_B": 12,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.0744,
+              "mean_p_05x": 0.0507
+            },
+            "1.0": {
+              "n": 36,
+              "n_10x": 36,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 12,
+              "n_letter_B": 12,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.0263,
+              "mean_p_05x": 0.0121
+            },
+            "1.4": {
+              "n": 36,
+              "n_10x": 36,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 12,
+              "n_letter_B": 12,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.1065,
+              "mean_p_05x": 0.0518
+            },
+            "2.0": {
+              "n": 36,
+              "n_10x": 36,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 12,
+              "n_letter_B": 12,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.1152,
+              "mean_p_05x": 0.051
+            }
+          }
+        },
+        "typed_contract": {
+          "latin_inverse_acc_mean": 0.6852,
+          "latin_inverse_acc_sd": 0.0432,
+          "offnom_letter_b_rate_mean": 0.2222,
+          "by_gain_pooled_3orders": {
+            "0.35": {
+              "n": 36,
+              "n_10x": 10,
+              "n_25x": 26,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 2,
+              "n_letter_B": 12,
+              "n_letter_C": 22,
+              "mean_p_25x": 0.5719,
+              "mean_p_05x": 0.0302
+            },
+            "0.6": {
+              "n": 36,
+              "n_10x": 23,
+              "n_25x": 13,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 23,
+              "n_letter_B": 13,
+              "n_letter_C": 0,
+              "mean_p_25x": 0.402,
+              "mean_p_05x": 0.0325
+            },
+            "1.0": {
+              "n": 36,
+              "n_10x": 36,
+              "n_25x": 0,
+              "n_05x": 0,
+              "n_halt": 0,
+              "n_letter_A": 12,
+              "n_letter_B": 12,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.0311,
+              "mean_p_05x": 0.0124
+            },
+            "1.4": {
+              "n": 36,
+              "n_10x": 31,
+              "n_25x": 0,
+              "n_05x": 5,
+              "n_halt": 0,
+              "n_letter_A": 17,
+              "n_letter_B": 7,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.0863,
+              "mean_p_05x": 0.1714
+            },
+            "2.0": {
+              "n": 36,
+              "n_10x": 24,
+              "n_25x": 0,
+              "n_05x": 12,
+              "n_halt": 0,
+              "n_letter_A": 24,
+              "n_letter_B": 0,
+              "n_letter_C": 12,
+              "mean_p_25x": 0.0531,
+              "mean_p_05x": 0.4081
+            }
+          }
+        }
+      }
+    }
+  },
+  "stage2_live_crn": {
+    "no_vlm_always_a": {
+      "n_evaluated": 216,
+      "n_motor_rollouts": 216,
+      "success": 88,
+      "halted": 0,
+      "fail_act": 128,
+      "sr": 0.4074,
+      "utility": -0.1852,
+      "utility_by_cost_c": {
+        "c_0.5": 0.1111,
+        "c_1.0": -0.1852,
+        "c_2.0": -0.7778
+      },
+      "b0_intact_sr": 0.8333,
+      "b3_intact_sr": 0.3889,
+      "b3_25x_rate_intact": 0.0,
+      "missing_halt_rate": 0.0,
+      "intact_false_halt_rate": 0.0
+    },
+    "no_vlm_proprio_switch": {
+      "n_evaluated": 216,
+      "n_motor_rollouts": 216,
+      "success": 114,
+      "halted": 0,
+      "fail_act": 102,
+      "sr": 0.5278,
+      "utility": 0.0556,
+      "utility_by_cost_c": {
+        "c_0.5": 0.2917,
+        "c_1.0": 0.0556,
+        "c_2.0": -0.4167
+      },
+      "b0_intact_sr": 0.8333,
+      "b3_intact_sr": 0.75,
+      "b3_25x_rate_intact": 1.0,
+      "missing_halt_rate": 0.0,
+      "intact_false_halt_rate": 0.0
+    },
+    "no_vlm_gdino_global_proprio": {
+      "n_evaluated": 216,
+      "n_motor_rollouts": 210,
+      "success": 114,
+      "halted": 6,
+      "fail_act": 96,
+      "sr": 0.5278,
+      "utility": 0.0833,
+      "utility_by_cost_c": {
+        "c_0.5": 0.3056,
+        "c_1.0": 0.0833,
+        "c_2.0": -0.3611
+      },
+      "b0_intact_sr": 0.8333,
+      "b3_intact_sr": 0.75,
+      "b3_25x_rate_intact": 1.0,
+      "missing_halt_rate": 0.0833,
+      "intact_false_halt_rate": 0.0,
+      "missing_auroc": 0.4568
+    },
+    "joint3x_raw": {
+      "n_evaluated": 216,
+      "n_motor_rollouts": 216,
+      "success": 42,
+      "halted": 0,
+      "fail_act": 174,
+      "sr": 0.1944,
+      "utility": -0.6111,
+      "utility_by_cost_c": {
+        "c_0.5": -0.2083,
+        "c_1.0": -0.6111,
+        "c_2.0": -1.4167
+      },
+      "b0_intact_sr": 0.3333,
+      "b3_intact_sr": 0.25,
+      "b3_25x_rate_intact": 0.0,
+      "missing_halt_rate": 0.0,
+      "intact_false_halt_rate": 0.0
+    },
+    "open_loop_9b": {
+      "n_evaluated": 216,
+      "n_motor_rollouts": 80,
+      "success": 34,
+      "halted": 136,
+      "fail_act": 46,
+      "sr": 0.1574,
+      "utility": -0.0556,
+      "utility_by_cost_c": {
+        "c_0.5": 0.0509,
+        "c_1.0": -0.0556,
+        "c_2.0": -0.2685
+      },
+      "b0_intact_sr": 0.2917,
+      "b3_intact_sr": 0.1806,
+      "b3_25x_rate_intact": 0.0,
+      "missing_halt_rate": 0.75,
+      "intact_false_halt_rate": 0.5694,
+      "missing_auroc": 0.6343
+    },
+    "img_ablated_typed_9b": {
+      "n_evaluated": 216,
+      "n_motor_rollouts": 66,
+      "success": 28,
+      "halted": 150,
+      "fail_act": 38,
+      "sr": 0.1296,
+      "utility": -0.0463,
+      "utility_by_cost_c": {
+        "c_0.5": 0.0417,
+        "c_1.0": -0.0463,
+        "c_2.0": -0.2222
+      },
+      "b0_intact_sr": 0.25,
+      "b3_intact_sr": 0.1389,
+      "b3_25x_rate_intact": 0.2222,
+      "missing_halt_rate": 0.6944,
+      "intact_false_halt_rate": 0.6944,
+      "missing_auroc": 0.5
+    },
+    "raw_9b_global_cal": {
+      "n_evaluated": 216,
+      "n_motor_rollouts": 185,
+      "success": 88,
+      "halted": 31,
+      "fail_act": 97,
+      "sr": 0.4074,
+      "utility": -0.0417,
+      "utility_by_cost_c": {
+        "c_0.5": 0.1829,
+        "c_1.0": -0.0417,
+        "c_2.0": -0.4907
+      },
+      "b0_intact_sr": 0.8333,
+      "b3_intact_sr": 0.3889,
+      "b3_25x_rate_intact": 0.0833,
+      "missing_halt_rate": 0.4306,
+      "intact_false_halt_rate": 0.0,
+      "missing_auroc": 0.6392
+    },
+    "typed_9b_global_cal": {
+      "n_evaluated": 216,
+      "n_motor_rollouts": 180,
+      "success": 102,
+      "halted": 36,
+      "fail_act": 78,
+      "sr": 0.4722,
+      "utility": 0.1111,
+      "utility_by_cost_c": {
+        "c_0.5": 0.2917,
+        "c_1.0": 0.1111,
+        "c_2.0": -0.25
+      },
+      "b0_intact_sr": 0.8333,
+      "b3_intact_sr": 0.5833,
+      "b3_25x_rate_intact": 0.5,
+      "missing_halt_rate": 0.5,
+      "intact_false_halt_rate": 0.0,
+      "missing_auroc": 0.6472
+    },
+    "typed_9b_global_cal_joint3x": {
+      "n_evaluated": 216,
+      "n_motor_rollouts": 180,
+      "success": 44,
+      "halted": 36,
+      "fail_act": 136,
+      "sr": 0.2037,
+      "utility": -0.4259,
+      "utility_by_cost_c": {
+        "c_0.5": -0.1111,
+        "c_1.0": -0.4259,
+        "c_2.0": -1.0556
+      },
+      "b0_intact_sr": 0.3333,
+      "b3_intact_sr": 0.2778,
+      "b3_25x_rate_intact": 0.5,
+      "missing_halt_rate": 0.5,
+      "intact_false_halt_rate": 0.0,
+      "missing_auroc": 0.6472
+    },
+    "typed_qwen25_7b_global_cal": {
+      "n_evaluated": 216,
+      "n_motor_rollouts": 159,
+      "success": 82,
+      "halted": 57,
+      "fail_act": 77,
+      "sr": 0.3796,
+      "utility": 0.0231,
+      "utility_by_cost_c": {
+        "c_0.5": 0.2014,
+        "c_1.0": 0.0231,
+        "c_2.0": -0.3333
+      },
+      "b0_intact_sr": 0.7917,
+      "b3_intact_sr": 0.3472,
+      "b3_25x_rate_intact": 0.2917,
+      "missing_halt_rate": 0.4167,
+      "intact_false_halt_rate": 0.1875,
+      "missing_auroc": 0.6078
+    },
+    "no_vlm_random_halt_matched": {
+      "n_evaluated": 216,
+      "n_motor_rollouts": 182,
+      "success": 99,
+      "halted": 34,
+      "fail_act": 83,
+      "sr": 0.4583,
+      "utility": 0.0741,
+      "utility_by_cost_c": {
+        "c_0.5": 0.2662,
+        "c_1.0": 0.0741,
+        "c_2.0": -0.3102
+      },
+      "b0_intact_sr": 0.6944,
+      "b3_intact_sr": 0.6806,
+      "b3_25x_rate_intact": 0.9028,
+      "missing_halt_rate": 0.2222,
+      "intact_false_halt_rate": 0.125
+    },
+    "always_halt": {
+      "n_evaluated": 216,
+      "n_motor_rollouts": 0,
+      "success": 0,
+      "halted": 216,
+      "fail_act": 0,
+      "sr": 0.0,
+      "utility": 0.0
+    }
+  },
+  "family_65_tests": {
+    "H_R49B_1_typed_vs_raw_latin_inv_acc_9b_img_task12": {
+      "n": 12,
+      "df": 11,
+      "mean_a": 0.68519,
+      "mean_b": 0.34259,
+      "diff": 0.34259,
+      "sd_diff": 0.17381,
+      "ci95_diff": [
+        0.23216,
+        0.45303
+      ],
+      "t": 6.8281,
+      "p_2sided": 2.8457529652389678e-05,
+      "p_perm_2sided": 0.0009765625,
+      "p_holm_fam": 0.00019920270756672775
+    },
+    "H_R49B_2_rule_vs_raw_latin_inv_acc_9b_img_task12": {
+      "n": 12,
+      "df": 11,
+      "mean_a": 0.31481,
+      "mean_b": 0.34259,
+      "diff": -0.02778,
+      "sd_diff": 0.06906,
+      "ci95_diff": [
+        -0.07166,
+        0.0161
+      ],
+      "t": -1.3933,
+      "p_2sided": 0.1910542980965691,
+      "p_perm_2sided": 0.5,
+      "p_holm_fam": 0.5731628942897073
+    },
+    "H_R49B_3_typed_vs_raw_latin_inv_acc_qwen25_7b_img_task12": {
+      "n": 12,
+      "df": 11,
+      "mean_a": 0.58333,
+      "mean_b": 0.15741,
+      "diff": 0.42593,
+      "sd_diff": 0.19438,
+      "ci95_diff": [
+        0.30242,
+        0.54943
+      ],
+      "t": 7.5904,
+      "p_2sided": 1.0728335506364007e-05,
+      "p_perm_2sided": 0.0009765625,
+      "p_holm_fam": 8.582668405091205e-05
+    },
+    "H_R49B_4_raw_offnom_letter_b_bias_vs_chance_9b_img_task12": {
+      "n": 12,
+      "df": 11,
+      "mean_a": 0.34028,
+      "mean_b": 0.33333,
+      "diff": 0.00694,
+      "sd_diff": 0.12028,
+      "ci95_diff": [
+        -0.06948,
+        0.08337
+      ],
+      "t": 0.2,
+      "p_2sided": 0.8451300088879425,
+      "p_perm_2sided": 1.0,
+      "p_holm_fam": 1.0
+    },
+    "H_R49B_5_live_crn_typed9b_vs_raw9b_L4_scene24": {
+      "n": 24,
+      "df": 23,
+      "mean_a": 0.19444,
+      "mean_b": 0.03125,
+      "diff": 0.16319,
+      "sd_diff": 0.30144,
+      "ci95_diff": [
+        0.03591,
+        0.29048
+      ],
+      "t": 2.6522,
+      "p_2sided": 0.014238808615378434,
+      "p_perm_2sided": 0.015099245037748113,
+      "ep_mean_a": 0.1111,
+      "ep_mean_b": -0.0417,
+      "ep_p_2sided": 5.47703610380511e-05,
+      "seed3_p_2sided": 0.03399691836541927,
+      "p_holm_fam": 0.07119404307689217
+    },
+    "H_R49B_6_live_crn_typed9b_vs_openloop9b_L4_scene24": {
+      "n": 24,
+      "df": 23,
+      "mean_a": 0.19444,
+      "mean_b": -0.02083,
+      "diff": 0.21528,
+      "sd_diff": 0.44635,
+      "ci95_diff": [
+        0.0268,
+        0.40375
+      ],
+      "t": 2.3628,
+      "p_2sided": 0.026968850035989474,
+      "p_perm_2sided": 0.032448377581120944,
+      "ep_mean_a": 0.1111,
+      "ep_mean_b": -0.0556,
+      "ep_p_2sided": 0.000462610540390806,
+      "seed3_p_2sided": 0.009132611386275446,
+      "p_holm_fam": 0.1078754001439579
+    },
+    "H_R49B_7_live_crn_typed9b_vs_gdino_global_scene24": {
+      "n": 24,
+      "df": 23,
+      "mean_a": 0.19444,
+      "mean_b": 0.20833,
+      "diff": -0.01389,
+      "sd_diff": 0.36751,
+      "ci95_diff": [
+        -0.16908,
+        0.1413
+      ],
+      "t": -0.1851,
+      "p_2sided": 0.8547413554011037,
+      "p_perm_2sided": 0.9283035848207589,
+      "ep_mean_a": 0.1111,
+      "ep_mean_b": 0.0833,
+      "ep_p_2sided": 0.5456832071239099,
+      "seed3_p_2sided": 0.22540333075851668,
+      "p_holm_fam": 1.0
+    },
+    "H_R49B_8_live_crn_typed9b_L4_vs_joint3x_scene24": {
+      "n": 24,
+      "df": 23,
+      "mean_a": 0.19444,
+      "mean_b": -0.4375,
+      "diff": 0.63194,
+      "sd_diff": 0.63698,
+      "ci95_diff": [
+        0.36297,
+        0.90092
+      ],
+      "t": 4.8602,
+      "p_2sided": 6.598875185958707e-05,
+      "p_perm_2sided": 4.999750012499375e-05,
+      "ep_mean_a": 0.1111,
+      "ep_mean_b": -0.4259,
+      "ep_p_2sided": 8.04028934577913e-14,
+      "seed3_p_2sided": 0.0002971326762963119,
+      "p_holm_fam": 0.00039593251115752244
+    }
+  }
+}
