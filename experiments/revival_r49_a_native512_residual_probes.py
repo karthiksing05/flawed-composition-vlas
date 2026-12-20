@@ -57,14 +57,7 @@ MLP_GRID = (
     (1e-3, 1e-2),
     (1e-3, 1e-1),
 )
-ROOM_BY_TID = {
-    48: "KITCHEN_SCENE1",
-    49: "KITCHEN_SCENE1",
-    51: "KITCHEN_SCENE3",
-    53: "KITCHEN_SCENE7",
-    79: "LIVING_ROOM_SCENE1",
-    86: "STUDY_SCENE3",
-}
+ROOM_BY_TID = {9: 0, 19: 1, 36: 2, 48: 3, 49: 3, 84: 4}
 
 
 # ---------------------------------------------------------------------------
@@ -550,6 +543,9 @@ def _fit_linear_and_residual_mlp(
 # Stage 1: Extract DINOv2-Large (304.4M, timm in SMOL_PY) Offline
 # ---------------------------------------------------------------------------
 def run_extract_dino_large() -> None:
+    if DINO_LARGE_CACHE.exists():
+        print(f"[PR49-A] Using cached DINOv2-Large@448 features: {DINO_LARGE_CACHE}", flush=True)
+        return
     import timm
     import torch
     import torch.nn.functional as F

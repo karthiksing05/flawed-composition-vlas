@@ -3,8 +3,8 @@
 Locked in git prior to submitting any `PR49` GPU job.
 
 ## Locked Files & Exact SHA-256 Digests
-- `experiments/revival_r49_a_native512_residual_probes.py`: `4d57c1b6b0d3c7c2ab5a8ede9dac611f443f457f93e82d31b9cb3550d625539b`
-- `experiments/revival_r49_b_crn_latinsquare_typed_grounding.py`: `c4de0205748e579fdfff0de19e3982ad73e108cb2176ee4a43e9c802ddc1edac`
+- `experiments/revival_r49_a_native512_residual_probes.py`: initial `4d57c1b6...` → Pre-Output Amendment #1 `eda62aa9bed0ae3720f83d8164cae5055df33cdcf8946c9841f414036e723fc1` (aligned `ROOM_BY_TID` to exact OOD task IDs `{9,19,36,48,49,84}` and skipped re-extracting `dinov2_large_448_feats.npz` after initial crash on line 217 before any probe metric ran; zero evaluation outputs existed)
+- `experiments/revival_r49_b_crn_latinsquare_typed_grounding.py`: initial `c4de0205...` → Pre-Output Amendment #1 `07cd4fd7e80b23e019c38f4646267554be6f7d4a59c12a481b8b022fa62e26ee` (fixed import name `measure_threshold_free_envelope` → `measure_threshold_free_envelope_48` after crash at `t=2s`; zero outputs existed)
 - `slurm/jobs/rev_r49_a.sbatch`: `749fcf093b39116a98b73fa4008e950ca923516d093e35a45ab831b2d9636d43` (`grom` L40S)
 - `slurm/jobs/rev_r49_b_dose.sbatch`: `7c2344e405dc3a3fd576f1d088a4bb2f9d234f200ec840fcebc0d79b12c620cb` (`zhurong` L40S)
 - `slurm/jobs/rev_r49_b_screen.sbatch`: `77b6731aac0cc24f174244afffbc69623be778f7ddcd8521c4b45be894ac7eaa` (`zhurong` L40S)

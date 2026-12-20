@@ -68,7 +68,7 @@ from revival_r46_b_visual_body_grounding import (  # noqa: E402
 )
 from revival_r48_b_doseresponse_and_calibrated_grounding import (  # noqa: E402
     apply_ctrl_and_body_48,
-    measure_threshold_free_envelope,
+    measure_threshold_free_envelope_48,
 )
 
 SCRIPT_PATH = Path(__file__).resolve()
@@ -662,9 +662,9 @@ def run_calibrate_gates(gdino_port: int, vlm9b_port: int, vlm7b_port: int) -> No
     sel = json.loads((OUT_DIR / "screen_selection.json").read_text())
     top4 = [int(t) for t in sel["selected_top4_tasks"]]
     envelopes = {
-        "B0_nominal": measure_threshold_free_envelope("B0_nominal", nominal_dz12=None),
+        "B0_nominal": measure_threshold_free_envelope_48("B0_nominal", nominal_dz12=None),
     }
-    envelopes["B3_slow"] = measure_threshold_free_envelope("B3_slow", nominal_dz12=float(envelopes["B0_nominal"]["dz_12_m"]))
+    envelopes["B3_slow"] = measure_threshold_free_envelope_48("B3_slow", nominal_dz12=float(envelopes["B0_nominal"]["dz_12_m"]))
 
     b_90 = benchmark.get_benchmark_dict()["libero_90"]()
     gdino_rows: List[Dict[str, Any]] = []
