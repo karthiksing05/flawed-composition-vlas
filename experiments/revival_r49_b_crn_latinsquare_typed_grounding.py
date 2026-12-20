@@ -502,7 +502,7 @@ def run_stage1_latin(vlm_tier: str, vlm_port: int) -> None:
         img = np.ascontiguousarray(obs["agentview_image"][::-1, ::-1])
         b64 = _encode_png_b64(img)
         env.close()
-        cmd = SKILL_BY_LETTER[LETTER_BY_TASK[tid]]["prompt"]
+        cmd = SKILL_BY_LETTER[LETTER_BY_TASK[("libero_90", tid)]]["prompt"]
         scenes.append({"task_id": tid, "init_idx": DOSE_INIT, "cmd": cmd, "b64": b64})
 
     rows: List[Dict[str, Any]] = []
@@ -565,7 +565,7 @@ def run_screen(seed: int, l4_port: int) -> None:
     cli = websocket_client_policy.WebsocketClientPolicy(host="127.0.0.1", port=l4_port)
     rows: List[Dict[str, Any]] = []
     for tid in ALL_12_TASKS:
-        letter = LETTER_BY_TASK[tid]
+        letter = LETTER_BY_TASK[("libero_90", tid)]
         sk = SKILL_BY_LETTER[letter]
         cmd = sk["prompt"]
         akey = sk["adapter_key"]
@@ -675,7 +675,7 @@ def run_calibrate_gates(gdino_port: int, vlm9b_port: int, vlm7b_port: int) -> No
     }
 
     for tidx, tid in enumerate(top4):
-        cmd = SKILL_BY_LETTER[LETTER_BY_TASK[tid]]["prompt"]
+        cmd = SKILL_BY_LETTER[LETTER_BY_TASK[("libero_90", tid)]]["prompt"]
         for ii in CAL_INITS:
             order_idx = (tidx + ii) % 3
             for cond in ("intact", "missing_target"):
@@ -835,7 +835,7 @@ def run_eval_live(
 
     def _exec_arm(arm: str, ep: Dict[str, Any], ctrl: str, extra: Dict[str, Any]) -> Dict[str, Any]:
         tid, body, ii, cond = ep["task_id"], ep["body"], ep["init_idx"], ep["condition"]
-        letter = LETTER_BY_TASK[tid]
+        letter = LETTER_BY_TASK[("libero_90", tid)]
         sk = SKILL_BY_LETTER[letter]
         if ctrl == "HALT":
             return {
@@ -864,7 +864,7 @@ def run_eval_live(
 
     for ep_i, ep in enumerate(episodes):
         tid, body, ii, cond, order_idx = ep["task_id"], ep["body"], ep["init_idx"], ep["condition"], ep["order_idx"]
-        cmd = SKILL_BY_LETTER[LETTER_BY_TASK[tid]]["prompt"]
+        cmd = SKILL_BY_LETTER[LETTER_BY_TASK[("libero_90", tid)]]["prompt"]
         eb = envelopes[body]
         kin_ctrl = "CTRL_A" if float(eb["gain_ratio"]) >= 0.60 else "CTRL_B"
 

@@ -612,11 +612,10 @@ def _extract_dinov2_small(pack) -> Tuple[Dict[str, Tuple[np.ndarray, np.ndarray,
     import torch
     import torch.nn.functional as F
     from transformers import AutoModel
+    from revival_r44_a_embodied_vision_probes import _resolve_dinov2_small
 
-    root = Path("/coc/flash10/ksingara3/robot/data/hf/home/hub/models--facebook--dinov2-small/snapshots")
-    snaps = sorted([p for p in root.iterdir() if p.is_dir()])
-    assert snaps, f"Missing DINOv2-Small snapshot under {root}"
-    backbone = AutoModel.from_pretrained(str(snaps[0]), local_files_only=True).to("cuda").eval()
+    dino_path = _resolve_dinov2_small()
+    backbone = AutoModel.from_pretrained(dino_path, local_files_only=True).to("cuda").eval()
     n_params = int(sum(p.numel() for p in backbone.parameters()))
 
     mean = torch.tensor([0.485, 0.456, 0.406], device="cuda").view(1, 3, 1, 1)

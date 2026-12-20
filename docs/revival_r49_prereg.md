@@ -3,8 +3,8 @@
 Locked in git prior to submitting any `PR49` GPU job.
 
 ## Locked Files & Exact SHA-256 Digests
-- `experiments/revival_r49_a_native512_residual_probes.py`: initial `4d57c1b6...` → Pre-Output Amendment #1 `eda62aa9bed0ae3720f83d8164cae5055df33cdcf8946c9841f414036e723fc1` (aligned `ROOM_BY_TID` to exact OOD task IDs `{9,19,36,48,49,84}` and skipped re-extracting `dinov2_large_448_feats.npz` after initial crash on line 217 before any probe metric ran; zero evaluation outputs existed)
-- `experiments/revival_r49_b_crn_latinsquare_typed_grounding.py`: initial `c4de0205...` → Pre-Output Amendment #1 `07cd4fd7e80b23e019c38f4646267554be6f7d4a59c12a481b8b022fa62e26ee` (fixed import name `measure_threshold_free_envelope` → `measure_threshold_free_envelope_48` after crash at `t=2s`; zero outputs existed)
+- `experiments/revival_r49_a_native512_residual_probes.py`: initial `4d57c1b6...` → Pre-Output Amendment #1 `eda62aa9...` (`ROOM_BY_TID`) → Pre-Probe Amendment #2 `f431f2ec60fb8feabf47970fec55668ad8d38b6de7f8c514ea78eebd103174c3` (used `_resolve_dinov2_small()` from `revival_r44_a_embodied_vision_probes` after job `5158031` printed only the image-free baseline line before failing on DINOv2-Small cache lookup; zero encoder probe metrics or JSONs existed)
+- `experiments/revival_r49_b_crn_latinsquare_typed_grounding.py`: initial `c4de0205...` → Pre-Output Amendment #1 `07cd4fd7...` (`measure_threshold_free_envelope_48`) → Pre-Output Amendment #2 `a074a8280a5dd154f4221e01ce7b061dead8869b8199ae415404acaa6e3129cc` (`LETTER_BY_TASK[("libero_90", tid)]` tuple key after `t=5s` `KeyError: 24`; zero `PR49-B` outputs existed)
 - `slurm/jobs/rev_r49_a.sbatch`: `749fcf093b39116a98b73fa4008e950ca923516d093e35a45ab831b2d9636d43` (`grom` L40S)
 - `slurm/jobs/rev_r49_b_dose.sbatch`: `7c2344e405dc3a3fd576f1d088a4bb2f9d234f200ec840fcebc0d79b12c620cb` (`zhurong` L40S)
 - `slurm/jobs/rev_r49_b_screen.sbatch`: `77b6731aac0cc24f174244afffbc69623be778f7ddcd8521c4b45be894ac7eaa` (`zhurong` L40S)
