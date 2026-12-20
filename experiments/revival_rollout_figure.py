@@ -27,12 +27,15 @@ from revival_ablate_serve import apply_bg_jitter  # noqa: E402
 
 VDIR = os.path.join(REPO, "results", "revival", "blog_videos")
 OUT_PDF = os.path.join(REPO, "paper", "icml2027_position", "figures", "fig_rollout_filmstrips.pdf")
+MAIN_OUT_PDF = os.path.join(REPO, "paper", "icml2027_main", "figures", "fig_rollout_filmstrips.pdf")
 OUT_PNG = "/nethome/ksingara3/.gemini/antigravity/brain/04dbbd07-4886-483f-8916-fef5dcf36ef4/scratch/fig_rollout_filmstrips.png"
 
 plt.rcParams.update({
-    "font.family": "serif",
-    "font.serif": ["Times New Roman", "Times", "Nimbus Roman", "DejaVu Serif"],
+    "font.family": "sans-serif",
+    "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
+    "mathtext.fontset": "dejavusans",
     "axes.linewidth": 0.8,
+    "pdf.fonttype": 42,
 })
 
 
@@ -240,7 +243,8 @@ def main():
         draw_panel(ax, ag, wr, mk, stxt, sub, bc, blw, bdg)
 
     os.makedirs(os.path.dirname(OUT_PDF), exist_ok=True)
-    fig.savefig(OUT_PDF, dpi=220)
+    fig.savefig(OUT_PDF, dpi=220, bbox_inches="tight", pad_inches=0.05)
+    fig.savefig(MAIN_OUT_PDF, dpi=220, bbox_inches="tight", pad_inches=0.05)
     fig.savefig(OUT_PNG, dpi=180)
     print(f"Saved {OUT_PDF} ({os.path.getsize(OUT_PDF)/1024:.1f} KB) and {OUT_PNG}")
 

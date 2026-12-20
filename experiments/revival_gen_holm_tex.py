@@ -672,7 +672,7 @@ def render_rows(d: dict, fam_keys: list[tuple[str, str]]) -> str:
         if idx > 0:
             lines.append(r"\midrule")
         sub = d[fk]
-        lines.append(rf"\multicolumn{{8}}{{l}}{{\textit{{{header} ($m{{=}}{len(sub)}$)}}}} \\")
+        lines.append(rf"\multicolumn{{8}}{{@{{}}p{{\dimexpr\textwidth-2\tabcolsep\relax}}@{{}}}}{{\textit{{{header} ($m{{=}}{len(sub)}$)}}}} \\")
         for k, v in sub.items():
             lbl, slc = LABELS.get(k, (k.replace("_", r"\_"), str(v.get("n", v.get("n_tasks", v.get("n_prompts", ""))))))
             ra = f"{v['rate_a']:.3f}"
@@ -809,7 +809,7 @@ def main():
 \setlength{{\tabcolsep}}{{2.0pt}}
 \begin{{tabularx}}{{\textwidth}}{{@{{}}YP{{2.35cm}}cccccc@{{}}}}
 \toprule
-\textbf{{Family / Contrast}} & \textbf{{Unit / Slice}} & \textbf{{Rate A}} & \textbf{{Rate B}} & \textbf{{$\Delta$}} & \textbf{{Raw $p$}} & \textbf{{$p_{{\text{{Holm-fam}}}}$}} & \textbf{{$p_{{\text{{Holm-all}}}}$}} \\
+Family / contrast & Unit / slice & Rate A & Rate B & $\Delta$ & Raw $p$ & $p_{{\text{{Holm-fam}}}}$ & $p_{{\text{{Holm-all}}}}$ \\
 \midrule
 {rows_txt}
 \bottomrule
@@ -820,25 +820,25 @@ def main():
     nfam = len(d)
     tex = "\n".join(
         t for t in [
-            _tbl("tab:app_stats", f"Holm-Bonferroni significance table---Part A: Retrospective Meta-World and LIBERO zero-shot diagnostic families ({total} tests across {nfam} families; zero-variance and frozen-base comparators flagged explicitly).", part_a_fams),
-            _tbl("tab:app_stats_b", f"Holm-Bonferroni significance table---Part B: Round-5 3-family real-image factorial and 2x2 interactions on PREREG60 ({total} tests globally).", part_b_fams),
-            _tbl("tab:app_stats_c", f"Holm-Bonferroni significance table---Part C: Round-5 verifier frontier (3 H-B3 + 8 arm contrasts) and deduplicated live PREREG60/PRECOND15 gating (5 registered + 7 promoted joint\\_img; {total} tests globally).", part_c_fams),
-            _tbl("tab:app_stats_r6", f"Holm-Bonferroni significance table---Part D: Round-6 and Round-7 deduplicated same-room and CAL\\_V2 families ({total} tests globally).", part_d_fams),
-            _tbl("tab:app_stats_r89", f"Holm-Bonferroni significance table---Part E: Round-8 through Round-12 (PR9--PR12; {total} tests globally).", part_d2_fams),
-            _tbl("tab:app_stats_r13", f"Holm-Bonferroni significance table---Part F1: Round-13 through Round-20 (PR13--PR20; {total} tests globally).", part_d3a_fams),
-            _tbl("tab:app_stats_r21", f"Holm-Bonferroni significance table---Part F2: Round-21 through Round-26 (PR21--PR26; {total} tests globally).", part_d3b_fams),
-            _tbl("tab:app_stats_r27", f"Holm-Bonferroni significance table---Part F3: Round-27 through Round-32 (PR27--PR32; {total} tests globally).", part_d3c_fams),
-            _tbl("tab:app_stats_r33", f"Holm-Bonferroni significance table---Part F4: Round-33 through Round-35 (PR33--PR35; {total} tests globally).", part_d3d_fams),
-            _tbl("tab:app_stats_r36", f"Holm-Bonferroni significance table---Part F5: Round-36 causal pilot, de-biased referring, clean L3b edge, scale=1.0 O-LoRA and EWC (PR36; {total} tests globally).", part_d3e_fams),
-            _tbl("tab:app_stats_r37", f"Holm-Bonferroni significance table---Part F6: Round-37 3-seed validated causal coupling/real L2-KI (PR37-A/A2) and moderate-lambda O-LoRA (PR37-C; {total} tests globally).", part_d3f_fams),
-            _tbl("tab:app_stats_r38", f"Holm-Bonferroni significance table---Part F7: Round-38 unconfounded vision-only closed-loop factorial (PR38-A), 12-skill 3-room continual isolation (PR38-B), and non-privileged RGB-only Hybrid L4 (PR38-C; {total} tests globally).", part_d3g_fams),
-            _tbl("tab:app_stats_r39", f"Holm-Bonferroni significance table---Part F8: Round-39 frozen-merger coupling/KI (PR39-A), matched-compute Joint-12 (PR39-B), disclosed failed integration (PR39-C), and Round-40 unified Hybrid L4 (PR40-C; {total} tests globally).", part_d3h_fams),
-            _tbl("tab:app_stats_r41", f"Holm-Bonferroni significance table---Part F9: Round-41 (PR41-A/B/C), Round-42 (PR42-A/B), and Round-43 (PR43-A/B; {total} tests globally).", part_d3i_fams),
-            _tbl("tab:app_stats_r44", f"Holm-Bonferroni significance table---Part F10: Round-44 (PR44-A/B/C) and Round-45 (PR45-A/B; {total} tests globally).", part_d3j_fams),
-            _tbl("tab:app_stats_r46", f"Holm-Bonferroni significance table---Part F11: Round-46 Fair-CV Probes \\& Verbalized Grounding (PR46-A/B) and Round-47 Token-Parity Probes \\& Zero-Rule $2{{\\times}}2$ Grounding (PR47-A/B; {total} tests globally).", part_d3k_fams),
-            _tbl("tab:app_stats_r48", f"Holm-Bonferroni significance table---Part F12: Round-48 Native-512px Probes (PR48-A) and Dose-Response / Calibrated Grounding (PR48-B; {total} tests globally).", part_d3l_fams),
-            _tbl("tab:app_stats_r49", f"Holm-Bonferroni significance table---Part F13: Round-49 Strict-Downward Residual-MLP Probes (PR49-A) and 3-Order Latin-Square / Deterministic CRN Typed-Interface Grounding (PR49-B; {total} tests globally).", part_d3m_fams),
-            _tbl("tab:app_stats_d", f"Holm-Bonferroni significance table---Part G: Retrospective few-shot sequential continual-learning and autonomous router families ({total} tests globally).", part_e_fams),
+            _tbl("tab:app_stats", f"Holm--Bonferroni significance table (Part A): Retrospective Meta-World and LIBERO zero-shot diagnostic families ({total} tests across {nfam} families; zero-variance and frozen-base comparators flagged explicitly).", part_a_fams),
+            _tbl("tab:app_stats_b", f"Holm--Bonferroni significance table (Part B): Round-5 3-family real-image factorial and 2x2 interactions on PREREG60 ({total} tests globally).", part_b_fams),
+            _tbl("tab:app_stats_c", f"Holm--Bonferroni significance table (Part C): Round-5 verifier frontier (3 H-B3 + 8 arm contrasts) and deduplicated live PREREG60/PRECOND15 gating (5 registered + 7 promoted joint\\_img; {total} tests globally).", part_c_fams),
+            _tbl("tab:app_stats_r6", f"Holm--Bonferroni significance table (Part D): Round-6 and Round-7 deduplicated same-room and CAL\\_V2 families ({total} tests globally).", part_d_fams),
+            _tbl("tab:app_stats_r89", f"Holm--Bonferroni significance table (Part E): Round-8 through Round-12 (PR9--PR12; {total} tests globally).", part_d2_fams),
+            _tbl("tab:app_stats_r13", f"Holm--Bonferroni significance table (Part F1): Round-13 through Round-20 (PR13--PR20; {total} tests globally).", part_d3a_fams),
+            _tbl("tab:app_stats_r21", f"Holm--Bonferroni significance table (Part F2): Round-21 through Round-26 (PR21--PR26; {total} tests globally).", part_d3b_fams),
+            _tbl("tab:app_stats_r27", f"Holm--Bonferroni significance table (Part F3): Round-27 through Round-32 (PR27--PR32; {total} tests globally).", part_d3c_fams),
+            _tbl("tab:app_stats_r33", f"Holm--Bonferroni significance table (Part F4): Round-33 through Round-35 (PR33--PR35; {total} tests globally).", part_d3d_fams),
+            _tbl("tab:app_stats_r36", f"Holm--Bonferroni significance table (Part F5): Round-36 causal pilot, de-biased referring, clean L3b edge, scale=1.0 O-LoRA and EWC (PR36; {total} tests globally).", part_d3e_fams),
+            _tbl("tab:app_stats_r37", f"Holm--Bonferroni significance table (Part F6): Round-37 3-seed validated causal coupling/real L2-KI (PR37-A/A2) and moderate-lambda O-LoRA (PR37-C; {total} tests globally).", part_d3f_fams),
+            _tbl("tab:app_stats_r38", f"Holm--Bonferroni significance table (Part F7): Round-38 unconfounded vision-only closed-loop factorial (PR38-A), 12-skill 3-room continual isolation (PR38-B), and non-privileged RGB-only Hybrid L4 (PR38-C; {total} tests globally).", part_d3g_fams),
+            _tbl("tab:app_stats_r39", f"Holm--Bonferroni significance table (Part F8): Round-39 frozen-merger coupling/KI (PR39-A), matched-compute Joint-12 (PR39-B), disclosed failed integration (PR39-C), and Round-40 unified Hybrid L4 (PR40-C; {total} tests globally).", part_d3h_fams),
+            _tbl("tab:app_stats_r41", f"Holm--Bonferroni significance table (Part F9): Round-41 (PR41-A/B/C), Round-42 (PR42-A/B), and Round-43 (PR43-A/B; {total} tests globally).", part_d3i_fams),
+            _tbl("tab:app_stats_r44", f"Holm--Bonferroni significance table (Part F10): Round-44 (PR44-A/B/C) and Round-45 (PR45-A/B; {total} tests globally).", part_d3j_fams),
+            _tbl("tab:app_stats_r46", f"Holm--Bonferroni significance table (Part F11): Round-46 Fair-CV Probes \\& Verbalized Grounding (PR46-A/B) and Round-47 Token-Parity Probes \\& Zero-Rule $2{{\\times}}2$ Grounding (PR47-A/B; {total} tests globally).", part_d3k_fams),
+            _tbl("tab:app_stats_r48", f"Holm--Bonferroni significance table (Part F12): Round-48 Native-512px Probes (PR48-A) and Dose-Response / Calibrated Grounding (PR48-B; {total} tests globally).", part_d3l_fams),
+            _tbl("tab:app_stats_r49", f"Holm--Bonferroni significance table (Part F13): Round-49 Strict-Downward Residual-MLP Probes (PR49-A) and 3-Order Latin-Square / Deterministic CRN Typed-Interface Grounding (PR49-B; {total} tests globally).", part_d3m_fams),
+            _tbl("tab:app_stats_d", f"Holm--Bonferroni significance table (Part G): Retrospective few-shot sequential continual-learning and autonomous router families ({total} tests globally).", part_e_fams),
         ] if t
     )
     OUT_P.write_text(tex)

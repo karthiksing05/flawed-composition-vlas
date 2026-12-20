@@ -35,12 +35,13 @@ MAIN_FIG_DIR.mkdir(parents=True, exist_ok=True)
 plt.rcParams.update({
     "font.family": "sans-serif",
     "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
-    "font.size": 8.5,
-    "axes.titlesize": 9.2,
-    "axes.labelsize": 8.5,
-    "xtick.labelsize": 7.8,
-    "ytick.labelsize": 7.8,
-    "legend.fontsize": 7.4,
+    "mathtext.fontset": "dejavusans",
+    "font.size": 10.0,
+    "axes.titlesize": 10.8,
+    "axes.labelsize": 10.0,
+    "xtick.labelsize": 9.0,
+    "ytick.labelsize": 9.0,
+    "legend.fontsize": 8.4,
     "axes.edgecolor": "#000000",
     "text.color": "#000000",
     "axes.labelcolor": "#000000",
@@ -100,16 +101,16 @@ def make_fig1() -> None:
     rows = [
         ("L1", 0.77, "#FAE7E0", C_L1, "Monolithic VLA\n(OpenVLA, OFT)", "Shared connector + motor weights\nUnfrozen drift erodes reasoning"),
         ("L2", 0.53, "#FBF2DC", C_L2, "Dual-system / KI\n(pi0.5, pi1, KI)", "Separate expert, shared S1 policy\nSmall scratch KI fails control (1.3%)"),
-        ("L3", 0.29, "#E3EFFB", C_L3, "Frozen VLM + 1 VLA\n(L3a / L3b wrapper)", "Delocalized S2, monolithic S1\nShared-room skills still clash"),
+        ("L3", 0.29, "#E3EFFB", C_L3, "Frozen VLM + 1 VLA\n(L3a / L3b wrapper)", "Delocalized S2, shared S1 policy\nShared-room skills still clash"),
         ("L4", 0.05, "#EAE8F5", C_L4, "Typed-interface RUA\n(isolated skills + $C_{\\mathrm{kin}}$)", "Delocalized S2 + isolated skills\n+ typed physical contract"),
     ]
     for tag, y, fc, badge_c, left_t, right_t in rows:
-        _draw_box(ax, 0.00, y, 0.085, 0.175, tag, badge_c, "#000000", tc="white", fs=8.0, bold=True, lw=0.8)
-        _draw_box(ax, 0.095, y, 0.345, 0.175, left_t, fc, "#000000", tc="#000000", fs=7.1, bold=False, lw=0.8)
-        _draw_box(ax, 0.495, y, 0.505, 0.175, right_t, "#FFFFFF", "#000000", tc="#000000", fs=7.0, bold=False, lw=0.8)
+        _draw_box(ax, 0.00, y, 0.085, 0.175, tag, badge_c, "#000000", tc="white", fs=9.2, bold=True, lw=0.8)
+        _draw_box(ax, 0.095, y, 0.350, 0.175, left_t, fc, "#000000", tc="#000000", fs=8.0, bold=False, lw=0.8)
+        _draw_box(ax, 0.495, y, 0.505, 0.175, right_t, "#FFFFFF", "#000000", tc="#000000", fs=7.9, bold=False, lw=0.8)
         style = "<->" if tag == "L1" else "->"
         ls = "--" if tag == "L2" else "-"
-        _draw_arrow(ax, 0.440, y + 0.0875, 0.495, y + 0.0875, color="#000000", lw=1.0, ls=ls, style=style)
+        _draw_arrow(ax, 0.445, y + 0.0875, 0.495, y + 0.0875, color="#000000", lw=1.0, ls=ls, style=style)
 
     # --- Panel (b): Matched Same-Base Qwen3.5-4B Frozen vs Unfrozen Merger ---
     ax2 = fig.add_subplot(gs[0, 1])
@@ -149,7 +150,7 @@ def make_fig1() -> None:
         g38["l4_tool_100sem__lr3em4"]["zs_mean"] * 100,
         g38["l1_coupled_0sem__lr3em4"]["zs_mean"] * 100,
     ]
-    cl_tags = ["", "", "68%", "59%", "1%", "", "55%", "", "49%"]
+    cl_tags = ["", "", "68%", "59%", "1.3%", "", "55%", "", "49%"]
 
     x = np.arange(len(labels))
     w = 0.36
@@ -161,29 +162,30 @@ def make_fig1() -> None:
 
     ax2.axhline(51.1, color="#000000", ls="--", lw=0.85, label="Blank-LM chance (51.1%)", zorder=4)
     ax2.axvline(4.5, color="#000000", ls=":", lw=0.95, zorder=4)
-    ax2.text(2.0, 96.5, "Frozen connector (3 seeds)", ha="center", va="top", fontsize=7.6, color="#000000")
-    ax2.text(6.5, 96.5, "Unfrozen connector (3 seeds)", ha="center", va="top", fontsize=7.6, color="#000000")
+    ax2.text(2.0, 96.5, "Frozen connector (3 seeds)", ha="center", va="top", fontsize=8.6, color="#000000")
+    ax2.text(6.5, 96.5, "Unfrozen connector (3 seeds)", ha="center", va="top", fontsize=8.6, color="#000000")
 
+    halo = dict(facecolor="white", edgecolor="none", pad=0.35, alpha=0.88)
     for i, (cv, zs, cl) in enumerate(zip(cv_vals, zs_vals, cl_tags)):
-        ax2.text(x[i] - w / 2, cv + 1.4, f"{cv:.0f}", ha="center", va="bottom", fontsize=7.0, color="#000000")
+        ax2.text(x[i] - w / 2, cv + 1.5, f"{cv:.0f}", ha="center", va="bottom", fontsize=8.0, color="#000000", bbox=halo, zorder=6)
         z_lbl = f"{zs:.0f}*" if i == 8 else f"{zs:.0f}"
-        ax2.text(x[i] + w / 2, zs + 1.4, z_lbl, ha="center", va="bottom", fontsize=6.8, color="#000000")
+        ax2.text(x[i] + w / 2, zs + 1.5, z_lbl, ha="center", va="bottom", fontsize=7.9, color="#000000", bbox=halo, zorder=6)
         if cl:
-            ax2.text(x[i], 3.5, f"SR:{cl}", ha="center", va="bottom", fontsize=6.4, color="white",
-                     bbox=dict(boxstyle="square,pad=0.16", fc="#1E293B", ec="none", alpha=0.90), zorder=5)
+            ax2.text(x[i], 3.2, f"SR:{cl}", ha="center", va="bottom", fontsize=7.2, color="white",
+                     bbox=dict(boxstyle="square,pad=0.14", fc="#1E293B", ec="none", alpha=0.92), zorder=7)
 
     ax2.set_xticks(x)
-    ax2.set_xticklabels(labels, fontsize=7.2)
+    ax2.set_xticklabels(labels, fontsize=8.2)
     ax2.set_yticks([0, 20, 40, 60, 80, 100])
-    ax2.set_ylim(0, 112)
+    ax2.set_ylim(0, 114)
     ax2.set_ylabel("Relational accuracy (%)")
     ax2.set_title("(b) Qwen3.5-4B: connector drift vs. motor coupling", fontweight="normal", pad=8)
-    ax2.legend(loc="upper center", bbox_to_anchor=(0.50, 1.00), frameon=True, edgecolor="#000000", framealpha=0.95, ncol=3, fontsize=7.0, handlelength=1.4, columnspacing=0.9)
+    ax2.legend(loc="upper center", bbox_to_anchor=(0.50, 1.00), frameon=True, edgecolor="#000000", framealpha=0.95, ncol=3, fontsize=7.8, handlelength=1.4, columnspacing=0.9)
 
     fig.subplots_adjust(left=0.01, right=0.99, top=0.90, bottom=0.16)
     for d_out in (FIG_DIR, MAIN_FIG_DIR):
         out_p = d_out / "fig1_l1_l4_rua_architecture.pdf"
-        fig.savefig(out_p, bbox_inches="tight", dpi=240)
+        fig.savefig(out_p, bbox_inches="tight", pad_inches=0.05, dpi=240)
         print(f"Saved {out_p}")
     plt.close(fig)
 
@@ -294,21 +296,22 @@ def make_fig2() -> None:
     ax.bar(xc + wc / 2, l4_zs, wc, color=C_L4, edgecolor="#000000", lw=0.45, label="Detached L4-Tool", zorder=3)
     ax.axhline(base_zs, color="#000000", ls="--", lw=0.9, label=f"Untrained base ({base_zs:.1f}%)", zorder=4)
     ax.axhline(51.1, color="#64748B", ls=":", lw=0.9, label="Blank-LM chance (51.1%)", zorder=4)
+    halo = dict(facecolor="white", edgecolor="none", pad=0.35, alpha=0.88)
     for i, (v1, v4) in enumerate(zip(l1_zs, l4_zs)):
-        ax.text(xc[i] - wc / 2, v1 + 0.7, f"{v1:.1f}", ha="center", va="bottom", fontsize=6.8, color="#000000")
-        ax.text(xc[i] + wc / 2, v4 + 0.7, f"{v4:.1f}", ha="center", va="bottom", fontsize=6.8, color="#000000")
+        ax.text(xc[i] - wc / 2, v1 + 0.9, f"{v1:.1f}", ha="center", va="bottom", fontsize=7.8, color="#000000", bbox=halo, zorder=6)
+        ax.text(xc[i] + wc / 2, v4 + 0.9, f"{v4:.1f}", ha="center", va="bottom", fontsize=7.8, color="#000000", bbox=halo, zorder=6)
     ax.set_xticks(xc)
-    ax.set_xticklabels(groups, fontsize=7.3)
-    ax.set_yticks([50, 60, 70, 80])
-    ax.set_ylim(48, 86)
+    ax.set_xticklabels(groups, fontsize=8.4)
+    ax.set_yticks([50, 60, 70, 80, 90])
+    ax.set_ylim(46, 94)
     ax.set_ylabel("Zero-shot relational acc. (%)")
     ax.set_title("(c) Exact JSON-dose control (frozen conn.)", fontweight="normal", pad=6)
-    ax.legend(loc="lower right", frameon=True, edgecolor="#000000", framealpha=0.95, fontsize=6.5)
+    ax.legend(loc="upper center", ncol=2, frameon=True, edgecolor="#000000", framealpha=0.95, fontsize=7.2, handlelength=1.2, columnspacing=0.7)
 
     fig.subplots_adjust(left=0.05, right=0.99, top=0.88, bottom=0.16, wspace=0.28)
     for d_out in (FIG_DIR, MAIN_FIG_DIR):
         out_p = d_out / "fig2_l3_vs_l4_edge_control.pdf"
-        fig.savefig(out_p, bbox_inches="tight", dpi=240)
+        fig.savefig(out_p, bbox_inches="tight", pad_inches=0.05, dpi=240)
         print(f"Saved {out_p}")
     plt.close(fig)
 

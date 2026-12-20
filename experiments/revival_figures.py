@@ -19,11 +19,15 @@ import numpy as np
 ROOT = Path("/coc/flash10/ksingara3/flawed-composition-vlas")
 REV = ROOT / "results" / "revival"
 FIG_DIR = ROOT / "paper" / "tmlr" / "figures"
+MAIN_FIG_DIR = ROOT / "paper" / "icml2027_main" / "figures"
 ART_DIR = Path("/nethome/ksingara3/.gemini/antigravity/brain/04dbbd07-4886-483f-8916-fef5dcf36ef4")
 FIG_DIR.mkdir(parents=True, exist_ok=True)
+MAIN_FIG_DIR.mkdir(parents=True, exist_ok=True)
 
 plt.rcParams.update({
-    "font.family": "serif",
+    "font.family": "sans-serif",
+    "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
+    "mathtext.fontset": "dejavusans",
     "font.size": 9.5,
     "axes.titlesize": 10.2,
     "axes.labelsize": 9.5,
@@ -52,14 +56,10 @@ def load_json(p: Path):
 
 
 def save_both(fig, stem: str):
-    pdf_out = FIG_DIR / f"{stem}.pdf"
-    fig.savefig(pdf_out, bbox_inches="tight")
-    if ART_DIR.exists():
-        png_out = ART_DIR / f"{stem}.png"
-        fig.savefig(png_out, dpi=180, bbox_inches="tight")
-        print(f"Wrote {pdf_out} + {png_out}")
-    else:
-        print(f"Wrote {pdf_out}")
+    for d in (FIG_DIR, MAIN_FIG_DIR):
+        pdf_out = d / f"{stem}.pdf"
+        fig.savefig(pdf_out, bbox_inches="tight", pad_inches=0.06)
+    print(f"Wrote {FIG_DIR / f'{stem}.pdf'} + {MAIN_FIG_DIR / f'{stem}.pdf'}")
     plt.close(fig)
 
 
@@ -216,11 +216,11 @@ def fig2b_mechanistic_dissociation(mech):
     ax = axes[1]
     items = [
         (r"$\pi_{0.5}$" + "\nKnown", mech["pi05"]["attn_mask_lang"]["known"]["shares"]["success"], C_NAVY),
-        (r"$\pi_{0.5}$" + "\nHeld-out", mech["pi05"]["attn_mask_lang"]["heldout"]["shares"]["success"], C_TEAL),
-        ("SmolVLA\nKnown", mech["smolvla"]["attn_mask_lang"]["known"]["shares"]["success"], C_RED),
-        (r"$\pi_{0.5}$" + "\nNo-Lang", mech["pi05"]["lang_drop"]["known"]["any_object_displaced"], C_ORANGE),
-        ("GR00T\nNo-Lang", mech["groot"]["lang_drop"]["known"]["any_object_displaced"], C_ORANGE),
-        ("X-VLA\nNo-Lang", mech["xvla"]["lang_drop"]["known"]["any_object_displaced"], C_ORANGE),
+        (r"$\pi_{0.5}$" + "\nHeld", mech["pi05"]["attn_mask_lang"]["heldout"]["shares"]["success"], C_TEAL),
+        ("Smol\nKnown", mech["smolvla"]["attn_mask_lang"]["known"]["shares"]["success"], C_RED),
+        (r"$\pi_{0.5}$" + "\nNoLng", mech["pi05"]["lang_drop"]["known"]["any_object_displaced"], C_ORANGE),
+        ("GR00T\nNoLng", mech["groot"]["lang_drop"]["known"]["any_object_displaced"], C_ORANGE),
+        ("X-VLA\nNoLng", mech["xvla"]["lang_drop"]["known"]["any_object_displaced"], C_ORANGE),
     ]
     xs = np.arange(len(items))
     vals = [it[1] for it in items]

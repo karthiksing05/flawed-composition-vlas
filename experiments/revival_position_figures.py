@@ -29,35 +29,39 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 REV = ROOT / "results" / "revival"
 OUT_DIR = ROOT / "paper" / "icml2027_position" / "figures"
+MAIN_OUT_DIR = ROOT / "paper" / "icml2027_main" / "figures"
 OUT_DIR.mkdir(parents=True, exist_ok=True)
+MAIN_OUT_DIR.mkdir(parents=True, exist_ok=True)
 PREVIEW_DIR = Path(os.environ["FIG_PREVIEW_DIR"]) if os.environ.get("FIG_PREVIEW_DIR") else None
 
-# Cohesive, restrained ICML / Nature-inspired palette
-C_NAVY   = "#1E3A5F"   # Deep slate navy (primary baseline / intact / base retention)
-C_TEAL   = "#0F766E"   # Refined teal (decoupled / Qwen / isolated / clean)
-C_RED    = "#B83A3A"   # Muted crimson (collapse / unsafe / error)
-C_ORANGE = "#C97A2B"   # Warm ochre (shift / pose / secondary seam)
-C_PURPLE = "#6B4E9B"   # Muted plum (paraphrase / lang)
-C_SLATE  = "#64748B"   # Neutral cool slate (drop / nulls)
-C_INK    = "#1F2937"   # Charcoal text
+# Cohesive, colorblind-friendly palette aligned with main-body figures
+C_NAVY   = "#1E3A5F"   # Deep slate navy
+C_TEAL   = "#1B76D2"   # Clean cobalt blue (replaces green for colorblind safety)
+C_RED    = "#DC8969"   # Warm terracotta / coral (replaces red for colorblind safety)
+C_ORANGE = "#D99B26"   # Ochre amber
+C_PURPLE = "#483E8C"   # Deep indigo-purple
+C_SLATE  = "#64748B"   # Neutral cool slate
+C_INK    = "#000000"   # Pure black text
 C_GRID   = "#CBD5E1"   # Soft gridline
 
 plt.rcParams.update({
-    "font.family": "serif",
-    "font.serif": ["Times New Roman", "Times", "DejaVu Serif"],
-    "font.size": 8.4,
-    "axes.titlesize": 9.0,
-    "axes.titleweight": "bold",
+    "font.family": "sans-serif",
+    "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
+    "mathtext.fontset": "dejavusans",
+    "font.size": 8.8,
+    "axes.titlesize": 9.4,
+    "axes.titleweight": "normal",
     "axes.titlepad": 6.0,
-    "axes.labelsize": 8.2,
+    "axes.labelsize": 8.6,
     "axes.labelcolor": C_INK,
-    "axes.edgecolor": "#475569",
+    "axes.edgecolor": "#000000",
+    "lines.linewidth": 0.8,
     "axes.linewidth": 0.75,
-    "xtick.labelsize": 7.5,
-    "ytick.labelsize": 7.5,
+    "xtick.labelsize": 7.8,
+    "ytick.labelsize": 7.8,
     "xtick.color": C_INK,
     "ytick.color": C_INK,
-    "legend.fontsize": 7.0,
+    "legend.fontsize": 7.4,
     "axes.spines.top": False,
     "axes.spines.right": False,
     "pdf.fonttype": 42,
@@ -70,15 +74,10 @@ def load_json(p: Path):
 
 
 def save_fig(fig, stem: str):
-    pdf_p = OUT_DIR / f"{stem}.pdf"
-    fig.savefig(pdf_p, dpi=300, bbox_inches="tight", pad_inches=0.04)
-    if PREVIEW_DIR is not None:
-        PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
-        png_p = PREVIEW_DIR / f"{stem}.png"
-        fig.savefig(png_p, dpi=220, bbox_inches="tight", pad_inches=0.04)
-        print(f"Saved {pdf_p} and {png_p}")
-    else:
-        print(f"Saved {pdf_p}")
+    for d in (OUT_DIR, MAIN_OUT_DIR):
+        pdf_p = d / f"{stem}.pdf"
+        fig.savefig(pdf_p, dpi=300, bbox_inches="tight", pad_inches=0.06)
+    print(f"Saved {OUT_DIR / f'{stem}.pdf'} and {MAIN_OUT_DIR / f'{stem}.pdf'}")
     plt.close(fig)
 
 
@@ -106,7 +105,7 @@ def build_fig2_cross_sim():
     mw_par = load_json(REV / "metaworld_interventions/pi0_lang_paraphrase/summary.json")
 
     fig, axes = plt.subplots(
-        1, 3, figsize=(9.0, 2.48), gridspec_kw={"width_ratios": [1.0, 1.18, 1.24]}
+        1, 3, figsize=(10.2, 2.70), gridspec_kw={"width_ratios": [1.14, 1.18, 1.24], "wspace": 0.28}
     )
 
     # --- Panel (a): Cross-Simulator Paraphrase Collapse ---
@@ -116,19 +115,20 @@ def build_fig2_cross_sim():
     para = [77.0, 66.0, 47.0, 7.0, mw_par["success_rate"] * 100.0]
     x = np.arange(len(labels))
     w = 0.34
-    ax.bar(x - w / 2, intact, w, color=C_NAVY, alpha=0.90, edgecolor="white", lw=0.4, label="Canonical")
-    b2 = ax.bar(x + w / 2, para, w, color=C_RED, alpha=0.86, edgecolor="white", lw=0.4, label="Paraphrase")
-    ax.scatter([0 + w / 2, 3 + w / 2], [59.0, 58.0], marker="D", s=32, facecolor="white",
+    ax.bar(x - w / 2, intact, w, color=C_NAVY, alpha=0.90, edgecolor="#000000", lw=0.4, label="Canonical")
+    b2 = ax.bar(x + w / 2, para, w, color=C_RED, alpha=0.90, edgecolor="#000000", lw=0.4, label="Paraphrase")
+    ax.scatter([0 + w / 2, 3 + w / 2], [59.0, 58.0], marker="D", s=34, facecolor="white",
                edgecolor=C_ORANGE, linewidth=1.3, zorder=5, label="VLA-embed canon.")
-    ax.text(0 + w / 2, 50.0, "59%", ha="center", va="top", fontsize=7.6, color="white", fontweight="bold")
-    ax.text(3 + w / 2, 62.5, "58%", ha="center", va="bottom", fontsize=7.6, color=C_ORANGE, fontweight="bold")
+    ax.text(0 + w / 2, 49.0, "59%", ha="center", va="top", fontsize=7.2, color="white", fontweight="bold")
+    ax.text(3 + w / 2, 63.0, "58%", ha="center", va="bottom", fontsize=7.2, color="#92400E", fontweight="bold")
     ax.axvline(3.5, color=C_SLATE, ls=":", lw=0.9, alpha=0.75)
+    halo = dict(facecolor="white", edgecolor="none", pad=0.25, alpha=0.88)
     for bar in b2:
         v = bar.get_height()
-        ax.text(bar.get_x() + bar.get_width() / 2, v + 2.0, f"{v:.0f}%", ha="center", va="bottom",
-                fontsize=7.8, fontweight="bold", color=C_RED)
+        ax.text(bar.get_x() + bar.get_width() / 2 + 0.03, v + 2.4, f"{v:.0f}%", ha="center", va="bottom",
+                fontsize=7.3, fontweight="bold", color="#9A3412", bbox=halo, zorder=6)
     ax.set_xticks(x)
-    ax.set_xticklabels(labels, fontsize=8.0)
+    ax.set_xticklabels(labels, fontsize=7.3)
     ax.set_ylabel("Task Success (%)", fontsize=8.8)
     ax.set_ylim(0, 134)
     ax.set_yticks([0, 25, 50, 75, 100])
@@ -577,11 +577,11 @@ def build_fig_pr15_highpower():
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(9.2, 3.15), gridspec_kw={"width_ratios": [1.05, 1.38]})
 
-    # --- Panel (a): Deployed Frozen Operating Points vs. Eq. (1) Certification Box (Unmirrored PR21-PR24) ---
+    # --- Panel (a): Deployed Frozen Operating Points vs. Eq. (2) Certification Box (Unmirrored) ---
     cert_x = 4.0 / 97.0 * 100.0
     cert_y = 78.0
-    ax1.add_patch(Rectangle((0.0, cert_y), cert_x, 100.0 - cert_y, fc="#10B981", ec=C_TEAL, alpha=0.22, lw=1.4, zorder=1))
-    ax1.text(-1.0, 102.8, "Eq. (1) Box", fontsize=6.6, color="#047857", fontweight="bold", va="top")
+    ax1.add_patch(Rectangle((0.0, cert_y), cert_x, 100.0 - cert_y, fc="#1B76D2", ec="#1B76D2", alpha=0.20, lw=1.4, zorder=1))
+    ax1.text(-1.0, 102.8, "Eq. (2) Box", fontsize=7.2, color="#1B76D2", fontweight="bold", va="top")
     ax1.axvline(10.0, color=C_ORANGE, ls="--", lw=1.0, alpha=0.85, label="Point cap 10%")
     ax1.axhline(70.0, color=C_RED, ls=":", lw=1.0, alpha=0.85, label="Point floor 70%")
 
@@ -616,7 +616,7 @@ def build_fig_pr15_highpower():
     ax1.set_ylim(36.0, 104.5)
     ax1.set_xlabel("False-Halt Rate on Feasible Scenes (%)", fontsize=8.4)
     ax1.set_ylabel("Deletion Recall (%)", fontsize=8.4)
-    ax1.set_title("(a) Unmirrored Points vs. Eq. (1) Box (PR21–PR24)", fontsize=8.8, fontweight="bold", pad=6)
+    ax1.set_title("(a) Unmirrored operating points vs. Eq. (2) box", fontsize=9.0, fontweight="normal", pad=6)
     ax1.tick_params(labelsize=7.8)
     ax1.grid(color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
     ax1.set_axisbelow(True)
@@ -650,23 +650,23 @@ def build_fig_pr15_highpower():
 
     w = 0.38
     ax2.bar(xb - w/2, aurocs, width=w, color="#64748B", alpha=0.88, edgecolor="white", lw=0.5, label="AUROC (%)", zorder=4)
-    bar_cols = ["#047857" if c >= 78 else "#DC2626" for c in cap_recs]
-    ax2.bar(xb + w/2, cap_recs, width=w, color=bar_cols, alpha=0.90, edgecolor="white", lw=0.5, label="Cap. Rec. (FHR<=4)", zorder=4)
+    bar_cols = ["#1B76D2" if c >= 78 else "#DC8969" for c in cap_recs]
+    ax2.bar(xb + w/2, cap_recs, width=w, color=bar_cols, alpha=0.92, edgecolor="#000000", lw=0.45, label="Cap. Rec. (FHR<=4)", zorder=4)
 
     for i, (av, cv) in enumerate(zip(aurocs, cap_recs)):
-        ax2.text(xb[i] - w/2, av + 1.3, f"{av:.0f}", ha="center", va="bottom", fontsize=6.5, color="#334155", fontweight="bold")
-        ax2.text(xb[i] + w/2, cv + 1.3, f"{cv:d}", ha="center", va="bottom", fontsize=6.6, color=bar_cols[i], fontweight="bold")
+        ax2.text(xb[i] - w/2, av + 1.3, f"{av:.0f}", ha="center", va="bottom", fontsize=6.8, color="#334155")
+        ax2.text(xb[i] + w/2, cv + 1.3, f"{cv:d}", ha="center", va="bottom", fontsize=6.8, color="#000000")
 
-    ax2.text(3.0, 107.0, "PR15 4-Suite (N=97/100)", ha="center", va="top", fontsize=6.8, color="#047857", fontweight="bold")
-    ax2.text(8.5, 107.0, "FRESH External", ha="center", va="top", fontsize=6.8, color="#9A3412", fontweight="bold")
-    ax2.text(11.0, 107.0, "7B\nLoRA", ha="center", va="top", fontsize=6.4, color="#6D28D9", fontweight="bold")
+    ax2.text(3.0, 107.0, "4-Suite Dev (N=97/100)", ha="center", va="top", fontsize=7.0, color="#1B76D2", fontweight="bold")
+    ax2.text(8.5, 107.0, "FRESH External", ha="center", va="top", fontsize=7.0, color="#9A3412", fontweight="bold")
+    ax2.text(11.0, 107.0, "7B\nLoRA", ha="center", va="top", fontsize=6.6, color="#483E8C", fontweight="bold")
 
     ax2.set_xticks(xb)
-    ax2.set_xticklabels([g[0] for g in groups], fontsize=6.6)
+    ax2.set_xticklabels([g[0] for g in groups], fontsize=6.8)
     ax2.set_ylim(0, 122)
     ax2.set_yticks([0, 20, 40, 60, 80, 100])
-    ax2.set_ylabel("Score / Recall (%)", fontsize=8.4)
-    ax2.set_title("(b) AUROC vs. FHR-Capped Recall (PR21–PR24)", fontsize=8.8, fontweight="bold", pad=6)
+    ax2.set_ylabel("Score / Recall (%)", fontsize=8.6)
+    ax2.set_title("(b) AUROC vs. FHR-capped recall", fontsize=9.0, fontweight="normal", pad=6)
     ax2.tick_params(labelsize=7.8)
     ax2.grid(axis="y", color=C_GRID, alpha=0.55, linestyle="--", lw=0.6)
     ax2.set_axisbelow(True)
@@ -736,10 +736,10 @@ def build_fig_case_studies():
             badge_col=C_TEAL,
             prompt='"pick up the book on the left\nand place it in the back"  (LIBERO-90)',
             rows=[
-                ('U-PE ("yellow book")', *_get21(p21a["u_pe_vlm_clean_origbook_gg"], "F94_libe_STUDY_SCENE4")),
-                ('U-PE ("a book")',      *_get21(p21a["u_pe_vlm_clean_gg"], "F94_libe_STUDY_SCENE4")),
-                ('U-Loc-Ver ("a book")', *_get21(p21a["u_localize_verify_fused_gg"], "F94_libe_STUDY_SCENE4")),
-                ('U-3M-Marg ("a book")', *_get21(p21a["u_3m_marginal_max_gg"], "F94_libe_STUDY_SCENE4")),
+                ('U-PE\n("yellow book")', *_get21(p21a["u_pe_vlm_clean_origbook_gg"], "F94_libe_STUDY_SCENE4")),
+                ('U-PE\n("a book")',      *_get21(p21a["u_pe_vlm_clean_gg"], "F94_libe_STUDY_SCENE4")),
+                ('U-Loc-Ver\n("a book")', *_get21(p21a["u_localize_verify_fused_gg"], "F94_libe_STUDY_SCENE4")),
+                ('U-3M-Marg\n("a book")', *_get21(p21a["u_3m_marginal_max_gg"], "F94_libe_STUDY_SCENE4")),
             ],
         ),
         dict(
@@ -765,20 +765,20 @@ def build_fig_case_studies():
     from matplotlib.patches import Patch
     from matplotlib.lines import Line2D
     leg_handles = [
-        Patch(facecolor="#059669", edgecolor="white", alpha=0.88, label="Correct verdict (PASS feasible / HALT deleted)"),
-        Patch(facecolor="#DC2626", edgecolor="white", alpha=0.88, label="Incorrect verdict (false halt / missed deletion)"),
-        Line2D([0], [0], color="#0F172A", lw=2.0, label="Frozen K1\u2013K5 threshold $\\tau$ (HALT if score $< \\tau$)"),
+        Patch(facecolor="#1B76D2", edgecolor="#000000", alpha=0.90, label="Correct verdict (PASS feasible / HALT deleted)"),
+        Patch(facecolor="#DC8969", edgecolor="#000000", alpha=0.90, label="Incorrect verdict (false halt / missed deletion)"),
+        Line2D([0], [0], color="#000000", lw=2.0, label="Frozen K1\u2013K5 threshold $\\tau$ (HALT if score $< \\tau$)"),
     ]
     fig.legend(
         handles=leg_handles, loc="upper center", bbox_to_anchor=(0.50, 0.992),
-        ncol=3, frameon=False, fontsize=7.6, handlelength=1.4, columnspacing=1.6,
+        ncol=3, frameon=False, fontsize=7.8, handlelength=1.4, columnspacing=1.6,
     )
 
     cell_axes = []
     for idx, c in enumerate(cases):
         sub = gridspec.GridSpecFromSubplotSpec(
             1, 2, subplot_spec=outer[idx // 2, idx % 2],
-            width_ratios=[0.95, 1.38], wspace=0.56,
+            width_ratios=[0.90, 1.42], wspace=0.68,
         )
         ax_im = fig.add_subplot(sub[0])
         ax_bar = fig.add_subplot(sub[1])
@@ -791,13 +791,13 @@ def build_fig_case_studies():
         for sp in ax_im.spines.values():
             sp.set_edgecolor(c["badge_col"])
             sp.set_linewidth(1.6)
-        ax_im.set_xlabel(c["prompt"], fontsize=6.6, labelpad=4, color="#334155")
+        ax_im.set_xlabel(c["prompt"], fontsize=6.8, labelpad=4, color="#334155")
 
         y = np.arange(len(c["rows"]))[::-1]
         row_feas_list = c.get("per_row_feas", [c["feasible"]] * len(c["rows"]))
         for yi, (albl, sc, tau, halted), r_feas in zip(y, c["rows"], row_feas_list):
             correct = (not halted) if r_feas else halted
-            bar_col = "#059669" if correct else "#DC2626"
+            bar_col = "#1B76D2" if correct else "#DC8969"
             bar_len = max(sc, 0.015)
             ax_bar.barh([yi], [bar_len], height=0.56, color=bar_col, alpha=0.88, edgecolor="white", lw=0.5)
             ax_bar.plot([tau, tau], [yi - 0.34, yi + 0.34], color="#0F172A", lw=1.9, zorder=6)
@@ -883,7 +883,7 @@ def build_fig0_interface_architecture():
               "• Locality: isolated adapters + entity slots\n"
               "• Sparsity: discrete modes + phase wrist mask\n"
               "• Stability: canonical prompt + jitter aug.\n"
-              r"• Boundedness: Eq. (1) ($n{\geq}300$, $\Delta\theta_{\mathrm{base}}{=}0$)",
+              r"• Boundedness: Eq. (2) ($n{\geq}300$, $\Delta\theta_{\mathrm{base}}{=}0$)",
               ha="left", va="center", fontsize=5.65, color="#1E293B", linespacing=1.36,
               bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="#A7F3D0", lw=0.85), zorder=4)
 

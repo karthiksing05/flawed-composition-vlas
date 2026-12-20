@@ -27,12 +27,13 @@ POS_FIG.mkdir(parents=True, exist_ok=True)
 plt.rcParams.update({
     "font.family": "sans-serif",
     "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
-    "font.size": 8.4,
-    "axes.titlesize": 9.0,
-    "axes.labelsize": 8.3,
-    "xtick.labelsize": 7.5,
-    "ytick.labelsize": 7.6,
-    "legend.fontsize": 6.9,
+    "mathtext.fontset": "dejavusans",
+    "font.size": 9.8,
+    "axes.titlesize": 10.6,
+    "axes.labelsize": 9.8,
+    "xtick.labelsize": 8.6,
+    "ytick.labelsize": 8.8,
+    "legend.fontsize": 7.8,
     "axes.edgecolor": "#000000",
     "text.color": "#000000",
     "axes.labelcolor": "#000000",
@@ -89,21 +90,21 @@ def make_fig4() -> None:
     # Image-free spatial priors & DINOv2-Large@448 reference markers
     ax.axhline(ifree["depth_delta1_pooled"] * 100, color=C_BLUE, ls=":", lw=0.95, zorder=2)
     ax.axhline(ifree["seg_fg_iou_pooled"] * 100, color=C_CORAL, ls=":", lw=0.95, zorder=2)
-    ax.text(4.05, ifree["depth_delta1_pooled"] * 100 + 1.4, f"Prior $\\delta_1$: {ifree['depth_delta1_pooled']*100:.1f}%", ha="right", fontsize=6.5, color=C_BLUE)
-    ax.text(4.05, ifree["seg_fg_iou_pooled"] * 100 - 4.2, f"Prior fgIoU: {ifree['seg_fg_iou_pooled']*100:.1f}%", ha="right", fontsize=6.5, color="#9A3412")
+    ax.text(4.05, ifree["depth_delta1_pooled"] * 100 + 1.5, f"Prior $\\delta_1$: {ifree['depth_delta1_pooled']*100:.1f}%", ha="right", fontsize=7.6, color=C_BLUE)
+    ax.text(4.05, ifree["seg_fg_iou_pooled"] * 100 - 4.8, f"Prior fgIoU: {ifree['seg_fg_iou_pooled']*100:.1f}%", ha="right", fontsize=7.6, color="#9A3412")
 
-    ax.scatter([0.0], [dino_d1_mlp], marker="*", s=72, color="#000000", zorder=6)
-    ax.text(0.15, dino_d1_mlp + 1.8, f"DINOv2-L: {dino_d1_mlp:.1f}%", fontsize=6.6, color="#000000")
-    ax.scatter([0.0], [dino_fg_mlp], marker="*", s=55, color="#000000", zorder=6)
-    ax.text(0.16, dino_fg_mlp - 1.2, f"DINOv2-L fg: {dino_fg_mlp:.1f}%", fontsize=6.3, color="#000000")
+    ax.scatter([0.0], [dino_d1_mlp], marker="*", s=84, color="#000000", zorder=6)
+    ax.text(0.16, dino_d1_mlp + 1.8, f"DINOv2-L: {dino_d1_mlp:.1f}%", fontsize=7.8, color="#000000")
+    ax.scatter([0.0], [dino_fg_mlp], marker="*", s=64, color="#000000", zorder=6)
+    ax.text(0.16, dino_fg_mlp - 1.5, f"DINOv2-L fg: {dino_fg_mlp:.1f}%", fontsize=7.5, color="#000000")
 
     ax.set_xticks(xl)
-    ax.set_xticklabels(x_lbl, fontsize=7.6)
+    ax.set_xticklabels(x_lbl, fontsize=8.8)
     ax.set_yticks([0, 20, 40, 60, 80])
-    ax.set_ylim(5, 86)
+    ax.set_ylim(4, 88)
     ax.set_ylabel("Unfamiliar-room OOD (%)")
-    ax.set_title("(a) Native-512px layer geometry", fontweight="normal", pad=6)
-    ax.legend(loc="center right", bbox_to_anchor=(1.0, 0.56), frameon=True, edgecolor="#000000", framealpha=0.94, fontsize=6.3, handlelength=1.6)
+    ax.set_title("(a) Native-$512^2$ layer geometry", fontweight="normal", pad=6)
+    ax.legend(loc="center right", bbox_to_anchor=(1.0, 0.56), frameon=True, edgecolor="#000000", framealpha=0.94, fontsize=7.2, handlelength=1.5)
 
     # =========================================================================
     # Panel (b): PR49-B Stage 1 — 3-Order Cyclic Latin-Square Inverse Control
@@ -135,18 +136,19 @@ def make_fig4() -> None:
     ax.bar(xb + wb, typ_v, wb, color=C_INDIGO, edgecolor="#000000", lw=0.45, label="Typed contract $C_{\\mathrm{kin}}$", zorder=3)
     ax.axhline(33.3, color="#000000", ls="--", lw=0.85, label="Default-1.0x floor (33.3%)", zorder=4)
 
+    halo = dict(facecolor="white", edgecolor="none", pad=0.35, alpha=0.90)
     for i in range(len(groups)):
-        ax.text(xb[i] - wb, raw_v[i] + 1.5, f"{raw_v[i]:.0f}", ha="center", va="bottom", fontsize=6.9, color="#000000")
-        ax.text(xb[i], rul_v[i] + 1.5, f"{rul_v[i]:.0f}", ha="center", va="bottom", fontsize=6.9, color="#000000")
-        ax.text(xb[i] + wb, typ_v[i] + 1.5, f"{typ_v[i]:.0f}", ha="center", va="bottom", fontsize=7.1, color="#000000")
+        ax.text(xb[i] - wb, raw_v[i] + 1.8, f"{raw_v[i]:.0f}", ha="center", va="bottom", fontsize=7.9, color="#000000", bbox=halo, zorder=6)
+        ax.text(xb[i], rul_v[i] + 1.8, f"{rul_v[i]:.0f}", ha="center", va="bottom", fontsize=7.9, color="#000000", bbox=halo, zorder=6)
+        ax.text(xb[i] + wb, typ_v[i] + 1.8, f"{typ_v[i]:.0f}", ha="center", va="bottom", fontsize=8.1, color="#000000", bbox=halo, zorder=6)
 
     ax.set_xticks(xb)
-    ax.set_xticklabels(groups, fontsize=7.4)
+    ax.set_xticklabels(groups, fontsize=8.5)
     ax.set_yticks([0, 25, 50, 75, 100])
-    ax.set_ylim(0, 106)
+    ax.set_ylim(0, 108)
     ax.set_ylabel("Latin-square inverse acc. (%)")
     ax.set_title("(b) Interface typing across 2 VLM families", fontweight="normal", pad=6)
-    ax.legend(loc="upper left", frameon=True, edgecolor="#000000", framealpha=0.95, fontsize=6.4, handlelength=1.3)
+    ax.legend(loc="upper left", frameon=True, edgecolor="#000000", framealpha=0.95, fontsize=7.3, handlelength=1.3)
 
     # =========================================================================
     # Panel (c): PR49-B Stage 2 — Deterministic CRN Live Utility U (72/72 CRN)
@@ -172,25 +174,25 @@ def make_fig4() -> None:
     ax.grid(axis="y", linestyle="--", alpha=0.28, color="#64748B", zorder=0)
     ax.bar(xc, vals_c, width=0.62, color=cols_c, edgecolor="#000000", lw=0.45, zorder=3)
     ax.axhline(0.0, color="#000000", lw=0.9, zorder=4)
-    ax.axhline(u_orc, color=C_INDIGO, ls="--", lw=0.95, label=f"CRN oracle ceiling ({u_orc:+.2f})", zorder=4)
+    ax.axhline(u_orc, color=C_INDIGO, ls="--", lw=0.95, zorder=4)
+    ax.text(7.35, u_orc - 0.03, f"CRN oracle ceiling ({u_orc:+.2f})", ha="right", va="top", fontsize=7.6, color=C_INDIGO)
 
     for i, v in enumerate(vals_c):
         va = "bottom" if v >= 0 else "top"
-        off = 0.022 if v >= 0 else -0.028
-        ax.text(xc[i], v + off, f"{v:+.2f}", ha="center", va=va, fontsize=6.7, color="#000000")
+        off = 0.025 if v >= 0 else -0.032
+        ax.text(xc[i], v + off, f"{v:+.2f}", ha="center", va=va, fontsize=7.7, color="#000000")
 
     ax.set_xticks(xc)
-    ax.set_xticklabels([n for n, _, _ in arms_c], fontsize=6.6)
+    ax.set_xticklabels([n for n, _, _ in arms_c], fontsize=7.6)
     ax.set_yticks([-0.6, -0.4, -0.2, 0.0, 0.2, 0.4])
-    ax.set_ylim(-0.74, 0.48)
+    ax.set_ylim(-0.76, 0.48)
     ax.set_ylabel("Live CRN decision utility $U$")
     ax.set_title("(c) Deterministic CRN live utility ($N{=}216$/arm)", fontweight="normal", pad=6)
-    ax.legend(loc="lower right", frameon=True, edgecolor="#000000", framealpha=0.95, fontsize=6.7)
 
     fig.subplots_adjust(left=0.05, right=0.99, top=0.89, bottom=0.17, wspace=0.27)
     for d_out in (MAIN_FIG, POS_FIG):
         p_pdf = d_out / "fig4_action_grounded_detachment.pdf"
-        fig.savefig(p_pdf, bbox_inches="tight", dpi=240)
+        fig.savefig(p_pdf, bbox_inches="tight", pad_inches=0.05, dpi=240)
         print(f"Saved {p_pdf}")
     plt.close(fig)
 
