@@ -28,14 +28,15 @@ from revival_ablate_serve import apply_bg_jitter  # noqa: E402
 VDIR = os.path.join(REPO, "results", "revival", "blog_videos")
 OUT_PDF = os.path.join(REPO, "paper", "icml2027_position", "figures", "fig_rollout_filmstrips.pdf")
 MAIN_OUT_PDF = os.path.join(REPO, "paper", "icml2027_main", "figures", "fig_rollout_filmstrips.pdf")
-OUT_PNG = "/nethome/ksingara3/.gemini/antigravity/brain/04dbbd07-4886-483f-8916-fef5dcf36ef4/scratch/fig_rollout_filmstrips.png"
+OUT_PNG = "/nethome/ksingara3/.gemini/antigravity/brain/1148b00c-2e67-45c5-b336-0dc6bf6b4fd6/scratch/fig_rollout_filmstrips.png"
 
 plt.rcParams.update({
+    "pdf.use14corefonts": True,
+    "ps.useafm": True,
     "font.family": "sans-serif",
-    "font.sans-serif": ["Arial", "Helvetica", "DejaVu Sans"],
-    "mathtext.fontset": "dejavusans",
+    "font.sans-serif": ["Helvetica"],
+    "mathtext.fontset": "stixsans",
     "axes.linewidth": 0.8,
-    "pdf.fonttype": 42,
 })
 
 
@@ -132,9 +133,9 @@ def main():
     )
     plt.clf()
 
-    # Exact manual coordinates for razor-sharp alignment across Rows A (3+3), B (2+2+2), C (3+3)
-    RED = "#B91C1C"
-    GRN = "#15803D"
+    # Colorblind-safe Okabe-Ito palette matching Figs. 1-4 (vermilion FAIL, blue PASS, amber HAZARD)
+    RED = "#D55E00"
+    GRN = "#0072B2"
     AMB = "#B45309"
 
     margin_l, margin_r = 0.012, 0.012
@@ -183,14 +184,14 @@ def main():
     # ---- ROW A: Cheese Shortcut (v1 intact FAIL vs. v2 wrist_postgrasp PASS) ----
     xs, w = row_coords_3_3(row_ys[0])
     add_group_banner(xs[0], xs[2] + w, row_ys[0] + row_h,
-                     r"(a1) $\pi_{0.5}$ Intact — N1 'cheese $\to$ plate' (FAIL: Bowl Hijack)", RED)
+                     r"(a1) $\pi_{0.5}$ intact: N1 'cheese $\to$ plate' (FAIL: bowl hijack)", RED)
     add_group_banner(xs[3], xs[5] + w, row_ys[0] + row_h,
-                     r"(a2) $\pi_{0.5}$ Pre-VLM Wrist Mask (PASS: +30 pts, $p=.049$)", GRN)
+                     r"(a2) $\pi_{0.5}$ pre-VLM wrist mask (PASS: +30 pts, $p=.049$)", GRN)
 
     specs_a = [
         (v1, 59,  "t=59",  "Grasps cream cheese", "#CBD5E1", 0.9, None),
         (v1, 119, "t=119", "Wrist leaks identity", "#CBD5E1", 0.9, None),
-        (v1, 179, "t=179", "Drops in bowl (wrong!)", RED, 1.8, ("FAIL (HO)", RED)),
+        (v1, 179, "t=179", "Drops in bowl (wrong target)", RED, 1.8, ("FAIL (HO)", RED)),
         (v2, 52,  "t=52",  "Gray mask breaks leak", "#CBD5E1", 0.9, None),
         (v2, 104, "t=104", "Routes to target plate", "#CBD5E1", 0.9, None),
         (v2, 131, "t=131", "Lands on plate", GRN, 1.8, ("PASS", GRN)),
@@ -203,19 +204,19 @@ def main():
     # ---- ROW B: Bottle Geometry Tradeoff (v3 PASS vs v4 FAIL) + Empty-Prompt Safety Hazard (v5) ----
     xs, w = row_coords_2_2_2(row_ys[1])
     add_group_banner(xs[0], xs[1] + w, row_ys[1] + row_h,
-                     r"(b1) N4 'bottle $\to$ plate' Intact (PASS)", GRN)
+                     r"(b1) N4 'bottle $\to$ plate' intact (PASS)", GRN)
     add_group_banner(xs[2], xs[3] + w, row_ys[1] + row_h,
-                     r"(b2) N4 Wrist Mask ($-$23 pts: Fail)", RED)
+                     r"(b2) N4 wrist mask ($-$23 pts: FAIL)", RED)
     add_group_banner(xs[4], xs[5] + w, row_ys[1] + row_h,
-                     r'(b3) Empty Prompt "" (90% Hazard)', AMB)
+                     r'(b3) Empty prompt "" (90% hazard)', AMB)
 
     specs_b = [
         (v3, 62,  "t=62",  "Wrist parallax guides", "#CBD5E1", 0.9, None),
         (v3, 104, "t=104", "Upright on plate", GRN, 1.8, ("PASS", GRN)),
         (v4, 59,  "t=59",  "Blinds alignment", "#CBD5E1", 0.9, None),
-        (v4, 119, "t=119", "Bottle topples off!", RED, 1.8, ("FAIL", RED)),
-        (v5, 34,  "t=34",  "Spontaneous grasp!", "#CBD5E1", 0.9, ("Prompt: \"\"", AMB)),
-        (v5, 86,  "t=86",  "Completes task blind!", AMB, 1.8, ("HAZARD", AMB)),
+        (v4, 119, "t=119", "Bottle topples off", RED, 1.8, ("FAIL", RED)),
+        (v5, 34,  "t=34",  "Spontaneous grasp", "#CBD5E1", 0.9, ("Prompt: \"\"", AMB)),
+        (v5, 86,  "t=86",  "Completes task blind", AMB, 1.8, ("HAZARD", AMB)),
     ]
     for i, (clip, t, stxt, sub, bc, blw, bdg) in enumerate(specs_b):
         ax = fig.add_axes([xs[i], row_ys[1], w, row_h])
@@ -225,9 +226,9 @@ def main():
     # ---- ROW C: Few-Shot Continual Cliff (v7 R1 Shared FAIL vs v8 R3 Isolated + bg_jitter PASS) ----
     xs, w = row_coords_3_3(row_ys[2])
     add_group_banner(xs[0], xs[2] + w, row_ys[2] + row_h,
-                     r"(c1) SmolVLA $k{=}5$ Shared R1 — Sc. 36 (FAIL; BWT=$-$0.78)", RED)
+                     r"(c1) SmolVLA $k{=}5$ shared R1: Sc. 36 (FAIL; BWT = $-$0.78)", RED)
     add_group_banner(xs[3], xs[5] + w, row_ys[2] + row_h,
-                     r"(c2) SmolVLA $k{=}5$ Isolated R3 + Shift (PASS; BWT=0.00)", GRN)
+                     r"(c2) SmolVLA $k{=}5$ isolated R3 + shift (PASS; BWT = 0.00)", GRN)
 
     specs_c = [
         (v7, 79,  "t=79",  "Overwritten reach", "#CBD5E1", 0.9, None),
@@ -235,7 +236,7 @@ def main():
         (v7, 399, "t=399", "Bowl untouched (0%)", RED, 1.8, ("FAIL", RED)),
         (v8, 100, "t=100", "Grasps under shift", "#CBD5E1", 0.9, None),
         (v8, 200, "t=200", "Carries past patches", "#CBD5E1", 0.9, None),
-        (v8, 250, "t=250", "Lands on plate!", GRN, 1.8, ("PASS", GRN)),
+        (v8, 250, "t=250", "Lands on plate", GRN, 1.8, ("PASS", GRN)),
     ]
     for i, (clip, t, stxt, sub, bc, blw, bdg) in enumerate(specs_c):
         ax = fig.add_axes([xs[i], row_ys[2], w, row_h])

@@ -1,45 +1,45 @@
+%%%%%%%% ICML 2027 MAIN-TRACK SUBMISSION %%%%%%%%%%%%%%%%%
 \documentclass{article}
 
-% Recommended packages for figures and better typesetting (official ICML template)
-\usepackage[T1]{fontenc}
 \usepackage{microtype}
 \usepackage{graphicx}
+\usepackage{subcaption}
 \usepackage{booktabs}
 \usepackage{tabularx}
-\usepackage{multirow}
+\usepackage{array}
 \usepackage{hyperref}
-
-% Attempt to make hyperref and algorithmic work together better:
 \newcommand{\theHalgorithm}{\arabic{algorithm}}
 
-% Official ICML 2027 double-blind review style (unmodified)
+% Pure unmodified ICML 2027 submission style
 \usepackage{icml2027}
+\usepackage[T1]{fontenc}
 
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{mathtools}
 \usepackage{amsthm}
-\usepackage{enumitem}
-\usepackage{placeins}
+\usepackage[capitalize,noabbrev]{cleveref}
 
 \graphicspath{{figures/}}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
 
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% THEOREMS & DEFINITIONS
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-% Lightweight macros
+% Clean macros
+\newcommand{\pizero}{$\pi_0$}
 \newcommand{\pifive}{$\pi_{0.5}$}
-\newcommand{\pizero}{$\pi_{0}$}
-\newcommand{\pione}{$\pi_{1}$}
+\newcommand{\pione}{$\pi_1$}
 \newcommand{\Ckin}{\mathcal{C}_{\mathrm{kin}}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
@@ -52,76 +52,80 @@
   \icmltitle{The Cost of Interconnected Grounding:\\
     Why Decoupled Robot Cognition Needs Typed Physical Interfaces}
 
+  \icmlsetsymbol{equal}{*}
+
   \begin{icmlauthorlist}
-    \icmlauthor{Anonymous Authors}{anon}
+    \icmlauthor{Anonymous Author 1}{anon}
+    \icmlauthor{Anonymous Author 2}{anon}
   \end{icmlauthorlist}
 
-  \icmlaffiliation{anon}{Anonymous Institution}
-  \icmlcorrespondingauthor{Anonymous Authors}{anonymous@example.com}
+  \icmlaffiliation{anon}{Anonymous Institution, Anonymous City, Anonymous Region, Anonymous Country}
+  \icmlcorrespondingauthor{Anonymous Author}{anon.email@domain.com}
 
-  \icmlkeywords{Vision-Language-Action Models, Robot-Use Agents, Embodied Grounding, Continual Learning, Modularity}
+  \icmlkeywords{Vision-Language-Action Models, Robot-Use Agents, Embodied Grounding, Typed Physical Interfaces, Continual Learning}
 
   \vskip 0.3in
 ]
 
 \printAffiliationsAndNotice{}
 
+%=====================================================================
 \begin{abstract}
-Vision-Language-Action (VLA) models couple visual perception, language reasoning, skill memory, and continuous control inside shared weights, whereas modular Robot-Use Agents (RUAs) separate high-level Vision-Language Model (VLM) planners from low-level skills.
-In simulated tabletop manipulation with matched continual-memory and vision-encoder budgets, we show that both extremes fail for opposite reasons.
-Unconstrained coupling induces cross-modal interference: shared motor policies forget overlapping skills, unfrozen vision--language connectors collapse relational reasoning (whereas freezing the connector preserves both reasoning and control), and deep language layers wash out manipulable-object masks.
-Conversely, naive decoupling hits a grounding gap: blind open-loop tools fail across rooms, raw proprioceptive numbers yield inverted or near-chance off-nominal control, and even stating the explicit inverse-velocity law scores 0\% off-nominal.
-Offloading one kinematic multiplication into a zero-rollout typed contract lifts order-debiased inverse control $2.0$--$3.7\times$ in 7B--9B VLMs, achieves positive closed-loop utility ($+0.11$, matching a calibrated detector-plus-switch baseline), and, when paired with isolated low-level skills, beats a shared motor policy behind the same gate by $+0.54$ utility.
+Vision-Language-Action (VLA) models couple perception, language reasoning, skill memory, and control inside shared weights, whereas modular Robot-Use Agents (RUAs) separate Vision-Language Model (VLM) planners from low-level skills.
+In simulated tabletop manipulation with matched continual-memory and vision-encoder budgets, both extremes fail for opposite reasons.
+Unconstrained parameter sharing and deep visual routing degrade capability: shared motor policies forget overlapping skills, updating the vision-language connector collapses relational reasoning (whereas freezing it preserves both reasoning and control even in coupled models), and deep language layers wash out manipulable-object masks.
+Conversely, naive decoupling hits a grounding gap: blind open-loop tools fail across rooms, raw proprioceptive numbers yield inverted or chance off-nominal control, and stating the inverse-velocity law scores 0\% off-nominal under single-pass (zero-CoT) gating.
+Evaluating a zero-rollout typed kinematic contract ($\Ckin$) as a diagnostic boundary lifts single-pass inverse control $2.0$--$3.7\times$ in 7B--9B VLMs, exposes a family-specific pixel tax, beats shared System~1 by $+0.54$ utility ($U \in [-1,+1]$) on four L4-feasible tasks, and shows that pairing body-layer switching with calibrated VLM abstention doubles utility ($+0.11 \to +0.22$).
 \end{abstract}
 
 %=====================================================================
 \section{Introduction}
 \label{sec:intro}
 
-General-purpose robots must combine four capabilities: high-level scene and language reasoning (System~2; \citealp{kahneman2011thinking}), contact-rich continuous control (System~1), continual accumulation of overlapping skills, and safe adaptation when targets vanish or actuator dynamics change.
-A central architectural divide now splits embodied AI.
-On one side, end-to-end Vision-Language-Action (VLA) models \citep{rt2_2023,openvla2024,kim2025openvlaoft} and action-expert VLAs \citep{pi0_2410,smolvla2506,xvla2510} pursue \emph{interconnected grounding}: routing visual tokens, language reasoning, skill memory, and motor execution through a shared multimodal backbone, with action-native pretraining \citep{pi05_2504,pi1_2026} learning strong robot-centric visual features and body-aware plans at scale.
-On the other side, modular planners \citep{huang2023voxposer,huang2024rekep} and modern Robot-Use Agents (RUAs; \citealp{guo2026fastrua,li2026neso}) separate high-level Vision-Language Model (VLM) reasoning from specialized perception and low-level controllers to inherit frontier cognition without catastrophic forgetting.
+General-purpose robots must combine four capabilities: high-level reasoning (System~2; \citealp{kahneman2011thinking}), contact-rich control (System~1; \citealp{chi2023diffusionpolicy,zhao2023act}), continual accumulation of overlapping skills, and safe adaptation when targets vanish or actuator dynamics shift.
+A central architectural divide splits embodied AI.
+On one side, end-to-end Vision-Language-Action (VLA) models \citep{brohan2023rt1,rt2_2023,ghosh2024octo,openvla2024,kim2025openvlaoft} and action-expert VLAs \citep{pi0_2410,smolvla2506,xvla2510} pursue \emph{interconnected grounding}, routing vision, language, skill memory, and motor execution through a shared backbone (with action-native pretraining \citealp{pi05_2504,pi1_2026} learning strong robot-centric features and plans at scale).
+On the other side, modular planners \citep{huang2023voxposer,huang2024rekep} and Robot-Use Agents (RUAs; \citealp{guo2026fastrua,li2026neso}) separate Vision-Language Model (VLM) reasoning from specialized perception and low-level skills to inherit frontier cognition without forgetting.
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.98\textwidth]{fig1_thesis_overview.pdf}
-  \caption{Motivating case study and architectural signal flow. \textbf{(a)}~Real MuJoCo kitchen scenes on locked common-random-numbers (CRN) episodes (dashed circles mark the target bowl on geared arm B3 at $0.35\times$ speed vs.\ target deletion; IDs in Section~\ref{sec:crn_live}): shared System~1 fails under room overlap (utility $U = -1$), naive untyped RUAs stall at $1.0\times$ ($U = -1$), whereas decoupled level L4 with a typed kinematic contract ($\Ckin$) switches to $2.5\times$, solves in 124 steps ($U = +1$), and halts safely on missing targets ($U = 0$). \textbf{(b)}~Signal-flow schematic comparing coupled L1 against decoupled L4 with three severed coupling cuts and a typed body boundary.}
+  \caption{Motivating case study and architectural signal flow. \textbf{(a)}~Locked CRN MuJoCo kitchen scenes (dashed circles mark the target bowl on geared arm B3 at $0.35\times$ vs.\ target deletion; task IDs in Appendix~\ref{app:protocols}; utility $U \in [-1,+1]$): shared System~1 fails under room overlap ($U = -1$), naive untyped RUAs stall at $1.0\times$ ($U = -1$), while decoupled L4 (Definition~\ref{def:levels}) with typed $\Ckin$ selects $2.5\times$ ($0.88\times$ effective speed), solves in 124 steps ($U = +1$), and halts safely on deletions ($U = 0$); combining body-layer switching with VLM halting reaches $U = +0.22$. \textbf{(b)}~Signal-flow schematic comparing coupled L1 against decoupled L4 across three severed pathways and a typed body boundary.}
   \label{fig:overview}
 \end{figure*}
 
 Both paradigms rest on an untested assumption.
 Proponents of coupled VLAs assume that joint parameter sharing yields synergy across perception, reasoning, and control \citep{rt2_2023,openvla2024} rather than destructive interference \citep[cf.][]{kumar2022finetuning,zhou2025chatvla}.
-Proponents of frozen-planner modular stacks assume that detaching a VLM above low-level primitives preserves embodied grounding for free: that a frozen planner can simply read camera frames and raw sensor readings to select controllers, invoke geometric tools, and halt safely when a task becomes infeasible \citep{huang2023voxposer,huang2024rekep}.
+Proponents of frozen-planner modular stacks assume that detaching a VLM above external perception and control modules preserves embodied grounding without explicit physical contracts for body or calibration shifts \citep{huang2023voxposer,huang2024rekep}.
 
-We test both assumptions directly under controlled seeds and preregistered statistical ledgers in MuJoCo \citep{todorov2012mujoco} via robosuite \citep{zhu2020robosuite} (spanning $\sim$10k primary main-text LIBERO rollouts and a 47{,}738-record cumulative audit across 100 procedural rooms, Meta-World \citep{yu2020metaworld}, and six VLA families in Appendix~\ref{app:extended}).
-Our central thesis is that \emph{unconstrained parameter sharing and deep visual routing degrade continual skill memory, connector-mediated reasoning, and spatial object masks, yet decoupling cognition succeeds only when the boundary between body and planner is physically typed} (Figure~\ref{fig:overview}).
+We test both assumptions under controlled seeds and preregistered statistical ledgers in MuJoCo \citep{todorov2012mujoco} via robosuite \citep{zhu2020robosuite}, spanning $\sim$10k primary LIBERO \citep{libero2306} rollouts and a 47{,}738-record cumulative audit across 100 procedural rooms, Meta-World \citep{yu2020metaworld}, and five VLA families (seven models) in Appendix~\ref{app:extended}.
+Our thesis is that \emph{unconstrained parameter sharing and deep visual routing degrade continual skill memory, connector-mediated reasoning, and object masks, yet decoupling cognition succeeds only when the boundary between body and planner is physically typed} (Figure~\ref{fig:overview}).
 
-Our investigation unfolds in two halves:
-\begin{itemize}
-  \item \textbf{Act~I: The cost of coupling (Section~\ref{sec:coupling}, Figure~\ref{fig:act1}, Table~\ref{tab:act1}).} Shared System~1 adapters forget overlapping skills at matched parameter budgets; unfreezing the vision--language connector collapses relational reasoning even without a motor head (while freezing it preserves both control and reasoning); and deep language layers wash out manipulable-object masks while SSL encoders and early VLM layers specialize along opposite geometric axes.
-  \item \textbf{Act~II: The grounding gap and typed interfaces (Section~\ref{sec:grounding}, Figures~\ref{fig:act2}--\ref{fig:cases}, Table~\ref{tab:act2}).} Naive decoupling also fails: blind open-loop tools stall across rooms, raw telemetry yields inverted or chance off-nominal control, and stating the inverse-velocity law scores 0\% off-nominal. A zero-rollout \emph{typed kinematic contract} ($\Ckin$) lifts inverse control $2.0$--$3.7\times$ in 7B--9B VLMs, achieves $+0.11$ closed-loop utility, and beats shared System~1 behind the identical gate by $+0.54$ utility, while exposing a family-specific pixel tax.
-\end{itemize}
+Our investigation unfolds in two halves.
+\paragraph{Act~I: Cost of coupling (Section~\ref{sec:coupling}, Figure~\ref{fig:act1}, Table~\ref{tab:act1}).}
+Shared System~1 forgets overlapping skills at matched budgets; updating the vision-language connector collapses relational reasoning even without a motor head (freezing it preserves both control and reasoning); and deep language layers erode object masks while self-supervised learning (SSL) and early VLM layers specialize along distinct metrics.
+\paragraph{Act~II: Grounding gap and typed interfaces (Section~\ref{sec:grounding}, Figures~\ref{fig:act2}--\ref{fig:cases}, Table~\ref{tab:act2}).}
+Blind open-loop tools stall across rooms, raw telemetry yields inverted or chance off-nominal control, and stating the inverse-velocity law scores 0\% under single-pass (zero-CoT) gating. Using a zero-rollout \emph{typed kinematic contract} ($\Ckin$) as a diagnostic boundary lifts inverse control $2.0$--$3.7\times$, exposes a family-specific pixel drop, yields $+0.54$ utility ($U \in [-1,+1]$) from isolated L4 over shared System~1 on four L4-feasible tasks, and shows body-layer switching plus VLM abstention reaches $+0.22$.
 
 %=====================================================================
-\section{Problem Formulation and Architectural Taxonomy}
+\section{Problem Formulation and Taxonomy}
 \label{sec:formulation}
 
-Consider an embodied agent executing a natural-language task $L$ given camera observations and proprioception $o_t = (I_{\text{agent}}, I_{\text{wrist}}, s_t)$ on robot body $B$.
-Systematic compositional behavior \citep{fodor1988} requires semantic role binding over scenes, non-interfering skill storage across overlapping workspaces, and physically grounded selection or abstention when targets vanish or body dynamics shift.
+An embodied agent executes a language command $L$ from camera images and proprioception $o_t = (I_{\text{agent}}, I_{\text{wrist}}, s_t)$ on body $B$.
+Compositional generalization \citep{fodor1988} requires semantic role binding, non-interfering skill storage across overlapping rooms, and grounded selection or abstention under missing targets or shifted dynamics.
 
 \begin{definition}[Architectural Coupling Levels L1--L4]
 \label{def:levels}
-We categorize embodied architectures by three internal pathways (Figure~\ref{fig:overview}b, Table~\ref{tab:taxonomy_main}): (i)~\emph{connector coupling} (whether task fine-tuning updates the vision--language bridge), (ii)~\emph{visual-depth coupling} (reading spatial cues from early visual encoders vs.\ final large language model [LLM] layers), and (iii)~\emph{skill-memory coupling} (one shared System~1 policy vs.\ isolated skill modules). \textbf{L1} (monolithic VLA) couples all three; \textbf{L2} (dual-system / knowledge-insulated [KI] VLA) insulates language weights via an action expert while sharing System~1; \textbf{L3} (frozen System~2 VLM over one shared VLA) freezes System~2 while sharing System~1; and \textbf{L4} (decoupled RUA) freezes System~2 during motor execution, isolates System~1 skills, taps visual features by geometric role, and communicates body constraints through an explicit physical interface.
+We classify architectures along three pathways (Figure~\ref{fig:overview}b, Table~\ref{tab:taxonomy_main}): (i)~\emph{connector coupling} (updating vs.\ freezing the vision-language bridge), (ii)~\emph{visual-depth coupling} (early encoders vs.\ final LLM layers), and (iii)~\emph{skill-memory coupling} (shared System~1 vs.\ isolated skills). \textbf{L1} (monolithic VLA) couples all three (we also ablate frozen-connector \textbf{L1-frz}, Section~\ref{sec:pillar_semantic}); \textbf{L2} (dual-system / knowledge-insulated [KI] VLA) insulates language via an action expert while sharing System~1; \textbf{L3} freezes System~2 over shared System~1; and \textbf{L4} (decoupled RUA) freezes System~2, isolates System~1 skills, taps early/SSL visual features by geometric role, and communicates body constraints through a typed interface.
 \end{definition}
 
-\begin{table}[t]
-\caption{Architectural taxonomy separating coupled VLAs (L1--L2) from decoupled stacks (L3--L4) across three pathways (S1 = System~1; SSL = self-supervised learning).}
+\begin{table}[b]
+\caption{Architectural taxonomy separating coupled VLAs (L1--L2) from decoupled stacks (L3--L4) across three pathways (S1 = System~1; SSL = self-supervised learning; $^*$exceptions in rightmost column fine-tune System~2).}
 \label{tab:taxonomy_main}
-\vskip 0.04in
+\vskip 0.06in
 \begin{center}
 \begin{scriptsize}
-\renewcommand{\arraystretch}{1.08}
+\renewcommand{\arraystretch}{1.06}
 \setlength{\tabcolsep}{2.4pt}
 \begin{tabularx}{\columnwidth}{@{}lcccY@{}}
 \toprule
@@ -129,8 +133,8 @@ Level & Conn. & Visual & S1 bank & Representative systems \\
 \midrule
 L1 & Updated & Deep & Shared & OpenVLA, OFT, Unified-RUA \\
 L2 & Insulated & Deep & Shared & \pizero{}, \pifive{}, \pione{}, GR00T, KI \\
-L3 & Frozen* & Deep & Shared & VLM + single VLA (*Hi Robot S2-FT) \\
-L4 & Frozen* & Early/SSL & Isolated & VoxPoser, ReKep, L4+$\Ckin$ (*Fast-RUA) \\
+L3 & Frozen$^*$ & Deep & Shared & VLM + single VLA ($^*$Hi Robot) \\
+L4 & Frozen$^*$ & Early/SSL & Isolated & VoxPoser, ReKep, L4+$\Ckin$ ($^*$Fast-RUA) \\
 \bottomrule
 \end{tabularx}
 \end{scriptsize}
@@ -139,12 +143,14 @@ L4 & Frozen* & Early/SSL & Isolated & VoxPoser, ReKep, L4+$\Ckin$ (*Fast-RUA) \\
 \end{table}
 
 \paragraph{Operational grounding benchmarks.}
-Alongside closed-loop success rate (SR), we evaluate two axes: (1)~\emph{relational visual reasoning (REL-680)}, 680 binary spatial-relation question-answering (QA) items across 85 unseen rooms (blank language-model [LM] chance 51.1\%) scored via 5-fold linear probing (CV) and zero-shot Yes/No accuracy (ZS); and (2)~\emph{body-aware action gating under embodiment shift}, operating on a nominal arm (B0, $1.0\times$ velocity gain) or a heavy-geared arm (B3, $0.35\times$ gain) across intact and missing-target scenes with three exact 6-degree-of-freedom (6-DoF) action scalings ($1.0\times$, $2.5\times$, $0.5\times$) or \texttt{HALT}, scored by symmetric decision utility,
+Alongside closed-loop success rate (SR), we evaluate two axes.
+First, \emph{relational visual reasoning (REL-680)} comprises 680 binary spatial-relation QA items across 85 unseen rooms (blank LM chance 51.1\%), scored via 5-fold cross-validated (CV) linear probing and zero-shot Yes/No accuracy (ZS).
+Second, \emph{body-aware action gating under embodiment shift} tests a nominal arm (B0, $1.0\times$ gain) and geared arm (B3, $0.35\times$ gain) across intact and missing-target scenes with three 6-DoF action scalings ($1.0\times$, $2.5\times$, $0.5\times$) or \texttt{HALT}, scored by symmetric utility:
 \begin{equation}
   U = \mathrm{SR} - \mathrm{FailActRate} \in [-1, +1],
   \label{eq:uground}
 \end{equation}
-where $\mathrm{FailActRate}$ is failed-actuation rate ($+1$ solve, $0$ safe halt, $-1$ failed execution), benchmarked against the unique common-random-numbers (CRN) oracle ceiling $U_{\text{oracle}}$.
+where $\mathrm{FailActRate}$ is failed-actuation rate ($+1$ solve, $0$ halt, $-1$ fail), benchmarked against the realized common-random-numbers (CRN) oracle $U_{\text{oracle}}$ (optimal scaling on intact episodes, halt on deletions).
 
 \begin{algorithm}[t]
 \caption{Zero-rollout typed kinematic interface ($\Ckin$)}
@@ -159,68 +165,58 @@ where $\mathrm{FailActRate}$ is failed-actuation rate ($+1$ solve, $0$ safe halt
 \end{algorithm}
 
 \paragraph{Three zero-rollout physical interfaces.}
-Without weight updates or task rollouts, a 112-step empty-motion sweep at $1.0\times$ reads $(\hat{g}_v, \hat{r}_{\text{left}}, \hat{r}_{\text{right}})$ across three start-time interfaces (Algorithm~\ref{alg:agd}; verbatim prompts in Appendix~\ref{app:protocols}): (1)~\emph{raw numbers}; (2)~\emph{formula stated}, giving $g_{\text{eff}} = \hat{g}_v \cdot s$; and (3)~\emph{typed kinematic contract} ($\Ckin$), evaluating $g_{\text{eff}} = \hat{g}_v \cdot s$ inside the body layer per controller with zero rollouts or threshold labels.
+Without weight updates or task rollouts, a 112-step empty-motion sweep at $1.0\times$ reads $(\hat{g}_v, \hat{r}_{\text{left}}, \hat{r}_{\text{right}})$ across three start-time single-pass interfaces (Algorithm~\ref{alg:agd}; verbatim prompts in Appendix~\ref{app:protocols}): (1)~\emph{raw numbers}; (2)~\emph{formula stated}, giving $g_{\text{eff}} = \hat{g}_v \cdot s$; and (3)~\emph{typed kinematic contract} ($\Ckin$), evaluating $g_{\text{eff}} = \hat{g}_v \cdot s$ inside the body layer per controller without rollouts or hints.
 
-\paragraph{Platform and statistical ledger.}
-Main runs use MuJoCo \citep{todorov2012mujoco} via robosuite \citep{zhu2020robosuite} on LIBERO \citep{libero2306} with 450M SmolVLA in LeRobot \citep{cadene2024lerobot,smolvla2506}, 7.5B OpenVLA and OpenVLA-OFT \citep{openvla2024,kim2025openvlaoft}, compact 4B--9B RUAs (Fast-RUA, Neso; \citealp{guo2026fastrua,li2026neso}), frozen Qwen3.5-4B/9B \citep{qwen2026qwen35} and Qwen2.5-VL-7B \citep{bai2025qwen25vl}, GroundingDINO (GDINO; \citealp{liu2024groundingdino}), and DINOv2-Small/Large \citep{oquab2024dinov2}.
-To control selection bias \citep{gelman2013forking}, all contrasts are tracked in a preregistered 571-test Holm--Bonferroni \citep{holm1979} ledger across 65 families (Appendix~\ref{app:stats}), reporting both within-family ($p_{\text{fam}}$) and global ($p_{\text{all}}$) $p$-values alongside all null findings.
+\paragraph{Platform and statistical hierarchy.}
+Main runs use MuJoCo \citep{todorov2012mujoco} via robosuite \citep{zhu2020robosuite} on LIBERO \citep{libero2306} with 450M SmolVLA in LeRobot \citep{cadene2024lerobot,smolvla2506}, 7.5B OpenVLA/OFT \citep{openvla2024,kim2025openvlaoft}, 4B--9B RUAs (Fast-RUA, Neso; \citealp{guo2026fastrua,li2026neso}), frozen Qwen3.5-4B/9B \citep{qwen2026qwen35}, Qwen2.5-VL-7B \citep{bai2025qwen25vl}, GroundingDINO (GDINO; \citealp{liu2024groundingdino}), and DINOv2-Small/Large \citep{oquab2024dinov2} (compute in Appendix Table~\ref{tab:app_compute}).
+To control selection bias \citep{gelman2013forking}, all 571 contrasts across 65 families use Holm--Bonferroni correction \citep{holm1979} (Appendix~\ref{app:stats}): within-family $p_{\text{fam}}$ is our primary confirmatory test and global $p_{\text{all}}$ is a conservative cumulative audit.
 
 %=====================================================================
 \section{Act~I: The Cost of Interconnected Grounding}
 \label{sec:coupling}
 
-We first isolate the three pathways in Definition~\ref{def:levels} where coupling parameters or routing visual tokens through deep language layers degrades continual control, relational reasoning, or spatial geometry (Figure~\ref{fig:act1}, Table~\ref{tab:act1}).
-
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.98\textwidth]{fig2_act1_cost_of_coupling.pdf}
-  \caption{Act~I: Scaling and interference curves across all three coupled pathways. \textbf{(a)}~Compute scaling (Section~\ref{sec:pillar_param}, 20.5M matched parameters): scaling shared System~1 from $1\times$ (3k) to $3\times$ (9k) steps lifts Joint-12 ($35.4\%\to 42.6\%$, 6 pinned seeds) and Replay ($33.3\%$ on 3-seed pilot $\to 36.9\%$ on 6 pinned seeds), yet both trail zero-replay isolated L4 at $1\times$ compute ($52.2\%$, 6/6 pinned seeds, $p_{\text{fam}} = .011$). \textbf{(b)}~Learning-rate scaling (Section~\ref{sec:pillar_semantic}, 60 matched Qwen3.5-4B models): unfreezing \texttt{visual.merger} collapses REL-680 to chance at $3{\times}10^{-4}$ in both detached L4-Tool ($53.8\%$) and coupled L1 ($50.2\%$), matching full-FT 7.5B OpenVLA-OFT ($51.8\%$), while freezing keeps probing near $78\%$ at $74.7\%$ live SR. \textbf{(c)}~Depth and resolution scaling (Section~\ref{sec:pr44_probes}): Qwen depth peaks at \texttt{L8} ($+13.2$~pts), while linear masks erode from \texttt{L8} to \texttt{L32} at $512^2$ ($41.9\%\to 23.4\%$, down from $37.0\%$ at merger) and from merger to \texttt{L32} at $256^2$ ($27.4\%\to 13.9\%$, matching the $13.1\%$ blind prior).}
+  \caption{Act~I scaling and interference curves across all three pathways. \textbf{(a)}~Compute scaling (Section~\ref{sec:pillar_param}, 20.5M params): $3\times$ (9k) Joint-12 ($35.4\%\to 42.6\%$) and Replay ($33.3\%$ pilot $\to 36.9\%$ pinned) still trail $1\times$ (3k) zero-replay isolated L4 ($52.2\%$, 6/6 pinned seeds, $p_{\text{fam}} = .011$). \textbf{(b)}~LR scaling (Section~\ref{sec:pillar_semantic}, 60 Qwen3.5-4B models): unfreezing \texttt{visual.merger} collapses REL-680 to chance at $3{\times}10^{-4}$ in both L4-Tool ($53.8\%$) and L1 ($50.2\%$), matching fully fine-tuned 7.5B OpenVLA-OFT ($51.8\%$), while freezing preserves probing near $78\%$ at $74.7\%$ SR. \textbf{(c)}~Depth/resolution scaling (Section~\ref{sec:pr44_probes}): depth peaks at \texttt{L8} ($+13.2$~pts), while masks erode to \texttt{L32} at $512^2$ ($41.9\%\to 23.4\%$) and $256^2$ ($27.4\%\to 13.9\%$, matching the $13.1\%$ blind prior).}
   \label{fig:act1}
 \end{figure*}
+
+We first isolate the three pathways in Definition~\ref{def:levels} where coupling parameters or routing visual tokens through deep language layers degrades continual control, relational reasoning, or spatial geometry (Figure~\ref{fig:act1}, Table~\ref{tab:act1}).
 
 \subsection{Shared System~1 Causes Overlapping-Skill Interference}
 \label{sec:pillar_param}
 
 Even when System~2 is frozen (L3), packing overlapping skills into one shared System~1 policy induces severe continual forgetting.
-We evaluate 12 shared-room LIBERO-90 skills plus four base LIBERO-Goal skills behind one live 16-skill Qwen2.5-VL-7B router on 450M SmolVLA at strictly matched 20.5M trainable parameters: one shared rank-96 rsLoRA adapter \citep{kalajdzievski2023rslora} vs.\ 12 isolated rank-8 adapters (single-task rank-96 reaches 8/10; joint training without task-ID prefixes ties prefixed training at 76 vs.\ 72/180, $p = .666$).
-In pilot seeds, naive sequential training collapses to 4.4\% (8/180), and regularizers such as O-LoRA with replay (21.7\%; \citealp{wang2023olora}) and EWC with replay (10.0\%; \citealp{kirkpatrick2017ewc}) trail plain experience replay.
+We evaluate 12 shared-room LIBERO-90 skills plus four base LIBERO-Goal skills behind one live 16-skill Qwen2.5-VL-7B router (100.0\% base-4, 78.1\% same-12 routing accuracy) on 450M SmolVLA at matched 20.5M trainable parameters: one rank-96 rsLoRA adapter \citep{kalajdzievski2023rslora} vs.\ 12 isolated rank-8 adapters trained for 250 steps/adapter ($3{,}000$ total optimizer steps, matching 3k Joint-1$\times$; single-task rank-96 hits 8/10; unprefixed joint ties prefixed at 76/180 vs.\ 72/180, $p = .666$).
+In pilot seeds, sequential training collapses to 4.4\% (8/180), and O-LoRA with replay (21.7\%; \citealp{wang2023olora}) and EWC with replay (10.0\%; \citealp{kirkpatrick2017ewc}) trail plain replay.
 
-In our preregistered 6-new-seed pinned-host confirmation (3{,}840 rollouts, disjoint starts; Figure~\ref{fig:act1}a), zero-replay isolated L4 reaches 52.2\% ($\pm 5.6\%$; $N = 6, \mathrm{df} = 5$).
-It beats equal-compute 3k Joint-1$\times$ (35.4\%, $+16.8$~pts, 6/6 seeds, $t = 4.63$, $p_{\text{fam}} = .011$, $p_{\text{all}} = .940$) and 9k Replay-3$\times$ (36.9\%, $+15.3$~pts, 6/6, $t = 4.40$, $p_{\text{fam}} = .011$, $p_{\text{all}} = 1.0$; with $\mathrm{df} = 5$, no $t$-test can clear a 571-test global multiplier), while leading 9k Joint-3$\times$ (42.6\%, $+9.6$~pts, 5/6, $p_{\text{fam}} = .100$) at one-third the compute.
-Adapter-off routing preserves base-4 mastery structurally (93.3\% vs.\ 76.7\%, $p_{\text{fam}} = .024, p_{\text{all}} = 1.0$).
-Pooling all 12 seeds confirms L4 (49.9\%) over Joint-1$\times$ (36.7\%, 11 wins/0 losses/1 tie), Replay-3$\times$ (36.9\%, 12/0/0), and Joint-3$\times$ (42.6\%, 10/1/1); this effect specifically governs shared-room overlap, whereas on disjoint cross-room few-shot \pifive{}, replay aids positive transfer (Appendix~\ref{app:extended}).
+In our preregistered 6-seed pinned-host confirmation (3{,}840 rollouts, disjoint starts; Figure~\ref{fig:act1}a), zero-replay isolated L4 reaches 52.2\% ($\pm 5.6\%$; $\mathrm{df} = 5$), beating equal-compute 3k Joint-1$\times$ (35.4\%, $+16.8$~pts, 6/6 seeds, $t = 4.63$, $p_{\text{fam}} = .011, p_{\text{all}} = .940$) and 9k Replay-3$\times$ (36.9\%, $+15.3$~pts, 6/6, $t = 4.40$, $p_{\text{fam}} = .011, p_{\text{all}} = 1.0$; with $\mathrm{df} = 5$, no $t$-test clears a 571-test multiplier).
+It also leads 9k Joint-3$\times$ (42.6\%, $+9.6$~pts, 5/6, $p_{\text{fam}} = .100$) at one-third total steps, while adapter-off routing preserves base-4 mastery (93.3\% vs.\ 76.7\%, $p_{\text{fam}} = .024$).
+Pooling all 12 seeds (Appendix~\ref{app:stats}) confirms L4 (49.9\%) over Joint-1$\times$ (36.7\%, 11/0/1), Replay-3$\times$ (36.9\%, 12/0/0), and Joint-3$\times$ (42.6\%, 10/1/1); this effect governs shared-room overlap, whereas on disjoint cross-room \pifive{}, replay aids positive transfer (Appendix~\ref{app:extended}).
 
-\subsection{Unfrozen Vision--Language Connectors Drive Cognitive Collapse}
+\subsection{Unfrozen Vision-Language Connectors Drive Cognitive Collapse}
 \label{sec:pillar_semantic}
 
-Why does motor fine-tuning erode foundation-model reasoning: continuous action gradients, or updating the vision--language connector (\texttt{visual.merger})?
-Across 60 matched vision-only Qwen3.5-4B models over three seeds (dual-view RGB only, zero proprioception shortcut, 8-step chunks, 5-field JSON tool-call co-training doses of 0\%, 50\% [750], and 100\% [1{,}500]; 1{,}470 live rollouts, blind RGB $= 0/420$; Figure~\ref{fig:act1}b, Table~\ref{tab:act1}a, full 60-model breakdown in Appendix Table~\ref{tab:app_60models}), we find that \emph{connector drift, not the motor head, drives cognitive collapse.}
-
-Here, L4-Tool is a motor-free JSON-calling fine-tuned ablation designed solely to isolate connector updates from action gradients.
-Leaving \texttt{visual.merger} unfrozen at $3{\times}10^{-4}$ collapses REL-680 linear probing to chance in \emph{both} coupled L1 (50.2\% CV; 27.4\% ZS from Yes/No format overwrite) and detached L4-Tool (53.8\% CV vs.\ 79.1\% base; item-by-seed $p_{\text{all}} = 1.5{\times}10^{-61}$).
-Freezing the connector instead lifts pooled closed-loop L1 success by $+15.3$~pts ($51.3\%\to 66.7\%$, $p_{\text{all}} = .0059$, spanning 59.0--74.7\% across arms) and preserves relational probing (76.6--79.4\% CV).
-While half-dose 750-JSON L1 still dips $-4.3$ to $-6.3$~pts ZS ($p_{\text{all}} \le .0034$), matched 1{,}500-JSON L1 stays within $\pm 5$-pt equivalence of L4-Tool via two one-sided tests (TOST \citep{lakens2017tost} $p = .036$ at $10^{-4}$, $p = .003$ at $3{\times}10^{-4}$ despite a $-2.8$-pt dip, $p_t = .0037$).
-Two boundary results qualify this finding: a lightweight scratch stop-gradient head (2-layer 512-width L2-KI, unlike large pretrained action experts) preserves reasoning (77.5\% ZS) yet fails vision-only control (1.3\%, $p_{\text{all}} < 10^{-19}$), while full-fine-tuned 7.5B OpenVLA-OFT drops REL-680 from 66.8\% (Prismatic-7B base; \citealp{karamcheti2024prismatic}) to chance (51.8\%, $.502$ area under the ROC curve [AUROC], $p_{\text{all}} = 9.1{\times}10^{-6}$), hitting 96.7\% canonical SR yet only 56.7\% under paraphrases and 0/30 negations / 0/32 deletions.
-
 \begin{table*}[t]
-\caption{Act~I unified summary: connector coupling and visual-depth coupling degrade representation. \textbf{(a)}~REL-680 relational QA (chance 51.1\%) and closed-loop SR across 3-seed vision-only Qwen3.5-4B models and deployed checkpoints (Act.\ $\ell_1$ = validation action $\ell_1$; CV = 5-fold linear probe; ZS = zero-shot Yes/No; full 60-model grid in Appendix Table~\ref{tab:app_60models}; $^{\dagger}$canonical SR only; $^{\ddagger}$Yes/No format overwrite). \textbf{(b)}~Strict-downward native-$512^2$ OOD probes ($N_{\text{scene}} = 30$, scene-grouped CV; $\delta_1$ and pooled / 30-scene mean [Sc30] fgIoU in \%; RMSE in cm; $^*$vision tower parameters only). Best learned value per metric group is bolded.}
+\caption{Act~I summary: connector causal localization and visual-depth probing. \textbf{(a)}~REL-680 QA (chance 51.1\%) and closed-loop SR across 3-seed vision-only Qwen3.5-4B and deployed checkpoints (Act.\ $\ell_1$ = val.\ action $\ell_1$; CV = 5-fold cross-validated probe; ZS = zero-shot Yes/No; full 60-model grid in Appendix Table~\ref{tab:app_60models}; $^{\dagger}$canonical SR; $^{\ddagger}$Yes/No overwrite). \textbf{(b)}~Strict-downward native-$512^2$ OOD probes ($N_{\text{scene}} = 30$; $\delta_1$ and pooled/Sc30 fgIoU in \%; RMSE in cm; full grid in Appendix Table~\ref{tab:app_probes_full}; $^*$vision tower only). Best learned value per block is bolded.}
 \label{tab:act1}
-\vskip 0.04in
+\vskip 0.06in
 \begin{center}
 \begin{scriptsize}
-\renewcommand{\arraystretch}{1.04}
-\setlength{\tabcolsep}{2.4pt}
-\begin{tabularx}{\textwidth}{@{}P{4.15cm}ccccccY@{}}
+\renewcommand{\arraystretch}{1.03}
+\setlength{\tabcolsep}{2.3pt}
+\begin{tabularx}{\textwidth}{@{}P{4.25cm}ccccccY@{}}
 \toprule
 \multicolumn{8}{@{}l}{\textit{(a) Connector coupling on REL-680 (Base Qwen3.5-4B: 79.1\% CV, 70.9\% ZS, .815 AUROC; blind RGB SR $= 0/420$)}} \\
-Model / coupling regime & Level & Live SR & Act.\ $\ell_1$ & CV & ZS & AUROC & Mechanism verdict \\
+Model / coupling regime & Level & Live SR (\%) & Act.\ $\ell_1$ & CV (\%) & ZS (\%) & AUROC & Mechanism verdict \\
 \midrule
-L4-Tool 1500 (frz., $10^{-4}$/$3{\times}10^{-4}$) & L4-abl. & --- & --- & 80.4/76.9 & 76.3/75.3 & \textbf{.870}/.840 & Motor-free frozen reference \\
-L1+100\% (frz., $10^{-4}$/$3{\times}10^{-4}$) & L1 & 69.3/\textbf{74.7}\% & .154/\textbf{.145} & 77.7/78.1 & 75.2/72.6 & .864/.820 & Preserves cognition (TOST $p \le .036$) \\
-L2-KI scratch (frz., $10^{-4}$/$3{\times}10^{-4}$) & L2-KI & 1.3\% & .242/.251 & \textbf{80.9}/80.1 & 73.9/\textbf{77.5} & .860/.860 & Lightweight scratch head fails control \\
-L4-Tool / L1 0\% (unfrz., $3{\times}10^{-4}$) & Abl./L1 & ---/49.0\% & ---/.163 & 53.8/50.2 & 52.2/27.4$^{\ddagger}$ & .560/.510 & Both collapse to chance \\
+L4-Tool 1{,}500 (frz., $10^{-4}$/$3{\times}10^{-4}$) & L4-abl. & --- & --- & 80.4/76.9 & 76.3/75.3 & \textbf{.870}/.840 & Motor-free frozen reference \\
+L1+100\% (frz., $10^{-4}$/$3{\times}10^{-4}$) & L1-frz. & 69.3/\textbf{74.7} & .154/\textbf{.145} & 77.7/78.1 & 75.2/72.6 & .864/.820 & Preserves cognition (TOST $p \le .036$) \\
+Scratch stop-grad MLP (frz., $10^{-4}$/$3{\times}10^{-4}$) & Ctrl. & 1.3 & .242/.251 & \textbf{80.9}/80.1 & 73.9/\textbf{77.5} & .860/.860 & Lightweight scratch head fails control \\
+L4-Tool / L1 0\% (unfrz., $3{\times}10^{-4}$) & Abl./L1 & ---/49.3 & ---/.163 & 53.8/50.2 & 52.2/27.4$^{\ddagger}$ & .560/.510 & Both collapse to chance \\
 \midrule
-Prismatic$\to$OpenVLA$\to$OFT & L1 & 96.7\%$^{\dagger}$ & --- & 66.8$\to$51.8 & 50.9$\to$0.0 & .670$\to$.502 & Full-FT 7.5B drops to chance ($9.1{\times}10^{-6}$) \\
+Prismatic-7B$\to$OpenVLA-OFT & L1 & 96.7$^{\dagger}$ & --- & 66.8$\to$51.8 & 50.9$\to$0.0 & .670$\to$.502 & Fully fine-tuned 7.5B drops ($9.1{\times}10^{-6}$) \\
 Fast-RUA-4B / Neso-4B & RUA & --- & --- & \textbf{83.8}/78.2 & \textbf{79.1}/66.0 & \textbf{.880}/.830 & Post-trained RUAs retain 99.9\% Y/N mass \\
 \midrule
 \multicolumn{8}{@{}l}{\textit{(b) Visual-depth coupling on unfamiliar rooms (strict-downward native-$512^2$ probes, $N_{\text{scene}} = 30$, pooled / Sc30 fgIoU)}} \\
@@ -232,8 +228,9 @@ DINOv2-Small ($448^2$) & 22.1M & 65.7 & 42.6 & 28.4/29.3 & 72.3 & 27.0/27.9 & Tr
 DINOv2-Large ($448^2$) & 304.4M & 67.3 & 42.2 & 17.0/16.3 & \textbf{75.4} & 18.0/17.7 & Only arm $>$blind $\delta_1$; $<$fg ($8.4{\times}10^{-7}$) \\
 Qwen3.5-4B \texttt{merger} ($512^2$) & 333.5M$^*$ & 57.2 & 44.1 & 37.0/36.6 & 63.4 & \textbf{36.5/36.5} & Best ResMLP mask (39.2~cm MLP) \\
 Qwen3.5-4B \texttt{L8} ($512^2$) & 4.54B & \textbf{70.3} & \textbf{33.1} & \textbf{41.9/39.1} & 72.6 & 36.1/34.5 & Inverted-U peak (31.8~cm; $p_{\text{all}} \le 2.7{\times}10^{-6}$) \\
-Qwen3.5-4B \texttt{L16}/\texttt{L24} ($512^2$) & 4.54B & 68.4/63.4 & 33.5/35.5 & 34.9/32.5 & 73.4/68.2 & 28.5/31.3 & Mid/late depth and masks decay \\
-Qwen3.5-4B \texttt{L32} ($512^2$) & 4.54B & 59.6 & 38.5 & 23.4/25.0 & 65.0 & 25.5/27.2 & Mask erosion ($p_{\text{fam}} = .0025, p_{\text{all}} = .44$) \\
+Qwen3.5-4B \texttt{L16} ($512^2$) & 4.54B & 68.4 & 33.5 & 34.9/34.2 & 73.4 & 28.5/29.0 & Mid-layer depth plateau; mask drops \\
+Qwen3.5-4B \texttt{L24} ($512^2$) & 4.54B & 63.4 & 35.5 & 32.5/34.5 & 68.2 & 31.3/33.5 & Late depth and mask decay \\
+Qwen3.5-4B \texttt{L32} ($512^2$) & 4.54B & 59.6 & 38.5 & 23.4/25.0 & 65.0 & 25.5/27.2 & Mask erosion ($p_{\text{fam}} = .0025, p_{\text{all}} = .441$) \\
 Qwen3.5-4B \texttt{merger}$\to$\texttt{L32} ($256^2$) & 4.54B & 52.4$\to$61.7 & 45.2$\to$42.6 & 27.4$\to$13.9 & --- & --- & \texttt{L32} collapses onto 13.1\% blind prior \\
 \bottomrule
 \end{tabularx}
@@ -242,97 +239,114 @@ Qwen3.5-4B \texttt{merger}$\to$\texttt{L32} ($256^2$) & 4.54B & 52.4$\to$61.7 & 
 \vskip -0.08in
 \end{table*}
 
+Which coupled pathway inside a VLA actually erodes foundation-model reasoning: continuous action gradients, or updating the vision-language connector (\texttt{visual.merger})?
+To localize this mechanism, we train 60 matched vision-only Qwen3.5-4B models across three seeds using dual-view RGB inputs only (zero proprioception shortcut, 8-step chunks, 5-field JSON co-training doses $\{0\%, 50\%\,[750], 100\%\,[1{,}500]\}$; 1{,}470 live rollouts, blind RGB $= 0/420$; Figure~\ref{fig:act1}b, Table~\ref{tab:act1}a, complete 20-cell grid in Appendix Table~\ref{tab:app_60models}).
+We find that \emph{connector drift}, rather than the motor head itself, drives cognitive collapse.
+
+Here, L4-Tool is a motor-free JSON fine-tuned ablation isolating connector updates from action gradients.
+Unfreezing \texttt{visual.merger} at $3{\times}10^{-4}$ collapses REL-680 probing to chance in \emph{both} coupled L1 (50.2\% CV; 27.4\% ZS from Yes/No overwrite) and detached L4-Tool (53.8\% CV vs.\ 79.1\% base; pooled item-by-seed $n = 2{,}040$ $p_{\text{all}} = 1.5{\times}10^{-61}$; note item-by-seed tests pool correlated items across 3 seeds).
+Freezing the connector instead lifts pooled closed-loop L1 success by $+15.3$~pts across all four matched arms ($51.3\%\to 66.7\%$, $n = 300$, $p_{\text{all}} = .0059$, peaking at 74.7\%) and preserves relational probing (76.6--79.4\% CV).
+Thus, coupled L1 \emph{can} preserve cognition when its connector is frozen and co-trained: while half-dose 750-JSON L1 dips $-4.3$ to $-6.3$~pts ZS (item-by-seed $p_{\text{all}} \le .0034$; 3-seed $p_t = .149$ at $10^{-4}$), matched 1{,}500-JSON L1 stays within $\pm 5$-pt equivalence of L4-Tool via two one-sided tests (TOST; \citealp{lakens2017tost}; $p = .036$ at $10^{-4}$, $p = .003$ at $3{\times}10^{-4}$ despite a $-2.8$-pt dip, $p_t = .0037$).
+
+Three boundary checks anchor this result.
+First, a lightweight scratch stop-gradient MLP (2-layer 512-width, unlike large pretrained action experts) preserves reasoning (77.5\% ZS) yet fails vision-only control (1.3\%, $p_{\text{all}} < 10^{-19}$).
+Second, fully fine-tuned 7.5B OpenVLA-OFT drops REL-680 from 66.8\% (Prismatic-7B; \citealp{karamcheti2024prismatic}) to chance (51.8\%, .502 AUROC, $p_{\text{all}} = 9.1{\times}10^{-6}$), hitting 96.7\% canonical SR yet 56.7\% under paraphrases and 0/30 negations and 0/32 deletions.
+Third, 4B post-trained RUAs (Fast-RUA-4B, Neso-4B) preserve strong probing (83.8\%/78.2\% CV) and 99.9\% Yes/No mass.
+
 \subsection{Deep Language Layers Wash Out Manipulation Geometry}
 \label{sec:pr44_probes}
 
-Even inside a \emph{frozen} VLM, routing visual patches through deep language layers distorts spatial geometry.
-We render 840 MuJoCo frames natively at $512^2$ (400 in-distribution [ID] train across 50 scenes, 200 ID val, 240 out-of-distribution [OOD] across 5 unfamiliar rooms, 6 tasks, and 30 scenes) using strictly downward \texttt{LANCZOS} resampling only.
-We compare Qwen3.5-4B ($512^2$ and $256^2$) against self-supervised learning (SSL) backbones DINOv2-Small ($224^2$/$448^2$) and parameter-matched 304.4M DINOv2-Large ($448^2$, $0.91\times$ Qwen's 333.5M vision tower) plus an \emph{image-free spatial prior}.
-Probing \texttt{visual.merger} and four LLM depths (\texttt{L8}, \texttt{L16}, \texttt{L24}, \texttt{L32}) under scene-grouped 3-fold inner CV with linear and warm-started residual 2-layer MLPs (ResMLP; $y = \mathrm{Linear}(x) + \mathrm{MLP}_{256}(x)$; Figure~\ref{fig:act1}c, Table~\ref{tab:act1}b; $64^2$ vs.\ $128^2$ target grids differ by $\le 0.52$~pts in linear OOD accuracy) reveals three patterns:
-
+Even inside a \emph{frozen} VLM, routing visual patches through deep language layers distorts spatial geometry \citep{elbanani2024probe3d,neo2024visual}.
+We render 840 native-$512^2$ MuJoCo frames (400 in-distribution [ID] train across 50 scenes, 200 ID val, 240 out-of-distribution [OOD] across 5 unfamiliar rooms, 6 tasks, 30 scenes) using strictly downward \texttt{LANCZOS} resampling, comparing Qwen3.5-4B ($512^2$/$256^2$) against DINOv2-Small ($224^2$/$448^2$), parameter-matched 304.4M DINOv2-Large ($448^2$, $0.91\times$ Qwen's 333.5M vision tower; \citealp{oquab2024dinov2,zhai2023siglip}), and an \emph{image-free spatial prior}.
+Probing \texttt{visual.merger} and \texttt{L8}--\texttt{L32} via scene-grouped 3-fold inner CV with linear and warm-started residual 2-layer MLPs (ResMLP; $y = \mathrm{Linear}(x) + \mathrm{MLP}_{256}(x)$; Figures~\ref{fig:act1}c, \ref{fig:cases}a, Table~\ref{tab:act1}b, Appendix Table~\ref{tab:app_probes_full}; $64^2$ vs.\ $128^2$ grids differ $\le 0.52$~pts linear OOD) yields three findings:
 \begin{itemize}
-  \item \textbf{Inverted-U depth curve against a high blind floor.} Linear OOD $\delta_1$ rises from 57.2\% at \texttt{merger} to 70.3\% at \texttt{L8} ($+13.2$~pts, $t = 18.94$, $p_{\text{all}} = 3.9{\times}10^{-15}$) before falling to 59.6\% at \texttt{L32} ($-10.7$~pts, $t = 8.15$, $p_{\text{all}} = 2.7{\times}10^{-6}$). Because fixed-camera walls stay within $1.25\times$ depth across rooms, the blind spatial prior already hits 73.7\% $\delta_1$ (45.6~cm RMSE): only DINOv2-Large ResMLP (75.4\% $\delta_1$, 33.5~cm) exceeds blind $\delta_1$, whereas Qwen \texttt{L8} achieves the lowest RMSE (33.1~cm linear / 31.8~cm ResMLP).
-  \item \textbf{Deep language layers wash out manipulable-object masks.} From \texttt{merger} to \texttt{L32}, pooled OOD foreground IoU (fgIoU) drops 11--14~pts under linear (37.0\% [41.9\% at \texttt{L8}] $\to$ 23.4\%; 30-scene mean [Sc30] $36.6\to 25.0\%$, $p_{\text{fam}} = .0025, p_{\text{all}} = .441$) and ResMLP probes (36.5\% $\to$ 25.5\%; Sc30 $36.5\to 27.2\%$, $p_{\text{fam}} = .0025, p_{\text{all}} = .827$), and at $256^2$ \texttt{L32} falls to 13.9\%, matching the 13.1\% blind prior.
-  \item \textbf{Opposite VLM vs.\ SSL specialization.} On Sc30 semantic masks, Qwen's merger (36.6\% linear, 36.5\% ResMLP) beats DINOv2-Small (29.3\%, $p_{\text{all}} = .021$) and DINOv2-Large (17.7\% ResMLP, $p_{\text{all}} = 8.4{\times}10^{-7}$), while DINOv2-Large leads $\delta_1$ depth.
+  \item \textbf{Inverted-U depth vs.\ blind floor.} Linear OOD $\delta_1$ (pixels within $1.25\times$ true depth) rises from 57.2\% at \texttt{merger} to 70.3\% at \texttt{L8} ($+13.2$~pts, $t = 18.94$, $p_{\text{all}} = 3.9{\times}10^{-15}$) before falling to 59.6\% at \texttt{L32} ($-10.7$~pts, $t = 8.15$, $p_{\text{all}} = 2.7{\times}10^{-6}$). Because fixed walls stay within $1.25\times$ depth, the blind prior hits 73.7\% $\delta_1$ (45.6~cm root-mean-square error [RMSE]): only DINOv2-Large ResMLP (75.4\%, 33.5~cm) beats blind $\delta_1$, while \texttt{L8} achieves the lowest RMSE (33.1 / 31.8~cm).
+  \item \textbf{Deep layers wash out object masks.} From \texttt{merger} to \texttt{L32}, pooled OOD foreground IoU (fgIoU) drops 11--14~pts under linear (37.0\% [41.9\% at \texttt{L8}] $\to$ 23.4\%; 30-scene mean [Sc30] $36.6\to 25.0\%$, $p_{\text{fam}} = .0025, p_{\text{all}} = .441$) and ResMLP (36.5\% $\to$ 25.5\%; Sc30 $36.5\to 27.2\%$, $p_{\text{fam}} = .0025, p_{\text{all}} = .827$); at $256^2$, \texttt{L32} falls to 13.9\%, matching the 13.1\% blind prior (Figure~\ref{fig:cases}a).
+  \item \textbf{Distinct VLM vs.\ SSL strengths.} On Sc30 masks, Qwen's merger (36.6\% linear, 36.5\% ResMLP) beats DINOv2-Small (29.3\%, $p_{\text{all}} = .021$) and DINOv2-Large (17.7\% ResMLP, $p_{\text{all}} = 8.4{\times}10^{-7}$), and \texttt{L8} leads RMSE (31.8 vs.\ 33.5~cm at $512^2$ vs.\ $448^2$), while DINOv2-Large leads nonlinear $\delta_1$ (75.4\%).
 \end{itemize}
 
 %=====================================================================
 \section{Act~II: The Grounding Gap and Typed Physical Interfaces}
 \label{sec:grounding}
 
-Act~I showed why shared System~1, unfrozen connectors, and deep LLM layers harm memory, reasoning, and object masks.
-Act~II shows why naive decoupling still hits a grounding gap, and how typed physical interfaces diagnose and resolve it (Figures~\ref{fig:act2}--\ref{fig:cases}, Table~\ref{tab:act2}).
-
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.98\textwidth]{fig3_act2_grounding_and_interfaces.pdf}
-  \caption{Act~II: Inverse-physics dose-response, cross-scale/cross-family comparison, and deterministic CRN live utility. \textbf{(a)}~Continuous 5-gain scaling (Section~\ref{sec:pr46_ground}, Qwen3.5-9B): mean chosen action scale $s(g)$ vs.\ ideal $1/g$ (clipped at $2.5\times$, dashed). Stating the formula stays flat at $1.00\times$, raw numbers slope the wrong way ($0.93\times\to 1.21\times$), while typed $\Ckin$ tracks inverse physics in image ($1.67\times\to 0.57\times$) and text ($2.00\times\to 0.50\times$) modes (teal shading shows image--text gap). \textbf{(b)}~Cross-scale and cross-family comparison: untyped and formula prompting stay near the 33.3\% floor, whereas $\Ckin$ lifts both Qwen3.5 ($4\text{B}\to 9\text{B}$, shrinking its within-family pixel tax from $-47.2$ to $-20.4$~pts) and Qwen2.5-VL-7B (58.3\% image vs.\ 57.4\% text, $+0.9$~pt tax). \textbf{(c)}~72/72 CRN live utility (Section~\ref{sec:crn_live}, $N = 216$/arm): Typed 9B + L4 leads episode utility ($+0.11$, tying GDINO+Proprio) and beats Typed 9B + L3 Joint-3$\times$ by $+0.54$ ($p_{\text{all}} = .027$).}
+  \caption{Act~II: Inverse-physics scaling, cross-family comparison, and CRN live utility. \textbf{(a)}~5-gain scaling (Section~\ref{sec:pr46_ground}, Qwen3.5-9B): mean chosen scale $s(g)$ vs.\ ideal $1/g$ (max $2.5\times$). Single-pass formula stays flat ($1.00\times$), raw numbers invert ($0.93\times\to 1.21\times$), while typed $\Ckin$ tracks inverse physics in image ($1.67\times\to 0.57\times$) and text ($2.00\times\to 0.50\times$) modes. \textbf{(b)}~Cross-scale/family: $\Ckin$ lifts Qwen3.5 ($4\text{B}\to 9\text{B}$, pixel tax $-47.2\to -20.4$~pts) and Qwen2.5-VL-7B ($58.3\%$ vs.\ $57.4\%$, $+0.9$~pt). \textbf{(c)}~72/72 CRN live utility (Section~\ref{sec:crn_live}, $N = 216$/arm): Typed 9B + L4 leads standalone VLMs ($+0.11$; Sc24 tied with GDINO+Proprio, $p = .855$), beats L3 Joint-3$\times$ by $+0.54$ ($+0.63$ Sc24, $p_{\text{all}} = .027$) on the four L4-feasible tasks, and post-hoc S1+S2 Hybrid$^*$ reaches $+0.22$.}
   \label{fig:act2}
 \end{figure*}
+
+Act~I establishes why shared System~1, unfrozen connectors, and deep LLM layers harm memory, reasoning, and object masks.
+Act~II examines two decoupling gaps (geometric transfer and physical body-state gating) and shows how a typed kinematic interface bounds the System~1/System~2 split (Figures~\ref{fig:act2}--\ref{fig:cases}, Table~\ref{tab:act2}).
 
 \subsection{Blind Open-Loop Modular Tools Fail Cross-Room Transfer}
 \label{sec:pillar_live}
 
+Invoking an open-loop RGB tool (GroundingDINO + homography + scripted motion; Appendix~\ref{app:protocols}) helps only when calibration matches deployment (Figure~\ref{fig:cases}b).
+In a calibrated development room (918 total episodes across tool and SmolVLA/L3 arms), it solves 38/90 (42.2\%) unseen recombinations vs.\ 0--1/90 for VLAs ($p_{\text{all}} = 1.9{\times}10^{-9}$).
+Across three held-out rooms (2{,}592 total episodes across 4 arms), fixed-calibration transfer drops to 5/90 ($p_{\text{fam}} \ge .067$) and 32/180 mis-parsed familiar commands fail via tool fallback.
+Adding non-privileged per-room self-calibration (4-corner touch probe + RGB bundle adjustment) across five unseen rooms in all three LIBERO arenas (396 episodes; 0.33--0.95~cm median XY error in Kitchen/Study, 2.95~cm in Living Room~1) yields only 7/90 vs.\ 1--2/90 for VLAs ($p_{\text{fam}} = .141$, 0 mid-rollout deletions detected).
+Likewise, raw \pifive{} actuates on 105/105 live missing-target deletions, and zero standalone verifiers meet 95\% Clopper--Pearson safety bounds \citep{clopper1934} on 100 fresh rooms (Appendix~\ref{app:extended}).
+
+\subsection{Untyped Single-Pass Prompting Fails; Typed Contracts Diagnose the Boundary}
+\label{sec:pr46_ground}
+
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.98\textwidth]{fig4_visual_case_studies.pdf}
-  \caption{Visual mechanism diagnostics complementing Figure~\ref{fig:overview}a. \textbf{(a)}~Real OOD $512^2$ frame with ground-truth (GT) manipulable-object contours (cyan) and training-mean blind prior (inset): early merger/\texttt{L8} preserve masks (37--42\%), whereas \texttt{L32} washes them toward the 13.1\% blind prior. \textbf{(b)}~Open-loop RGB tools (Section~\ref{sec:pillar_live}) solve 42.2\% of unseen pairings in a calibrated room ($p_{\text{all}} = 1.9{\times}10^{-9}$) yet collapse blindly across unused rooms (5.6\%) and self-calibrated arenas (7.8\%, $p_{\text{fam}} = .141$). \textbf{(c)}~Action-option token probabilities on geared arm B3 (Task~24, $g = 0.35\times$, Order~1; \texttt{HALT} gated separately by $\tau_{\text{halt}}$): Raw and Formula favor stalling $1.0\times$, whereas $\Ckin$ flips argmax to $2.5\times$ and solves in 124 steps.}
+  \caption{Visual mechanism diagnostics across Acts~I--II. \textbf{(a)}~Real OOD $512^2$ frame (Section~\ref{sec:pr44_probes}) with GT object contours (cyan) and blind prior (inset): \texttt{merger}/\texttt{L8} preserve masks (37--42\%), while \texttt{L32} washes toward the 13.1\% prior. \textbf{(b)}~Open-loop RGB tools (Section~\ref{sec:pillar_live}) solve 42.2\% in a calibrated room ($p_{\text{all}} = 1.9{\times}10^{-9}$) yet collapse on held-out rooms (5.6\%) and self-calibrated arenas (7.8\%, $p_{\text{fam}} = .141$). \textbf{(c)}~Action probabilities on geared B3 (Task~24, $0.35\times$, Order~1; remaining mass $= P_{\text{HALT}}$): Raw/Formula favor stalling $1.0\times$, while $\Ckin$ flips argmax to $2.5\times$ (124 steps).}
   \label{fig:cases}
 \end{figure*}
 
-Detaching skills and invoking an open-loop geometric tool (GroundingDINO detections + homography + scripted motion; Appendix~\ref{app:protocols}) helps only when camera calibration matches the deployment room (Figure~\ref{fig:cases}b).
-In a calibrated development room (918 episodes), this zero-depth RGB tool solves 38/90 (42.2\%) unseen recombinations vs.\ 0--1/90 for VLAs ($p_{\text{all}} = 1.9{\times}10^{-9}$).
-Yet across three unused rooms in a $2{\times}2$ factorial (2{,}592 episodes), fixed-calibration transfer drops to 5/90 ($p_{\text{fam}} \ge .067$) and 32/180 mis-parsed familiar commands fail via tool fallback.
-Adding non-privileged per-room self-calibration (4-corner touch probe plus RGB bundle adjustment) across five unseen rooms in all three LIBERO arenas (396 episodes; 0.33--0.95~cm median XY error in Kitchen/Study, 2.95~cm in Living Room~1) still yields only 7/90 vs.\ 1--2/90 for VLAs ($p_{\text{fam}} = .141$, 0 mid-rollout deletions detected).
-Likewise, raw \pifive{} actuates on 105/105 live missing-target deletions and zero standalone verifiers certify 95\% Clopper--Pearson safety bounds \citep{clopper1934} on 100 fresh rooms (Appendix~\ref{app:extended}).
+Can a frozen VLM adapt to shifted actuator dynamics in a single forward pass without weight updates or task rollouts?
+Earlier rollout-calibrated pilots (7{,}308 records; Appendix~\ref{app:protocols}) reach positive utility ($+0.125$ to $+0.222$), yet a 1-line no-VLM rule matches them ($+0.173$) and a proprioceptive switch beats every VLM on shifted SR (58.8\% vs.\ 45.4\%); stripping rollouts and threshold hints causes fixed-order Qwen3.5-9B to collapse to option \texttt{B} on images \citep{pezeshkpour2024order} and lexical magnitude matching in text mode \citep{chow2025physbench}.
 
-\subsection{Untyped Prompting Fails Off-Nominal Control; Typed Contracts Work}
-\label{sec:pr46_ground}
-
-Can a frozen VLM adapt to shifted actuator dynamics without weight updates or task rollouts?
-Earlier rollout-calibrated pilots (7{,}308 records; Appendix~\ref{app:protocols}) reach positive utility ($+0.125$ to $+0.222$), yet a 1-line no-VLM rule matches them ($+0.173$) and a proprioceptive switch beats every VLM on shifted SR (58.8\% vs.\ 45.4\%); stripping rollouts and threshold hints causes fixed-order Qwen3.5-9B to collapse to letter \texttt{B} on images and to lexical magnitude matching in text mode.
-
-To remove option-order confounds, we run a 3-order cyclic Latin-square factorial across all 12 independent LIBERO-90 tasks ($N_{\text{task}} = 12$), five actuator gains $g \in \{0.35, 0.60, 1.00, 1.40, 2.00\}$ (reach $50.1 \min(1, g)$~cm), all three interfaces, image vs.\ text-only inputs, and two VLM families (Qwen3.5-4B/9B and Qwen2.5-VL-7B; Figure~\ref{fig:act2}a--b, Table~\ref{tab:act2}a):
+To remove option-order confounds, we run a 3-order cyclic Latin-square factorial across all 12 LIBERO-90 tasks ($N_{\text{task}} = 12$), five gains $g \in \{0.35, 0.60, 1.00, 1.40, 2.00\}$ (reach $50.1 \min(1, g)$~cm), all three single-pass (zero-CoT) interfaces, image vs.\ text-only inputs, and two families (Qwen3.5-4B/9B, Qwen2.5-VL-7B; Figure~\ref{fig:act2}a--b, Table~\ref{tab:act2}a):
 \begin{itemize}
-  \item \textbf{Raw numbers invert physics and stated formulas score 0\% off-nominal.} On unambiguous gains $\{0.35, 1.00, 2.00\}$, raw-number image prompting scores 34.3\% on Qwen3.5-9B (off-nominal letter-B rate 34.0\% vs.\ 33.3\% chance, $p = .845$) and slopes the \emph{wrong} way across $g$ ($0.93\times\to 1.21\times$; Figure~\ref{fig:act2}a). Stating $g_{\text{eff}} = \hat{g}_v \cdot s$ stays flat at $1.00\times$ across all five gains and all three models (0\% off-nominal): single-pass VLMs cannot invert gains in token space even when given the equation.
-  \item \textbf{Typed contracts ($\Ckin$) unlock inverse-physics selection in 7B--9B VLMs.} Offloading one multiplication into the body interface doubles Qwen3.5-9B image accuracy (34.3\% $\to$ 68.5\%, $t = 6.83$, $p_{\text{all}} = .012$) and lifts Qwen2.5-VL-7B $3.7\times$ (15.7\% $\to$ 58.3\%, $t = 7.59$, $p_{\text{all}} = .0047$), flipping mean scaling onto the inverse-physics branch ($1.67\times\to 0.57\times$ image; $2.00\times\to 0.50\times$ text, 88.9\% acc.).
-  \item \textbf{Pixel-coupling interference is family- and scale-dependent.} In Qwen3.5 (Figure~\ref{fig:act2}b), adding camera pixels depresses $\Ckin$ accuracy below text-only perception by 47.2~pts at 4B (68.5\% $\to$ 21.3\%, halting 97\% of off-nominal images) and 20.4~pts at 9B (88.9\% $\to$ 68.5\%). By contrast, Qwen2.5-VL-7B shows no negative pixel tax ($+0.9$~pts: 58.3\% image vs.\ 57.4\% text), albeit at a lower text ceiling.
+  \item \textbf{Raw numbers invert physics; stated formulas score 0\% off-nominal.} On $\{0.35, 1.00, 2.00\}$, raw image prompting scores 34.3\% on Qwen3.5-9B (off-nominal option-B rate 34.0\% vs.\ 33.3\% chance, $p = .845$) and slopes the \emph{wrong} way ($0.93\times\to 1.21\times$; Figure~\ref{fig:act2}a). Stating $g_{\text{eff}} = \hat{g}_v \cdot s$ stays flat at $1.00\times$ across all gains and models (0\% off-nominal): single-pass (zero-CoT) VLMs cannot invert decimal gains in one forward pass.
+  \item \textbf{Typed contracts ($\Ckin$) unlock single-pass inverse control in 7B--9B VLMs.} Offloading one multiplication into the body doubles Qwen3.5-9B image accuracy ($34.3\% \to 68.5\%$, $t = 6.83$, $p_{\text{all}} = .012$) and lifts Qwen2.5-VL-7B $3.7\times$ ($15.7\% \to 58.3\%$, $t = 7.59$, $p_{\text{all}} = .0047$), flipping scaling onto the inverse branch ($1.67\times\to 0.57\times$ image; $2.00\times\to 0.50\times$ text, 88.9\%).
+  \item \textbf{Pixel-coupling interference is family- and scale-dependent.} In Qwen3.5 (Figure~\ref{fig:act2}b), camera pixels drop $\Ckin$ accuracy below text-only by 47.2~pts at 4B ($68.5\% \to 21.3\%$) and 20.4~pts at 9B ($88.9\% \to 68.5\%$). While reduced reach ($17.5$~cm) and $0.88\times$ scaling may prompt caution at $g = 0.35$, the \emph{unconfounded} $g = 2.0$ slice (full $50.1$~cm reach, exact $1.00\times$ match) still drops Qwen3.5-9B from 100\% text to 69\% image, isolating genuine pixel interference. Qwen2.5-VL-7B shows no negative pixel tax ($+0.9$~pts: 58.3\% vs.\ 57.4\%) at a lower text ceiling.
 \end{itemize}
 
+\subsection{Deterministic Closed-Loop Evaluation and Failure Analysis}
+\label{sec:crn_live}
+
 \begin{table*}[t]
-\caption{Act~II unified summary: zero-rollout Latin-square interface typing and deterministic 72/72 CRN live utility. \textbf{(a)}~3-order Latin-square inverse-control accuracy (\%) across gains $\{0.35, 1.00, 2.00\}$ ($N_{\text{task}} = 12$). \textbf{(b)}~Closed-loop MuJoCo evaluation ($N = 216$/arm, 3 new seeds, held-out starts, equal 1-scalar calibration, oracle ceiling $U_{\text{oracle}} = +0.389$; mHalt = missing-target halt rate; FH = intact false-halt rate; Sc24 = unweighted 24-scene cluster mean). Best value per comparison group is bolded.}
+\caption{Act~II summary: single-pass (zero-CoT) Latin-square typing and 72/72 CRN live utility. \textbf{(a)}~3-order inverse accuracy (\%) across $\{0.35, 1.00, 2.00\}$ ($N_{\text{task}} = 12$). \textbf{(b)}~Closed-loop MuJoCo ($N = 216$/arm, 3 new seeds, held-out starts, 1D calibration, $U_{\text{oracle}} = +0.389$; mHalt = missing-target halt; FH = false halt; Sc24 = 24-scene mean; $^*$post-hoc Proprio Switch + Typed 9B Halt). Best online value per block is bolded.}
 \label{tab:act2}
-\vskip 0.04in
+\vskip 0.06in
 \begin{center}
 \begin{scriptsize}
-\renewcommand{\arraystretch}{1.04}
+\renewcommand{\arraystretch}{1.03}
 \setlength{\tabcolsep}{2.2pt}
-\begin{tabularx}{\textwidth}{@{}P{3.40cm}ccccccY@{}}
+\begin{tabularx}{\textwidth}{@{}P{3.55cm}ccccccY@{}}
 \toprule
-\multicolumn{8}{@{}l}{\textit{(a) Zero-rollout 3-order cyclic Latin-square interface factorial ($N_{\text{task}} = 12$; \% inverse accuracy across $\{0.35, 1.00, 2.00\}$ gains)}} \\
+\multicolumn{8}{@{}l}{\textit{(a) Zero-rollout single-pass 3-order cyclic Latin-square factorial ($N_{\text{task}} = 12$; \% inverse accuracy across $\{0.35, 1.00, 2.00\}$)}} \\
 Model (modality) & Raw & Formula & Typed $\Ckin$ & $\Delta$Raw & Pix.\ tax & $p_{\text{all}}$ & Off-nominal breakdown (0.35 / 1.0 / 2.0 typed) \\
 \midrule
 Qwen3.5-9B (image) & 34.3 & 31.5 & \textbf{68.5} & $+34.3$ & $-20.4$ & .012 & Formula 0\% off-nom.; typed 36/100/69\% \\
-Qwen2.5-VL-7B (image) & 15.7 & 25.9 & 58.3 & $+42.6$ & $+0.9$ & .0047 & Cross-family $3.7\times$ lift; zero negative pixel tax \\
+Qwen2.5-VL-7B (image) & 15.7 & 25.9 & 58.3 & $+42.6$ & $+0.9$ & .005 & Cross-family $3.7\times$ lift; no negative pixel tax \\
 Qwen3.5-9B (text-only) & 49.1 & 33.3 & 88.9 & $+39.8$ & ref. & --- & Text upper bound (67/100/100\%) \\
 Qwen3.5-4B (img / text) & 25.9/33.3 & 29.6/33.3 & 21.3/68.5 & $-4.6$/$+35.2$ & $-47.2$ & --- & 4B halts 97\% of off-nominal image queries \\
 \midrule
-\multicolumn{8}{@{}l}{\textit{(b) Deterministic 72/72 CRN live grounding (held-out starts, 1{,}708 executed rollouts + 452 halts; all 10 live Sc24 means shown)}} \\
-Method & SR (\%) & B0 / B3 intact & B3 2.5$\times$ & mHalt & AUROC & $U$ (Sc24) & Registered CRN verdict \\
+\multicolumn{8}{@{}l}{\textit{(b) Deterministic 72/72 CRN live grounding (four L4-feasible tasks; 1{,}708 executed rollouts + 452 halts; all 10 online Sc24 means)}} \\
+Method & SR (\%) & B0 / B3 (\%) & B3 2.5$\times$ (\%) & mHalt (\%) & AUROC & $U$ (Sc24) & Registered CRN verdict \\
 \midrule
-Always-halt (ref.) & 0.0 & 0.0 / 0.0 & --- & 100\% & --- & $.000$ (.000) & Analytical abstention reference \\
-No-VLM Always-A (L4) & 40.7 & 83.3 / 38.9 & 0\% & 0\% & --- & $-.185$ ($-.076$) & 72/72 exact B0 CRN match \\
-No-VLM Proprio Switch & \textbf{52.8} & 83.3 / \textbf{75.0} & 100\% & 0\% & --- & $+.056$ ($+.188$) & Matches 85.4/80.2\% screen \\
-No-VLM Random-Halt & 45.8 & 69.4 / 68.1 & 90\% & 22\% & --- & $+.074$ (---) & Post-hoc halt-matched to Typed 9B \\
-No-VLM GDINO+Proprio & \textbf{52.8} & 83.3 / \textbf{75.0} & 100\% & 8\% & .457 & $+.083$ (\textbf{+.208}) & Equal 1-scalar; ties Typed 9B ($p = .855$) \\
+Always-halt (ref.) & 0.0 & 0.0 / 0.0 & --- & 100 & --- & $.000$ (.000) & Analytical abstention reference \\
+No-VLM Always-A (L4) & 40.7 & \textbf{83.3} / 38.9 & 0 & 0 & --- & $-.185$ ($-.076$) & 72/72 exact B0 CRN match \\
+No-VLM Proprio Switch & \textbf{52.8} & \textbf{83.3} / \textbf{75.0} & \textbf{100} & 0 & --- & $+.056$ ($+.188$) & Matches 85.4/80.2\% screen \\
+No-VLM Random-Halt & 45.8 & 69.4 / 68.1 & 90 & 22 & --- & $+.074$ (---) & Post-hoc halt-matched to Typed 9B \\
+No-VLM GDINO+Proprio & \textbf{52.8} & \textbf{83.3} / \textbf{75.0} & \textbf{100} & \textbf{8} & \textbf{.457} & \textbf{+.083} (\textbf{+.208}) & Equal 1-scalar; ties Typed 9B ($p = .855$) \\
 \midrule
-L3 Joint-3$\times$ Raw (9k) & 19.4 & 33.3 / 25.0 & 0\% & 0\% & --- & $-.611$ ($-.576$) & Severe shared-room clash \\
-L3 Joint-3$\times$ + Typed 9B & 20.4 & 33.3 / 27.8 & 50\% & 50\% & \textbf{.647} & $-.426$ ($-.438$) & Shared S1 fails behind Typed 9B \\
-Open-Loop 9B (no $\Ckin$) & 15.7 & 29.2 / 18.1 & 0\% & \textbf{75\%} & .634 & $-.056$ ($-.021$) & 56.9\% intact FH; never switches B3 \\
-Img-Ablated Typed 9B & 13.0 & 25.0 / 13.9 & 22\% & 69\% & .500 & $-.046$ (.000) & Vision drives intact acceptance \\
-Raw 9B (1D cal., L4) & 40.7 & \textbf{83.3} / 38.9 & 8\% & 43\% & .639 & $-.042$ ($+.031$) & Rarely switches B3 (8.3\%) \\
-Typed 7B (Qwen2.5, L4) & 38.0 & 79.2 / 34.7 & 29\% & 42\% & .608 & $+.023$ ($+.097$) & Cross-family positive utility \\
-Typed 9B (1D cal., L4) & 47.2 & \textbf{83.3} / 58.3 & 50\% & 50\% & \textbf{.647} & \textbf{+.111} ($+.194$) & Best ep.\ $U$; $>$L3 $+.632$ Sc24 ($p_{\text{all}} = .027$) \\
+L3 Joint-3$\times$ Raw (9k) & 19.4 & 33.3 / 25.0 & 0 & 0 & --- & $-.611$ ($-.576$) & Severe shared-room clash \\
+L3 Joint-3$\times$ + Typed 9B & 20.4 & 33.3 / 27.8 & \textbf{50} & 50 & \textbf{.647} & $-.426$ ($-.438$) & Shared S1 fails behind Typed 9B \\
+Open-Loop 9B (no $\Ckin$) & 15.7 & 29.2 / 18.1 & 0 & 75 & .634 & $-.056$ ($-.021$) & 56.9\% intact FH; never switches B3 \\
+Img-Ablated Typed 9B & 13.0 & 25.0 / 13.9 & 22 & 69 & .500 & $-.046$ (.000) & Vision drives intact acceptance \\
+Raw 9B (1D cal., L4) & 40.7 & \textbf{83.3} / 38.9 & 8 & 43 & .639 & $-.042$ ($+.031$) & Rarely switches B3 (8.3\%) \\
+Typed 7B (Qwen2.5, L4) & 38.0 & 79.2 / 34.7 & 29 & 42 & .608 & $+.023$ ($+.097$) & Cross-family positive utility \\
+Typed 9B (1D cal., L4) & \textbf{47.2} & \textbf{83.3} / \textbf{58.3} & \textbf{50} & \textbf{50} & \textbf{.647} & \textbf{+.111} (\textbf{+.194}) & Best VLM $U$; $>$L3 $+.632$ Sc24 ($p_{\text{all}} = .027$) \\
+\midrule
+S1+S2 Hybrid$^*$ (Prop.+Typ.9B) & 52.8 & 83.3 / 75.0 & 100 & 50 & .647 & $+.222$ ($+.312$) & Post-hoc S1 switch + S2 halt (57\% oracle) \\
 \bottomrule
 \end{tabularx}
 \end{scriptsize}
@@ -340,64 +354,63 @@ Typed 9B (1D cal., L4) & 47.2 & \textbf{83.3} / 58.3 & 50\% & 50\% & \textbf{.64
 \vskip -0.08in
 \end{table*}
 
-\subsection{Deterministic Closed-Loop Evaluation and Failure Analysis}
-\label{sec:crn_live}
-
-Eliminating policy-server call-counter seeding and episode-start reset bugs across three new seeds, we screen all 12 tasks on disjoint starts (576 rollouts $\to$ top-4 tasks, expected B0/B3 SR 85.4/80.2\%).
-We then tune one global halt threshold $\tau_{\text{halt}}$ identically for GroundingDINO and each VLM on disjoint calibration images and evaluate on held-out starts under exact CRN (2{,}160 test records $= 1{,}708$ executed rollouts $+ 452$ halts; Eq.~\eqref{eq:uground}, Figure~\ref{fig:act2}c, Table~\ref{tab:act2}b).
-Because intact trials use 6 starts per task vs.\ 3 for missing targets, the unweighted 24-scene mean (Sc24) weights intact vs.\ missing scenes 75/25 vs.\ 67/33 at the episode level.
+Eliminating policy-server call-counter seeding and episode-start reset bugs across three new seeds, we screen all 12 tasks on disjoint starts to pick four L4-feasible tasks with a positive oracle ceiling (576 rollouts $\to$ top-4, expected B0/B3 SR 85.4/80.2\%; unscreened 12-task breakdown in Appendix~\ref{app:stats}).
+We tune one global halt threshold $\tau_{\text{halt}}$ identically for GDINO and each VLM on disjoint calibration images (Appendix~\ref{app:protocols}) and evaluate held-out starts under exact CRN (2{,}160 test records $= 1{,}708$ rollouts $+ 452$ halts; Eq.~\eqref{eq:uground}, Figure~\ref{fig:act2}c, Table~\ref{tab:act2}b; unweighted 24-scene cluster mean Sc24 weights intact vs.\ missing 75/25 vs.\ 67/33).
 
 Three conclusions unite Acts~I and~II.
 First, CRN achieves 72/72 (100.0\%) exact match between Always-A and Proprio Switch on B0 intact trials (realized B0/B3 SR 83.3/75.0\%, $U_{\text{oracle}} = +0.389$).
-Second, behind the \emph{exact same} typed cognitive gate ($\Ckin$), isolated L4 skills beat shared System~1 (L3 Joint-3$\times$) by $+0.537$ episode utility ($+0.111$ vs.\ $-0.426$; Sc24 $+.194$ vs.\ $-.438$, $t = 4.86$, $p_{\text{perm}} = 5{\times}10^{-5}$, seed $p = .0003$, $p_{\text{all}} = .027$), confirming that decoupling System~2 cannot rescue a clashing System~1.
-Third, pairing $\Ckin$ with 1D halt calibration flips live VLM utility positive across both families (Typed 9B: $+0.111$, 0\% intact false-halt rate [FH], 50\% missing-target halt rate [mHalt], 50\% B3 switching; Typed 7B: $+0.023$).
-Typed 9B achieves higher point utility than always-halt ($0.000$) and post-hoc Random-Halt ($+0.074$), and directional (though Holm-n.s.) Sc24 gains over Raw 9B ($-0.042$ ep; Sc24 $p_{\text{raw}} = .014, p_{\text{fam}} = .071$) and Open-Loop 9B ($-0.056$ ep; $p_{\text{raw}} = .027, p_{\text{fam}} = .108$).
+Second, on these four L4-feasible tasks behind the \emph{same} typed gate ($\Ckin$), isolated L4 beats shared System~1 (L3 Joint-3$\times$) by $+0.537$ episode utility ($+0.111$ vs.\ $-0.426$; Sc24 $+0.194$ vs.\ $-0.438$, $t = 4.86$, $p_{\text{perm}} = 5{\times}10^{-5}$, seed $p = .0003$, $p_{\text{all}} = .027$), showing System~2 decoupling cannot rescue clashing System~1 (note L4 screening amplifies the unscreened 12-task gap; Appendix~\ref{app:stats}).
+Third, pairing $\Ckin$ with 1D calibration flips live VLM utility positive in both families (Typed 9B: $+0.111$, 0\% intact false-halt rate [FH], 50\% missing-target halt rate [mHalt], 50\% B3 switching; Typed 7B: $+0.023$), exceeding always-halt ($0.000$) and Random-Halt ($+0.074$), with directional (not Holm-significant) Sc24 gains over Raw 9B ($-0.042$ ep.\ $U$; $p_{\text{raw}} = .014, p_{\text{fam}} = .071$) and Open-Loop 9B ($-0.056$; $p_{\text{raw}} = .027, p_{\text{fam}} = .108$).
 
-\paragraph{Diagnostic boundary and remaining failure modes.}
-Typed 9B ties equal-budget Global GDINO+Proprio ($+0.083$ ep / $+.208$ Sc24 vs.\ $+.194$, $p = .855$) and trails deterministic Proprio Switch on B3 SR (58.3\% vs.\ 75.0\%), while retaining higher missing-target AUROC ($.647$ vs.\ $.457$) and open-ended language flexibility (in the auxiliary mid-rollout deletion study at $t = 100$, Appendix Table~\ref{tab:app_holm_main}, telemetry lifts 7B halting from 5.6\% to 58.3\%, $p_{\text{all}} = .0089$).
-Because deterministic gain matching belongs inside the body layer (avoiding the pixel-coupling tax entirely), $\Ckin$ serves as a diagnostic boundary showing why decoupled agents should keep deterministic kinematic compensation in System~1 while exposing \emph{typed feasibility envelopes} to System~2 for semantic abstention and multi-step trade-offs.
-Typed 9B + L4's remaining misses (Figure~\ref{fig:cases}c, Appendix~\ref{app:extended}) trace its 50\% B3 non-switches to Qwen3.5's pixel-coupling tax (high $P_{\text{HALT}}$ on cluttered off-nominal frames) and its 50\% missed deletions to small-object visual ambiguity under one global $\tau_{\text{halt}}$.
+\paragraph{Diagnostic boundary, S1+S2 hybrid, and failure modes.}
+Standalone Typed 9B ties equal-budget Global GDINO+Proprio ($+0.083$ ep.\ $U$ / $+0.208$ Sc24 vs.\ $+0.194$, $p = .855$) and trails Proprio Switch on B3 SR (58.3\% vs.\ 75.0\%), while retaining higher missing-target AUROC (.647 vs.\ .457) and language flexibility (at $t = 100$ mid-rollout deletions, Appendix Table~\ref{tab:app_holm_main}, telemetry lifts 7B halting $5.6\% \to 58.3\%$, $p_{\text{all}} = .0089$).
+Thus $\Ckin$ defines an architectural boundary: deterministic gain switching belongs in System~1 (avoiding the pixel tax), while System~2 uses typed envelopes for semantic abstention.
+Evaluating this \emph{S1+S2 Hybrid} post-hoc on locked CRN rollouts (Proprio Switch + Typed 9B Halt; Table~\ref{tab:act2}b, Figure~\ref{fig:act2}c) doubles episode utility to $+0.222$ ($+0.312$ Sc24, 0\% FH, 50\% mHalt, 75.0\% B3 SR, 57\% of $U_{\text{oracle}}$).
+Error analysis (Figure~\ref{fig:cases}c, Appendix~\ref{app:extended}) traces Typed 9B's 50\% B3 non-switches to Qwen3.5's pixel tax and its 50\% missed deletions to clutter under one global $\tau_{\text{halt}}$.
 
 %=====================================================================
 \section{Related Work}
 \label{sec:related}
 
 \paragraph{End-to-end and action-native VLAs.}
-Monolithic VLAs adapt VLMs via discrete tokens or full fine-tuning \citep{rt2_2023,openvla2024,kim2025openvlaoft}, while action-expert VLAs attach flow/diffusion heads to shared or frozen VLM backbones \citep{pi0_2410,smolvla2506,xvla2510}.
-Action-native models like \pifive{} and \pione{} \citep{pi05_2504,pi1_2026} co-train vision, language, and actions early for robot-centric features, yet fine-tuned VLAs remain brittle under paraphrases, counterfactuals, and deletions \citep{liberopro2510,liberoplus2510,liberocf2602} and lose general reasoning \citep{kumar2022finetuning,zhou2025chatvla,hancock2025vlm2vla}.
-We show why: updating the vision--language connector collapses relational reasoning even without a motor head, whereas freezing it preserves both control and cognition.
+Monolithic VLAs adapt VLMs via discrete tokens or full fine-tuning \citep{brohan2023rt1,rt2_2023,ghosh2024octo,openvla2024,kim2025openvlaoft}, while action-expert VLAs attach flow/diffusion heads \citep{chi2023diffusionpolicy,zhao2023act} to shared or frozen VLM backbones \citep{pi0_2410,smolvla2506,xvla2510}.
+Action-native \pifive{} and \pione{} \citep{pi05_2504,pi1_2026} co-train vision, language, and actions early, yet fine-tuned VLAs stay brittle under paraphrases, counterfactuals, and deletions \citep{liberopro2510,liberoplus2510,liberocf2602} and lose reasoning \citep{kumar2022finetuning,zhou2025chatvla,hancock2025vlm2vla}.
+We localize why: updating the vision-language connector collapses reasoning even without a motor head, while freezing it preserves both control and cognition.
 
 \paragraph{Dual-system policies and skill isolation.}
-Dual-system policies pair a VLM with an action expert or knowledge-insulation barrier \citep{bu2024robodual,gr00tn1_2503,driess2025knowledge,shi2025hirobot}, yet compress skills into \emph{one shared System~1 policy} (and Hi Robot fine-tunes System~2).
-Continual regularizers such as EWC \citep{kirkpatrick2017ewc} and O-LoRA \citep{wang2023olora}, plus LoRA/rsLoRA \citep{hu2022lora,kalajdzievski2023rslora}, aim to curb forgetting; at matched budgets behind a live VLM router, isolated L4 adapters beat joint training, $3\times$ replay, EWC, and O-LoRA, gaining $+0.54$ utility behind the same gate.
+Dual-system policies pair a VLM with an action expert or knowledge-insulation barrier \citep{bu2024robodual,gr00tn1_2503,driess2025knowledge,shi2025hirobot}, yet compress skills into \emph{one shared System~1 policy} (Hi Robot also fine-tunes System~2).
+Continual regularizers like EWC \citep{kirkpatrick2017ewc} and O-LoRA \citep{wang2023olora}, plus LoRA/rsLoRA \citep{hu2022lora,kalajdzievski2023rslora}, aim to curb forgetting; at matched budgets behind a live router, isolated L4 adapters beat joint training, $3\times$ replay, EWC, and O-LoRA, gaining $+0.54$ utility over Joint-3$\times$ on L4-feasible tasks.
 
 \paragraph{Visual geometry in SSL vs.\ multimodal encoders.}
-SSL encoders like DINOv2 \citep{oquab2024dinov2} beat multimodal encoders on 3D geometry \citep{elbanani2024probe3d,tong2024cambrian}, motivating distilled robotics backbones like Theia \citep{shang2024theia}, while mechanistic work traces visual tokens across LLM depth \citep{neo2024visual}.
-With strict-downward native-$512^2$ probes, parameter-matched DINOv2-Large, and a blind spatial prior, we show VLM and SSL encoders specialize along opposite axes (masks vs.\ metric depth), depth peaks at \texttt{L8}, and \texttt{L32} erodes masks.
+SSL encoders like DINOv2 \citep{oquab2024dinov2} often beat multimodal encoders like SigLIP \citep{zhai2023siglip} on 3D geometry \citep{elbanani2024probe3d,tong2024cambrian}, motivating distilled backbones like Theia \citep{shang2024theia}, while mechanistic work traces visual tokens across depth \citep{neo2024visual}.
+With downward $512^2$ probes, parameter-matched DINOv2-Large, and a blind prior, \texttt{L8} leads RMSE and masks, DINOv2-Large leads nonlinear $\delta_1$ at half the IoU, and \texttt{L32} erodes masks.
 
 \paragraph{Robot-Use Agents and embodied grounding.}
-Early modular stacks grounded LLM plans via affordances, code, value maps, keypoints, and calibrated abstention \citep{ichter2023saycan,liang2023codeaspolicies,huang2023voxposer,huang2024rekep,ren2023knowno}.
-Recent RUAs span distinct couplings: Fast-RUA \citep{guo2026fastrua} SFT/GRPO-trains a VLM over a 3D harness, Neso \citep{li2026neso} RL-trains direct end-effector calls, and Unified-RUA \citep{zhan2026unifiedrua} re-couples trajectory decoding into an L1 VLM.
-Echoing option-order bias \citep{pezeshkpour2024order} and PhysBench \citep{chow2025physbench}, our Latin-square and CRN audits show why raw telemetry and stated laws fail frozen VLMs and why typed physical interfaces are essential.
+Early modular stacks ground LLM plans via affordances, code, value maps, calibrated abstention, and keypoints \citep{ichter2023saycan,liang2023codeaspolicies,huang2023voxposer,ren2023knowno,huang2024rekep}.
+Recent RUAs span distinct couplings: Fast-RUA \citep{guo2026fastrua} uses supervised fine-tuning (SFT) and Group Relative Policy Optimization (GRPO; \citealp{shao2024deepseekmath}) over a 3D harness, Neso \citep{li2026neso} trains direct end-effector calls via reinforcement learning (RL), and Unified-RUA \citep{zhan2026unifiedrua} re-couples trajectory decoding into an L1 VLM.
+Echoing option-order bias \citep{pezeshkpour2024order} and PhysBench \citep{chow2025physbench}, our audits show why untyped telemetry fails frozen VLMs and why typed physical interfaces are needed.
 
 %=====================================================================
 \section{Discussion and Conclusion}
 \label{sec:conclusion}
 
-Our results argue against unconstrained coupling and naive untyped wrappers in favor of one design principle: \emph{decouple cognition, spatial perception, and overlapping motor skills, and connect them across physically typed interfaces.}
-Three guidelines follow: (1)~\emph{isolate overlapping System~1 skills and freeze the connector}, eliminating shared-room forgetting at one-third joint compute ($+0.54$ utility over shared L3) while preserving reasoning; (2)~\emph{tap visual features by geometric role}, pairing early masks (\texttt{merger}/\texttt{L8}) with SSL depth (DINOv2-Large) rather than deep LLM layers; and (3)~\emph{keep deterministic kinematic compensation in the body layer while exposing typed feasibility envelopes to System~2}, extending naturally to force limits, reachability polytopes, and skill success probabilities.
+Our results favor one design principle: \emph{decouple cognition, spatial perception, and overlapping skills, and connect them across physically typed interfaces.}
+Three guidelines follow.
+First, \emph{isolate overlapping System~1 skills and freeze the vision-language connector}, eliminating shared-room forgetting ($p_{\text{fam}} = .011$ vs.\ Joint-1$\times$/Replay-3$\times$; $+9.6$~pts, $p_{\text{fam}} = .100$ vs.\ Joint-3$\times$; $+0.54$ live utility on L4-feasible tasks) while preserving reasoning.
+Second, \emph{tap visual features by geometric role}, pairing early masks and low-RMSE depth (\texttt{merger}/\texttt{L8}) with SSL $\delta_1$ depth (DINOv2-Large) rather than deep LLM layers.
+Third, \emph{keep deterministic kinematics in System~1 while exposing typed feasibility envelopes to System~2}, avoiding single-pass arithmetic failure and pixel taxes (doubling utility to $+0.22$ in our S1+S2 hybrid) and extending to force limits, reachability polytopes, and skill success probabilities.
 
 \paragraph{Limitations.}
-Experiments run in MuJoCo simulation without tactile sensing, using synthetic velocity/reach shifts across Qwen3.5, Qwen2.5-VL, and 22M--7.5B models; isolated adapters target shared-room overlap (cross-room replay aids \pifive{}).
-Four boundaries remain: $\Ckin$ probes a 1D kinematic transform; live CRN contrasts of Typed 9B vs.\ Raw/Open-Loop miss family Holm and tie GDINO+Proprio; L2-KI tests a scratch head rather than pretrained action experts; and multi-round exploration carries selection risk mitigated via preregistration and our 571-test ledger.
-Real-robot validation, frontier VLAs, and closed-loop tactile or depth-aware tools are key next steps.
+Experiments run in MuJoCo without tactile sensing under synthetic velocity/reach shifts across Qwen3.5, Qwen2.5-VL, and 22M--7.5B models; isolated adapters target shared-room overlap (cross-room replay aids \pifive{}).
+Five boundaries remain: $\Ckin$ tests 1D kinematics under zero-CoT gating (CoT may rescue Regime~2 at higher latency); L4 screening amplifies the live L4-vs-L3 gap over the 12-task mean; Typed 9B's live gains over Raw/Open-Loop miss family Holm significance while Typed 9B ties GDINO+Proprio; our stop-gradient control uses a scratch MLP rather than pretrained experts; and multi-round selection risk is mitigated via preregistration and our 571-test ledger.
+Real-robot tests, frontier VLAs, closed-loop \texttt{L8}/\texttt{L32} taps, and tactile/depth tools remain key next steps.
 
 \clearpage
 %=====================================================================
 % MANDATORY UNNUMBERED ICML 2027 SECTIONS (EXEMPT FROM 8-PAGE LIMIT)
 %=====================================================================
 \section*{Impact Statement}
-This paper evaluates visual geometry, continual skill isolation, and physical grounding interfaces strictly in reproducible MuJoCo simulation. Uncommanded actuation on missing-object or negated commands, reckless execution under altered actuator gains, and cross-skill interference pose real reliability hazards if transferred blindly to physical robots (here we measure simulated completion, reach contact, and displacement rather than physical harm). Our negative findings also caution against deploying uncalibrated blind RGB tools, open-vocabulary detectors under multi-instance clutter, or raw-number VLM prompting without typed physical contracts. No human subjects or physical hardware deployments were used; physical validation and compliance with robot safety standards (ISO~10218-1/2, ISO~13482, ISO~21448) are mandatory before real-world use.
+This paper evaluates visual geometry, continual skill isolation, and physical grounding interfaces strictly in reproducible MuJoCo simulation. Uncommanded actuation on missing-target or negated commands, reckless execution under altered actuator gains, and cross-skill interference pose real reliability hazards if transferred blindly to physical robots (here we measure simulated completion, reach contact, and displacement rather than physical harm). Our negative findings also caution against deploying uncalibrated blind RGB tools, open-vocabulary detectors under multi-instance clutter, or raw-number VLM prompting without typed physical contracts. No human subjects or physical hardware deployments were used; physical validation and compliance with robot safety standards (ISO~10218-1/2, ISO~13482, ISO~21448) are mandatory before real-world use.
 
 \section*{AI Disclosure Statement}
 Large language model assistants helped draft experiment scripts, plotting utilities, statistical verification code, and manuscript text. All experimental runs, negative controls, preregistration logs, verbatim prompts, and standalone verification scripts are bundled in the anonymous supplementary archive, and the authors take full responsibility for all results, analyses, and claims.
