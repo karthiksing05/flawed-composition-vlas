@@ -1,9 +1,9 @@
 #!/bin/bash
 #SBATCH --job-name=rev_pr51_vfp
-#SBATCH --partition=tail-lab
-#SBATCH --account=tail-lab
-#SBATCH --qos=short
-#SBATCH --gres=gpu:a40:1
+#SBATCH --partition=overcap
+#SBATCH --account=overcap
+#SBATCH --qos=debug
+#SBATCH --gres=gpu:rtx_6000:1
 #SBATCH --exclude=bishop,spd-13,gundam,chappie,voltron,sky1,sky2,conroy,consu
 #SBATCH --cpus-per-task=6
 #SBATCH --mem=36G
