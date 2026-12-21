@@ -6,7 +6,7 @@
 #SBATCH --gres=gpu:a40:1
 #SBATCH --exclude=bishop,spd-13,gundam,chappie,voltron,sky1,sky2,conroy
 #SBATCH --cpus-per-task=6
-#SBATCH --mem=48G
+#SBATCH --mem=32G
 #SBATCH --time=01:30:00
 #SBATCH --output=/nethome/ksingara3/flash/flawed-composition-vlas/slurm/logs/rev_pr50_aprep_%j.out
 #SBATCH --error=/nethome/ksingara3/flash/flawed-composition-vlas/slurm/logs/rev_pr50_aprep_%j.err

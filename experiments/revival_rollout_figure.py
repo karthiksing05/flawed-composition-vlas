@@ -28,7 +28,7 @@ from revival_ablate_serve import apply_bg_jitter  # noqa: E402
 VDIR = os.path.join(REPO, "results", "revival", "blog_videos")
 OUT_PDF = os.path.join(REPO, "paper", "icml2027_position", "figures", "fig_rollout_filmstrips.pdf")
 MAIN_OUT_PDF = os.path.join(REPO, "paper", "icml2027_main", "figures", "fig_rollout_filmstrips.pdf")
-OUT_PNG = "/nethome/ksingara3/.gemini/antigravity/brain/1148b00c-2e67-45c5-b336-0dc6bf6b4fd6/scratch/fig_rollout_filmstrips.png"
+OUT_PNG = os.path.join(ROOT, "paper/icml2027_main/figures/fig_rollout_filmstrips.png")
 
 plt.rcParams.update({
     "pdf.use14corefonts": True,

@@ -3175,6 +3175,67 @@ def main():
                     row_d["seed_p_df2"] = float(cv["seed3_p_2sided"])
                 r49b_fam.append((rk, row_d))
 
+    # --- Family 66: PR50-A (Online Typed, Visually-Factored Decoupled RUA — Disjoint 18-Room Verifier + Exact CRN Live Rollouts) ---
+    r50a_p = REV / "r50_a_unified_vf_rua" / "pr50_a_summary.json"
+    if r50a_p.exists():
+        d50a = load_json(r50a_p)
+        t50a = d50a.get("family_66_tests", {})
+        r50a_fam = families.setdefault("prereg_r50_a_unified_vf_rua", [])
+        for ck, rk, tname in (
+            ("H_R50A_1_fresh85_l8_dino_vs_l32", "r50a_H_R50A_1_fresh85_l8_dino_vs_l32", "Cluster-Boot-2s(G=85)"),
+            ("H_R50A_2_fresh85_l8_vs_l32", "r50a_H_R50A_2_fresh85_l8_vs_l32", "Cluster-Boot-2s(G=85)"),
+            ("H_R50A_3_crn_sc24_vf_l8_dino_vs_typed9b", "r50a_H_R50A_3_crn_sc24_vf_l8_dino_vs_typed9b", "Paired-CRN-Scene-t-2s(N=24)"),
+            ("H_R50A_4_crn_sc24_vf_l8_dino_vs_gdino", "r50a_H_R50A_4_crn_sc24_vf_l8_dino_vs_gdino", "Paired-CRN-Scene-t-2s(N=24)"),
+            ("H_R50A_5_crn_sc24_vf_l8_dino_vs_l32", "r50a_H_R50A_5_crn_sc24_vf_l8_dino_vs_l32", "Paired-CRN-Scene-t-2s(N=24)"),
+            ("H_R50A_6_crn_sc24_vf_l8_dino_vs_l3_joint3x", "r50a_H_R50A_6_crn_sc24_vf_l8_dino_vs_l3_joint3x", "Paired-CRN-Scene-t-2s(N=24)"),
+        ):
+            if ck in t50a:
+                cv = t50a[ck]
+                if "auc_a" in cv:
+                    row_d = {
+                        "test": tname, "n": int(cv["n_clusters"]),
+                        "rate_a": float(cv["auc_a"]), "rate_b": float(cv["auc_b"]),
+                        "diff": float(cv["diff"]), "p_raw": float(cv["p_2sided"]),
+                    }
+                else:
+                    row_d = {
+                        "test": tname, "n": int(cv["n"]),
+                        "rate_a": float(cv["mean_a"]), "rate_b": float(cv["mean_b"]),
+                        "diff": float(cv["diff"]), "p_raw": float(cv["p_t_2sided"]),
+                        "p_perm_2sided": float(cv["p_perm_2sided"]),
+                    }
+                r50a_fam.append((rk, row_d))
+
+    # --- Family 67: PR50-B (Frozen-Connector Early-Layer L8 vs Deep-Layer L32 Qwen3.5-4B VLA) ---
+    r50b_p = REV / "r50_b_early_layer_vla" / "pr50_b_summary.json"
+    if r50b_p.exists():
+        d50b = load_json(r50b_p)
+        t50b = d50b.get("family_67_tests", {})
+        r50b_fam = families.setdefault("prereg_r50_b_early_layer_vla", [])
+        for ck, rk, tname in (
+            ("H_R50B_1_cl_l8_100_vs_l32_100", "r50b_H_R50B_1_cl_l8_100_vs_l32_100", "Fisher-Exact-2s(N=75)"),
+            ("H_R50B_2_cl_l8_0_vs_l32_0", "r50b_H_R50B_2_cl_l8_0_vs_l32_0", "Fisher-Exact-2s(N=75)"),
+            ("H_R50B_3_zs_l8_0_vs_l32_0", "r50b_H_R50B_3_zs_l8_0_vs_l32_0", "McNemar-Exact-2s(N=2040)"),
+            ("H_R50B_4_zs_l8_100_vs_l32_100", "r50b_H_R50B_4_zs_l8_100_vs_l32_100", "McNemar-Exact-2s(N=2040)"),
+        ):
+            if ck in t50b:
+                cv = t50b[ck]
+                if "a_sr" in cv:
+                    row_d = {
+                        "test": tname, "n": 75,
+                        "rate_a": float(cv["a_sr"]), "rate_b": float(cv["b_sr"]),
+                        "diff": float(cv["diff"]), "p_raw": float(cv["p_2sided"]),
+                    }
+                else:
+                    row_d = {
+                        "test": tname, "n": int(cv["n"]),
+                        "rate_a": float(cv["a_acc"]), "rate_b": float(cv["b_acc"]),
+                        "diff": float(cv["diff"]), "p_raw": float(cv["p_2s"]),
+                        "seed_p_2s": float(cv["seed_t"]["p_2s"]),
+                        "tost_pm5_p": float(cv["seed_t"]["tost_pm5_p"]),
+                    }
+                r50b_fam.append((rk, row_d))
+
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
         "r10_H_R10_1_gdino_rgbd_real_vs_rgb_foldwise_bir_all156": "registered_null",
@@ -3513,6 +3574,8 @@ def main():
             "prereg_r48_b_doseresponse_and_calibrated_grounding",
             "prereg_r49_a_native512_residual_probes",
             "prereg_r49_b_crn_latinsquare_typed_grounding",
+            "prereg_r50_a_unified_vf_rua",
+            "prereg_r50_b_early_layer_vla",
         ):
             if fam_name in (
                 "prereg_r47_a_token_parity_probes",
@@ -3521,6 +3584,8 @@ def main():
                 "prereg_r48_b_doseresponse_and_calibrated_grounding",
                 "prereg_r49_a_native512_residual_probes",
                 "prereg_r49_b_crn_latinsquare_typed_grounding",
+                "prereg_r50_a_unified_vf_rua",
+                "prereg_r50_b_early_layer_vla",
             ):
                 return "registered_two_sided_architectural"
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:

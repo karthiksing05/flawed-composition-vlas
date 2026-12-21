@@ -394,11 +394,14 @@ def run_summarize() -> None:
     r_l32_0 = _load(PR39A_DIR, "l1_coupled_0sem_frozen")
     r_l32_100 = _load(PR41B_DIR, "l1_coupled_100sem_frozen")
 
+    def _cl(r: Dict[str, Any]) -> Dict[str, Any]:
+        return r.get("closed_loop") or r["closed_loop_mujoco"]
+
     def _agg(runs):
-        k = sum(int(r["closed_loop"]["real_k"]) for r in runs)
-        n = sum(int(r["closed_loop"]["real_n"]) for r in runs)
-        bk = sum(int(r["closed_loop"]["blank_k"]) for r in runs)
-        bn = sum(int(r["closed_loop"]["blank_n"]) for r in runs)
+        k = sum(int(_cl(r)["real_k"]) for r in runs)
+        n = sum(int(_cl(r)["real_n"]) for r in runs)
+        bk = sum(int(_cl(r)["blank_k"]) for r in runs)
+        bn = sum(int(_cl(r)["blank_n"]) for r in runs)
         return {
             "cl_real_k": k, "cl_real_n": n, "cl_real_sr": round(k / max(1, n), 4),
             "cl_blank_k": bk, "cl_blank_n": bn,
@@ -411,10 +414,10 @@ def run_summarize() -> None:
         }
 
     def _fisher_cl(ra, rb):
-        ka = sum(int(r["closed_loop"]["real_k"]) for r in ra)
-        na = sum(int(r["closed_loop"]["real_n"]) for r in ra)
-        kb = sum(int(r["closed_loop"]["real_k"]) for r in rb)
-        nb = sum(int(r["closed_loop"]["real_n"]) for r in rb)
+        ka = sum(int(_cl(r)["real_k"]) for r in ra)
+        na = sum(int(_cl(r)["real_n"]) for r in ra)
+        kb = sum(int(_cl(r)["real_k"]) for r in rb)
+        nb = sum(int(_cl(r)["real_n"]) for r in rb)
         _, p = stats.fisher_exact([[kb, nb - kb], [ka, na - ka]])
         return {"a_sr": round(ka / na, 4), "b_sr": round(kb / nb, 4), "diff": round(kb / nb - ka / na, 4), "p_2sided": float(p)}
 

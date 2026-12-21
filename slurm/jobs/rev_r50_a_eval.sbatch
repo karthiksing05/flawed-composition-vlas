@@ -4,9 +4,9 @@
 #SBATCH --account=tail-lab
 #SBATCH --qos=short
 #SBATCH --gres=gpu:a40:1
-#SBATCH --exclude=bishop,spd-13,gundam,chappie,voltron,sky1,sky2,conroy
+#SBATCH --exclude=bishop,spd-13,gundam,chappie,voltron,sky1,sky2,conroy,consu
 #SBATCH --cpus-per-task=6
-#SBATCH --mem=48G
+#SBATCH --mem=32G
 #SBATCH --time=02:30:00
 #SBATCH --array=0-2%3
 #SBATCH --output=/nethome/ksingara3/flash/flawed-composition-vlas/slurm/logs/rev_pr50_aeval_%A_%a.out
