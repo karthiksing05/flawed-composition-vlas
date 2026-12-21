@@ -291,7 +291,32 @@ def run_vf_rua_decisions() -> None:
     import torch
     import torch.nn as nn
     from transformers import AutoModelForImageTextToText, AutoProcessor
-    from revival_r51_vf_perceiver_pretrain import GatedMultiDepthPerceiver
+
+    class GatedMultiDepthPerceiver(nn.Module):
+        def __init__(self, d_l8: int, d_l32: int, d_dino: int, d_hid: int = 256):
+            super().__init__()
+            self.enc_l8 = nn.Sequential(nn.LayerNorm(d_l8), nn.Linear(d_l8, d_hid), nn.GELU(), nn.Dropout(0.35))
+            self.enc_l32 = nn.Sequential(nn.LayerNorm(d_l32), nn.Linear(d_l32, d_hid), nn.GELU(), nn.Dropout(0.35))
+            self.enc_dino = nn.Sequential(nn.LayerNorm(d_dino), nn.Linear(d_dino, d_hid), nn.GELU(), nn.Dropout(0.35))
+            self.gate = nn.Sequential(nn.Linear(d_hid * 3, 128), nn.GELU(), nn.Linear(128, 3))
+            self.head = nn.Sequential(
+                nn.LayerNorm(d_hid * 4),
+                nn.Linear(d_hid * 4, d_hid),
+                nn.GELU(),
+                nn.Dropout(0.30),
+                nn.Linear(d_hid, 1),
+            )
+            self.zs_alpha = nn.Parameter(torch.tensor(0.25))
+
+        def forward(self, x8: torch.Tensor, x32: torch.Tensor, xd: torch.Tensor, zs: torch.Tensor):
+            e8 = self.enc_l8(x8)
+            e32 = self.enc_l32(x32)
+            ed = self.enc_dino(xd)
+            cat3 = torch.cat([e8, e32, ed], dim=-1)
+            g = torch.softmax(self.gate(cat3), dim=-1)
+            fused = g[:, 0:1] * e8 + g[:, 1:2] * e32 + g[:, 2:3] * ed
+            logit = self.head(torch.cat([fused, cat3], dim=-1)).squeeze(-1) + self.zs_alpha * zs
+            return logit, g
 
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
@@ -350,16 +375,26 @@ def run_vf_rua_decisions() -> None:
 
     # 2. Score with pretrained 5-fold GatedMultiDepthPerceiver from PR51 (strictly disjoint LIBERO-90 rooms!)
     ckpt = torch.load(PR51_CKPT, map_location="cpu", weights_only=False)
-    tau = float(ckpt["global_tau"])
-    d8 = int(ckpt["d_l8"])
-    d32 = int(ckpt["d_l32"])
-    dd = int(ckpt["d_dino"])
+    platt_a = float(ckpt["platt_a"])
+    platt_b = float(ckpt["platt_b"])
+    # Natural Platt-calibrated probability boundary (fitted strictly on PR51 disjoint LIBERO-90 OOF logits!)
+    tau = 0.50
+    sample_f = ckpt["folds"][0]
+    d8 = int(len(sample_f["m8"]))
+    d32 = int(len(sample_f["m32"]))
+    dd = int(len(sample_f["md"]))
     fold_models = []
     for fsd in ckpt["folds"]:
-        net = GatedMultiDepthPerceiver(d8, d32, dd, proj_dim=int(ckpt.get("proj_dim", 256)))
+        net = GatedMultiDepthPerceiver(d8, d32, dd, d_hid=256)
         net.load_state_dict(fsd["state_dict"])
         net.to("cuda").eval()
-        fold_models.append((net, fsd["mu8"], fsd["sd8"], fsd["mu32"], fsd["sd32"], fsd["mud"], fsd["sdd"], float(fsd["platt_a"]), float(fsd["platt_b"])))
+        fold_models.append((
+            net,
+            np.asarray(fsd["m8"], dtype=np.float32), np.asarray(fsd["s8"], dtype=np.float32),
+            np.asarray(fsd["m32"], dtype=np.float32), np.asarray(fsd["s32"], dtype=np.float32),
+            np.asarray(fsd["md"], dtype=np.float32), np.asarray(fsd["sd"], dtype=np.float32),
+            float(fsd["mzs"]), float(fsd["szs"]),
+        ))
 
     pres_prob: Dict[str, float] = {}
     y_true, p_all = [], []
@@ -367,16 +402,17 @@ def run_vf_rua_decisions() -> None:
         k = it["key"]
         v8, v32, zz = qmap[k]
         vd = dino_map[k]
-        ps = []
-        for net, mu8, sd8, mu32, sd32, mud, sdd, pa, pb in fold_models:
-            x8 = torch.from_numpy((v8 - mu8) / sd8).unsqueeze(0).to("cuda", dtype=torch.float32)
-            x32 = torch.from_numpy((v32 - mu32) / sd32).unsqueeze(0).to("cuda", dtype=torch.float32)
-            xd = torch.from_numpy((vd - mud) / sdd).unsqueeze(0).to("cuda", dtype=torch.float32)
-            xz = torch.tensor([[zz]], device="cuda", dtype=torch.float32)
+        raw_logits = []
+        for net, m8, s8, m32, s32, md, sd, mzs, szs in fold_models:
+            x8 = torch.from_numpy((v8 - m8) / s8).unsqueeze(0).to("cuda", dtype=torch.float32)
+            x32 = torch.from_numpy((v32 - m32) / s32).unsqueeze(0).to("cuda", dtype=torch.float32)
+            xd = torch.from_numpy((vd - md) / sd).unsqueeze(0).to("cuda", dtype=torch.float32)
+            xz = torch.tensor([(zz - mzs) / szs], device="cuda", dtype=torch.float32)
             with torch.inference_mode():
-                raw_logit = float(net(x8, x32, xd, xz)[0].item())
-            ps.append(1.0 / (1.0 + math.exp(-(pa * raw_logit + pb))))
-        p_mean = float(np.mean(ps))
+                logit_k, _ = net(x8, x32, xd, xz)
+            raw_logits.append(float(logit_k[0].item()))
+        mean_logit = float(np.mean(raw_logits))
+        p_mean = 1.0 / (1.0 + math.exp(-max(-30.0, min(30.0, platt_a * mean_logit + platt_b))))
         pres_prob[k] = p_mean
         y_true.append(int(it["label"]))
         p_all.append(p_mean)
