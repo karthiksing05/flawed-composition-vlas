@@ -301,10 +301,10 @@ def run_eval_metaworld(
                     chunk = policy.infer({"observation/image": image, "observation/state": state, "prompt": exec_prompt})["actions"]
                     action_plan.extend(chunk[:action_chunk])
                 action = np.asarray(action_plan.popleft(), dtype=np.float32).copy()
-                if use_vf_rua:
-                    action[:3] = np.clip(action[:3] / g_hat, -1.0, 1.0)
+                # Exact PR48-B/PR49-B/PR50-A physics: scale * gain_true clipped at physical actuator ceiling [-1, 1]
+                scale_ckin = (1.0 / g_hat) if use_vf_rua else 1.0
                 act_phys = action.copy()
-                act_phys[:3] = act_phys[:3] * gain_true
+                act_phys[:3] = np.clip(act_phys[:3] * scale_ckin * gain_true, -1.0, 1.0)
                 observation, reward, terminated, truncated, info = env.step(act_phys)
                 disp = float(np.linalg.norm(np.asarray(observation[:3], dtype=np.float64) - eef0))
                 if disp > max_disp:

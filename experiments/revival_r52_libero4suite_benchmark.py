@@ -773,17 +773,15 @@ def run_eval_client(
                             resp = json.loads(_recv_msg(sock).decode("utf-8"))
                             q = list(resp["actions"][:chunk_exec])
                         act = np.asarray(q.pop(0), dtype=np.float32).copy()
-                        if use_vf_rua:
-                            # Body-layer C_kin inverse-gain compensation (online g_hat!)
-                            act[:6] = np.clip(act[:6] / g_hat, -1.0, 1.0)
-                        # Apply true physical actuator dynamics gain
+                        # Exact PR48-B/PR49-B/PR50-A physics: scale * gain_true clipped at physical actuator ceiling [-1, 1]
+                        scale_ckin = (1.0 / g_hat) if use_vf_rua else 1.0
                         act_phys = act.copy()
                         if model_tag == "xvla":
                             if gain_true != 1.0:
                                 cur_pos = np.asarray(obs["robot0_eef_pos"], dtype=np.float32)
-                                act_phys[:3] = cur_pos + gain_true * (act_phys[:3] - cur_pos)
+                                act_phys[:3] = cur_pos + (gain_true * scale_ckin) * (act_phys[:3] - cur_pos)
                         else:
-                            act_phys[:6] = act_phys[:6] * gain_true
+                            act_phys[:6] = np.clip(act_phys[:6] * scale_ckin * gain_true, -1.0, 1.0)
                         obs, reward, done, info = env.step(act_phys)
                         disp = float(np.linalg.norm(np.asarray(obs["robot0_eef_pos"], dtype=np.float64) - eef0)) * 100.0
                         max_disp = max(max_disp, disp)
