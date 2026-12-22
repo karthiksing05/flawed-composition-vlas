@@ -261,10 +261,12 @@ def run_eval_metaworld(
             for _ in range(15):
                 o0, _, _, _, _ = env.step([0.0] * 4)
             e0 = np.asarray(o0[:3], dtype=np.float64).copy()
-            o1, _, _, _, _ = env.step([0.30, 0.0, 0.0, 0.0])
+            o1 = o0
+            for _ in range(6):
+                o1, _, _, _, _ = env.step([0.50, 0.0, 0.0, 0.0])
             e1 = np.asarray(o1[:3], dtype=np.float64).copy()
             nom_probe_disp = max(float(np.linalg.norm(e1 - e0)), 1e-4)
-            print(f"[PR53-MW] Nominal Sawyer probe disp = {nom_probe_disp*100:.3f} cm", flush=True)
+            print(f"[PR53-MW] Nominal Sawyer 6-step sweep disp = {nom_probe_disp*100:.3f} cm", flush=True)
 
         trials = []
         t1 = time.time()
@@ -276,11 +278,17 @@ def run_eval_metaworld(
 
             g_hat = 1.0
             if use_vf_rua:
-                # Online 2-step safe Sawyer micro-probe (0 cm net displacement, zero privileged body label!)
-                o_p1, _, _, _, _ = env.step([0.30 * gain_true, 0.0, 0.0, 0.0])
-                p_disp = float(np.linalg.norm(np.asarray(o_p1[:3], dtype=np.float64) - eef0))
-                observation, _, _, _, _ = env.step([-0.30 * gain_true, 0.0, 0.0, 0.0])
+                # Online 6-step steady-state Sawyer micro-sweep (0 cm net disp, zero privileged body label!)
+                o_p = observation
+                for _ in range(6):
+                    o_p, _, _, _, _ = env.step([0.50 * gain_true, 0.0, 0.0, 0.0])
+                p_disp = float(np.linalg.norm(np.asarray(o_p[:3], dtype=np.float64) - eef0))
+                for _ in range(6):
+                    o_p, _, _, _, _ = env.step([-0.50 * gain_true, 0.0, 0.0, 0.0])
+                observation = o_p
                 g_hat = float(np.clip(p_disp / max(nom_probe_disp, 1e-6), 0.25, 2.5))
+                if 0.85 <= g_hat <= 1.15:
+                    g_hat = 1.0
 
             max_disp = 0.0
             success, first = 0, None

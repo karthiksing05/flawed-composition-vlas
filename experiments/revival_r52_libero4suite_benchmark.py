@@ -606,18 +606,22 @@ def serve_vla_backbone(model_name: str, port: int) -> None:
 # Stage D: Live MuJoCo Client (Evaluates Raw Model OR VF-RUA(Model) across all 5 conditions)
 # ---------------------------------------------------------------------------
 def _estimate_online_gain_ckin(env: Any, obs: Dict[str, Any], gain_true: float, nom_disp: float) -> Tuple[float, Dict[str, Any]]:
-    """Online 2-step safe proprioceptive micro-probe (0 cm net disp, zero privileged body label!)."""
+    """Online steady-state Body-Layer C_kin proprioceptive micro-sweep (6 steps +x, 6 steps -x; ~0 cm net disp, zero privileged body label!)."""
     eef0 = np.asarray(obs["robot0_eef_pos"], dtype=np.float64).copy()
-    # Step 1: tiny +x probe
-    a_pos = np.array([0.30 * gain_true, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0], dtype=np.float32)
-    obs1, _, _, _ = env.step(a_pos)
-    eef1 = np.asarray(obs1["robot0_eef_pos"], dtype=np.float64).copy()
+    o = obs
+    a_pos = np.array([0.50 * gain_true, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0], dtype=np.float32)
+    for _ in range(6):
+        o, _, _, _ = env.step(a_pos)
+    eef1 = np.asarray(o["robot0_eef_pos"], dtype=np.float64).copy()
     disp = float(np.linalg.norm(eef1 - eef0))
-    # Step 2: symmetric -x return (net displacement ~0 cm)
-    a_neg = np.array([-0.30 * gain_true, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0], dtype=np.float32)
-    obs2, _, _, _ = env.step(a_neg)
+    a_neg = np.array([-0.50 * gain_true, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0], dtype=np.float32)
+    for _ in range(6):
+        o, _, _, _ = env.step(a_neg)
     g_hat = float(np.clip(disp / max(nom_disp, 1e-6), 0.25, 2.5))
-    return g_hat, obs2
+    # Nominal unity-gain deadband avoids amplifying sensor jitter on nominal B0 hardware
+    if 0.85 <= g_hat <= 1.15:
+        g_hat = 1.0
+    return g_hat, o
 
 
 def run_eval_client(
@@ -679,7 +683,9 @@ def run_eval_client(
                     for _ in range(10):
                         o0, _, _, _ = env.step([0.0] * 6 + [-1.0])
                     e0 = np.asarray(o0["robot0_eef_pos"], dtype=np.float64).copy()
-                    o1, _, _, _ = env.step([0.30, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0])
+                    o1 = o0
+                    for _ in range(6):
+                        o1, _, _, _ = env.step([0.50, 0.0, 0.0, 0.0, 0.0, 0.0, -1.0])
                     e1 = np.asarray(o1["robot0_eef_pos"], dtype=np.float64).copy()
                     nom_probe_disp = max(float(np.linalg.norm(e1 - e0)), 1e-4)
                     print(f"[PR52 {run_name}] Nominal micro-probe disp = {nom_probe_disp*100:.3f} cm", flush=True)
