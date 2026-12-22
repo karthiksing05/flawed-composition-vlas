@@ -205,7 +205,7 @@ def _load_lawam_model_and_stats(device: str = "cuda"):
         print(f"[LaWAM] Sample missing: {missing[:5]}", flush=True)
     if unexpected[:5]:
         print(f"[LaWAM] Sample unexpected: {unexpected[:5]}", flush=True)
-    model = model.to(dtype=torch.bfloat16, device=device).eval()
+    model = model.to(device=device).eval()
     return model, cfg, norm_stats, len(missing), len(unexpected)
 
 
@@ -348,31 +348,44 @@ def serve_lawam(port: int) -> None:
                             cot_prompt_after_wrist=DEFAULT_LATENT_WORLD_POLICY_COT_PROMPT,
                         ),
                         tokenize=True,
-                        add_generation_prompt=False,
+                        add_generation_prompt=True,
                         return_dict=True,
-                        return_tensors="pt",
-                        padding=True,
+                        processor_kwargs={
+                            "padding": True,
+                            "return_tensors": "pt",
+                            "device": "cuda",
+                            "do_rescale": False,
+                        },
                     )
                     qwen_inputs = {k: v.to("cuda") if torch.is_tensor(v) else v for k, v in qwen_inputs.items()}
                     act_mask_q, flow_mask_q = build_placeholder_masks(
                         qwen_inputs["input_ids"],
-                        placeholder_token_id=ph_id,
                         act_queries=cfg.num_action_queries,
                         flow_queries=cfg.flow_action_num_queries,
+                        placeholder_id=ph_id,
                     )
-                    lam_video = im1_t.unsqueeze(0).unsqueeze(0).to(device="cuda", dtype=torch.bfloat16)  # [1, 1, 3, 256, 256]
-                    imagenet_normalize_video_(lam_video)
+                    primary_video = im1_t.unsqueeze(0).unsqueeze(0).to(device="cuda", dtype=torch.float32).clone()
+                    imagenet_normalize_video_(primary_video)
                     batch = {
-                        "qwen_inputs": qwen_inputs,
+                        "pixel_values": qwen_inputs["pixel_values"],
+                        "input_ids": qwen_inputs["input_ids"],
+                        "attention_mask": qwen_inputs["attention_mask"],
                         "act_placeholder_mask": act_mask_q.to("cuda"),
                         "flow_placeholder_mask": flow_mask_q.to("cuda"),
-                        "lam_videos": lam_video,
+                        "image_grid_thw": qwen_inputs.get("image_grid_thw"),
+                        "primary_video": primary_video,
+                        "primary_image": primary_video[:, 0],
+                        "state": torch.zeros((1, 32), device="cuda", dtype=torch.float32),
+                        "state_mask": torch.zeros((1, 32), device="cuda", dtype=torch.bool),
                         "embodiment_id": torch.tensor([25], device="cuda", dtype=torch.long),
-                        "state": None,
+                        "action_hz": torch.tensor([20.0], device="cuda", dtype=torch.float32),
                     }
                     with torch.inference_mode():
                         out = model.predict_action(batch)
-                    norm_act = out["normalized_actions"][0, :8, :7].float().cpu().numpy()
+                    acts_t = out["normalized_actions"] if isinstance(out, dict) else out
+                    if acts_t.ndim == 2:
+                        acts_t = acts_t.unsqueeze(0)
+                    norm_act = acts_t[0, :8, :7].float().cpu().numpy()
                     norm_act = np.clip(norm_act, -1.0, 1.0)
                     norm_act[:, -1] = np.where(norm_act[:, -1] < 0.5, 0.0, 1.0)
                     denorm = 0.5 * (norm_act + 1.0) * (act_high - act_low) + act_low

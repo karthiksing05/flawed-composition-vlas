@@ -256,8 +256,9 @@ def run_render_frames() -> None:
 # Stage B: Extract DINOv2-Large@448 & Qwen3.5-4B features -> Pretrained VF-Perceiver -> Frozen Qwen3.5-9B S2
 # ---------------------------------------------------------------------------
 def run_extract_dino() -> None:
+    import timm
     import torch
-    from transformers import AutoImageProcessor, AutoModel
+    from safetensors.torch import load_file
 
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
@@ -265,25 +266,25 @@ def run_extract_dino() -> None:
     if FEATURES_DINO_PATH.exists():
         print(f"[PR52] DINO cache exists: {FEATURES_DINO_PATH}", flush=True)
         return
-    lp = str(_resolve_snap("facebook/dinov2-large"))
-    ip = AutoImageProcessor.from_pretrained(lp, local_files_only=True)
-    m = AutoModel.from_pretrained(lp, torch_dtype=torch.float16, local_files_only=True).to("cuda").eval()
-    mean = torch.tensor(ip.image_mean, device="cuda", dtype=torch.float16).view(1, 3, 1, 1)
-    std = torch.tensor(ip.image_std, device="cuda", dtype=torch.float16).view(1, 3, 1, 1)
+    snap_root = HUB / "models--timm--vit_large_patch14_reg4_dinov2.lvd142m" / "snapshots"
+    snaps = sorted([p for p in snap_root.iterdir() if p.is_dir()])
+    assert snaps, f"Missing timm DINOv2-Large snapshot under {snap_root}"
+    m = timm.create_model("vit_large_patch14_reg4_dinov2.lvd142m", pretrained=False, dynamic_img_size=True)
+    m.load_state_dict(load_file(str(snaps[0] / "model.safetensors")), strict=False)
+    m = m.to("cuda").eval()
+    mean = torch.tensor([0.485, 0.456, 0.406], device="cuda").view(1, 3, 1, 1)
+    std = torch.tensor([0.229, 0.224, 0.225], device="cuda").view(1, 3, 1, 1)
     feats = []
-    for it in man:
-        im = Image.open(it["png_path"]).convert("RGB").resize((448, 448), Image.LANCZOS)
-        x = torch.from_numpy(np.asarray(im, dtype=np.float32) / 255.0).permute(2, 0, 1).unsqueeze(0).to("cuda", dtype=torch.float16)
-        x = (x - mean) / std
-        with torch.inference_mode():
-            hs = m(pixel_values=x).last_hidden_state[0]
-            cls = hs[0]
-            pm = hs[1:].mean(dim=0)
-            ps = hs[1:].std(dim=0)
-            f = torch.cat([cls, pm, ps], dim=-1).float().cpu().numpy()
-        feats.append(f)
+    with torch.inference_mode():
+        for it in man:
+            im = Image.open(it["png_path"]).convert("RGB").resize((448, 448), Image.LANCZOS)
+            x = torch.from_numpy(np.asarray(im, dtype=np.float32) / 255.0).permute(2, 0, 1).unsqueeze(0).to("cuda")
+            x = (x - mean) / std
+            toks = m.forward_features(x)
+            f = torch.cat([toks[:, 0, :], toks[:, -1024:, :].mean(dim=1)], dim=-1)[0].cpu().to(torch.float16).numpy()
+            feats.append(f)
     np.savez_compressed(FEATURES_DINO_PATH, keys=np.array([it["key"] for it in man]), feats=np.stack(feats).astype(np.float16))
-    print(f"[PR52] Saved DINOv2-L features {len(feats)} -> {FEATURES_DINO_PATH}", flush=True)
+    print(f"[PR52] Saved DINOv2-L features {len(feats)} x {feats[0].shape} -> {FEATURES_DINO_PATH}", flush=True)
 
 
 def run_vf_rua_decisions() -> None:
