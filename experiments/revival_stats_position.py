@@ -3236,6 +3236,78 @@ def main():
                     }
                 r50b_fam.append((rk, row_d))
 
+    # --- Family 68: PR51 (Pretrained Multi-Depth VF-Perceiver on 10 Disjoint LIBERO-90 Rooms, 0% VLM Updates) ---
+    r51_p = REV / "r51_vf_perceiver_pretrain" / "pr51_summary.json"
+    if r51_p.exists():
+        d51 = load_json(r51_p)
+        t51 = d51.get("family_68_tests", {})
+        r51_fam = families.setdefault("prereg_r51_vf_perceiver_pretrain", [])
+        for ck, rk, tname in (
+            ("H_R51_1_fresh85_perceiver_vs_l8_dino", "r51_H_R51_1_fresh85_perceiver_vs_l8_dino", "Cluster-Boot-2s(G=85)"),
+            ("H_R51_2_fresh85_perceiver_vs_zs4b", "r51_H_R51_2_fresh85_perceiver_vs_zs4b", "Cluster-Boot-2s(G=85)"),
+            ("H_R51_3_4suite_perceiver_vs_zs4b", "r51_H_R51_3_4suite_perceiver_vs_zs4b", "Cluster-Boot-2s(G=40)"),
+            ("H_R51_4_4suite_perceiver_vs_l32", "r51_H_R51_4_4suite_perceiver_vs_l32", "Cluster-Boot-2s(G=40)"),
+            ("H_R51_5_crn_perceiver_vs_l32", "r51_H_R51_5_crn_perceiver_vs_l32", "Boot-2s(N=36)"),
+            ("H_R51_6_crn_perceiver_vs_zs4b", "r51_H_R51_6_crn_perceiver_vs_zs4b", "Boot-2s(N=36)"),
+        ):
+            if ck in t51:
+                cv = t51[ck]
+                r51_fam.append((rk, {
+                    "test": tname, "n": int(cv["n_clusters"]),
+                    "rate_a": float(cv["auc_a"]), "rate_b": float(cv["auc_b"]),
+                    "diff": float(cv["diff"]), "p_raw": float(cv["p_2sided"]),
+                }))
+
+    # --- Family 69: PR52 (4-Suite Standard LIBERO Benchmark: VF-RUA vs Released WAMs & VLAs) ---
+    r52_p = REV / "r52_wam_benchmark" / "pr52_summary.json"
+    if r52_p.exists():
+        d52 = load_json(r52_p)
+        t52 = d52.get("family_69_tests", {})
+        if t52:
+            r52_fam = families.setdefault("prereg_r52_libero4suite_vla_wam_vfrua", [])
+            for ck in (
+                "H_R52_1_del_halt_vfrua_fastwam_vs_raw",
+                "H_R52_2_del_halt_vfrua_lawam_vs_raw",
+                "H_R52_3_del_halt_vfrua_pi05_vs_raw",
+                "H_R52_4_neg_halt_vfrua_fastwam_vs_raw",
+                "H_R52_5_neg_halt_vfrua_lawam_vs_raw",
+                "H_R52_6_b3_sr_vfrua_fastwam_vs_raw",
+                "H_R52_7_b3_sr_vfrua_lawam_vs_raw",
+                "H_R52_8_para_sr_vfrua_fastwam_vs_raw",
+            ):
+                if ck in t52:
+                    cv = t52[ck]
+                    r52_fam.append((f"r52_{ck}", {
+                        "test": "McNemar-Exact-2s(N=40)", "n": int(cv["n"]),
+                        "rate_a": float(cv["rate_a"]), "rate_b": float(cv["rate_b"]),
+                        "diff": float(cv["diff"]), "n01": int(cv["n01_b_wins"]),
+                        "n10": int(cv["n10_a_wins"]), "p_raw": float(cv["p_2sided"]),
+                    }))
+
+    # --- Family 70: PR53 (Cross-Simulator Meta-World MT50 Sawyer Arm: VF-RUA(pi0-MW) vs Raw pi0-MW) ---
+    r53_p = REV / "r53_metaworld_vf_rua" / "pr53_summary.json"
+    if r53_p.exists():
+        d53 = load_json(r53_p)
+        t53 = d53.get("family_70_tests", {})
+        if t53:
+            r53_fam = families.setdefault("prereg_r53_metaworld_vf_rua", [])
+            for ck in (
+                "H_R53_1_mw_drop_halt",
+                "H_R53_2_mw_noop_halt",
+                "H_R53_3_mw_oos_halt",
+                "H_R53_4_mw_para_sr",
+                "H_R53_5_mw_b3_sr",
+                "H_R53_6_mw_intact_sr",
+            ):
+                if ck in t53:
+                    cv = t53[ck]
+                    r53_fam.append((f"r53_{ck}", {
+                        "test": "McNemar-Exact-2s(N=100)", "n": int(cv["n"]),
+                        "rate_a": float(cv["rate_a"]), "rate_b": float(cv["rate_b"]),
+                        "diff": float(cv["diff"]), "n01": int(cv["n01_b_wins"]),
+                        "n10": int(cv["n10_a_wins"]), "p_raw": float(cv["p_2sided"]),
+                    }))
+
     EXPLORATORY_EXPLICIT = {
         "r9_H_R9_6b_e3_qwen_per_entity_vs_joint_loro_bir_mr156": "exploratory_architectural_contrast",
         "r10_H_R10_1_gdino_rgbd_real_vs_rgb_foldwise_bir_all156": "registered_null",
@@ -3576,6 +3648,9 @@ def main():
             "prereg_r49_b_crn_latinsquare_typed_grounding",
             "prereg_r50_a_unified_vf_rua",
             "prereg_r50_b_early_layer_vla",
+            "prereg_r51_vf_perceiver_pretrain",
+            "prereg_r52_libero4suite_vla_wam_vfrua",
+            "prereg_r53_metaworld_vf_rua",
         ):
             if fam_name in (
                 "prereg_r47_a_token_parity_probes",
@@ -3586,6 +3661,9 @@ def main():
                 "prereg_r49_b_crn_latinsquare_typed_grounding",
                 "prereg_r50_a_unified_vf_rua",
                 "prereg_r50_b_early_layer_vla",
+                "prereg_r51_vf_perceiver_pretrain",
+                "prereg_r52_libero4suite_vla_wam_vfrua",
+                "prereg_r53_metaworld_vf_rua",
             ):
                 return "registered_two_sided_architectural"
             if row.get("rate_a") == row.get("rate_b") and row.get("n10", -1) == 0 and row.get("n01", -1) == 0:
