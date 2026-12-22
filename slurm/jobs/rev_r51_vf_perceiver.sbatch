@@ -3,11 +3,11 @@
 #SBATCH --partition=overcap
 #SBATCH --account=overcap
 #SBATCH --qos=debug
-#SBATCH --gres=gpu:rtx_6000:1
+#SBATCH --gres=gpu:a40:1
 #SBATCH --exclude=bishop,spd-13,gundam,chappie,voltron,sky1,sky2,conroy,consu
 #SBATCH --cpus-per-task=6
 #SBATCH --mem=36G
-#SBATCH --time=01:30:00
+#SBATCH --time=00:30:00
 #SBATCH --output=/nethome/ksingara3/flash/flawed-composition-vlas/slurm/logs/rev_pr51_vfp_%j.out
 #SBATCH --error=/nethome/ksingara3/flash/flawed-composition-vlas/slurm/logs/rev_pr51_vfp_%j.err
 

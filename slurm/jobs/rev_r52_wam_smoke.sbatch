@@ -7,7 +7,7 @@
 #SBATCH --exclude=bishop,spd-13,gundam,chappie,voltron,sky1,sky2,conroy,consu
 #SBATCH --cpus-per-task=6
 #SBATCH --mem=48G
-#SBATCH --time=00:45:00
+#SBATCH --time=00:25:00
 #SBATCH --output=/nethome/ksingara3/flash/flawed-composition-vlas/slurm/logs/rev_r52_smoke_%j.out
 #SBATCH --error=/nethome/ksingara3/flash/flawed-composition-vlas/slurm/logs/rev_r52_smoke_%j.err
 
@@ -28,7 +28,11 @@ export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 cd "$REPO"
 
 echo "=== [1/3] LaWAM REL-680 Cognitive Audit on $(hostname) $(date) ==="
-$WAM_PY -u experiments/revival_r52_wam_smoke.py --mode lawam_rel680
+if [ ! -f results/revival/r52_wam_benchmark/lawam_rel680_audit.json ]; then
+  $WAM_PY -u experiments/revival_r52_wam_smoke.py --mode lawam_rel680
+else
+  echo "  (already completed: results/revival/r52_wam_benchmark/lawam_rel680_audit.json)"
+fi
 
 echo "=== [2/3] LaWAM Live LIBERO Smoke Test $(date) ==="
 PORT1=$((19520 + (SLURM_JOB_ID % 1000)))

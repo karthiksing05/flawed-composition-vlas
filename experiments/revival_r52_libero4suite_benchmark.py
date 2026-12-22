@@ -545,6 +545,7 @@ def run_vf_rua_decisions() -> None:
 def serve_vla_backbone(model_name: str, port: int) -> None:
     """Serve pi05, smolvla, xvla, or groot over our lightweight length-prefixed JSON socket."""
     import torch
+    from lifelong_ood.policy.serve import GuidedPolicy
     from revival_ablate_serve import load_backbone
 
     os.environ["HF_HUB_OFFLINE"] = "1"
@@ -552,6 +553,7 @@ def serve_vla_backbone(model_name: str, port: int) -> None:
 
     t0 = time.time()
     bk = load_backbone(model_name, device="cuda")
+    policy = GuidedPolicy(bk, hooks=None, num_steps=bk.num_steps, seed=13)
     print(f"[PR52 Server {model_name}] Ready on cuda in {time.time()-t0:.1f}s | {bk.describe()}", flush=True)
 
     srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -560,7 +562,6 @@ def serve_vla_backbone(model_name: str, port: int) -> None:
     srv.listen(4)
     print(f"[PR52 Server {model_name}] Listening on 127.0.0.1:{port}", flush=True)
 
-    rng = torch.Generator(device="cuda")
     try:
         while True:
             conn, _ = srv.accept()
@@ -576,7 +577,7 @@ def serve_vla_backbone(model_name: str, port: int) -> None:
                         _send_msg(conn, json.dumps({"ok": True}).encode("utf-8"))
                         return
                     if cmd == "reset":
-                        rng.manual_seed(13)
+                        policy.ep_q = 0
                         if hasattr(bk, "reset"):
                             bk.reset()
                         _send_msg(conn, json.dumps({"ok": True}).encode("utf-8"))
@@ -592,15 +593,10 @@ def serve_vla_backbone(model_name: str, port: int) -> None:
                         "prompt": prompt,
                     }
                     with torch.inference_mode():
-                        o = bk.observations([obs])
-                        pre = bk.prefix(o)
-                        act = bk.sample(pre, num_steps=bk.num_steps, generator=rng)
-                        if torch.is_tensor(act):
-                            act = act[0].float().cpu().numpy()
-                        else:
-                            act = np.asarray(act, dtype=np.float32)
-                            if act.ndim == 3:
-                                act = act[0]
+                        out = policy.infer(obs)
+                        act = np.asarray(out["actions"], dtype=np.float32)
+                        if act.ndim == 3:
+                            act = act[0]
                     _send_msg(conn, json.dumps({"ok": True, "actions": act[:10].tolist(), "control": "absolute" if model_name == "xvla" else "delta"}).encode("utf-8"))
     finally:
         srv.close()
