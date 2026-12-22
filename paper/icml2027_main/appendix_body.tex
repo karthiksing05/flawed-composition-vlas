@@ -86,24 +86,24 @@ Tables~\ref{tab:app_60models}--\ref{tab:app_holm_main} provide the complete 66-m
 \begin{center}
 \begin{scriptsize}
 \renewcommand{\arraystretch}{1.04}
-\setlength{\tabcolsep}{2.2pt}
-\begin{tabularx}{\textwidth}{@{}P{3.65cm}ccccccY@{}}
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabularx}{\textwidth}{@{}Y c c c c c c c@{}}
 \toprule
-Coupling regime (3 seeds) & Conn. & LR & Live SR $\uparrow$ & Act.\ $\ell_1$ $\downarrow$ & Probe CV $\uparrow$ & Zero-shot $\uparrow$ & AUROC and 3-seed summary \\
+Coupling regime (3 seeds each) & Connector & Learning rate & Live SR $\uparrow$ & Action $\ell_1$ $\downarrow$ & Probe CV $\uparrow$ & Zero-shot $\uparrow$ & AUROC $\uparrow$ \\
 \midrule
-Motor-free JSON (750 / 1{,}500) & Frozen & $10^{-4}$ & --- & --- & 80.2 / 80.4 & 76.8 / 76.3 & 0.861 / 0.868 (98.2 / 94.4\% Y/N mass) \\
-Monolithic 0\% / 50\% JSON (Layer~32) & Frozen & $10^{-4}$ & 68.0 / 58.7 & 0.149 / 0.149 & 79.4 / 79.3 & 71.4 / 72.6 & 0.855 / 0.853 ($-4.3$ pp vs.\ motor-free) \\
-Monolithic 100\% JSON (Layer~32) & Frozen & $10^{-4}$ & 69.3 & 0.154 & 77.7 & 75.2 & 0.864 ($\pm 5$-pp equivalence $p = 0.036$) \\
-Motor-free JSON (750 / 1{,}500) & Frozen & $3{\times}10^{-4}$ & --- & --- & 79.9 / 76.9 & 77.0 / 75.3 & 0.874 / 0.844 (96.7 / 99.9\% Y/N mass) \\
-Monolithic 0\% / 50\% JSON (Layer~32) & Frozen & $3{\times}10^{-4}$ & 72.0 / 68.0 & 0.147 / 0.148 & 77.6 / 76.6 & 72.6 / 70.7 & 0.844 / 0.826 (63.0\% Y/N at 0\%) \\
-Monolithic 100\% JSON (Layer~32) & Frozen & $3{\times}10^{-4}$ & \textbf{74.7} & \textbf{0.145} & 78.1 & 72.6 & 0.825 ($\pm 5$-pp equivalence $p = 0.003$) \\
-Monolithic 0\% / 100\% JSON (Layer~8) & Frozen & $3{\times}10^{-4}$ & 66.7 / 60.0 & 0.146 / 0.148 & 77.0 / 78.8 & 69.9 / 72.7 & 0.825 / 0.835 (0.00 upper LoRA; 99.9\% Y/N) \\
-Scratch stop-gradient MLP (2L, 512w) & Frozen & $10^{-4}$ / $3{\times}10^{-4}$ & 1.3 & 0.242 / 0.251 & \textbf{80.9} / 80.1 & 73.9 / \textbf{77.5} & 0.860 / 0.857 (scratch head fails control) \\
+Motor-free JSON (750 / 1{,}500) & Frozen & $10^{-4}$ & --- & --- & 80.2 / 80.4 & 76.8 / 76.3 & 0.861 / 0.868 \\
+Monolithic 0\% / 50\% JSON (Layer~32) & Frozen & $10^{-4}$ & 68.0 / 58.7 & 0.149 / 0.149 & 79.4 / 79.3 & 71.4 / 72.6 & 0.855 / 0.853 \\
+Monolithic 100\% JSON (Layer~32) & Frozen & $10^{-4}$ & 69.3 & 0.154 & 77.7 & 75.2 & 0.864 \\
+Motor-free JSON (750 / 1{,}500) & Frozen & $3{\times}10^{-4}$ & --- & --- & 79.9 / 76.9 & 77.0 / 75.3 & \textbf{0.874} / 0.844 \\
+Monolithic 0\% / 50\% JSON (Layer~32) & Frozen & $3{\times}10^{-4}$ & 72.0 / 68.0 & 0.147 / 0.148 & 77.6 / 76.6 & 72.6 / 70.7 & 0.844 / 0.826 \\
+Monolithic 100\% JSON (Layer~32) & Frozen & $3{\times}10^{-4}$ & \textbf{74.7} & \textbf{0.145} & 78.1 & 72.6 & 0.825 \\
+Monolithic 0\% / 100\% JSON (Layer~8) & Frozen & $3{\times}10^{-4}$ & 66.7 / 60.0 & 0.146 / 0.148 & 77.0 / 78.8 & 69.9 / 72.7 & 0.825 / 0.835 \\
+Scratch stop-gradient MLP (2L, 512w) & Frozen & $10^{-4}$ / $3{\times}10^{-4}$ & 1.3 & 0.242 / 0.251 & \textbf{80.9} / 80.1 & 73.9 / \textbf{77.5} & 0.860 / 0.857 \\
 \midrule
-Motor-free 1{,}500 / Scratch MLP & Unfrozen & $10^{-4}$ & --- / 1.3 & --- / 0.209 & 73.8 / 73.3 & 68.2 / 67.6 & 0.781 / 0.776 (unfreezing drops $-5.3$ pp) \\
-Monolithic 0\% / 50\% JSON & Unfrozen & $10^{-4}$ & 54.7 / 48.0 & 0.151 / 0.155 & 71.2 / 68.4 & 68.3 / 63.9 & 0.763 / 0.735 (matches unfrozen motor-free) \\
-Motor-free 1{,}500 / Scratch MLP & Unfrozen & $3{\times}10^{-4}$ & --- / 1.3 & --- / 0.201 & 53.8 / 56.8 & 52.2 / 57.1 & 0.562 / 0.612 (motor-free collapses to chance) \\
-Monolithic 0\% / 50\% JSON & Unfrozen & $3{\times}10^{-4}$ & 49.3 / 53.3 & 0.163 / 0.159 & 50.2 / 53.3 & 27.4 / 51.1 & 0.506 / 0.520 (27.4\% from Y/N overwrite) \\
+Motor-free 1{,}500 / Scratch MLP & Unfrozen & $10^{-4}$ & --- / 1.3 & --- / 0.209 & 73.8 / 73.3 & 68.2 / 67.6 & 0.781 / 0.776 \\
+Monolithic 0\% / 50\% JSON & Unfrozen & $10^{-4}$ & 54.7 / 48.0 & 0.151 / 0.155 & 71.2 / 68.4 & 68.3 / 63.9 & 0.763 / 0.735 \\
+Motor-free 1{,}500 / Scratch MLP & Unfrozen & $3{\times}10^{-4}$ & --- / 1.3 & --- / 0.201 & 53.8 / 56.8 & 52.2 / 57.1 & 0.562 / 0.612 \\
+Monolithic 0\% / 50\% JSON & Unfrozen & $3{\times}10^{-4}$ & 49.3 / 53.3 & 0.163 / 0.159 & 50.2 / 53.3 & 27.4 / 51.1 & 0.506 / 0.520 \\
 \bottomrule
 \end{tabularx}
 \end{scriptsize}
@@ -118,24 +118,52 @@ Monolithic 0\% / 50\% JSON & Unfrozen & $3{\times}10^{-4}$ & 49.3 / 53.3 & 0.163
 \begin{center}
 \begin{scriptsize}
 \renewcommand{\arraystretch}{1.04}
-\setlength{\tabcolsep}{2.2pt}
-\begin{tabularx}{\textwidth}{@{}P{3.10cm}ccccccccY@{}}
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabularx}{\textwidth}{@{}Y c c c c c c c c@{}}
 \toprule
-Encoder and layer & Params & Lin $\delta_1$ $\uparrow$ & RMSE $\downarrow$ & Lin fg $\uparrow$ & MLP $\delta_1$ $\uparrow$ & RMSE $\downarrow$ & MLP fg $\uparrow$ & ID $\delta_1$ $\uparrow$ & Geometry summary \\
+Encoder and layer (input resolution) & Params & Lin $\delta_1$ $\uparrow$ & Lin RMSE $\downarrow$ & Lin fgIoU $\uparrow$ & MLP $\delta_1$ $\uparrow$ & MLP RMSE $\downarrow$ & MLP fgIoU $\uparrow$ & ID $\delta_1$ $\uparrow$ \\
 \midrule
-Image-free spatial prior & 0 & 73.7 & 45.6 & 13.1 / 14.9 & --- & --- & --- & 90.5 & Blind pixel mean prior \\
+Image-free spatial prior & 0 & 73.7 & 45.6 & 13.1 / 14.9 & --- & --- & --- & 90.5 \\
 \midrule
-DINOv2-Small ($224^2$) & 22.1M & 58.6 & 43.8 & 21.7 / 22.9 & --- & --- & --- & 83.1 & Downward $512^2 \to 224^2$ \\
-Qwen3.5-4B merger ($256^2$) & 333.5M & 52.4 & 45.2 & 27.4 / 28.7 & --- & --- & --- & 81.8 & Vision tower ($8{\times}8$ grid) \\
-Qwen3.5-4B Layer~32 ($256^2$) & 4.54B & 61.7 & 42.6 & 13.9 / 13.5 & --- & --- & --- & 80.6 & Matches 13.1\% blind prior \\
+DINOv2-Small ($224^2$) & 22.1M & 58.6 & 43.8 & 21.7 / 22.9 & --- & --- & --- & 83.1 \\
+Qwen3.5-4B merger ($256^2$) & 333.5M & 52.4 & 45.2 & 27.4 / 28.7 & --- & --- & --- & 81.8 \\
+Qwen3.5-4B Layer~32 ($256^2$) & 4.54B & 61.7 & 42.6 & 13.9 / 13.5 & --- & --- & --- & 80.6 \\
 \midrule
-DINOv2-Small ($448^2$) & 22.1M & 65.7 & 42.6 & 28.4 / 29.3 & 72.3 & 37.1 & 27.0 / 27.9 & 90.0 & Trails Qwen merger fgIoU \\
-DINOv2-Large ($448^2$) & 304.4M & 67.3 & 42.2 & 17.0 / 16.3 & \textbf{75.4} & 33.5 & 18.0 / 17.7 & \textbf{90.4} & Best $\delta_1$; weak fgIoU \\
-Qwen3.5-4B merger ($512^2$) & 333.5M & 57.2 & 44.1 & 37.0 / 36.6 & 63.4 & 39.2 & \textbf{36.5 / 36.5} & 84.2 & Best residual-MLP mask \\
-Qwen3.5-4B Layer~8 ($512^2$) & 4.54B & \textbf{70.3} & \textbf{33.1} & \textbf{41.9 / 39.1} & 72.6 & \textbf{31.8} & 36.1 / 34.5 & 86.8 & Peak depth and RMSE \\
-Qwen3.5-4B Layer~16 ($512^2$) & 4.54B & 68.4 & 33.5 & 34.9 / 34.2 & 73.4 & 33.5 & 28.5 / 29.0 & 86.1 & Mid-layer plateau \\
-Qwen3.5-4B Layer~24 ($512^2$) & 4.54B & 63.4 & 35.5 & 32.5 / 34.5 & 68.2 & 34.5 & 31.3 / 33.5 & 84.2 & Late depth decay \\
-Qwen3.5-4B Layer~32 ($512^2$) & 4.54B & 59.6 & 38.5 & 23.4 / 25.0 & 65.0 & 36.6 & 25.5 / 27.2 & 82.8 & Severe mask erosion \\
+DINOv2-Small ($448^2$) & 22.1M & 65.7 & 42.6 & 28.4 / 29.3 & 72.3 & 37.1 & 27.0 / 27.9 & 90.0 \\
+DINOv2-Large ($448^2$) & 304.4M & 67.3 & 42.2 & 17.0 / 16.3 & \textbf{75.4} & 33.5 & 18.0 / 17.7 & \textbf{90.4} \\
+Qwen3.5-4B merger ($512^2$) & 333.5M & 57.2 & 44.1 & 37.0 / 36.6 & 63.4 & 39.2 & \textbf{36.5 / 36.5} & 84.2 \\
+Qwen3.5-4B Layer~8 ($512^2$) & 4.54B & \textbf{70.3} & \textbf{33.1} & \textbf{41.9 / 39.1} & 72.6 & \textbf{31.8} & 36.1 / 34.5 & 86.8 \\
+Qwen3.5-4B Layer~16 ($512^2$) & 4.54B & 68.4 & 33.5 & 34.9 / 34.2 & 73.4 & 33.5 & 28.5 / 29.0 & 86.1 \\
+Qwen3.5-4B Layer~24 ($512^2$) & 4.54B & 63.4 & 35.5 & 32.5 / 34.5 & 68.2 & 34.5 & 31.3 / 33.5 & 84.2 \\
+Qwen3.5-4B Layer~32 ($512^2$) & 4.54B & 59.6 & 38.5 & 23.4 / 25.0 & 65.0 & 36.6 & 25.5 / 27.2 & 82.8 \\
+\bottomrule
+\end{tabularx}
+\end{scriptsize}
+\end{center}
+\vskip -0.04in
+\end{table*}
+
+\paragraph{Verifier generalization and continual-control breakdowns.}
+Tables~\ref{tab:app_perceiver} and \ref{tab:app_continual_crn} report the per-suite zero-shot verifier AUROC breakdown and the 216-episode continual-control ladder underlying Figure~\ref{fig:ablations}a--b, followed by the exact Holm--Bonferroni ledger in Table~\ref{tab:app_holm_main}.
+
+\begin{table*}[ht!]
+\caption{Zero-shot generalization of multi-depth visual verifiers pretrained on 10 disjoint LIBERO-90 rooms (zero VLM updates). Reports AUROC on 5-fold pretraining CV, 85 unseen procedural rooms, all 40 four-suite LIBERO tasks (with per-suite breakdown), and cluttered continual test rooms. Best numeric value per column is bolded.}
+\label{tab:app_perceiver}
+\vskip 0.04in
+\begin{center}
+\begin{scriptsize}
+\renewcommand{\arraystretch}{1.04}
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabularx}{\textwidth}{@{}Y c c c c c c@{}}
+\toprule
+Visual Verifier (frozen backbones) & Pretrain CV $\uparrow$ & Unseen 85 $\uparrow$ & 4-Suite LIBERO $\uparrow$ & Spatial / Object / Goal / 10 & Continual Rooms $\uparrow$ & False / Miss Halt \\
+\midrule
+Zero-shot Qwen3.5-4B & --- & 0.936 & 0.816 & 1.00 / 0.64 / 0.88 / 0.94 & 0.632 & 0/24, 6/12 \\
+Layer~8 only (early VLM) & 0.806 & 0.771 & 0.809 & 0.92 / 0.63 / 0.90 / 0.85 & 0.934 & 5/24, 10/12 \\
+Layer~8 + DINOv2-Large & 0.788 & 0.794 & 0.823 & 0.93 / 0.67 / 0.91 / 0.87 & \textbf{0.958} & 3/24, 10/12 \\
+Layer~32 only (deep VLM) & 0.887 & 0.939 & 0.828 & 1.00 / 0.65 / 0.94 / 0.92 & 0.736 & 0/24, 6/12 \\
+Static Linear Concatenation & 0.888 & 0.952 & 0.840 & 1.00 / 0.66 / 0.93 / 0.94 & 0.760 & 1/24, 9/12 \\
+VF-Perceiver (Gated, Ours) & \textbf{0.890} & \textbf{0.959} & \textbf{0.926} & 1.00 / 0.71 / 0.98 / 0.96 & 0.875 & 1/24, 9/12 \\
 \bottomrule
 \end{tabularx}
 \end{scriptsize}
@@ -150,20 +178,20 @@ Qwen3.5-4B Layer~32 ($512^2$) & 4.54B & 59.6 & 38.5 & 23.4 / 25.0 & 65.0 & 36.6 
 \begin{center}
 \begin{scriptsize}
 \renewcommand{\arraystretch}{1.04}
-\setlength{\tabcolsep}{2.2pt}
-\begin{tabularx}{\textwidth}{@{}P{3.65cm}ccccccY@{}}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\textwidth}{@{}Y c c c c c c@{}}
 \toprule
-Method & SR $\uparrow$ & Nom.\ / $0.35\times$ $\uparrow$ & False Halt $\downarrow$ & Del.\ Halt $\uparrow$ & AUROC $\uparrow$ & Utility $U$ (24-sc.) $\uparrow$ & Continual-control verdict \\
+Method & Overall SR $\uparrow$ & Nominal / $0.35\times$ SR $\uparrow$ & False Halt $\downarrow$ & Deleted Halt $\uparrow$ & AUROC $\uparrow$ & Utility $U$ (24-scene) $\uparrow$ \\
 \midrule
-No-VLM Always-Nom.\ / Proprio Sw. & 40.7 / 52.8 & 83.3 / 39--75 & \textbf{0.0} & 0.0 & --- & $-0.185$ / $+0.056$ & Zero visual abstention \\
-No-VLM GroundingDINO + Proprio & 52.8 & 83.3 / \textbf{75.0} & \textbf{0.0} & 8.3 & 0.457 & $+0.083$ ($+0.208$) & Ties raw-image Typed 9B ($p = 0.855$) \\
-Shared System~1 Joint-$3\times$ + Typed 9B & 20.4 & 33.3 / 27.8 & \textbf{0.0} & 50.0 & 0.647 & $-0.426$ ($-0.438$) & Shared System~1 forgets behind $\Ckin$ \\
-Raw-Image 9B / Typed 9B (isolated) & 40.7 / 47.2 & 83.3 / 39--58 & \textbf{0.0} & 43--50 & 0.639 / 0.647 & $-0.042$ / $+0.111$ & Pixel tax + weak RGB ($p_{\text{all}} = 0.028$) \\
-System~1+2 Hybrid$^*$ (post-hoc) & 52.8 & 83.3 / \textbf{75.0} & \textbf{0.0} & 50.0 & 0.647 & $+0.222$ ($+0.312$) & Post-hoc switch + 9B halt (57\% oracle) \\
+No-VLM Always-Nominal / Proprio Switch & 40.7 / 52.8 & 83.3 / 39--75 & \textbf{0.0} & 0.0 & --- & $-0.185$ / $+0.056$ \\
+No-VLM GroundingDINO + Proprio & 52.8 & 83.3 / \textbf{75.0} & \textbf{0.0} & 8.3 & 0.457 & $+0.083$ ($+0.208$) \\
+Shared System~1 Joint-$3\times$ + Typed 9B & 20.4 & 33.3 / 27.8 & \textbf{0.0} & 50.0 & 0.647 & $-0.426$ ($-0.438$) \\
+Raw-Image 9B / Typed 9B (isolated) & 40.7 / 47.2 & 83.3 / 39--58 & \textbf{0.0} & 43--50 & 0.639 / 0.647 & $-0.042$ / $+0.111$ \\
+System~1+2 Hybrid$^*$ (post-hoc) & 52.8 & 83.3 / \textbf{75.0} & \textbf{0.0} & 50.0 & 0.647 & $+0.222$ ($+0.312$) \\
 \midrule
-VF-RUA Layer~8 + DINOv2 + 7B & 51.4 & 81.9 / 72.2 & 8.3 & 70.8 & \textbf{0.920} & $+0.319$ ($+0.372$) & 98.6\% compliance; $13.9\times$ raw Typed 7B \\
-VF-RUA Layer~8 + DINOv2 + 9B & 51.4 & 81.9 / 72.2 & 8.3 & \textbf{75.0} & \textbf{0.920} & $+0.333$ ($+0.382$) & 86\% oracle; $+0.819$ vs.\ shared ($p_{\text{all}} = 0.0024$) \\
-VF-RUA Layer~32 + 9B & \textbf{53.7} & \textbf{86.1} / \textbf{75.0} & 4.2 & \textbf{75.0} & 0.785 & $\mathbf{+0.352}$ ($\mathbf{+0.410}$) & 90\% oracle; ties Layer~8+DINO ($p_{\text{fam}} = 0.728$) \\
+VF-RUA Layer~8 + DINOv2 + 7B & 51.4 & 81.9 / 72.2 & 8.3 & 70.8 & \textbf{0.920} & $+0.319$ ($+0.372$) \\
+VF-RUA Layer~8 + DINOv2 + 9B & 51.4 & 81.9 / 72.2 & 8.3 & \textbf{75.0} & \textbf{0.920} & $+0.333$ ($+0.382$) \\
+VF-RUA Layer~32 + 9B & \textbf{53.7} & \textbf{86.1} / \textbf{75.0} & 4.2 & \textbf{75.0} & 0.785 & $\mathbf{+0.352}$ ($\mathbf{+0.410}$) \\
 \bottomrule
 \end{tabularx}
 \end{scriptsize}
@@ -225,7 +253,7 @@ Continual 3 & Online 24-scene utility: Shared Joint-$3\times$ $\to$ VF-RUA 9B & 
 \label{app:extended}
 
 \paragraph{Per-suite LIBERO diagnostics.}
-Across all 40 standard LIBERO tasks (Table~\ref{tab:perceiver}), VF-Perceiver reaches 1.00 AUROC on LIBERO-Spatial, 0.98 on LIBERO-Goal, and 0.96 on LIBERO-10, supporting high deleted-target safe halting on the 20-task closed-loop benchmark while maintaining 100\% intact acceptance.
+Across all 40 standard LIBERO tasks (Table~\ref{tab:app_perceiver}), VF-Perceiver reaches 1.00 AUROC on LIBERO-Spatial, 0.98 on LIBERO-Goal, and 0.96 on LIBERO-10, supporting high deleted-target safe halting on the 20-task closed-loop benchmark while maintaining 100\% intact acceptance.
 The primary residual visual failure occurs on LIBERO-Object (0.71 AUROC), where densely packed grocery items of similar color and silhouette sit side-by-side in a single fixed third-person view, causing false positives when one of several similar boxes is removed (illustrated in Section~\ref{sec:cases}). Incorporating wrist-camera crops or multi-view pooling inside VF-Perceiver is a direct next step.
 
 \paragraph{Extended cross-policy diagnostic audit.}
@@ -236,10 +264,10 @@ Beyond our primary cross-simulator benchmarks, Table~\ref{tab:app_cross_vla} sum
 \label{tab:app_cross_vla}
 \vskip 0.04in
 \begin{center}
-\begin{footnotesize}
-\renewcommand{\arraystretch}{1.06}
-\setlength{\tabcolsep}{2.6pt}
-\begin{tabularx}{\textwidth}{@{}P{3.4cm}P{3.1cm}P{3.65cm}Y@{}}
+\begin{scriptsize}
+\renewcommand{\arraystretch}{1.03}
+\setlength{\tabcolsep}{3.0pt}
+\begin{tabularx}{\textwidth}{@{}P{3.4cm}P{3.1cm}P{3.8cm}Y@{}}
 \toprule
 Diagnostic audit & Models and benchmark & Headline result & Relation to main-text thesis \\
 \midrule
@@ -250,7 +278,7 @@ OpenVLA and OpenVLA-OFT robustness & 7.5B OpenVLA and OpenVLA-OFT on LIBERO ($n 
 Cross-room few-shot adaptation & \pifive{}, SmolVLA (3{,}120 episodes + 680 routed) & Shared LoRA forgets $-72.5$ to $-92.5$ pp; replay aids disjoint \pifive{} & Scopes adapter isolation specifically to overlapping shared-room skills \\
 \bottomrule
 \end{tabularx}
-\end{footnotesize}
+\end{scriptsize}
 \end{center}
 \vskip -0.04in
 \end{table*}
