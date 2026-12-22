@@ -177,8 +177,21 @@ def _load_lawam_model_and_stats(device: str = "cuda"):
     t0 = time.time()
     model = LaWAMModel(cfg)
     ckpt_path = lawam_snap / "final_model" / "pytorch_model.pt"
-    sd = torch.load(ckpt_path, map_location="cpu", weights_only=False)
+    sd_raw = torch.load(ckpt_path, map_location="cpu", weights_only=False)
     model_sd = model.state_dict()
+    sd = {}
+    for k, v in sd_raw.items():
+        if k in model_sd:
+            sd[k] = v
+        else:
+            k_alt = k.replace(
+                "policy_backend.lam.vision_encoder.model.",
+                "policy_backend.lam.vision_encoder.model.model.",
+            )
+            if k_alt in model_sd:
+                sd[k_alt] = v
+            else:
+                sd[k] = v
     filtered = {k: v for k, v in sd.items() if k in model_sd}
     unexpected = sorted(set(sd.keys()) - set(model_sd.keys()))
     missing = sorted(set(model_sd.keys()) - set(sd.keys()))
@@ -269,6 +282,7 @@ def serve_fastwam(port: int) -> None:
 def serve_lawam(port: int) -> None:
     import torch
     from lerobot.policies.lawam.latent_world.batch_utils import build_placeholder_masks, imagenet_normalize_video_
+    from lerobot.policies.lawam.latent_world.processor_utils import LatentWorldProcessorSpec, load_latent_world_processor
     from lerobot.policies.lawam.latent_world.vlm_adapter import (
         DEFAULT_LATENT_WORLD_POLICY_COT_PROMPT,
         DEFAULT_LATENT_WORLD_TEMPORAL_COT_PROMPT,
@@ -279,9 +293,12 @@ def serve_lawam(port: int) -> None:
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
 
     model, cfg, norm_stats, n_miss, n_unexp = _load_lawam_model_and_stats("cuda")
-    backend = model.policy_backend
-    processor = backend.processor
-    ph_id = backend.placeholder_token_id
+    processor, _, ph_id = load_latent_world_processor(
+        LatentWorldProcessorSpec(
+            model_id="Qwen/Qwen3-VL-2B-Instruct",
+            placeholder_token=cfg.latent_action_placeholder_token,
+        )
+    )
     act_stats = norm_stats["franka"]["action"]
     act_high = np.asarray(act_stats.get("max", act_stats.get("q99")), dtype=np.float32)
     act_low = np.asarray(act_stats.get("min", act_stats.get("q01")), dtype=np.float32)
