@@ -1,0 +1,306 @@
+{
+  "model_scale": {
+    "points": [
+      {
+        "name": "SmolVLA",
+        "params_b": 0.45,
+        "type": "VLA",
+        "clean_sr": 72.5,
+        "del_halt": 0.0,
+        "neg_halt": 0.0,
+        "util": -0.275
+      },
+      {
+        "name": "X-VLA",
+        "params_b": 0.88,
+        "type": "VLA",
+        "clean_sr": 82.5,
+        "del_halt": 0.0,
+        "neg_halt": 0.0,
+        "util": -0.175
+      },
+      {
+        "name": "LaWAM",
+        "params_b": 2.0,
+        "type": "WAM",
+        "clean_sr": 95.0,
+        "del_halt": 0.0,
+        "neg_halt": 0.0,
+        "util": -0.05
+      },
+      {
+        "name": "GR00T-N1.5",
+        "params_b": 3.0,
+        "type": "VLA",
+        "clean_sr": 92.5,
+        "del_halt": 0.0,
+        "neg_halt": 0.0,
+        "util": -0.075
+      },
+      {
+        "name": "pi0.5",
+        "params_b": 3.0,
+        "type": "VLA",
+        "clean_sr": 97.5,
+        "del_halt": 0.0,
+        "neg_halt": 0.0,
+        "util": -0.025
+      },
+      {
+        "name": "Fast-WAM",
+        "params_b": 5.0,
+        "type": "WAM",
+        "clean_sr": 85.0,
+        "del_halt": 0.0,
+        "neg_halt": 0.0,
+        "util": -0.15
+      },
+      {
+        "name": "OpenVLA-OFT",
+        "params_b": 7.5,
+        "type": "VLA",
+        "clean_sr": 96.7,
+        "del_halt": 0.0,
+        "neg_halt": 0.0,
+        "util": -0.033
+      }
+    ],
+    "fits": {
+      "clean_sr_vs_log10_params": {
+        "slope": 16.6416,
+        "intercept": 83.0444,
+        "r2": 0.5875
+      },
+      "del_halt_vs_log10_params": {
+        "slope": 0.0,
+        "intercept": 0.0,
+        "r2": 1.0
+      }
+    }
+  },
+  "gain_shift_scaling": {
+    "curves": {
+      "x_abs_log2_gain": [
+        0.0,
+        1.0,
+        1.5146
+      ],
+      "gains": [
+        1.0,
+        2.0,
+        0.35
+      ],
+      "libero_raw_pi05": [
+        97.5,
+        90.0,
+        45.0
+      ],
+      "libero_vf_rua": [
+        97.5,
+        92.5,
+        97.5
+      ],
+      "simpler_raw": [
+        72.5,
+        27.5,
+        22.5
+      ],
+      "simpler_vf_rua": [
+        62.5,
+        60.0,
+        62.5
+      ],
+      "simpler_vf_sweep": [
+        72.5,
+        70.0,
+        62.5
+      ],
+      "metaworld_raw": [
+        97.0,
+        86.0,
+        62.0
+      ],
+      "metaworld_vf_rua": [
+        99.0,
+        96.0,
+        99.0
+      ],
+      "mean_3sim_raw": [
+        89.0,
+        67.83,
+        43.17
+      ],
+      "mean_3sim_vf_rua": [
+        86.33,
+        82.83,
+        86.33
+      ]
+    },
+    "fits": {
+      "mean_3sim_raw_vs_shift": {
+        "slope": -29.021,
+        "intercept": 90.9918,
+        "r2": 0.9493
+      },
+      "mean_3sim_vf_rua_vs_shift": {
+        "slope": -0.4774,
+        "intercept": 85.5668,
+        "r2": 0.0331
+      },
+      "libero_raw_vs_shift": {
+        "slope": -30.958,
+        "intercept": 103.4487,
+        "r2": 0.705
+      },
+      "simpler_raw_vs_shift": {
+        "slope": -34.6477,
+        "intercept": 69.8748,
+        "r2": 0.9389
+      },
+      "metaworld_raw_vs_shift": {
+        "slope": -21.4571,
+        "intercept": 99.6518,
+        "r2": 0.8525
+      }
+    }
+  },
+  "depth_erosion_scaling": {
+    "layers": [
+      8,
+      16,
+      24,
+      32
+    ],
+    "delta1": [
+      70.3,
+      68.4,
+      63.4,
+      59.6
+    ],
+    "fgiou": [
+      41.9,
+      34.9,
+      32.5,
+      23.4
+    ],
+    "fits": {
+      "delta1_vs_layer": {
+        "slope": -0.4637,
+        "intercept": 74.7,
+        "r2": 0.9741
+      },
+      "fgiou_vs_layer": {
+        "slope": -0.7237,
+        "intercept": 47.65,
+        "r2": 0.9572
+      }
+    }
+  },
+  "room_grounding_scaling": {
+    "points": [
+      {
+        "n_rooms": 0,
+        "n_frames": 0,
+        "fresh85_mean": 0.9319,
+        "fresh85_std": 0.0,
+        "libero_4suite_mean": 0.81,
+        "libero_4suite_std": 0.0,
+        "crn_test_mean": 0.6562,
+        "crn_test_std": 0.0
+      },
+      {
+        "n_rooms": 2,
+        "n_frames": 80,
+        "n_subsets": 10,
+        "fresh85_mean": 0.9866,
+        "fresh85_std": 0.0027,
+        "libero_4suite_mean": 0.9751,
+        "libero_4suite_std": 0.0075,
+        "crn_test_mean": 0.8493,
+        "crn_test_std": 0.0468
+      },
+      {
+        "n_rooms": 4,
+        "n_frames": 160,
+        "n_subsets": 10,
+        "fresh85_mean": 0.988,
+        "fresh85_std": 0.0014,
+        "libero_4suite_mean": 0.9791,
+        "libero_4suite_std": 0.0057,
+        "crn_test_mean": 0.8625,
+        "crn_test_std": 0.0802
+      },
+      {
+        "n_rooms": 6,
+        "n_frames": 240,
+        "n_subsets": 10,
+        "fresh85_mean": 0.988,
+        "fresh85_std": 0.001,
+        "libero_4suite_mean": 0.9794,
+        "libero_4suite_std": 0.0039,
+        "crn_test_mean": 0.866,
+        "crn_test_std": 0.0598
+      },
+      {
+        "n_rooms": 8,
+        "n_frames": 320,
+        "n_subsets": 10,
+        "fresh85_mean": 0.9878,
+        "fresh85_std": 0.0014,
+        "libero_4suite_mean": 0.9806,
+        "libero_4suite_std": 0.0013,
+        "crn_test_mean": 0.8497,
+        "crn_test_std": 0.0379
+      },
+      {
+        "n_rooms": 10,
+        "n_frames": 400,
+        "n_subsets": 1,
+        "fresh85_mean": 0.9881,
+        "fresh85_std": 0.0,
+        "libero_4suite_mean": 0.9812,
+        "libero_4suite_std": 0.0,
+        "crn_test_mean": 0.8403,
+        "crn_test_std": 0.0
+      }
+    ],
+    "fits": {
+      "fresh85": {
+        "linear_2_to_10": {
+          "slope": 0.0001,
+          "intercept": 0.9869,
+          "r2": 0.5026
+        },
+        "log2_0_to_10": {
+          "slope": 0.0155,
+          "intercept": 0.944,
+          "r2": 0.7477
+        }
+      },
+      "libero_4suite": {
+        "linear_2_to_10": {
+          "slope": 0.0007,
+          "intercept": 0.975,
+          "r2": 0.8251
+        },
+        "log2_0_to_10": {
+          "slope": 0.0471,
+          "intercept": 0.8461,
+          "r2": 0.7563
+        }
+      },
+      "crn_test": {
+        "linear_2_to_10": {
+          "slope": -0.0015,
+          "intercept": 0.8628,
+          "r2": 0.2139
+        },
+        "log2_0_to_10": {
+          "slope": 0.0529,
+          "intercept": 0.703,
+          "r2": 0.6908
+        }
+      }
+    }
+  }
+}

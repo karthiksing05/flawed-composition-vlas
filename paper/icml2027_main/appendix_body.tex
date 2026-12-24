@@ -6,7 +6,8 @@
 \noindent\textbf{Contents:}
 \hyperref[app:protocols]{A.~Experimental Protocols, Verbatim Prompts, and Compute} \quad$\cdot$\quad
 \hyperref[app:stats]{B.~Complete Mechanistic Tables and Holm--Bonferroni Ledger} \quad$\cdot$\quad
-\hyperref[app:extended]{C.~Per-Suite Diagnostics and Extended Cross-Policy Audit}
+\hyperref[app:extended]{C.~Per-Suite Diagnostics and Extended Cross-Policy Audit} \quad$\cdot$\quad
+\hyperref[app:case_atlas]{D.~Per-Experiment Case-Study and Linear Scaling Atlas}
 \vspace{4pt}
 
 \noindent All experimental scripts, raw episode logs, preregistration records, verbatim prompts, and the complete Holm--Bonferroni statistical ledger are bundled in the anonymous supplementary archive for standalone offline reproduction.
@@ -267,7 +268,7 @@ Continual 3 & Online 24-scene utility: shared Joint-$3\times$ $\to$ VF-RUA 9B & 
 \paragraph{Per-suite LIBERO and SimplerEnv calibration diagnostics.}
 Across all 40 standard LIBERO tasks (Table~\ref{tab:app_perceiver}), VF-Perceiver reaches 1.00 AUROC on LIBERO-Spatial, 0.98 on LIBERO-Goal, and 0.96 on LIBERO-10.
 In the 20-task closed-loop benchmark (Table~\ref{tab:libero4suite}), this translates at default $\tau = 0.50$ to 10/10 (100.0\%) deleted-target halting on LIBERO-Spatial, 10/10 (100.0\%) on LIBERO-Goal, 6/10 (60.0\%) on long-horizon LIBERO-10, and 0/10 (0.0\%) on LIBERO-Object (0.71 AUROC), totaling 26/40 (65.0\%) with 0/40 clean false halts across all three wrapped backbones.
-In LIBERO-Object, densely packed grocery containers of similar color and silhouette sit side-by-side in a single fixed third-person view, causing false positives when one container is removed (Figure~\ref{fig:cases}d); dual-view foveation on one frozen Qwen3.5-9B (\emph{1-VLM fov.}) lifts LIBERO-Object deleted halting from 0/10 to 4/10 (7/10 across all 10 tasks) and reaches 0.928 AUROC on the 20-task benchmark, while wrist-camera fusion remains the direct next step.
+In LIBERO-Object, densely packed grocery containers of similar color and silhouette sit side-by-side in a single fixed third-person view, causing false positives when one container is removed (Figure~\ref{fig:cases}f); dual-view foveation on one frozen Qwen3.5-9B (\emph{1-VLM fov.}) lifts LIBERO-Object deleted halting from 0/10 to 4/10 (7/10 across all 10 tasks) and reaches 0.928 AUROC on the 20-task benchmark, while wrist-camera fusion remains the direct next step.
 On SimplerEnv WidowX, 3-stream per-task present/absent score intervals are $[0.612, 0.739]$ vs.\ $[0.173, 0.184]$ (carrot), $[0.469, 0.599]$ vs.\ $[0.200, 0.212]$ (eggplant), $[0.594, 0.649]$ vs.\ $[0.190, 0.200]$ (cube), and $[0.201, 0.350]$ vs.\ $[0.185, 0.191]$ (thin metallic spoon), where 10-fold LOLO recalibration ($\tau \in [0.212, 0.221]$) yields 92.5\% (37/40) acceptance and 97.5\% (39/40) absent halting; single-backbone foveated 1-VLM reaches 0.976 AUROC zero-shot with LOLO $\tau \in [0.174, 0.175]$ (90.0\% acceptance, 97.5\% absent halting, 62.5\% clean and $0.35\times$ closed-loop SR).
 
 \paragraph{Extended cross-policy diagnostic audit.}
@@ -291,6 +292,38 @@ Missing-target deletions & Raw \pifive{} across 19 rooms (105 live episodes) & A
 100-room unseen verifier audit & 116 standalone verifier rows (including X-VLA 0.704 AUROC) & 0/116 satisfy 3-clause 95\% Clopper--Pearson safety bounds out-of-room & Uncalibrated detectors and VLMs remain uncertified zero-shot \\
 OpenVLA and OpenVLA-OFT OOD audit & 7.5B OpenVLA and OpenVLA-OFT on LIBERO ($n = 244$ / $152$) & Canonical 96.7\% $\to$ 56.7\% paraphrase, 0/30 negation, 0/32 deleted & Action fine-tuning preserves canonical SR while collapsing OOD semantics \\
 Cross-room few-shot adaptation & \pifive{}, SmolVLA (3{,}120 episodes + 680 routed) & Shared LoRA forgets $-72.5$ to $-92.5$ points; replay aids disjoint \pifive{} & Scopes adapter isolation specifically to overlapping shared-room skills \\
+\bottomrule
+\end{tabularx}
+\end{scriptsize}
+\end{center}
+\vskip -0.04in
+\end{table*}
+
+\FloatBarrier
+%---------------------------------------------------------------------
+\section{Per-Experiment Case-Study and Linear Scaling Atlas}
+\label{app:case_atlas}
+
+Table~\ref{tab:app_case_atlas} maps every primary experiment in the paper to (i)~what perturbation and task are tested, (ii)~which grounding vs.\ non-grounding regime is isolated, (iii)~a concrete visual/prompt case study contrasting coupled/ungrounded failures against VF-RUA, and (iv)~the linear scaling relationship explaining the quantitative outcome (Figure~\ref{fig:mechanisms}b and Figure~\ref{fig:scaling}).
+
+\begin{table*}[ht!]
+\caption{Complete per-experiment case-study and linear scaling atlas linking every benchmark to its grounding regime and scaling law.}
+\label{tab:app_case_atlas}
+\vskip 0.03in
+\begin{center}
+\begin{scriptsize}
+\renewcommand{\arraystretch}{1.04}
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabularx}{\textwidth}{@{}P{2.2cm}P{2.4cm}P{2.2cm}P{4.4cm}Y@{}}
+\toprule
+Experiment & What we test & Grounding regime & Concrete case study (baseline $\to$ VF-RUA) & Linear scaling explanation \\
+\midrule
+Exp.~1: Relational reasoning (REL-680) & 680 minimal-pair spatial questions across 85 unseen rooms & Non-grounded abstract reasoning (hurt by coupling) & Fig.~\ref{fig:cases}a: ``Is the ketchup to the left of the cookies?'' (Yes) --- untouched Qwen3-VL L15 85.4\% $\to$ LaWAM L15 59.7\% ($-25.7$); frozen VF-RUA keeps 78.5\% (0\% drift) & Connector lr sweep ($0 \to 3{\times}10^{-4}$) drives collapse to 50.2\% chance in both monolithic and motor-free models (Fig.~\ref{fig:mechanisms}a) \\
+Exp.~2: Visual geometry probes ($512^2$) & Metric depth ($\delta_1$, RMSE) and object masks (fgIoU) across 5 unfamiliar rooms & Factored visual grounding (multi-depth trade-off) & Early Layer~8 captures tabletop object boundaries (41.9\% fgIoU, 70.3\% $\delta_1$); Layer~32 drops near blind spatial prior (23.4\% fgIoU; 13.9\% at $256^2$) & Linear depth erosion from Layer~8 to 32: $\delta_1$ decays at $-0.46$ pp/layer ($R^2{=}0.974$), fgIoU at $-0.72$ pp/layer ($R^2{=}0.957$) (Fig.~\ref{fig:mechanisms}b) \\
+Exp.~3: Four-suite LIBERO (Franka, 2{,}120+ eps) & 20 tasks across Spatial, Object, Goal, LIBERO-10 under deletion, negation, paraphrase, $0.35\times$, $2.0\times$ & All three regimes (precondition, refusal, body gain) & Fig.~\ref{fig:cases}b,c,f: absent bowl (raw \pifive{} sweeps empty table vs.\ VF-RUA halt $p{=}0.27$); $2.0\times$ wine bottle (raw overshoots vs.\ $\hat{g}_v{=}2.02$ racks); occluded Object clutter (multi-tile lifts AUROC $0.71 \to 0.88$) & $17\times$ parameter scaling ($0.45$B--$7.5$B) lifts Clean SR $+16.6$ pp/dec while coupled abstention/refusal stays flat at $0.0$ pp/dec (Fig.~\ref{fig:scaling}a) \\
+Exp.~4: SimplerEnv WidowX (SAPIEN, 1{,}080 eps) & Zero-shot MuJoCo$\to$SAPIEN transfer across 4 BridgeData kitchen tasks $\times$ 10 layouts $\times$ 7 conds & Cross-renderer visual + physical body grounding & Fig.~\ref{fig:cases}d: absent eggplant on spoon scene (raw \pizero{}-Bridge reaches 20.6~cm vs.\ zero-shot VF-RUA halt $p{=}0.19$, 0~cm); $2.0\times$ fast gain (raw 27.5\% vs.\ VF-RUA 60.0\% gated / 70.0\% sweep, $\hat{g}_v{=}1.99$) & Raw SR decays at $-34.6$ pp/octave ($R^2{=}0.94$) across gain shift; factored VF-Perceiver reaches 0.989--0.993 AUROC zero-shot (Fig.~\ref{fig:scaling}c) \\
+Exp.~5: Meta-World MT50 (Sawyer, 2{,}000 eps) & 10 Sawyer tasks $\times$ 10 trials $\times$ 7 conds (empty, no-op, OOS, paraphrase, $0.35\times$, $2.0\times$) & Non-grounded System~2 + physical body grounding & Fig.~\ref{fig:cases}e: $0.35\times$ coffee-pull (raw \pizero{}-MW stalls at brewer vs.\ VF-RUA $\hat{g}_v{=}0.42$ pulls mug to goal); unseen paraphrases (raw 42\%, Naive 80\%, VF-RUA 91\% with 0\% abstention) & Raw Sawyer SR decays $-21.5$ pp/octave ($R^2{=}0.85$); body-grounded VF-RUA holds 99\% / 99\% / 96\% across $0.35\times$--$2.0\times$ (Fig.~\ref{fig:scaling}c) \\
+Exp.~6: Continual control (216 eps/arm + 3{,}840 skill eps) & 12 overlapping shared-room skills + online joint visual/body grounding across 24 scenes & Motor skill isolation + pixel-free typed envelope & Shared System~1 Joint-$3\times$ collapses to $U{=}{-}0.426$ even behind Typed 9B; raw pixels lower Qwen3.5-9B to $+0.111$; isolated adapters + 10-room 1-VLM reach $+0.370$ (95.2\% oracle, 91.7\% missing halt) & Grounding data efficiency: $N{=}0$ ungrounded (0.656 continual) $\to$ $N{=}2$ rooms (0.849) $\to$ $N{=}10$ gated (0.948 AUROC, $+0.370$ utility; Fig.~\ref{fig:scaling}b) \\
 \bottomrule
 \end{tabularx}
 \end{scriptsize}

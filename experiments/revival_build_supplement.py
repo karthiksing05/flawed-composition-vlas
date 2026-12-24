@@ -162,6 +162,7 @@ SCRIPTS = [
     "experiments/revival_r59_existential_foveated_v3.py",
     "experiments/revival_r59_simpler_v3_and_fast2x.py",
     "experiments/revival_r60_unified_foveated_and_s2.py",
+    "experiments/revival_r61_scaling_laws.py",
     "experiments/revival_stats_position.py",
     "experiments/revival_gen_holm_tex.py",
     "experiments/revival_main_figures.py",
@@ -327,6 +328,7 @@ GLOB_PATTERNS = [
     "results/revival/r59_existential_foveated_v3/*.json",
     "results/revival/r59_simpler_v3/*.json",
     "results/revival/r60_unified_v3/*.json",
+    "results/revival/r61_scaling_laws/*.json",
     "results/revival/metaworld_interventions/pi0_*/*.json",
     "results/revival/qwen_live_gate/*.json",
 ]

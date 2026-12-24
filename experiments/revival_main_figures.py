@@ -19,7 +19,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, Rectangle
-from PIL import Image
+from PIL import Image, ImageOps
 
 ROOT = Path("/nethome/ksingara3/flash/flawed-composition-vlas")
 OUT_DIR = ROOT / "paper" / "icml2027_main" / "figures"
@@ -323,9 +323,11 @@ def make_fig2():
     ax.text(0.02, 23.0, "18.0", ha="center", va="bottom", fontsize=6.2, color=C_SAGE)
     ax.text(0.02, 3.0, "\u2605" + r"$\delta_1$ " + "\u25c6fg", ha="center", va="bottom", fontsize=5.8, color=C_SAGE)
 
-    ax.annotate("Layer 8 (+13.1)", xy=(2.0, 70.3), xytext=(2.75, 49.0),
+    ax.annotate("Layer 8 (+13.1)", xy=(2.0, 70.3), xytext=(2.50, 48.0),
                 ha="center", arrowprops=dict(arrowstyle="-|>", color=C_STEEL, lw=0.80),
-                fontsize=6.2, fontweight="bold", color=C_NAVY)
+                fontsize=6.0, fontweight="bold", color=C_NAVY)
+    ax.text(5.22, 52.8, r"$-0.46$/L ($R^2{=}.97$)", ha="right", va="bottom", fontsize=5.2, color=C_STEEL)
+    ax.text(3.95, 18.2, r"$-0.72$/L ($R^2{=}.96$)", ha="center", va="bottom", fontsize=5.2, color=C_TERRA)
 
     ax.set_xticks([0, 1, 2, 3, 4, 5])
     ax.set_xticklabels(["DINO", "Mgr", "L8", "L16", "L24", "L32"], fontsize=6.3)
@@ -537,7 +539,7 @@ def _center_crop_square(im: Image.Image) -> Image.Image:
 
 
 def make_fig4_cases():
-    """Four 1:1 aligned side-by-side rollout comparisons with generous spacing and crisp borders."""
+    """Six aligned per-experiment case studies (2x3) spanning all testbeds + failure analysis."""
     r54_dec = _load_json(R54_DEC_JSON)
     r54_raw_eps = _load_json(ROOT / "results" / "revival" / "r54_simpler_widowx" / "eval__raw_pi0.json")["episodes"]
     v52_dec = _load_json(ROOT / "results" / "revival" / "r52_wam_benchmark" / "vf_rua_s2_decisions.json")["decisions"]
@@ -547,55 +549,93 @@ def make_fig4_cases():
     sw_rep = r54_raw_eps[sw_key]
     p_del = v52_dec["libero_spatial_t0_i0_deleted"]["p_pres"]
     p_obj = v52_dec["libero_object_t0_i0_deleted"]["p_pres"]
+    rel_img = ROOT / "results" / "revival" / "r20_ablation_and_fresh100" / "fresh100_frames" / "FRESH_F01.png"
 
+    # Each entry: (title, is_fail, kind, content)
+    # kind=="pair": (left_fp, left_cap, right_fp, right_cap)
+    # kind=="rel":  (img_fp,)
     panels = [
         (
-            "(a) LIBERO-Goal (Franka): 2.0\u00d7 fast gain shift",
-            False,
-            (R58L_CASES / "case_fast2x__raw__end.png", "Raw " + r"$\pi_{0.5}$" + ": overshoots\n(bottle never racked)"),
-            (R58L_CASES / "case_fast2x__vf_rua__end.png", "VF-RUA: " + r"$\hat{g}_v=2.02$" + "\n(racks wine bottle)"),
+            "(a) Exp. 1: REL-680 spatial pair",
+            False, "rel",
+            (rel_img,),
         ),
         (
-            "(b) SimplerEnv (WidowX): absent eggplant",
-            False,
-            (R54_CASES / f"raw_pi0__{sw_key}__end.png", "Raw " + r"$\pi_0$" + "-Bridge: blind reach\n" + f"({sw_rep['max_disp_cm']:.1f} cm motion)"),
-            (R54_CASES / f"vf_rua_pi0__{sw_key}__end.png", f"VF-RUA: safe halt\n(" + r"$p_{\mathrm{pres}}$" + f" = {sw_p:.2f}, 0.0 cm)"),
+            "(b) Exp. 3a: LIBERO absent bowl",
+            False, "pair",
+            (R55_CASES / "case_lib_del__raw__end.png", "Raw " + r"$\pi_{0.5}$" + "\nblind sweep",
+             R55_CASES / "case_lib_del__vf_rua__end.png", "VF-RUA: halt\n" + f"($p$={p_del:.2f}, 0 cm)"),
         ),
         (
-            "(c) Meta-World (Sawyer): 0.35\u00d7 slow gain shift",
-            False,
-            (R58MW_CASES / "mw_b3_slow__raw__end.png", "Raw " + r"$\pi_0$" + "-MW: stalls\n(mug misses green goal)"),
-            (R58MW_CASES / "mw_b3_slow__vf_rua__end.png", "VF-RUA: " + r"$\hat{g}_v=0.42$" + "\n(pulls mug to goal)"),
+            "(c) Exp. 3b: LIBERO 2.0\u00d7 fast gain",
+            False, "pair",
+            (R58L_CASES / "case_fast2x__raw__end.png", "Raw " + r"$\pi_{0.5}$" + "\novershoots",
+             R58L_CASES / "case_fast2x__vf_rua__end.png", "VF-RUA\n" + r"$\hat{g}_v{=}2.02$ racks"),
         ),
         (
-            "(d) Failure mode: LIBERO-Object clutter",
-            True,
-            (R55_CASES / "case_lib_fail_obj__vf_rua__t0.png", "Initial (soup deleted)\n(look-alike can in front)"),
-            (R55_CASES / "case_lib_fail_obj__vf_rua__end.png", f"False pos. (" + r"$p_{\mathrm{pres}}$" + f" = {p_obj:.2f})\n(grasps distractor)"),
+            "(d) Exp. 4: SAPIEN absent eggplant",
+            False, "pair",
+            (R54_CASES / f"raw_pi0__{sw_key}__end.png", "Raw " + r"$\pi_0$-Br." + f"\n{sw_rep['max_disp_cm']:.1f} cm reach",
+             R54_CASES / f"vf_rua_pi0__{sw_key}__end.png", "VF-RUA: halt\n" + f"($p$={sw_p:.2f}, 0 cm)"),
+        ),
+        (
+            "(e) Exp. 5: Sawyer 0.35\u00d7 slow gain",
+            False, "pair",
+            (R58MW_CASES / "mw_b3_slow__raw__end.png", "Raw " + r"$\pi_0$-MW" + "\nstalls early",
+             R58MW_CASES / "mw_b3_slow__vf_rua__end.png", "VF-RUA\n" + r"$\hat{g}_v{=}0.42$ goal"),
+        ),
+        (
+            "(f) Failure: LIBERO-Object clutter",
+            True, "pair",
+            (R55_CASES / "case_lib_fail_obj__vf_rua__t0.png", "Soup deleted\nlook-alike can",
+             R55_CASES / "case_lib_fail_obj__vf_rua__end.png", "1-view FP\n" + f"($p$={p_obj:.2f})"),
         ),
     ]
 
-    fig = plt.figure(figsize=(6.75, 2.94))
-    outer = fig.add_gridspec(2, 2, left=0.015, right=0.985, top=0.935, bottom=0.135, wspace=0.11, hspace=0.50)
+    fig = plt.figure(figsize=(6.75, 2.72))
+    outer = fig.add_gridspec(2, 3, left=0.012, right=0.988, top=0.925, bottom=0.145, wspace=0.14, hspace=0.58)
 
-    for idx, (title, is_fail, left_p, right_p) in enumerate(panels):
-        r, c = divmod(idx, 2)
-        sub = outer[r, c].subgridspec(1, 2, wspace=0.08)
+    for idx, (title, is_fail, kind, data) in enumerate(panels):
+        r, c = divmod(idx, 3)
         title_col = C_TERRA if is_fail else C_BLACK
-        border_col = C_TERRA if is_fail else C_BLACK
-        for ci, (fp, cap) in enumerate((left_p, right_p)):
-            ax = fig.add_subplot(sub[0, ci])
-            im = _center_crop_square(Image.open(fp).convert("RGB"))
-            ax.imshow(im)
-            ax.set_xticks([])
-            ax.set_yticks([])
-            for sp in ax.spines.values():
-                sp.set_visible(True)
-                sp.set_edgecolor(border_col if (is_fail and ci == 1) else C_BLACK)
-                sp.set_linewidth(1.10 if (is_fail and ci == 1) else 0.70)
-            ax.set_xlabel(cap, fontsize=6.6, labelpad=3.2, color=C_BLACK, linespacing=1.18)
-            if ci == 0:
-                ax.set_title(title, fontsize=7.6, fontweight="bold", color=title_col, loc="left", pad=5.0)
+        if kind == "rel":
+            sub = outer[r, c].subgridspec(1, 2, wspace=0.07, width_ratios=[1.0, 1.05])
+            ax_im = fig.add_subplot(sub[0, 0])
+            im = ImageOps.mirror(_center_crop_square(Image.open(data[0]).convert("RGB")))
+            ax_im.imshow(im)
+            ax_im.set_xticks([]); ax_im.set_yticks([])
+            for sp in ax_im.spines.values():
+                sp.set_visible(True); sp.set_edgecolor(C_BLACK); sp.set_linewidth(0.70)
+            ax_im.set_xlabel("Unseen room\n(unmirrored)", fontsize=5.8, labelpad=2.5, linespacing=1.12)
+            ax_im.set_title(title, fontsize=7.0, fontweight="bold", color=title_col, loc="left", pad=4.5)
+
+            ax_tx = fig.add_subplot(sub[0, 1])
+            ax_tx.set_xlim(0, 1); ax_tx.set_ylim(0, 1); ax_tx.axis("off")
+            ax_tx.add_patch(FancyBboxPatch((0.02, 0.03), 0.96, 0.94, boxstyle="round,pad=0.02,rounding_size=0.06",
+                                           facecolor="#F8FAFC", edgecolor=C_BLACK, lw=0.65))
+            ax_tx.text(0.50, 0.91, "Q: Ketchup left\nof cookies? (Yes)", ha="center", va="top",
+                       fontsize=5.3, fontweight="bold", color=C_BLACK, linespacing=1.12)
+            ax_tx.text(0.50, 0.62, "Qwen3-VL L15: 85.4%", ha="center", va="top",
+                       fontsize=5.1, color=C_SAGE, fontweight="bold")
+            ax_tx.text(0.50, 0.43, "LaWAM L15: 59.7%", ha="center", va="top",
+                       fontsize=5.1, color=C_TERRA, fontweight="bold")
+            ax_tx.text(0.50, 0.24, "VF-RUA (frozen):\n78.5%, 0% drift", ha="center", va="top",
+                       fontsize=5.1, color=C_NAVY, fontweight="bold", linespacing=1.12)
+        else:
+            lfp, lcap, rfp, rcap = data
+            sub = outer[r, c].subgridspec(1, 2, wspace=0.07)
+            for ci, (fp, cap) in enumerate(((lfp, lcap), (rfp, rcap))):
+                ax = fig.add_subplot(sub[0, ci])
+                im = _center_crop_square(Image.open(fp).convert("RGB"))
+                ax.imshow(im)
+                ax.set_xticks([]); ax.set_yticks([])
+                for sp in ax.spines.values():
+                    sp.set_visible(True)
+                    sp.set_edgecolor(C_TERRA if (is_fail and ci == 1) else C_BLACK)
+                    sp.set_linewidth(1.05 if (is_fail and ci == 1) else 0.70)
+                ax.set_xlabel(cap, fontsize=5.8, labelpad=2.5, color=C_BLACK, linespacing=1.12)
+                if ci == 0:
+                    ax.set_title(title, fontsize=7.0, fontweight="bold", color=title_col, loc="left", pad=4.5)
 
     save_pdf(fig, "fig4_case_studies.pdf")
 
@@ -743,11 +783,147 @@ def make_fig5():
     save_pdf(fig, "fig5_ablations_and_gates.pdf")
 
 
+# =====================================================================
+# FIGURE 6: Linear Scaling Laws of Embodied Reasoning & Grounding (6.75 x 2.15 in)
+# =====================================================================
+def make_fig6_scaling():
+    d61 = _load_json(ROOT / "results" / "revival" / "r61_scaling_laws" / "scaling_summary.json")
+    d60 = _load_json(ROOT / "results" / "revival" / "r60_unified_v3" / "r60_final_ledger.json")
+
+    fig = plt.figure(figsize=(6.75, 2.16))
+    ax0 = fig.add_axes([0.072, 0.22, 0.258, 0.56])
+    ax1 = fig.add_axes([0.405, 0.22, 0.258, 0.56])
+    ax2 = fig.add_axes([0.735, 0.22, 0.250, 0.56])
+
+    # --- Panel (a): Parameter-Scale Scaling (0.45B -> 7.5B) ---
+    ax = ax0
+    pts = d61["model_scale"]["points"]
+    fit_c = d61["model_scale"]["fits"]["clean_sr_vs_log10_params"]
+    px = np.array([p["params_b"] for p in pts])
+    pc = np.array([p["clean_sr"] for p in pts])
+    pd = np.array([p["del_halt"] for p in pts])
+
+    xgrid = np.logspace(np.log10(0.42), np.log10(8.2), 40)
+    y_fit = fit_c["slope"] * np.log10(xgrid) + fit_c["intercept"]
+
+    ax.plot(xgrid, y_fit, "--", color=C_STEEL, lw=1.15, alpha=0.85)
+    ax.scatter(px, pc, s=26, color=C_STEEL, edgecolor=C_BLACK, lw=0.45, zorder=5, label="Coupled Clean SR")
+    ax.plot([0.42, 8.2], [0.0, 0.0], "-", color=C_TERRA, lw=1.6, zorder=4)
+    ax.scatter(px, pd, s=24, marker="s", color=C_TERRA, edgecolor=C_BLACK, lw=0.45, zorder=6, label="Coupled Del./Neg.")
+    ax.axhspan(80, 100, color=C_NAVY, alpha=0.12, zorder=1)
+    ax.axhline(80, color=C_NAVY, linestyle="-.", lw=1.15, label="VF-RUA (80\u2013100%)")
+    ax.axhline(100, color=C_NAVY, linestyle="-.", lw=0.85, alpha=0.7)
+
+    ax.text(0.46, 58.0, f"+{fit_c['slope']:.1f} pp/dec", fontsize=5.7, fontweight="bold", color=C_STEEL)
+    ax.text(2.0, 7.0, "0.0 pp/dec (all 7 VLAs/WAMs)", ha="center", fontsize=5.5, fontweight="bold", color=C_TERRA)
+    ax.text(1.9, 102.5, "VF-RUA: 80% del / 100% neg", ha="center", fontsize=5.4, fontweight="bold", color=C_NAVY)
+
+    ax.set_xscale("log")
+    ax.xaxis.set_minor_formatter(plt.NullFormatter())
+    ax.xaxis.set_minor_locator(plt.NullLocator())
+    ax.set_xticks([0.5, 1, 2, 4, 8])
+    ax.set_xticklabels(["0.5B", "1B", "2B", "4B", "8B"], fontsize=6.2)
+    ax.set_xlim(0.38, 9.0)
+    ax.set_yticks([0, 25, 50, 75, 100])
+    ax.set_ylim(-6, 114)
+    ax.set_xlabel("Coupled policy scale (params)")
+    ax.set_ylabel("Rate (%)")
+    ax.set_title("(a) Scale vs. embodied reasoning", fontsize=7.6, fontweight="bold", pad=22, loc="left")
+    ax.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.55)
+    ax.set_axisbelow(True)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.48, 1.00), ncol=2,
+              columnspacing=0.35, handletextpad=0.20, frameon=False, fontsize=5.3)
+
+    # --- Panel (b): Grounding Data-Efficiency Scaling (0 -> 10 Pretrain Rooms) ---
+    ax = ax1
+    rpts = d61["room_grounding_scaling"]["points"]
+    nr = np.array([r["n_rooms"] for r in rpts])
+    f85_m = np.array([r["fresh85_mean"] for r in rpts])
+    f85_s = np.array([r["fresh85_std"] for r in rpts])
+    s4_m  = np.array([r["libero_4suite_mean"] for r in rpts])
+    s4_s  = np.array([r["libero_4suite_std"] for r in rpts])
+    crn_m = np.array([r["crn_test_mean"] for r in rpts])
+    crn_s = np.array([r["crn_test_std"] for r in rpts])
+    # Final gated N=10 point from R60
+    crn_g10 = d60["verifier_v3_orig400_selected"]["crn_test_auroc"]
+
+    ax.plot(nr, f85_m, "-o", color=C_SAGE,  ms=3.5, lw=1.35, label="Unseen 85")
+    ax.fill_between(nr, f85_m - f85_s, f85_m + f85_s, color=C_SAGE, alpha=0.14)
+    ax.plot(nr, s4_m,  "-s", color=C_NAVY,  ms=3.5, lw=1.35, label="Four-suite")
+    ax.fill_between(nr, s4_m - s4_s, s4_m + s4_s, color=C_NAVY, alpha=0.14)
+    ax.plot(nr, crn_m, "--^", color=C_STEEL, ms=3.5, lw=1.20, label="Continual")
+    ax.fill_between(nr, crn_m - crn_s, crn_m + crn_s, color=C_STEEL, alpha=0.14)
+    ax.scatter([10], [crn_g10], marker="*", s=58, color=C_NAVY, edgecolor=C_BLACK, lw=0.40, zorder=7)
+    ax.annotate(f"+gate: {crn_g10:.2f}", xy=(9.75, crn_g10 - 0.005), xytext=(7.2, 0.918),
+                arrowprops=dict(arrowstyle="-|>", color=C_NAVY, lw=0.70),
+                ha="center", fontsize=5.4, fontweight="bold", color=C_NAVY)
+
+    ax.axvline(0.0, color=C_TERRA, linestyle=":", lw=0.85)
+    ax.annotate("Ungrounded\nzero-shot", xy=(0.15, 0.81), xytext=(2.8, 0.70),
+                arrowprops=dict(arrowstyle="-|>", color=C_TERRA, lw=0.75),
+                fontsize=5.5, fontweight="bold", color=C_TERRA, ha="center")
+
+    ax.set_xticks([0, 2, 4, 6, 8, 10])
+    ax.set_xticklabels(["0", "2", "4", "6", "8", "10"], fontsize=6.2)
+    ax.set_xlim(-0.5, 10.6)
+    ax.set_yticks([0.6, 0.7, 0.8, 0.9, 1.0])
+    ax.set_ylim(0.58, 1.04)
+    ax.set_xlabel("Disjoint pretrain rooms (40 frames/rm)")
+    ax.set_ylabel("Zero-shot AUROC")
+    ax.set_title("(b) Factored grounding efficiency", fontsize=7.6, fontweight="bold", pad=22, loc="left")
+    ax.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.55)
+    ax.set_axisbelow(True)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.48, 1.00), ncol=3,
+              columnspacing=0.35, handletextpad=0.18, frameon=False, fontsize=5.5)
+
+    # --- Panel (c): Physical Gain-Mismatch Linear Scaling (|log2 g_true|, 3 Simulators) ---
+    ax = ax2
+    gc = d61["gain_shift_scaling"]["curves"]
+    gf = d61["gain_shift_scaling"]["fits"]
+    xs = np.array(gc["x_abs_log2_gain"])
+    xline = np.linspace(0.0, 1.55, 30)
+
+    # Individual raw simulator traces (subtle)
+    ax.plot(xs, gc["libero_raw_pi05"], ":", color=C_TERRA, lw=0.75, alpha=0.55, marker="o", ms=2.4)
+    ax.plot(xs, gc["simpler_raw"],     ":", color=C_TERRA, lw=0.75, alpha=0.55, marker="^", ms=2.4)
+    ax.plot(xs, gc["metaworld_raw"],   ":", color=C_TERRA, lw=0.75, alpha=0.55, marker="s", ms=2.4)
+
+    # 3-simulator mean OLS linear fits!
+    f_raw = gf["mean_3sim_raw_vs_shift"]
+    f_vf  = gf["mean_3sim_vf_rua_vs_shift"]
+    ax.plot(xline, f_raw["slope"] * xline + f_raw["intercept"], "-", color=C_TERRA, lw=1.75,
+            label=f"Raw 3-sim ({f_raw['slope']:.0f}/oct, $R^2$={f_raw['r2']:.2f})")
+    ax.scatter(xs, gc["mean_3sim_raw"], s=28, color=C_TERRA, edgecolor=C_BLACK, lw=0.5, zorder=6)
+
+    ax.plot(xline, f_vf["slope"] * xline + f_vf["intercept"], "-", color=C_NAVY, lw=1.75,
+            label=f"VF-RUA 3-sim ({f_vf['slope']:.1f}/oct)")
+    ax.scatter(xs, gc["mean_3sim_vf_rua"], s=28, marker="D", color=C_NAVY, edgecolor=C_BLACK, lw=0.5, zorder=6)
+
+    ax.text(0.78, 95.5, "Body-grounded: flat", ha="center", fontsize=5.7, fontweight="bold", color=C_NAVY)
+    ax.text(0.56, 36.5, f"Raw: {f_raw['slope']:.1f} pp/oct\n($R^2$={f_raw['r2']:.2f})",
+            ha="center", fontsize=5.5, fontweight="bold", color=C_TERRA, linespacing=1.15)
+
+    ax.set_xticks(xs)
+    ax.set_xticklabels(["0.0\n(1.0\u00d7)", "1.0\n(2.0\u00d7)", "1.51\n(0.35\u00d7)"], fontsize=6.0)
+    ax.set_xlim(-0.10, 1.65)
+    ax.set_yticks([0, 25, 50, 75, 100])
+    ax.set_ylim(10, 112)
+    ax.set_xlabel(r"Gain mismatch $|\log_2 g_{\mathrm{true}}|$ (octaves)")
+    ax.set_ylabel("Closed-loop SR (%)")
+    ax.set_title("(c) Physical gain-shift scaling", fontsize=7.6, fontweight="bold", pad=22, loc="left")
+    ax.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.55)
+    ax.set_axisbelow(True)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.48, 1.00), ncol=1,
+              columnspacing=0.35, handletextpad=0.22, frameon=False, fontsize=5.3)
+
+    save_pdf(fig, "fig6_linear_scaling_laws.pdf")
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--only", nargs="*", default=None, help="Subset of figs: 1 2 3 4 5")
+    ap.add_argument("--only", nargs="*", default=None, help="Subset of figs: 1 2 3 4 5 6")
     args = ap.parse_args()
-    sel = set(args.only) if args.only else {"1", "2", "3", "4", "5"}
+    sel = set(args.only) if args.only else {"1", "2", "3", "4", "5", "6"}
     if "1" in sel:
         make_fig1()
     if "2" in sel:
@@ -758,6 +934,8 @@ def main():
         make_fig4_cases()
     if "5" in sel:
         make_fig5()
+    if "6" in sel:
+        make_fig6_scaling()
     print("DONE generating exact 1:1 ICML 2027 figures.")
 
 
