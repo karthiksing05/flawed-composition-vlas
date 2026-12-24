@@ -159,6 +159,9 @@ SCRIPTS = [
     "experiments/revival_r57_foveated_vf_perceiver_v2.py",
     "experiments/revival_r58_libero_and_simpler_v2.py",
     "experiments/revival_r58_mw_naive_and_v2.py",
+    "experiments/revival_r59_existential_foveated_v3.py",
+    "experiments/revival_r59_simpler_v3_and_fast2x.py",
+    "experiments/revival_r60_unified_foveated_and_s2.py",
     "experiments/revival_stats_position.py",
     "experiments/revival_gen_holm_tex.py",
     "experiments/revival_main_figures.py",
@@ -321,6 +324,9 @@ GLOB_PATTERNS = [
     "results/revival/r58_metaworld_v2/*.json",
     "results/revival/r58_metaworld_v2/*/*.json",
     "results/revival/r58_final_stats_summary.json",
+    "results/revival/r59_existential_foveated_v3/*.json",
+    "results/revival/r59_simpler_v3/*.json",
+    "results/revival/r60_unified_v3/*.json",
     "results/revival/metaworld_interventions/pi0_*/*.json",
     "results/revival/qwen_live_gate/*.json",
 ]
@@ -427,7 +433,7 @@ def anonymize_text(txt: str) -> str:
     txt = re.sub(r"\b(?:NVIDIA\s+)?(?:A40|L40S|A5000)\b", "48GB-GPU", txt, flags=re.IGNORECASE)
     txt = re.sub(r"(?<!\.)\b(?:502373[89]|502374[01]|5026359|502636[012]|5026672|5032698|5034\d{3}|5035\d{3}|5036\d{3}|5037\d{3}|5038\d{3}|5039\d{3}|5040\d{3}|5044\d{3}|5045\d{3}|5046\d{3}|5047\d{3}|5048\d{3}|5051\d{3}|5052\d{3}|5053\d{3}|5058\d{3}|5059\d{3}|5060\d{3}|5061\d{3}|5062\d{3}|5070\d{3}|5071\d{3}|5073\d{3}|5074\d{3}|5075\d{3}|5079\d{3}|5080\d{3}|5081\d{3}|5082\d{3}|5083\d{3}|5084\d{3}|5085\d{3}|5086\d{3}|5087\d{3}|5088\d{3}|5089\d{3}|509\d{4}|510\d{4}|511\d{4}|512\d{4}|513\d{4}|514\d{4}|515\d{4}|518\d{4}|519\d{4}|520\d{4}|521\d{4})\b", "<JOB_ID>", txt)
     txt = re.sub(r"\b(?:f1db29f27|124d29f2c|81709fe68|b4d2531b5|3b1bca904|2df6bb5c2|d913b921c|cf2feb60e|2b198725c|f05f6f291|4ca9ae26b|80e90c6c8|63890b8bd|c9c7fa5f9|d9c7ed807|e6a2b9a13|4a698bd61|bcc314408|2fe839c85|a04d59736|c91f0cf75|3ee42cb06|6a159cfbd|9409150fc|73bed4eab|46ea99309|486ca946e|40f26ec85|4f7698c51|89b8d91d4|09de98bd0|4cb35ac5a|aac40d911|82dc256bb|199854dfc|cc0abeb02|d1156618d|d1603ef95|08af634b1|772144cf3|d14a9fa88|11c8272a7|cc22794cd|f94b9433f|5fba6cb11|e3c773baf|27295103e|e55bc567a|70abc7c98|483d686bf|e86a91848|56f0718c1|959b5e91c|a789d7b49|d7860aeac|086550a3a|7cb2ca24e|f6ead4922|f940aaafb|297858710|b563c906b|77a9ee921|a40a2e0a6|d407232c9|b4573cb05|f3e866f23|1c2453b6a|96ba09d2e|7ae29c309|bb924f5b0|dd68cca63|7f1f7099b|746d1601a|b06a67c56|1e1b0194d|797ad3bce|91d1bd680|c4dd06219|57e3589bc|cb6d7e039|3d02d23e5|28f618615|fe24c9895|f60654061|ecdc5a489|8fc5ac164|04cd7a7e5|3540f0ff7|d391b03d2|39b79e960|885399fec|e904c983a|e4ab69fb9|9d0647c50|aca2af977|24fe62104|57b582999|ca62f6f23|f505b6ced|b6ba9073e|08a763534|ee5e71b4e|4b1117758|00cdaa9b7|19e29b7a0|c8932f333|b879a2c4c|0acea351b|faf632fd3|4e35944c5|706cafd73|050f52a95|73cfc4976|25076da5a|b48e39817|fee3fb6b2|c3bcd523b|5418d918a|8d77fa2e8|340257621|4188d47c2|5b7971cac|f5e8a3df9|bbb562b1e|e603fe40c|b8be90686|eb38f7315|8eec0937c|a029d205b|3a058a1d9|f1893936e|ca291e05f|3657ae5c1|0bbf9527|ae21f6db9|b3d0de9d9|1d8093989|927c59428|e25b71384|d274a21fe|4c9cf4089|1a9d1e901|c97215bd4|a905e526a|52c22b817|cc39a7fe7|2e1e0e45b|ac559ec4e|ef360dc54|869b4c505|9490193a7|cb4fbae3c|bfc178437|c44a6d2a2|c78c33ce5|2cd8096d8|ed0bcbe25|0a6cfc262|e4b056204|ee4de7511|0ccdb0c15|ace78373d|b351cf369|f9db9f53f|f9db9f53|b6f2954ad|6a13139bb|b5c36c49a|7b9bb1ac4|7b9bb1ac|c0546bcb0|0bb96ef12|c4d13fb7e|984875358|a9d6b5452|11edbefc8|8f5085fd6|05b884ba1|e95a1a242|1468d0a0d|d9b792789|a4155cc31|3bdef52d4|5c58e5f76|0c3023a8e|5e3b8d513|607696359|68d788b75|97dc0eba9|4ca52aa4f|af50e159c|ab697d6bd)\b", "<COMMIT_HASH>", txt)
-    txt = re.sub(r"\b(?:zhurong|crushinator|chappie|voltron|heistotron|baymax|ig-88|deebot|cyborg|gundam|hk47|conroy|grom|randotron|brainiac|qt-1|puma|vicki|consu|cheetah|samantha|sky1|sky2|glados|dendrite|synapse|clippy|robby|zima|major|megabot|trublu|chitti|starrysky|megazord|uniblab|dave|omgwth|hal|tachikoma|kitt|nestor|xaea-12|shakey|olivaw|oppy|chomps|clank|gideon)(?:\.cc\.gatech\.edu)?\b", "<CLUSTER_NODE>", txt, flags=re.IGNORECASE)
+    txt = re.sub(r"\b(?:zhurong|crushinator|chappie|voltron|heistotron|baymax|ig-88|deebot|cyborg|gundam|hk47|conroy|grom|randotron|brainiac|qt-1|puma|vicki|consu|cheetah|samantha|sky1|sky2|glados|dendrite|synapse|clippy|robby|zima|major|megabot|trublu|chitti|starrysky|megazord|uniblab|dave|omgwth|hal|tachikoma|kitt|nestor|xaea-12|shakey|olivaw|oppy|chomps|clank|gideon|sophon|claptrap|friday|vincent|optimistprime|asimo|c3po|johnny5|walle|ripl-s1)(?:\.cc\.gatech\.edu)?\b", "<CLUSTER_NODE>", txt, flags=re.IGNORECASE)
     txt = re.sub(r"--nodelist=dynamics\b", "--nodelist=<CLUSTER_NODE>", txt)
     txt = re.sub(r"NodeList=dynamics\b", "NodeList=<CLUSTER_NODE>", txt)
     txt = txt.replace('"dynamics"', '"<CLUSTER_NODE>"')

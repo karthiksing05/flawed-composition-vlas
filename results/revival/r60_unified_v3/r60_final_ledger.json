@@ -1,0 +1,105 @@
+{
+  "libero_1vlm_v3": {
+    "clean_sr": 0.875,
+    "del_halt": 0.8,
+    "neg_halt": 1.0,
+    "para_sr": 0.775,
+    "para_abst": 0.2,
+    "slow035_sr": 0.875,
+    "utility_U": 0.325,
+    "del_vs_3stream_mcn": [
+      6,
+      0,
+      0.03125
+    ]
+  },
+  "simpler_fast2x": {
+    "raw_sr": 0.275,
+    "vf_3stream_sr": 0.475,
+    "vf_1vlm_lolo_sr": 0.6,
+    "vf_ungated_sweep_sr": 0.7,
+    "mean_g_hat": 1.9935,
+    "mcn_3s_vs_raw": [
+      13,
+      5,
+      0.09625244140625
+    ],
+    "mcn_lolo_vs_raw": [
+      15,
+      2,
+      0.002349853515625
+    ],
+    "mcn_ungated_vs_raw": [
+      18,
+      1,
+      7.62939453125e-05
+    ]
+  },
+  "verifier_v3_orig400_selected": {
+    "name": "ridge_joint_plus_tiles",
+    "cv_orig400": 0.9079,
+    "fresh85_auroc": 0.9842,
+    "libero_4suite_auroc": 0.9831,
+    "libero_4suite_per_suite": {
+      "libero_10": {
+        "auroc": 1.0,
+        "pos_accept_05": 1.0,
+        "neg_halt_05": 1.0
+      },
+      "libero_goal": {
+        "auroc": 0.99,
+        "pos_accept_05": 0.9,
+        "neg_halt_05": 0.9
+      },
+      "libero_object": {
+        "auroc": 0.88,
+        "pos_accept_05": 1.0,
+        "neg_halt_05": 0.7
+      },
+      "libero_spatial": {
+        "auroc": 1.0,
+        "pos_accept_05": 1.0,
+        "neg_halt_05": 1.0
+      }
+    },
+    "crn_test_auroc": 0.9479,
+    "continual_216ep": {
+      "n_matched": 216,
+      "tau_cal": 0.6585,
+      "overall_sr": 0.5046,
+      "b0_intact_sr": 0.8056,
+      "b3_intact_sr": 0.7083,
+      "intact_fh": 0.0833,
+      "missing_halt": 0.9167,
+      "ep_u": 0.3704,
+      "sc24_u": 0.4236
+    }
+  },
+  "verifier_5view_singlepass": {
+    "name": "ridge_5view_only",
+    "cv_orig400": 0.8931,
+    "fresh85_auroc": 0.9749,
+    "libero_4suite_auroc": 0.9319,
+    "r54_simpler_auroc": 0.9894,
+    "r54_lolo": {
+      "present_accept": 0.975,
+      "absent_halt": 0.925,
+      "taus_min_max": [
+        0.261,
+        0.295
+      ],
+      "taus_by_ep": {
+        "0": 0.2795,
+        "1": 0.2795,
+        "2": 0.2795,
+        "3": 0.261,
+        "4": 0.2775,
+        "5": 0.295,
+        "6": 0.2795,
+        "7": 0.2835,
+        "8": 0.2795,
+        "9": 0.2795
+      }
+    }
+  }
+}

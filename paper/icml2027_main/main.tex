@@ -67,11 +67,11 @@
 
 %=====================================================================
 \begin{abstract}
-End-to-end Vision-Language-Action models (VLAs) and World Action Models (WAMs) reach high accuracy on standard manipulation suites, yet break down whenever a target object is missing, an instruction forbids action, or actuator velocity gain changes.
-Prompting a frozen Vision-Language Model (VLM) directly as a naive Robot-Use Agent (RUA) avoids weight drift, but fails at the interface: raw pixels disrupt numeric reasoning, untyped prompts invert velocity-scaling laws, and single-pass RGB misses absent objects in clutter.
+End-to-end Vision-Language-Action models (VLAs) and World Action Models (WAMs) achieve high canonical accuracy yet fail when a target is missing, an instruction forbids action, or actuator velocity gain shifts.
+Prompting a frozen Vision-Language Model (VLM) directly as a naive Robot-Use Agent (RUA) prevents weight drift, but raw pixels disrupt numeric reasoning, untyped prompts invert velocity scaling, and single-pass RGB misses absent objects in clutter.
 We isolate both failure mechanisms---including a Layer-15 linear probe showing relational geometry collapses inside fine-tuned WAM layers---and introduce VF-RUA (\emph{Visually-Factored Typed Robot-Use Agent}), which keeps one frozen VLM unchanged.
-VF-RUA pairs a context-gated multi-depth verifier (\emph{VF-Perceiver}, supporting a three-stream head or a single-backbone dual-view foveated head sharing the frozen planner at 309~ms and 19.2~GB peak VRAM) with a pixel-free numeric envelope and an online bidirectional velocity sweep ($0.35\times$, $2.0\times$) above any motor policy.
-Across LIBERO, SimplerEnv WidowX in SAPIEN, Meta-World Sawyer, and continual control, VF-RUA preserves visual reasoning while reaching up to 0.964 four-suite and 0.993 cross-simulator AUROC, 80--100\% abstention and refusal, 91\% Sawyer paraphrase completion, and 96--99\% bidirectional velocity-shifted control.
+VF-RUA pairs a context-gated multi-depth verifier (\emph{VF-Perceiver}, supporting a three-stream head or a single-backbone multi-tile head sharing the frozen planner at 309--507~ms and 19.2--19.5~GB VRAM, zero control-loop overhead) with a pixel-free numeric envelope and an online bidirectional velocity sweep ($0.35\times$, $2.0\times$) above any motor policy.
+Across LIBERO, SimplerEnv WidowX, Meta-World Sawyer, and continual control, VF-RUA preserves visual reasoning while reaching up to 0.984 unseen-room, 0.983 four-suite, and 0.993 cross-simulator AUROC, 80--100\% abstention and refusal, 91\% Sawyer paraphrase SR, 95\% of continual-control oracle utility, and bidirectional velocity-shifted gains across all three simulators.
 \end{abstract}
 
 %=====================================================================
@@ -162,7 +162,7 @@ Pre-evaluating effective speeds in a typed contract doubles image-conditioned ac
 Third, raw camera pixels interfere with numeric reasoning: attaching the image lowers Qwen3.5 typed-contract accuracy below text-only by $-47.2$ points at 4B (68.5\% to 21.3\%) and $-20.4$ points at 9B (88.9\% to 68.5\%), while raw cluttered RGB yields weak deletion AUROC (0.647 Qwen3.5-9B; 0.457 GroundingDINO).
 
 \begin{table*}[t]
-\caption{Four-suite standard LIBERO benchmark across 11 models (20 matched tasks, 5 per suite across Spatial, Object, Goal, and LIBERO-10; 40 episodes per condition, 2{,}120+ rollouts) alongside REL-680 relational reasoning accuracy. Parentheses report forbidden completion under negation and conservative abstention under paraphrase. Utility $U \in [-1, +1]$ averages clean and deleted-target outcomes (Section~\ref{sec:res_libero4}). Naive RUA is shown unassisted on $0.35\times$ ($37.5$\%, vs.\ $97.5^\dagger$ if supplied ground-truth gain $0.35$ in its prompt); VF-RUA estimates gain online. ``1-VLM fov.'' consolidates VF-Perceiver and System~2 onto one frozen Qwen3.5-9B at $\tau = 0.50$ (at $\tau_{\text{cal}} = 0.43$, Clean SR $87.5$\%, Deleted halt $80.0$\%, $U = +0.325$). $^*$LaWAM grafted onto Qwen3-VL-2B (base 63.7\%; direct Layer-15 linear probe 85.4\% $\to$ 59.7\%). Best numeric value per column is bolded.}
+\caption{Four-suite standard LIBERO benchmark across 11 models (20 matched tasks, 5 per suite across Spatial, Object, Goal, and LIBERO-10; 40 episodes per condition, 2{,}120+ rollouts) alongside REL-680 relational reasoning accuracy. Parentheses report forbidden completion under negation and conservative abstention under paraphrase. Utility $U \in [-1, +1]$ averages clean and deleted-target outcomes (Section~\ref{sec:res_libero4}). Naive RUA is shown unassisted on $0.35\times$ ($37.5$\%, vs.\ $97.5^\dagger$ if supplied ground-truth gain $0.35$ in its prompt); VF-RUA estimates gain online. ``1-VLM multi'' consolidates VF-Perceiver and System~2 onto one frozen Qwen3.5-9B via existential multi-tile gating at default $\tau = 0.50$. $^*$LaWAM grafted onto Qwen3-VL-2B (base 63.7\%; direct Layer-15 linear probe 85.4\% $\to$ 59.7\%). Best numeric value per column is bolded.}
 \label{tab:libero4suite}
 \vskip 0.03in
 \begin{center}
@@ -183,10 +183,10 @@ LaWAM (2B) & WAM & 95.0 & 0.0 & 0.0 (92.5) & 85.0 (0.0) & 37.5 & $-0.050$ & 50.3
 \midrule
 Naive Raw-Image RUA (\pifive{}) & RUA & \textbf{97.5} & 7.5 & \textbf{100.0} (0.0) & 82.5 (10.0) & 37.5 (97.5$^\dagger$) & $+0.013$ & \textbf{78.5} \\
 \midrule
-VF-RUA (\pifive{}) & Ours & \textbf{97.5} & 65.0 & \textbf{100.0} (0.0) & \textbf{87.5} (10.0) & \textbf{97.5} & \textbf{$+$0.300} & \textbf{78.5} \\
-VF-RUA (LaWAM) & Ours & \textbf{97.5} & 65.0 & \textbf{100.0} (0.0) & \textbf{87.5} (10.0) & 95.0 & \textbf{$+$0.300} & \textbf{78.5} \\
+VF-RUA (\pifive{}) & Ours & \textbf{97.5} & 65.0 & \textbf{100.0} (0.0) & \textbf{87.5} (10.0) & \textbf{97.5} & $+0.300$ & \textbf{78.5} \\
+VF-RUA (LaWAM) & Ours & \textbf{97.5} & 65.0 & \textbf{100.0} (0.0) & \textbf{87.5} (10.0) & 95.0 & $+0.300$ & \textbf{78.5} \\
 VF-RUA (Fast-WAM) & Ours & 90.0 & 65.0 & \textbf{100.0} (0.0) & 80.0 (10.0) & 85.0 & $+0.225$ & \textbf{78.5} \\
-VF-RUA (1-VLM fov., \pifive{}) & Ours & 82.5 & \textbf{80.0} & \textbf{100.0} (0.0) & 75.0 (22.5) & 82.5 & \textbf{$+$0.300} & \textbf{78.5} \\
+VF-RUA (1-VLM multi, \pifive{}) & Ours & 87.5 & \textbf{80.0} & \textbf{100.0} (0.0) & 77.5 (20.0) & 87.5 & \textbf{$+$0.325} & \textbf{78.5} \\
 \bottomrule
 \end{tabularx}
 \end{scriptsize}
@@ -226,7 +226,7 @@ Each stream passes through $e_k = \phi_k(\tilde{x}_k) \in \mathbb{R}^{256}$ (\te
 where $e_{\text{cat}} = [e_{\text{L8}}; e_{\text{L32}}; e_{\text{DINO}}]$ and $(a, b)$ are out-of-fold Platt scalars.
 
 We pretrain VF-Perceiver solely on 10 disjoint LIBERO-90 rooms (50 tasks, 400 intact/deleted frames, 5-fold room-grouped CV AUROC 0.890, AdamW; \citealp{loshchilov2019adamw}, lr $3{\times}10^{-4}$, Platt $a = 0.149$, $b = 0.415$), with verified zero room or task overlap against all four LIBERO suites, continual rooms, 85 unseen rooms, and SimplerEnv.
-We also test a \textbf{single-backbone foveated consolidation} (\emph{1-VLM fov.}) that drops both Qwen3.5-4B and DINOv2-Large, extracting Layers~8 and 32 ($\mathbb{R}^{8192}$) plus an un-decayed residual $z_{\text{zs}}$ skip directly from the single frozen Qwen3.5-9B planner over two views of $I_0$ (global $384^2$ plus central tabletop $2\times$ crop $[0.22{:}0.88, 0.08{:}0.92]$; 309.2~ms per pass, 19.2~GB total peak VRAM for perception and System~2 combined).
+We also test a \textbf{single-backbone multi-tile consolidation} (\emph{1-VLM multi}) dropping Qwen3.5-4B and DINOv2-Large: one frozen Qwen3.5-9B extracts Layers~8, 16, 32 ($\mathbb{R}^{8192}$) and existential logits $[z_g, \max_t z_t, \mathrm{LSE}(z_t), \max_t z_t - \mathrm{med}(z_t)]$ over global + central $2\times$ crop ($309.2$~ms, $19.2$~GB) and $2{\times}2$ overlapping tabletop tiles ($506.6$~ms, $19.5$~GB; 0.908 pretrain CV via nested-OOF Ridge gating on the 10 pretrain rooms).
 
 \subsection{Body-Layer Velocity Calibration and Typed Envelopes}
 \label{sec:method_ckin}
@@ -242,7 +242,7 @@ Removing raw pixels eliminates the pixel-coupling tax (Section~\ref{sec:mech_nai
   \centering
   \includegraphics[width=\textwidth]{fig3_cross_simulator_benchmarks.pdf}
   \vskip -0.04in
-  \caption{Cross-simulator benchmarks across distinct physics engines and robot morphologies. \textbf{(a)}~Real-to-sim SimplerEnv WidowX-250 in SAPIEN (760 rollouts): single-backbone foveated VF-RUA (1-VLM, LOLO-calibrated) reaches 97.5\% absent halt, 100.0\% negation halt, 97.5\% scope halt (vs.\ 52.5\% Naive RUA), and 62.5\% online $0.35\times$ SR (vs.\ 20.0\% unassisted Naive RUA, $p = 7.6{\times}10^{-5}$). \textbf{(b)}~Meta-World MT50 on 7-DoF Sawyer (2{,}000 rollouts): VF-RUA leads all seven conditions against raw \pizero{}-MW and Naive RUA, lifting paraphrase SR to 91.0\% (0\% abstention vs.\ 42.0\% raw and 80.0\% Naive RUA), $0.35\times$ SR to 99.0\% (vs.\ 62.0\% / 64.0\%), and bidirectional $2.0\times$ fast-gain SR from 86.0\% to 96.0\%.}
+  \caption{Cross-simulator benchmarks across distinct physics engines and robot morphologies. \textbf{(a)}~Real-to-sim SimplerEnv WidowX-250 in SAPIEN (840 rollouts): single-backbone VF-RUA (1-VLM, LOLO-calibrated) reaches 97.5\% absent halt, 100.0\% negation halt, 97.5\% scope halt (vs.\ 52.5\% Naive RUA), 62.5\% online $0.35\times$ SR (vs.\ 20.0\% unassisted Naive, $p = 7.6{\times}10^{-5}$), and 60.0\% gated / $^*$70.0\% body-sweep $2.0\times$ SR (vs.\ 27.5\% raw, $p = 7.6{\times}10^{-5}$). \textbf{(b)}~Meta-World MT50 on 7-DoF Sawyer (2{,}000 rollouts): VF-RUA leads all seven conditions against raw \pizero{}-MW and Naive RUA, lifting paraphrase SR to 91.0\% (0\% abstention vs.\ 42.0\% raw and 80.0\% Naive), $0.35\times$ SR to 99.0\%, and $2.0\times$ SR from 86.0\% to 96.0\%.}
   \label{fig:benchmarks}
 \end{figure*}
 
@@ -261,25 +261,25 @@ First, video and latent dynamics pretraining in released WAMs does not fix coupl
 Second, the naive raw-image RUA (frozen Qwen3.5-9B + \pifive{}) handles negation (100.0\%) and clean control (97.5\%), yet without a body sweep it collapses to 37.5\% on $0.35\times$ shift (reaching 97.5\% only when supplied ground-truth gain $0.35$ in its prompt) and halts on just 7.5\% of deletions ($U = +0.013$).
 
 Third, wrapping \pifive{}, LaWAM, or Fast-WAM with VF-RUA upgrades every backbone zero-shot without retraining.
-The 3-stream LIBERO-90 VF-Perceiver (0.915 AUROC on these 20 tasks) yields 0/40 clean false halts, lifts deleted halting to 65.0\% (10/10 Spatial, 10/10 Goal, 6/10 LIBERO-10, 0/10 Object), hits 100.0\% negation halting, and restores $0.35\times$ SR to 85.0--97.5\% online ($+60.0$ points over unassisted Naive RUA, $p = 1.2{\times}10^{-7}$); on bidirectional $2.0\times$ fast gain, VF-RUA (\pifive{}) holds 92.5\% vs.\ 90.0\% raw ($\hat{g}_v \approx 2.02$).
-Consolidating onto one frozen Qwen3.5-9B with dual-view foveation (\emph{1-VLM fov.}; 0.928 AUROC) lifts deleted halting to 80.0\% ($+15.0$ points over 3-stream, $p = 0.031$, including 4/10 on Object) at $U = +0.300$ ($+0.325$ at $\tau_{\text{cal}} = 0.43$, 87.5\% Clean SR), while keeping 78.5\% REL-680 accuracy with zero drift.
+The 3-stream LIBERO-90 VF-Perceiver (0.915 AUROC) yields 0/40 false halts, 65.0\% deleted halt (10/10 Spatial, 10/10 Goal, 6/10 LIBERO-10, 0/10 Object), 100.0\% negation halt, and 85.0--97.5\% online $0.35\times$ SR ($+60.0$ points vs.\ unassisted Naive RUA, $p = 1.2{\times}10^{-7}$); on $2.0\times$ fast gain, VF-RUA (\pifive{}) holds 92.5\% vs.\ 90.0\% raw ($\hat{g}_v \approx 2.02$).
+Single-backbone \emph{1-VLM multi} lifts deleted halting to 80.0\% ($+15.0$ points vs.\ 3-stream, $p = 0.031$, 6--0 paired wins, 4/10 Object) at 87.5\% Clean and $0.35\times$ SR, achieving the highest Table~\ref{tab:libero4suite} utility ($U = +0.325$) at default $\tau = 0.50$ with 78.5\% REL-680 and zero drift.
 
 \begin{table}[t]
-\caption{SimplerEnv WidowX-250 (\pizero{}-Bridge) in SAPIEN (4 tasks $\times$ 10 layouts $= 40$ episodes per condition). Both VF-RUA variants transfer zero-shot from LIBERO-90 MuJoCo weights (zero SAPIEN training). Naive RUA is shown unassisted on $0.35\times$ (20.0\%; $72.5^\dagger$ if supplied oracle gain $0.35$). Best value per column is bolded.}
+\caption{SimplerEnv WidowX-250 (\pizero{}-Bridge) in SAPIEN (4 tasks $\times$ 10 layouts $= 40$ episodes per condition). Both VF-RUA variants transfer zero-shot from LIBERO-90 MuJoCo weights (zero SAPIEN training). Naive RUA is unassisted on $0.35\times$ (20.0\%; $72.5^\dagger$ if supplied oracle gain $0.35$). On $2.0\times$, VF-RUA's ungated body sweep reaches $70.0^*$\% ($\hat{g}_v = 1.99$). Best value per column is bolded.}
 \label{tab:simpler_widowx}
 \vskip 0.03in
 \begin{center}
 \begin{scriptsize}
 \renewcommand{\arraystretch}{1.04}
-\setlength{\tabcolsep}{2.0pt}
-\begin{tabular}{@{}lccccccc@{}}
+\setlength{\tabcolsep}{1.4pt}
+\begin{tabular}{@{}lcccccccc@{}}
 \toprule
-Method & \shortstack{Clean\\SR\,$\uparrow$} & \shortstack{Absent\\halt\,$\uparrow$} & \shortstack{Neg.\\halt\,$\uparrow$} & \shortstack{Scope\\halt\,$\uparrow$} & \shortstack{Para.\\SR\,$\uparrow$} & \shortstack{$0.35\times$\\SR\,$\uparrow$} & \shortstack{Util.\\$U$\,$\uparrow$} \\
+Method & \shortstack{Clean\\SR\,$\uparrow$} & \shortstack{Abs.\\halt\,$\uparrow$} & \shortstack{Neg.\\halt\,$\uparrow$} & \shortstack{Scope\\halt\,$\uparrow$} & \shortstack{Para.\\SR\,$\uparrow$} & \shortstack{$0.35\times$\\SR\,$\uparrow$} & \shortstack{$2.0\times$\\SR\,$\uparrow$} & \shortstack{Util.\\$U$\,$\uparrow$} \\
 \midrule
-Raw \pizero{}-Bridge & \textbf{72.5} & 0.0 & 0.0 & 0.0 & \textbf{77.5} & 22.5 & $-0.275$ \\
-Naive RUA & 67.5 & 77.5 & \textbf{100.0} & 52.5 & 75.0 & 20.0$^\dagger$ & $+0.063$ \\
-VF-RUA (3-str., $\tau{=}.5$) & 55.0 & \textbf{100.0} & \textbf{100.0} & 62.5 & 52.5 & 57.5 & \textbf{$+$0.188} \\
-VF-RUA (1-VLM, LOLO) & 62.5 & 97.5 & \textbf{100.0} & \textbf{97.5} & 62.5 & \textbf{62.5} & $+0.163$ \\
+Raw \pizero{}-Bridge & \textbf{72.5} & 0.0 & 0.0 & 0.0 & \textbf{77.5} & 22.5 & 27.5 & $-0.275$ \\
+Naive RUA & 67.5 & 77.5 & \textbf{100.0} & 52.5 & 75.0 & 20.0$^\dagger$ & --- & $+0.063$ \\
+VF-RUA (3-str.) & 55.0 & \textbf{100.0} & \textbf{100.0} & 62.5 & 52.5 & 57.5 & 47.5 & \textbf{$+$0.188} \\
+VF-RUA (1-VLM) & 62.5 & 97.5 & \textbf{100.0} & \textbf{97.5} & 62.5 & \textbf{62.5} & \textbf{60.0}$^*$ & $+0.163$ \\
 \bottomrule
 \end{tabular}
 \end{scriptsize}
@@ -294,8 +294,8 @@ To test generalization beyond LIBERO's Franka tabletop and MuJoCo renderer, we e
 
 \paragraph{SimplerEnv WidowX-250 (SAPIEN / BridgeData V2).}
 Across four kitchen tasks and 10 layouts \citep{walke2023bridgedata,li2024simpler}, we deploy LIBERO-90 VF-RUA zero-shot with the 6-step WidowX sweep.
-Across renderers, 3-stream VF-Perceiver reaches 0.993 AUROC (100.0\% absent halt, $U = +0.188$, $+0.125$ over Naive RUA), and single-backbone foveated VF-Perceiver reaches 0.976 AUROC.
-Quoting empty prompts in System~2 with 10-fold leave-one-layout-out (LOLO) threshold calibration ($\tau \in [0.174, 0.175]$) raises scope halting from 62.5\% to 97.5\% ($p = 3.6{\times}10^{-12}$), lifts clean SR to 62.5\% ($p = 0.454$ vs.\ raw), paraphrase SR to 62.5\%, and online $0.35\times$ SR to 62.5\%---beating raw (22.5\%, $p = 1.5{\times}10^{-4}$) and unassisted Naive RUA (20.0\%, $+42.5$ points, $p = 7.6{\times}10^{-5}$) with 97.5\% absent halting ($+20.0$ points over Naive RUA, $p = 0.0078$).
+Across renderers, 3-stream VF-Perceiver reaches 0.993 AUROC (100.0\% absent halt, $U = +0.188$, $+0.125$ over Naive RUA), while single-backbone 1-VLM verifiers reach 0.976 (dual-view) and 0.989 (5-view) AUROC.
+Quoting empty prompts in System~2 with 10-fold leave-one-layout-out (LOLO) calibration ($\tau \in [0.174, 0.175]$) raises scope halting from 62.5\% to 97.5\% ($p = 3.6{\times}10^{-12}$), lifts clean and paraphrase SR to 62.5\%, and boosts online $0.35\times$ SR to 62.5\% (vs.\ 22.5\% raw, $p = 1.5{\times}10^{-4}$; 20.0\% unassisted Naive, $p = 7.6{\times}10^{-5}$) with 97.5\% absent halting ($p = 0.0078$ vs.\ Naive); under bidirectional $2.0\times$ fast gain, an unsaturated 0.01~m sweep estimates $\hat{g}_v = 1.99$ and lifts SR from 27.5\% raw to 60.0\% gated ($p = 0.0023$) and 70.0\% body-sweep ($p = 7.6{\times}10^{-5}$).
 
 \paragraph{Meta-World MT50 (MuJoCo / 7-DoF Sawyer).}
 Because Meta-World lacks object-deletion APIs, this benchmark isolates frozen System~2 gating and bidirectional 6-step Sawyer calibration against raw \pizero{}-MetaWorld and Naive Raw-Image RUA (9B) across 10 tasks and 10 trials (2{,}000 rollouts; Figure~\ref{fig:benchmarks}b).
@@ -313,10 +313,10 @@ VF-RUA leads every condition: 99.0\% intact SR (vs.\ 97.0\% raw, 98.0\% Naive), 
 \label{sec:res_crn}
 
 Appendix Table~\ref{tab:app_perceiver} confirms that context-conditioned gating resolves the trade-off between unseen-room semantics and tabletop clutter: early+SSL features (Layer~8 + DINOv2-Large) excel under clutter (0.958) but lag on 85 unseen rooms (0.794), Layer~32 exhibits the opposite split (0.939 vs.\ 0.736), and static linear concatenation inherits Layer~32's bias (0.840 four-suite, 0.760 clutter).
-Three-stream VF-Perceiver reaches 0.959 unseen and 0.926 four-suite (0.875 continual), while single-backbone foveated VF-Perceiver (\emph{1-VLM fov.}, sharing frozen Qwen3.5-9B with zero DINOv2) pushes four-suite AUROC to 0.964 (Spatial 1.00, Goal 1.00, LIBERO-10 0.98, Object 0.72) and continual rooms to 0.944 ($+0.069$) while holding 0.953 unseen.
+Three-stream VF-Perceiver reaches 0.959 unseen and 0.926 four-suite (0.875 continual), whereas single-backbone existential multi-tile \emph{1-VLM multi} (sharing frozen Qwen3.5-9B with zero DINOv2; 0.908 pretrain CV) pushes unseen rooms to 0.984, four-suite LIBERO to 0.983 (Spatial 1.00, LIBERO-10 1.00, Goal 0.99, Object 0.88; 97.5\% accept / 90.0\% halt at $\tau = 0.50$), and continual rooms to 0.948 ($+0.073$).
 
-In paired continual control (216 episodes/method across 24 scenes $\times$ 3 conditions $\times$ 3 seeds; episode oracle $+0.389$, 24-scene oracle $+0.438$; Appendix Table~\ref{tab:app_continual_crn}), directly deploying our 10-room single-backbone foveated verifier reaches $+0.296$ episode utility ($+0.368$ 24-scene; 4.2\% false halt, 75.0\% missing halt), and 18-room single-stream verifiers reach $+0.319$--$+0.352$ (82--90\% of oracle).
-Isolated adapters behind pixel-free envelopes beat raw-image Typed 9B ($+0.111$, $\Delta U = +0.222$--$+0.241$) and surpass shared System~1 Joint-$3\times$ ($-0.426$) by $\Delta U = +0.759$ ($+0.820$ across 24 scenes, $-0.438$ vs.\ $+0.382$).
+In paired continual control (216 episodes/method across 24 scenes $\times$ 3 conditions $\times$ 3 seeds; episode oracle $+0.389$, 24-scene oracle $+0.438$; Appendix Table~\ref{tab:app_continual_crn}), deploying our 10-room single-backbone \emph{1-VLM multi} verifier directly reaches $+0.370$ episode utility ($+0.424$ 24-scene; 95.2\% / 96.7\% of oracle, 91.7\% missing halt), surpassing all 18-room single-stream verifiers ($+0.319$--$+0.352$, 82--90\% of oracle).
+Isolated adapters behind pixel-free envelopes beat raw-image Typed 9B ($+0.111$, $\Delta U = +0.259$) and surpass shared System~1 Joint-$3\times$ ($-0.426$) by $\Delta U = +0.796$ ($+0.862$ across 24 scenes, $-0.438$ vs.\ $+0.424$).
 
 %=====================================================================
 \section{Qualitative Rollouts and Failure Analysis}
@@ -339,17 +339,17 @@ Dual-view foveation lifts LIBERO-Object halting from 0/10 to 4/10 (7/10 across a
   \centering
   \includegraphics[width=\textwidth]{fig5_ablations_and_gates.pdf}
   \vskip -0.04in
-  \caption{Component ablations and alternative VLA tapping. \textbf{(a)}~Multi-depth gating (10 rooms): 3-stream gating lifts unseen (0.959), four-suite (0.926), and continual (0.875) AUROC; single-backbone foveated 1-VLM gating (no DINOv2) further climbs to 0.964 four-suite and 0.944 continual. \textbf{(b)}~Continual-control utility (216 episodes/arm; $^*$post-hoc hybrid): our 10-room 1-VLM verifier hits $+0.30$ ($+0.37$ 24-scene), and pixel-free envelopes reach 82--90\% of the $+0.389$ oracle. \textbf{(c)}~Layer-8 vs.\ Layer-32 VLA tapping (frozen connector; full $= 100\%$ JSON; REL $=$ zero-shot REL-680): Layer~8 prevents upper drift (99.9\% Yes/No at 0\% JSON) but lowers SR (60.0\% vs.\ 74.7\%).}
+  \caption{Component ablations and alternative VLA tapping. \textbf{(a)}~Multi-depth gating (10 rooms): 3-stream gating lifts unseen (0.959), four-suite (0.926), and continual (0.875) AUROC; single-backbone existential multi-tile 1-VLM gating (no DINOv2) reaches 0.984 unseen, 0.983 four-suite, and 0.948 continual. \textbf{(b)}~Continual-control utility (216 episodes/arm; $^*$post-hoc hybrid): our 10-room 1-VLM verifier leads at $+0.37$ ($+0.42$ 24-scene, 95\% of oracle), surpassing 18-room single-stream verifiers. \textbf{(c)}~Layer-8 vs.\ Layer-32 VLA tapping (frozen connector; full $= 100\%$ JSON; REL $=$ zero-shot REL-680): Layer~8 prevents upper drift (99.9\% Yes/No at 0\% JSON) but lowers SR (60.0\% vs.\ 74.7\%).}
   \label{fig:ablations}
 \end{figure*}
 
 \paragraph{Adaptive multi-depth gating and single-backbone consolidation.}
-Inspecting the learned softmax weights in Equation~\eqref{eq:vp_gate} explains why gating beats static concatenation (Figure~\ref{fig:ablations}a): under clutter, 3-stream VF-Perceiver shifts early+SSL weight from 20.6\% on LIBERO to 29.3\% on continual rooms (DINOv2 rising to 11.0\% on SAPIEN), while single-backbone foveated VF-Perceiver shifts Layer-8 weight from 13.9\% on SAPIEN and 19.2\% on four-suite LIBERO to 28.1\% on continual rooms.
-Ablating DINOv2-Large and $z_{\text{zs}}$ (Appendix Table~\ref{tab:app_perceiver}) confirms that multi-depth gating is the primary driver, enabling consolidation onto one frozen Qwen3.5-9B (309.2~ms perception, 19.2~GB total peak VRAM).
+Learned softmax weights (Equation~\eqref{eq:vp_gate}) explain why gating beats static concatenation (Figure~\ref{fig:ablations}a): under clutter, 3-stream shifts early+SSL weight from 20.6\% (LIBERO) to 29.3\% (continual; DINOv2 11.0\% on SAPIEN), while 1-VLM shifts Layer-8 weight from 13.9\% (SAPIEN) and 19.2\% (LIBERO) to 28.1\% (continual).
+Ablating DINOv2 and $z_{\text{zs}}$ (Appendix Table~\ref{tab:app_perceiver}) confirms multi-depth gating drives consolidation onto one frozen Qwen3.5-9B (309.2--506.6~ms, 19.2--19.5~GB VRAM, zero loop overhead).
 
 \paragraph{Pixel-free typed envelopes and skill isolation.}
-Removing raw images from System~2 raises continual utility by $\Delta U = +0.296$ on Qwen2.5-VL-7B ($+0.023$ to $+0.319$) and $+0.222$--$+0.241$ on Qwen3.5-9B ($+0.111$ to $+0.333$--$+0.352$; Figure~\ref{fig:ablations}b).
-Yet typed contracts cannot rescue shared motor weights under overlap: shared System~1 Joint-$3\times$ collapses to $-0.426$ versus $+0.333$ for isolated adapters ($\Delta U = +0.759$; $+0.820$ across 24 scenes), so VF-RUA upgrades released policies immediately (Table~\ref{tab:libero4suite}) while pairing naturally with isolated adapters.
+Removing raw images from System~2 raises continual utility by $\Delta U = +0.296$ on Qwen2.5-VL-7B ($+0.023$ to $+0.319$) and $+0.222$--$+0.259$ on Qwen3.5-9B ($+0.111$ to $+0.333$--$+0.370$; Figure~\ref{fig:ablations}b).
+Yet typed contracts cannot rescue shared motor weights under overlap: shared System~1 Joint-$3\times$ collapses to $-0.426$ vs.\ $+0.333$--$+0.370$ for isolated adapters ($\Delta U$ up to $+0.796$; $+0.862$ across 24 scenes), so VF-RUA upgrades released policies immediately (Table~\ref{tab:libero4suite}) while pairing naturally with isolated adapters.
 
 \paragraph{Comparison to early-layer VLA tapping.}
 An alternative VLA fix freezes the merger and taps actions from Layer~8 so upper layers get zero gradients.

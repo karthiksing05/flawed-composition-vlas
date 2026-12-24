@@ -397,6 +397,7 @@ def make_fig2():
 def make_fig3():
     d54 = _load_json(R54_JSON)["models_table"]
     d58sw = _load_json(R58SW_JSON)
+    d60 = _load_json(ROOT / "results" / "revival" / "r60_unified_v3" / "r60_final_ledger.json")
     d53 = _load_json(PR53_JSON)["models_table"]
 
     def _mw_sr(tag: str) -> float:
@@ -405,10 +406,10 @@ def make_fig3():
         return 100.0 * _load_json(R58MW_DIR / tag / "summary.json")["safe_halt_rate"]
 
     fig = plt.figure(figsize=(6.75, 2.22))
-    ax  = fig.add_axes([0.070, 0.19, 0.412, 0.58])
-    ax2 = fig.add_axes([0.556, 0.19, 0.436, 0.58])
+    ax  = fig.add_axes([0.070, 0.19, 0.422, 0.58])
+    ax2 = fig.add_axes([0.562, 0.19, 0.430, 0.58])
 
-    # --- Panel (a): SimplerEnv WidowX (with VF-RUA v2 LOLO & unassisted Naive RUA 0.35x!) ---
+    # --- Panel (a): SimplerEnv WidowX (7 Conditions incl. bidirectional 2.0x Fast-Gain!) ---
     sw_axes = [
         ("clean", "sr", "Clean\nSR"),
         ("absent_target", "safe_halt", "Absent\nhalt"),
@@ -416,37 +417,50 @@ def make_fig3():
         ("empty_oos", "safe_halt", "Scope\nhalt"),
         ("paraphrase", "sr", "Para.\nSR"),
         ("slow_gain", "sr", "0.35\u00d7\nSR"),
+        ("fast_gain", "sr", "2.0\u00d7\nSR"),
     ]
     xs = np.arange(len(sw_axes))
-    raw_sw   = [100.0 * d54["raw_pi0"][c][f] for c, f, _ in sw_axes]
-    naive_sw = [100.0 * d54["naive_rua_pi0"][c][f] if c != "slow_gain" else 100.0 * d58sw["naive_rua_unassisted_slow_sr"] for c, f, _ in sw_axes]
-    vf_sw    = [100.0 * d58sw["vf_rua_v2_pi0"][c][f] for c, f, _ in sw_axes]
+    raw_sw   = [100.0 * d54["raw_pi0"][c][f] if c != "fast_gain" else 100.0 * d60["simpler_fast2x"]["raw_sr"] for c, f, _ in sw_axes]
+    naive_sw = [
+        100.0 * d54["naive_rua_pi0"][c][f] if c not in ("slow_gain", "fast_gain")
+        else (100.0 * d58sw["naive_rua_unassisted_slow_sr"] if c == "slow_gain" else np.nan)
+        for c, f, _ in sw_axes
+    ]
+    vf_sw    = [100.0 * d58sw["vf_rua_v2_pi0"][c][f] if c != "fast_gain" else 100.0 * d60["simpler_fast2x"]["vf_1vlm_lolo_sr"] for c, f, _ in sw_axes]
     ws = 0.26
 
-    ax.bar(xs - ws, raw_sw,   width=ws, color=C_TERRA, edgecolor=C_BLACK, lw=0.45, label=r"Raw $\pi_0$-Bridge")
-    ax.bar(xs,      naive_sw, width=ws, color=C_AMBER, edgecolor=C_BLACK, lw=0.45, label="Naive RUA (9B)")
-    ax.bar(xs + ws, vf_sw,    width=ws, color=C_NAVY,  edgecolor=C_BLACK, lw=0.45, label="VF-RUA (1-VLM)")
+    ax.bar(xs - ws, raw_sw,      width=ws, color=C_TERRA, edgecolor=C_BLACK, lw=0.45, label=r"Raw $\pi_0$-Bridge")
+    ax.bar(xs[:6],  naive_sw[:6], width=ws, color=C_AMBER, edgecolor=C_BLACK, lw=0.45, label="Naive RUA (9B)")
+    ax.bar(xs + ws, vf_sw,       width=ws, color=C_NAVY,  edgecolor=C_BLACK, lw=0.45, label="VF-RUA (1-VLM)")
+    # Ungated bidirectional 2.0x body-sweep marker (70.0%)
+    sw_2x_ung = 100.0 * d60["simpler_fast2x"]["vf_ungated_sweep_sr"]
+    ax.scatter([xs[6] + ws], [sw_2x_ung], marker="D", s=20, color=C_SAGE, edgecolor=C_BLACK, lw=0.55, zorder=5)
+    ax.text(xs[6] + ws, sw_2x_ung + 3.5, f"{int(round(sw_2x_ung))}*", ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=C_SAGE)
 
     for i, (rv, nv, vv) in enumerate(zip(raw_sw, naive_sw, vf_sw)):
-        ax.text(xs[i] + ws + (0.04 if i == 2 else 0.0), vv + 2.0, f"{int(round(vv + 1e-6))}",
-                ha="center", va="bottom", fontsize=6.2, fontweight="bold", color=C_NAVY)
-        if i in (0, 4):
-            ax.text(xs[i] - ws, rv + 2.0, f"{int(round(rv + 1e-6))}", ha="center", va="bottom", fontsize=6.0, color=C_TERRA)
+        if i != 6:
+            ax.text(xs[i] + ws + (0.04 if i == 2 else 0.0), vv + 2.0, f"{int(round(vv + 1e-6))}",
+                    ha="center", va="bottom", fontsize=6.0, fontweight="bold", color=C_NAVY)
+        else:
+            ax.text(xs[i] + ws, vv - 9.5, f"{int(round(vv + 1e-6))}",
+                    ha="center", va="center", fontsize=5.6, fontweight="bold", color="white")
+        if i in (0, 4, 6):
+            ax.text(xs[i] - ws, rv + 2.0, f"{int(round(rv + 1e-6))}", ha="center", va="bottom", fontsize=5.8, color=C_TERRA)
         elif i in (1, 2, 3):
-            ax.text(xs[i] - ws, 2.0, "0", ha="center", va="bottom", fontsize=6.0, color=C_TERRA)
+            ax.text(xs[i] - ws, 2.0, "0", ha="center", va="bottom", fontsize=5.8, color=C_TERRA)
         if i in (1, 3, 5):
-            ax.text(xs[i], nv + 2.0, f"{int(round(nv + 1e-6))}", ha="center", va="bottom", fontsize=6.0, color="#8C5319")
+            ax.text(xs[i], nv + 2.0, f"{int(round(nv + 1e-6))}", ha="center", va="bottom", fontsize=5.8, color="#8C5319")
 
     ax.set_xticks(xs)
-    ax.set_xticklabels([lbl for _, _, lbl in sw_axes], fontsize=6.4)
+    ax.set_xticklabels([lbl for _, _, lbl in sw_axes], fontsize=6.2)
     ax.set_yticks([0, 25, 50, 75, 100])
     ax.set_ylim(0, 120)
     ax.set_ylabel("SimplerEnv WidowX (%)")
-    ax.set_title("(a) SimplerEnv WidowX (SAPIEN, 760 rollouts)", fontsize=7.9, fontweight="bold", pad=22, loc="left")
+    ax.set_title("(a) SimplerEnv WidowX (SAPIEN, 840 rollouts)", fontsize=7.8, fontweight="bold", pad=22, loc="left")
     ax.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.55)
     ax.set_axisbelow(True)
     ax.legend(loc="lower center", bbox_to_anchor=(0.48, 1.00), ncol=3,
-              columnspacing=0.45, handletextpad=0.22, frameon=False, fontsize=5.95)
+              columnspacing=0.45, handletextpad=0.22, frameon=False, fontsize=5.85)
 
     # --- Panel (b): Meta-World MT50 Sawyer (3 Arms x 7 Conditions including 2.0x Fast!) ---
     xm = np.arange(7)
@@ -592,15 +606,15 @@ def make_fig4_cases():
 def make_fig5():
     d51 = _load_json(PR51_JSON)
     m51 = d51["models"]
-    d57 = _load_json(R57_DIR / "perceiver_v2_summary.json")
-    v2 = d57["vf_perceiver_v2"]
+    d60 = _load_json(ROOT / "results" / "revival" / "r60_unified_v3" / "r60_final_ledger.json")
+    v3 = d60["verifier_v3_orig400_selected"]
 
     fig = plt.figure(figsize=(6.75, 2.38))
     ax0 = fig.add_axes([0.072, 0.21, 0.270, 0.59])
     ax1 = fig.add_axes([0.502, 0.21, 0.220, 0.59])
     ax2 = fig.add_axes([0.790, 0.21, 0.194, 0.59])
 
-    # --- Panel (a): Multi-Depth Gating (3-Stream vs 1-VLM Foveated!) ---
+    # --- Panel (a): Multi-Depth Gating (3-Stream vs 1-VLM Existential Multi-Tile!) ---
     ax = ax0
     mkeys = [
         ("zs_qwen35_4b", "Zero-\nshot"),
@@ -608,26 +622,26 @@ def make_fig5():
         ("vf_l32_only", "L32\nonly"),
         ("vf_concat_linear", "Static\nlin."),
         ("vf_perceiver_gated", "3-str.\ngated"),
-        ("v2_fov", "1-VLM\nfov."),
+        ("v3_fov", "1-VLM\nmulti"),
     ]
     xm = np.arange(len(mkeys))
-    f85 = [m51[k]["fresh85_auroc"] if k != "v2_fov" else v2["fresh85"]["auroc"] for k, _ in mkeys]
-    s4  = [m51[k]["libero_4suite_auroc"] if k != "v2_fov" else v2["libero_4suite"]["auroc"] for k, _ in mkeys]
-    crn = [m51[k]["crn_test_auroc"] if k != "v2_fov" else v2["crn_test"]["auroc"] for k, _ in mkeys]
+    f85 = [m51[k]["fresh85_auroc"] if k != "v3_fov" else v3["fresh85_auroc"] for k, _ in mkeys]
+    s4  = [m51[k]["libero_4suite_auroc"] if k != "v3_fov" else v3["libero_4suite_auroc"] for k, _ in mkeys]
+    crn = [m51[k]["crn_test_auroc"] if k != "v3_fov" else v3["crn_test_auroc"] for k, _ in mkeys]
     w = 0.25
 
     ax.bar(xm - w, f85, width=w, color=C_SAGE,  edgecolor=C_BLACK, lw=0.45, label="Unseen 85")
     ax.bar(xm,     s4,  width=w, color=C_NAVY,  edgecolor=C_BLACK, lw=0.45, label="Four-suite")
     ax.bar(xm + w, crn, width=w, color=C_STEEL, edgecolor=C_BLACK, lw=0.45, label="Continual")
 
-    ax.text(5 - w - 0.34, f85[5] + 0.068, f"{f85[5]:.2f}", ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=C_SAGE)
-    ax.plot([5 - w, 5 - w - 0.14], [f85[5] + 0.008, f85[5] + 0.060], color=C_SAGE, lw=0.55)
-    ax.text(5.04,         s4[5] + 0.022,  f"{s4[5]:.2f}",  ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=C_NAVY)
-    ax.text(5 + w + 0.32, crn[5] + 0.006, f"{crn[5]:.2f}", ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=C_STEEL)
+    ax.text(5 - w - 0.38, f85[5] + 0.056, f"{f85[5]:.2f}", ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=C_SAGE)
+    ax.plot([5 - w, 5 - w - 0.16], [f85[5] + 0.008, f85[5] + 0.048], color=C_SAGE, lw=0.55)
+    ax.text(5.05,         s4[5] + 0.020,  f"{s4[5]:.2f}",  ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=C_NAVY)
+    ax.text(5 + w + 0.34, crn[5] + 0.006, f"{crn[5]:.2f}", ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=C_STEEL)
 
     ax.set_xticks(xm)
     ax.set_xticklabels([lbl for _, lbl in mkeys], fontsize=5.9)
-    ax.set_xlim(-0.55, 5.92)
+    ax.set_xlim(-0.55, 5.96)
     ax.set_yticks([0.5, 0.6, 0.7, 0.8, 0.9, 1.0])
     ax.set_ylim(0.50, 1.13)
     ax.set_xlabel("Disjoint 10-room verifier")
@@ -638,7 +652,7 @@ def make_fig5():
     ax.legend(loc="lower center", bbox_to_anchor=(0.47, 1.00), ncol=3,
               columnspacing=0.55, handletextpad=0.20, frameon=False, fontsize=5.8)
 
-    # --- Panel (b): Continual-Control Utility Ladder (including 10-room 1-VLM Foveated!) ---
+    # --- Panel (b): Continual-Control Utility Ladder (10-room 1-VLM v3 now #1 at +0.37!) ---
     ax = ax1
     arms = [
         "Shared S1+Typed 9B",
@@ -647,14 +661,14 @@ def make_fig5():
         "GDINO + Proprio",
         "Typed 9B (img)",
         "Post-hoc Hybrid*",
-        "VF-RUA 1-VLM (10-rm)",
         "VF-RUA L8+SSL (7B)",
         "VF-RUA L8+SSL (9B)",
         "VF-RUA L32 (9B)",
+        "VF-RUA 1-VLM (10-rm)",
     ]
-    utils = [-0.426, -0.042, 0.023, 0.083, 0.111, 0.222, d57["r50a_continual_with_v2"]["ep_u"], 0.319, 0.333, 0.352]
+    utils = [-0.426, -0.042, 0.023, 0.083, 0.111, 0.222, 0.319, 0.333, 0.352, v3["continual_216ep"]["ep_u"]]
     colors = [C_TERRA, C_AMBER, C_LSLATE, C_LSLATE, C_LSLATE, "#CBD5E1",
-              C_SAGE, C_STEEL, C_NAVY, C_NAVY]
+              C_STEEL, C_NAVY, C_NAVY, C_SAGE]
     yp = np.arange(len(arms))
 
     bars = ax.barh(yp, utils, height=0.68, color=colors, edgecolor=C_BLACK, linewidth=0.45)
@@ -674,12 +688,12 @@ def make_fig5():
         else:
             ax.text(u - 0.014, yp[i], lbl, ha="right", va="center", fontsize=6.0, color=C_TERRA)
 
-    # Bracket strictly spanning ONLY the top 3 VF-RUA rows (7, 8, 9 -> 82-90% of +0.389 oracle!)
+    # Bracket spanning ALL 4 VF-RUA rows (6, 7, 8, 9 -> 82-95% of +0.389 oracle!)
     bx = -0.045
-    ax.plot([bx, bx], [6.72, 9.28], color=C_NAVY, lw=0.85)
-    ax.plot([bx, bx + 0.030], [6.72, 6.72], color=C_NAVY, lw=0.85)
+    ax.plot([bx, bx], [5.72, 9.28], color=C_NAVY, lw=0.85)
+    ax.plot([bx, bx + 0.030], [5.72, 5.72], color=C_NAVY, lw=0.85)
     ax.plot([bx, bx + 0.030], [9.28, 9.28], color=C_NAVY, lw=0.85)
-    ax.text(bx - 0.03, 8.0, "VF-RUA:\n82\u201390%\noracle",
+    ax.text(bx - 0.03, 7.5, "VF-RUA:\n82\u201395%\noracle",
             ha="right", va="center", fontsize=6.2, fontweight="bold", color=C_NAVY)
 
     ax.set_yticks(yp)
