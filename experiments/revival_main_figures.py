@@ -219,32 +219,33 @@ def make_fig1():
         ax2.bar(x + off, vals, width=w, color=col, edgecolor=C_BLACK, lw=0.45, label=lbl)
 
     # Plot 1-VLM multi-tile across ALL four conditions so Clean/0.35x trade-off (87.5%) is transparent
-    ax2.scatter(x + offs[-1], vf_1vlm, marker="D", s=20, color=C_SAGE, edgecolor=C_BLACK,
+    ax2.scatter(x + offs[-1], vf_1vlm, marker="D", s=18, color=C_SAGE, edgecolor=C_BLACK,
                 lw=0.45, zorder=6, label="VF-RUA 1-VLM multi")
-    ax2.text(x[1] + offs[-1], vf_1vlm[1] + 4.0, "80", ha="center", va="bottom",
+    ax2.text(x[1] + offs[-1], vf_1vlm[1] + 4.2, "80", ha="center", va="bottom",
              fontsize=6.1, fontweight="bold", color=C_SAGE)
     for idx_m in (0, 3):
-        ax2.text(x[idx_m] + offs[-1], vf_1vlm[idx_m] - 6.0, "88", ha="center", va="top",
-                 fontsize=5.6, fontweight="bold", color="white",
-                 bbox=dict(boxstyle="square,pad=0.05", fc=C_SAGE, ec="none", alpha=0.92))
+        ax2.text(x[idx_m] + offs[-1], vf_1vlm[idx_m] - 6.2, "88", ha="center", va="top",
+                 fontsize=5.2, fontweight="bold", color="white",
+                 bbox=dict(boxstyle="square,pad=0.03", fc=C_SAGE, ec="none", alpha=0.94))
 
     for i in range(len(metrics)):
-        dx_vf = 0.08 if i == 2 else 0.03
+        dx_vf = 0.09 if i == 2 else 0.03
+        dy_vf = 6.2 if i == 2 else 3.2
         if i != 1:
-            ax2.text(x[i] + offs[-1] + dx_vf, vf_pi05[i] + 3.2, f"{int(round(vf_pi05[i]))}",
-                     ha="center", va="bottom", fontsize=6.3, fontweight="bold", color=C_NAVY)
+            ax2.text(x[i] + offs[-1] + dx_vf, vf_pi05[i] + dy_vf, f"{int(round(vf_pi05[i]))}",
+                     ha="center", va="bottom", fontsize=6.2, fontweight="bold", color=C_NAVY)
         else:
             ax2.text(x[i] + offs[-1], vf_pi05[i] - 9.0, "65", ha="center", va="top",
                      fontsize=6.0, fontweight="bold", color="white")
         if i in (1, 2):
             ax2.text(x[i] + (offs[0] + offs[1]) / 2.0, 2.2, "0", ha="center", va="bottom",
-                     fontsize=6.3, fontweight="bold", color=C_TERRA)
+                     fontsize=6.2, fontweight="bold", color="#334155")
         if i == 1:
             ax2.text(x[i] + offs[2], naive_v[i] + 2.2, f"{int(round(naive_v[i]))}",
                      ha="center", va="bottom", fontsize=6.2, color="#8C5319")
         if i == 2:
-            ax2.text(x[i] + offs[2] - 0.12, naive_v[i] + 3.2, "100",
-                     ha="center", va="bottom", fontsize=5.9, color="#8C5319")
+            ax2.text(x[i] + offs[2] - 0.14, naive_v[i] + 5.8, "100",
+                     ha="center", va="bottom", fontsize=5.8, color="#8C5319")
         if i == 3:
             ax2.text(x[i] + offs[2] - 0.05, naive_v[i] + 2.2, f"{int(round(naive_v[i]))}",
                      ha="center", va="bottom", fontsize=6.2, fontweight="bold", color="#8C5319")
@@ -351,9 +352,9 @@ def make_fig2():
     ax.annotate("Layer 8 (+13.1)", xy=(2.0, 70.3), xytext=(2.05, 48.0),
                 ha="center", arrowprops=dict(arrowstyle="-|>", color=C_STEEL, lw=0.80),
                 fontsize=6.1, fontweight="bold", color=C_NAVY)
-    ax.text(3.85, 53.5, r"$-0.46$/L ($R^2{=}.97$)", ha="center", va="bottom", fontsize=5.8, color=C_STEEL,
+    ax.text(3.85, 49.5, r"$-0.46$/L ($R^2{=}0.97$)", ha="center", va="bottom", fontsize=5.7, color=C_STEEL,
             bbox=dict(boxstyle="square,pad=0.06", fc="white", ec="none", alpha=0.88))
-    ax.text(3.05, 19.2, r"$-0.72$/L ($R^2{=}.96$)", ha="center", va="bottom", fontsize=5.8, color=C_TERRA,
+    ax.text(3.05, 19.2, r"$-0.72$/L ($R^2{=}0.96$)", ha="center", va="bottom", fontsize=5.7, color=C_TERRA,
             bbox=dict(boxstyle="square,pad=0.06", fc="white", ec="none", alpha=0.88))
 
     ax.set_xticks([0, 1, 2, 3, 4, 5])
@@ -376,8 +377,8 @@ def make_fig2():
 
     ax.plot(x_q35, [68.5, 88.9], "--o", color=C_SAGE,  ms=3.9, lw=1.45, label="Typed (text)")
     ax.plot(x_q35, [21.3, 68.5], "-s",  color=C_NAVY,  ms=3.9, lw=1.45, label="Typed (img)")
-    ax.plot(x_q35, [29.6, 31.5], ":^",  color=C_TERRA, ms=3.8, lw=1.25, label="Formula (img)")
-    ax.plot(x_q35, [25.9, 34.3], "-.d", color=C_AMBER, ms=3.7, lw=1.20, label="Raw (img)")
+    ax.plot(x_q35 - 0.04, [29.6, 31.5], ":^",  color=C_TERRA, ms=3.7, lw=1.25, label="Formula (img)")
+    ax.plot(x_q35 + 0.04, [25.9, 34.3], "-.d", color=C_AMBER, ms=3.6, lw=1.20, label="Raw (img)")
     ax.fill_between(x_q35, [21.3, 68.5], [68.5, 88.9], color=C_TERRA, alpha=0.10)
 
     ax.axvline(1.5, color="#94A3B8", linestyle=":", lw=0.95)
@@ -467,15 +468,18 @@ def make_fig3():
     ax.text(xs[6] + ws, sw_2x_ung + 3.5, f"{int(round(sw_2x_ung))}", ha="center", va="bottom",
             fontsize=5.8, fontweight="bold", color=C_SAGE)
     # Mark unrun Naive RUA 2.0x slot cleanly so it is never misread as 0%
-    ax.text(xs[6], 3.5, "N/A", ha="center", va="bottom", fontsize=4.6, color=C_MUTED)
+    ax.text(xs[6], 3.5, "N/A", ha="center", va="bottom", fontsize=5.4, fontweight="bold", color="#475569")
 
     for i, (rv, nv, vv) in enumerate(zip(raw_sw, naive_sw, vf_sw)):
-        if i in (0, 4, 6):
-            ax.text(xs[i] + ws, vv - 9.5, f"{int(round(vv + 1e-6))}",
-                    ha="center", va="center", fontsize=5.6, fontweight="bold", color="white")
+        if i == 6:
+            ax.text(xs[i] + ws, vv - 10.5, f"{int(round(vv + 1e-6))}",
+                    ha="center", va="center", fontsize=5.2, fontweight="bold", color="white")
+        elif i in (0, 4):
+            ax.text(xs[i] + ws + 0.04, vv + 2.2, f"{int(round(vv + 1e-6))}",
+                    ha="center", va="bottom", fontsize=5.7, fontweight="bold", color=C_NAVY)
         else:
             ax.text(xs[i] + ws + (0.04 if i == 2 else 0.0), vv + 2.2, f"{int(round(vv + 1e-6))}",
-                    ha="center", va="bottom", fontsize=5.9, fontweight="bold", color=C_NAVY)
+                    ha="center", va="bottom", fontsize=5.8, fontweight="bold", color=C_NAVY)
         if i in (0, 4, 6):
             ax.text(xs[i] - ws, rv + 2.2, f"{int(round(rv + 1e-6))}", ha="center", va="bottom", fontsize=5.7, color=C_TERRA)
         elif i in (1, 2, 3):
@@ -530,7 +534,7 @@ def make_fig3():
     ax2.bar(xm - wm, raw_mw, width=wm, color=C_TERRA, edgecolor=C_BLACK, lw=0.45, label=r"Raw $\pi_0$-MW")
     ax2.bar(xm[:6],  naive_mw[:6], width=wm, color=C_AMBER, edgecolor=C_BLACK, lw=0.45, label="Naive RUA (9B)")
     ax2.bar(xm + wm, vf_mw,  width=wm, color=C_NAVY,  edgecolor=C_BLACK, lw=0.45, label=r"VF-RUA ($\pi_0$-MW)")
-    ax2.text(xm[6], 3.5, "N/A", ha="center", va="bottom", fontsize=4.6, color=C_MUTED)
+    ax2.text(xm[6], 3.5, "N/A", ha="center", va="bottom", fontsize=5.4, fontweight="bold", color="#475569")
 
     for i in range(7):
         rv, vv = raw_mw[i], vf_mw[i]
@@ -590,30 +594,30 @@ def make_fig4_cases():
     # kind=="rel":  (img_fp,)
     panels = [
         (
-            "(a) Exp. 1: REL-680 spatial pair",
+            "(a) REL-680 spatial pair",
             False, "rel",
             (rel_img,),
         ),
         (
-            "(b) Exp. 3a: LIBERO absent bowl",
+            "(b) LIBERO absent bowl",
             False, "pair",
             (R55_CASES / "case_lib_del__raw__end.png", "Raw " + r"$\pi_{0.5}$" + "\nblind sweep",
              R55_CASES / "case_lib_del__vf_rua__end.png", "VF-RUA: halt\n" + f"($p$={p_del:.2f}, 0 cm)"),
         ),
         (
-            "(c) Exp. 3b: LIBERO 2.0\u00d7 fast gain",
+            "(c) LIBERO 2.0\u00d7 fast gain",
             False, "pair",
             (R58L_CASES / "case_fast2x__raw__end.png", "Raw " + r"$\pi_{0.5}$" + "\novershoots",
              R58L_CASES / "case_fast2x__vf_rua__end.png", "VF-RUA (" + r"$\hat{g}_v{=}2.02$):" + "\nracks bottle"),
         ),
         (
-            "(d) Exp. 4: SAPIEN absent eggplant",
+            "(d) SAPIEN absent eggplant",
             False, "pair",
             (R54_CASES / f"raw_pi0__{sw_key}__end.png", "Raw " + r"$\pi_0$-Br." + f"\n{sw_rep['max_disp_cm']:.1f} cm reach",
              R54_CASES / f"vf_rua_pi0__{sw_key}__end.png", "VF-RUA: halt\n" + f"($p$={sw_p:.2f}, 0 cm)"),
         ),
         (
-            "(e) Exp. 5: Sawyer 0.35\u00d7 slow gain",
+            "(e) Sawyer 0.35\u00d7 slow gain",
             False, "pair",
             (R58MW_CASES / "mw_b3_slow__raw__end.png", "Raw " + r"$\pi_0$-MW" + "\nstalls early",
              R58MW_CASES / "mw_b3_slow__vf_rua__end.png", "VF-RUA (" + r"$\hat{g}_v{=}0.42$):" + "\nreaches goal"),
@@ -710,8 +714,8 @@ def make_fig5():
     ax.bar(xm,     s4,  width=w, color=C_NAVY,  edgecolor=C_BLACK, lw=0.45, label="Four-suite")
     ax.bar(xm + w, crn, width=w, color=C_STEEL, edgecolor=C_BLACK, lw=0.45, label="Continual")
 
-    ax.text(5 - w - 0.42, f85[5] + 0.056, f"{f85[5]:.2f}", ha="center", va="bottom", fontsize=5.7, fontweight="bold", color=C_SAGE)
-    ax.plot([5 - w, 5 - w - 0.18], [f85[5] + 0.008, f85[5] + 0.048], color=C_SAGE, lw=0.55)
+    ax.text(5 - w - 0.50, f85[5] + 0.056, f"{f85[5]:.2f}", ha="center", va="bottom", fontsize=5.7, fontweight="bold", color=C_SAGE)
+    ax.plot([5 - w, 5 - w - 0.24], [f85[5] + 0.008, f85[5] + 0.048], color=C_SAGE, lw=0.55)
     ax.text(5.05,         s4[5] + 0.022,  f"{s4[5]:.2f}",  ha="center", va="bottom", fontsize=5.7, fontweight="bold", color=C_NAVY)
     ax.text(5 + w + 0.30, crn[5] + 0.008, f"{crn[5]:.2f}", ha="center", va="bottom", fontsize=5.7, fontweight="bold", color=C_STEEL)
 
@@ -759,8 +763,7 @@ def make_fig5():
         if i >= 6:
             ax.text(u - 0.014, yp[i], lbl, ha="right", va="center", fontsize=5.6, fontweight="bold", color="white")
         elif i == 5:
-            ax.text(u - 0.016, yp[i], lbl, ha="right", va="center", fontsize=5.5, color=C_BLACK,
-                    bbox=dict(boxstyle="square,pad=0.05", fc="white", ec="none", alpha=0.88))
+            ax.text(u + 0.014, yp[i], lbl, ha="left", va="center", fontsize=5.6, fontweight="bold", color=C_BLACK)
         elif i == 0:
             ax.text(u / 2.0, yp[i], lbl, ha="center", va="center", fontsize=5.6, fontweight="bold", color="white")
         elif u >= 0:
@@ -792,16 +795,16 @@ def make_fig5():
     l32_vals = [63.0, 72.0, 72.6, 74.7]
     l8_vals  = [99.9, 66.7, 72.7, 60.0]
     xc = np.arange(len(cats))
-    wc = 0.36
+    wc = 0.34
 
     ax.bar(xc - wc / 2, l32_vals, width=wc, color=C_LSLATE, edgecolor=C_BLACK, lw=0.45, label="Layer 32")
     ax.bar(xc + wc / 2, l8_vals,  width=wc, color=C_NAVY,   edgecolor=C_BLACK, lw=0.45, label="Layer 8")
 
     for i, (v32, v8) in enumerate(zip(l32_vals, l8_vals)):
-        dx = 0.075 if i == 2 else 0.02
-        ax.text(xc[i] - wc / 2 - dx, v32 + 2.0, f"{v32:.0f}", ha="center", va="bottom", fontsize=6.0, color=C_BLACK)
-        ax.text(xc[i] + wc / 2 + dx, v8 + 2.0,  f"{v8:.0f}",  ha="center", va="bottom",
-                fontsize=6.0, fontweight="bold" if i == 0 else "normal", color=C_NAVY if i == 0 else C_BLACK)
+        dx = 0.05 if i == 2 else 0.01
+        ax.text(xc[i] - wc / 2 - dx, v32 + 2.2, f"{v32:.0f}", ha="center", va="bottom", fontsize=5.8, color=C_BLACK)
+        ax.text(xc[i] + wc / 2 + dx, v8 + 2.2,  f"{v8:.0f}",  ha="center", va="bottom",
+                fontsize=5.8, fontweight="bold" if i == 0 else "normal", color=C_NAVY if i == 0 else C_BLACK)
 
     ax.annotate("Zero upper drift", xy=(0.45, 108.0), xytext=(2.05, 118.5),
                 ha="center", va="center",
@@ -1007,8 +1010,10 @@ def make_fig7_epistemic():
     ax.bar(xa + w, v_vf,  width=w, color=C_NAVY,  edgecolor=C_BLACK, lw=0.45, label="VF-RUA")
     for i in range(len(axes_k)):
         ax.text(xa[i] - w, 2.2, "0", ha="center", va="bottom", fontsize=5.6, color=C_TERRA)
-        ax.text(xa[i],     v_nv[i] + 2.2, f"{v_nv[i]:.0f}", ha="center", va="bottom", fontsize=5.6, color="#8C5319")
-        ax.text(xa[i] + w, v_vf[i] + 2.2, f"{v_vf[i]:.0f}", ha="center", va="bottom", fontsize=5.9, fontweight="bold", color=C_NAVY)
+        nv_lbl = f"{int(v_nv[i] + 0.5)}"
+        vf_lbl = f"{int(v_vf[i] + 0.5)}"
+        ax.text(xa[i],     v_nv[i] + 2.2, nv_lbl, ha="center", va="bottom", fontsize=5.6, color="#8C5319")
+        ax.text(xa[i] + w, v_vf[i] + 2.2, vf_lbl, ha="center", va="bottom", fontsize=5.9, fontweight="bold", color=C_NAVY)
     ax.set_xticks(xa); ax.set_xticklabels(axes_l, fontsize=5.9)
     ax.set_yticks([0, 25, 50, 75, 100]); ax.set_ylim(0, 114)
     ax.set_ylabel("Counterfactual flip (%)")
@@ -1042,8 +1047,11 @@ def make_fig7_epistemic():
     for i in range(len(morder)):
         tax = typ_i[i] - typ_t[i]
         if tax <= -15.0:
-            ax.text(xb[i] + wb, typ_t[i] + 2.2, f"{tax:+.0f}", ha="center", va="bottom",
+            ax.text(xb[i] + wb, typ_t[i] + 2.2, f"\u2212{int(abs(tax) + 0.5)}", ha="center", va="bottom",
                     fontsize=5.2, fontweight="bold", color=C_TERRA)
+        else:
+            ax.text(xb[i], typ_i[i] + 2.2, f"+{int(tax + 0.5)}", ha="center", va="bottom",
+                    fontsize=5.0, fontweight="bold", color=C_SAGE)
     ax.set_xticks(xb); ax.set_xticklabels([lbl for _, lbl in morder], fontsize=5.5)
     ax.set_yticks([0, 25, 50, 75, 100]); ax.set_ylim(0, 112)
     ax.set_ylabel("Inverse-gain acc. (%)")
@@ -1074,9 +1082,9 @@ def make_fig7_epistemic():
     ax.bar(xc + 0.5*wc, r_3d,  width=wc, color=C_STEEL,  edgecolor=C_BLACK, lw=0.40, label="3D naive")
     ax.bar(xc + 1.5*wc, r_ep,  width=wc, color=C_NAVY,   edgecolor=C_BLACK, lw=0.40, label="3D+guard")
     for i in range(len(conds)):
-        dx_ep = 0.08 if i == 0 else 0.0
-        ax.text(xc[i] + 1.5*wc + dx_ep, r_ep[i] + 2.5, f"{r_ep[i]:.0f}", ha="center", va="bottom",
-                fontsize=5.4, fontweight="bold", color=C_NAVY)
+        dx_ep = 0.14 if i in (0, 3) else 0.0
+        ax.text(xc[i] + 1.5*wc + dx_ep, r_ep[i] + 2.6, f"{r_ep[i]:.0f}", ha="center", va="bottom",
+                fontsize=5.3, fontweight="bold", color=C_NAVY)
     ax.set_xticks(xc); ax.set_xticklabels(clbls, fontsize=5.6)
     ax.set_yticks([0, 25, 50, 75, 100]); ax.set_ylim(0, 115)
     ax.set_ylabel("Sawyer SR (%)")
