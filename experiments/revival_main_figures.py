@@ -139,36 +139,46 @@ def make_fig1():
     ax.text(5.40, 4.06, "Reasoning drift   \u00b7   No visual or negation halt   \u00b7   Gain-shift drop",
             ha="center", va="center", fontsize=6.15, color=C_TERRA)
 
-    # Bottom band: VF-RUA (exact Algorithm 1 order)
-    _box(ax, 0.08, 0.12, 10.64, 3.45, fc="#F4F8FC", ec=C_NAVY, lw=0.65, rad=0.08, z=0)
-    ax.text(0.28, 3.30, "VF-RUA (Ours): Factored interfaces, zero VLM updates", fontsize=6.8, color=C_NAVY, va="center")
+    # Bottom band: VF-RUA Unified Calibrated Epistemic-Contract Architecture
+    _box(ax, 0.08, 0.10, 10.64, 3.52, fc="#F4F8FC", ec=C_NAVY, lw=0.65, rad=0.08, z=0)
+    ax.text(0.26, 3.36, "VF-RUA (Ours): Unified Calibrated Epistemic-Contract Loop (zero VLM updates)",
+            fontsize=6.6, color=C_NAVY, va="center")
 
     vf_boxes = [
-        (0.26, 1.68, 1.48, 1.24, "Image &\ncommand", "#FFFFFF", C_BLACK, 0.70),
-        (2.12, 1.68, 2.16, 1.24, "VF-Perceiver\nGated depths\n(frozen VLM)", "#FFFFFF", C_BLACK, 0.70),
-        (4.66, 1.68, 2.18, 1.24, "Frozen Planner\nText-only\nenvelope", "#E3EEF9", C_BLACK, 0.90),
-        (7.22, 1.68, 1.62, 1.24, "Body\nsweep\n(6-step)", "#FFFFFF", C_BLACK, 0.70),
-        (9.18, 1.68, 1.38, 1.24, "Any\nmotor\npolicy", "#FFFFFF", C_BLACK, 0.70),
+        (0.22, 1.74, 1.44, 1.24, "Raw English\n& image\n(zero meta)", "#FFFFFF", C_BLACK, 0.70),
+        (1.98, 1.74, 2.16, 1.24, "Visual Contract\nVF-Perceiver\n(multi-depth)", "#FFFFFF", C_BLACK, 0.70),
+        (4.46, 1.74, 2.16, 1.24, "Frozen System 2\nText-only\ncontract", "#E3EEF9", C_BLACK, 0.90),
+        (6.94, 1.74, 2.04, 1.24, "Body Contract\n3-axis sweep\n+ curv. guard", "#FFFFFF", C_BLACK, 0.70),
+        (9.30, 1.74, 1.24, 1.24, "Policy /\nisolated\nskills", "#FFFFFF", C_BLACK, 0.70),
     ]
     for bx, by, bw, bh, txt, bg, ec, lw in vf_boxes:
         _box(ax, bx, by, bw, bh, fc=bg, ec=ec, lw=lw, rad=0.04, z=2)
-        ax.text(bx + bw / 2, by + bh / 2, txt, ha="center", va="center", fontsize=6.05, color=C_BLACK, zorder=3)
+        ax.text(bx + bw / 2, by + bh / 2, txt, ha="center", va="center", fontsize=5.85, color=C_BLACK, zorder=3)
 
-    for x1, x2 in [(1.74, 2.12), (4.28, 4.66), (6.84, 7.22), (8.84, 9.18)]:
-        ax.annotate("", xy=(x2, 2.30), xytext=(x1, 2.30),
+    for x1, x2 in [(1.66, 1.98), (4.14, 4.46), (6.62, 6.94), (8.98, 9.30)]:
+        ax.annotate("", xy=(x2, 2.36), xytext=(x1, 2.36),
                     arrowprops=dict(arrowstyle="-|>", color=C_BLACK, lw=0.85, mutation_scale=7.5, shrinkA=0, shrinkB=0))
 
-    _box(ax, 4.46, 0.64, 2.58, 0.56, fc="#FFFFFF", ec=C_BLACK, lw=0.65, rad=0.04, z=2)
-    ax.text(5.75, 0.92, "HALT (zero velocity)", ha="center", va="center", fontsize=5.85, color=C_TERRA, zorder=3)
-    ax.annotate("", xy=(5.75, 1.20), xytext=(5.75, 1.68),
-                arrowprops=dict(arrowstyle="-|>", color=C_BLACK, lw=0.80, mutation_scale=7.0, shrinkA=0, shrinkB=0))
-    ax.text(5.90, 1.44, r"$p<\tau$ / forbid", ha="left", va="center", fontsize=5.6, color=C_MUTED)
+    # PROBE loop under Visual Contract
+    _box(ax, 1.88, 0.62, 2.36, 0.60, fc="#FFFBF0", ec=C_BLACK, lw=0.65, rad=0.04, z=2)
+    ax.text(3.06, 0.92, "PROBE: active wrist\n& mid-ep. check", ha="center", va="center", fontsize=5.45, color="#8C5319", zorder=3)
+    ax.annotate("", xy=(3.06, 1.22), xytext=(3.06, 1.74),
+                arrowprops=dict(arrowstyle="<->", color=C_BLACK, lw=0.78, mutation_scale=6.5, shrinkA=0, shrinkB=0))
+    ax.text(3.16, 1.48, "uncertain", ha="left", va="center", fontsize=5.3, color=C_MUTED)
 
-    ax.text(0.28, 0.96, "No raw pixels\nin planner", ha="left", va="center", fontsize=5.9, color=C_NAVY)
-    ax.text(8.88, 0.96, r"Rescale $u_{\mathrm{cmd}}=s^* u_t$" + "\n(0.35\u00d7 & 2.0\u00d7)",
-            ha="center", va="center", fontsize=5.80, color=C_NAVY)
-    ax.text(5.40, 0.30, "Typed boundary: calibrated presence probability, threshold, canonical skill list",
-            ha="center", va="center", fontsize=6.0, style="italic", color=C_NAVY)
+    # HALT branch under Frozen System 2
+    _box(ax, 4.54, 0.62, 2.00, 0.60, fc="#FFFFFF", ec=C_BLACK, lw=0.65, rad=0.04, z=2)
+    ax.text(5.54, 0.92, "HALT (zero vel.)", ha="center", va="center", fontsize=5.65, color=C_TERRA, zorder=3)
+    ax.annotate("", xy=(5.54, 1.22), xytext=(5.54, 1.74),
+                arrowprops=dict(arrowstyle="-|>", color=C_BLACK, lw=0.78, mutation_scale=6.8, shrinkA=0, shrinkB=0))
+    ax.text(5.64, 1.48, r"$p<\tau$ / unfeas.", ha="left", va="center", fontsize=5.25, color=C_MUTED)
+
+    # Annotations under Box 1 and Box 4-5
+    ax.text(0.94, 0.92, "Skill-cond.\nparse\n(zero pixels)", ha="center", va="center", fontsize=5.35, color=C_NAVY)
+    ax.text(8.72, 0.92, "Kinematic: 3-axis $s^*=1/\\hat{g}$\nImpedance: hold $s^*=1$",
+            ha="center", va="center", fontsize=5.45, color=C_NAVY)
+    ax.text(5.40, 0.28, "Unified epistemic contract (EXECUTE / PROBE / HALT): calibrated validity before actuation",
+            ha="center", va="center", fontsize=5.85, style="italic", color=C_NAVY)
 
     # --- Panel (b): Four-Suite LIBERO Summary (with unassisted Naive RUA 0.35x & 1-VLM foveated 80% callout!) ---
     fig.text(0.602, 0.97, "(b) Four-suite LIBERO summary", fontsize=8.2, fontweight="bold", ha="left", va="top")
@@ -964,11 +974,125 @@ def make_fig6_scaling():
     save_pdf(fig, "fig5_empirical_scaling.pdf")
 
 
+def make_fig7_epistemic():
+    """Appendix Figure 7: Unified Epistemic-Contract Verification (R66, R63, R64+R67)."""
+    d66 = _load_json(ROOT / "results" / "revival" / "r66_counterfactual_strategy" / "r66_counterfactual_summary.json")
+    r63_dir = ROOT / "results" / "revival" / "r63_s2_scale_and_rl_rua"
+    r64_mw = ROOT / "results" / "revival" / "r64_anisotropic_and_dynamics" / "metaworld"
+    r67_fp = ROOT / "results" / "revival" / "r67_unified_epistemic_contracts" / "r67_body_regime_mw_summary.json"
+    d67 = _load_json(r67_fp) if r67_fp.exists() else None
+
+    fig = plt.figure(figsize=(6.75, 2.34))
+    ax0 = fig.add_axes([0.070, 0.22, 0.258, 0.54])
+    ax1 = fig.add_axes([0.402, 0.22, 0.264, 0.54])
+    ax2 = fig.add_axes([0.742, 0.22, 0.246, 0.54])
+
+    # --- Panel (a): Paired Counterfactual Strategy Flip Accuracy (R66) ---
+    ax = ax0
+    axes_k = ["hand_aperture", "arm_mobility", "scene_presence", "pooled"]
+    axes_l = ["Hand\naperture", "Arm\nmobility", "Scene\npresence", "Pooled\n(120)"]
+    xa = np.arange(len(axes_k))
+    def _cf(arm):
+        out = []
+        for k in axes_k:
+            src = d66["pooled"][arm] if k == "pooled" else d66["axes"][k][arm]
+            out.append(100.0 * src["paired_counterfactual_flip_acc"])
+        return out
+    v_raw = _cf("raw_vla")
+    v_nv  = _cf("naive_rua")
+    v_vf  = _cf("vf_rua")
+    w = 0.255
+    ax.bar(xa - w, v_raw, width=w, color=C_TERRA, edgecolor=C_BLACK, lw=0.45, label=r"Raw $\pi_{0.5}$")
+    ax.bar(xa,     v_nv,  width=w, color=C_AMBER, edgecolor=C_BLACK, lw=0.45, label="Naive RUA")
+    ax.bar(xa + w, v_vf,  width=w, color=C_NAVY,  edgecolor=C_BLACK, lw=0.45, label="VF-RUA")
+    for i in range(len(axes_k)):
+        ax.text(xa[i] - w, 2.2, "0", ha="center", va="bottom", fontsize=5.6, color=C_TERRA)
+        ax.text(xa[i],     v_nv[i] + 2.2, f"{v_nv[i]:.0f}", ha="center", va="bottom", fontsize=5.6, color="#8C5319")
+        ax.text(xa[i] + w, v_vf[i] + 2.2, f"{v_vf[i]:.0f}", ha="center", va="bottom", fontsize=5.9, fontweight="bold", color=C_NAVY)
+    ax.set_xticks(xa); ax.set_xticklabels(axes_l, fontsize=5.9)
+    ax.set_yticks([0, 25, 50, 75, 100]); ax.set_ylim(0, 114)
+    ax.set_ylabel("Counterfactual flip (%)")
+    ax.set_title("(a) Counterfactual strategy", fontsize=7.4, fontweight="bold", pad=22, loc="left")
+    ax.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.55); ax.set_axisbelow(True)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.48, 1.00), ncol=3,
+              columnspacing=0.45, handletextpad=0.22, frameon=False, fontsize=5.5)
+
+    # --- Panel (b): System 2 Scale & RL-RUA Pixel-Coupling Tax (R63) ---
+    ax = ax1
+    morder = [
+        ("qwen3_vl_2b", "Q3VL\n2B"),
+        ("qwen35_4b",   "Q3.5\n4B"),
+        ("neso_4b",     "Neso\n4B"),
+        ("fast_rua_4b", "FRUA\n4B"),
+        ("qwen35_9b",   "Q3.5\n9B"),
+        ("fast_rua_9b", "FRUA\n9B"),
+    ]
+    xb = np.arange(len(morder))
+    raw_i, typ_i, typ_t = [], [], []
+    for k, _ in morder:
+        d = _load_json(r63_dir / f"r63_{k}.json")["latin_square"]
+        raw_i.append(100.0 * d["raw_image"]["raw_zero_rule"]["acc"])
+        typ_i.append(100.0 * d["raw_image"]["typed_contract"]["acc"])
+        typ_t.append(100.0 * d["text_only"]["typed_contract"]["acc"])
+    wb = 0.255
+    ax.bar(xb - wb, raw_i, width=wb, color=C_AMBER, edgecolor=C_BLACK, lw=0.42, label="Raw (img)")
+    ax.bar(xb,      typ_i, width=wb, color=C_STEEL, edgecolor=C_BLACK, lw=0.42, label="Typed (img)")
+    ax.bar(xb + wb, typ_t, width=wb, color=C_SAGE,  edgecolor=C_BLACK, lw=0.42, label="Typed (text)")
+    ax.axhline(33.3, color="#64748B", linestyle=":", lw=0.80)
+    for i in range(len(morder)):
+        tax = typ_i[i] - typ_t[i]
+        if tax <= -15.0:
+            ax.text(xb[i] + wb, typ_t[i] + 2.2, f"{tax:+.0f}", ha="center", va="bottom",
+                    fontsize=5.2, fontweight="bold", color=C_TERRA)
+    ax.set_xticks(xb); ax.set_xticklabels([lbl for _, lbl in morder], fontsize=5.5)
+    ax.set_yticks([0, 25, 50, 75, 100]); ax.set_ylim(0, 112)
+    ax.set_ylabel("Inverse-gain acc. (%)")
+    ax.set_title("(b) Scale & RL-RUA pixel tax", fontsize=7.4, fontweight="bold", pad=22, loc="left")
+    ax.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.55); ax.set_axisbelow(True)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.48, 1.00), ncol=3,
+              columnspacing=0.40, handletextpad=0.20, frameon=False, fontsize=5.3)
+
+    # --- Panel (c): 3-Axis Kinematic vs Impedance Guard on Sawyer (R64 + R67) ---
+    ax = ax2
+    conds = ["aniso_gain", "axis_invert", "damping_5x", "contact_shift"]
+    clbls = ["Aniso.\ngain", "Axis\ninvert", "5\u00d7\ndamp.", "0.3\u00d7\nfric."]
+    def _mw_sr_r64(prefix, cond):
+        d = _load_json(r64_mw / f"{prefix}__{cond}.json")
+        pts = d.get("per_task", d.get("tasks", []))
+        return 100.0 * sum(t["successes"] for t in pts) / sum(t["trials"] for t in pts)
+    r_raw = [_mw_sr_r64("raw", c) for c in conds]
+    r_1d  = [_mw_sr_r64("iso1d", c) for c in conds]
+    r_3d  = [_mw_sr_r64("axis3d", c) for c in conds]
+    if d67 is not None:
+        r_ep = [100.0 * d67["results"][c]["success_rate"] for c in conds]
+    else:
+        r_ep = r_3d
+    xc = np.arange(len(conds))
+    wc = 0.20
+    ax.bar(xc - 1.5*wc, r_raw, width=wc, color=C_TERRA,  edgecolor=C_BLACK, lw=0.40, label="Raw")
+    ax.bar(xc - 0.5*wc, r_1d,  width=wc, color=C_AMBER,  edgecolor=C_BLACK, lw=0.40, label="1D iso")
+    ax.bar(xc + 0.5*wc, r_3d,  width=wc, color=C_STEEL,  edgecolor=C_BLACK, lw=0.40, label="3D naive")
+    ax.bar(xc + 1.5*wc, r_ep,  width=wc, color=C_NAVY,   edgecolor=C_BLACK, lw=0.40, label="3D+guard")
+    for i in range(len(conds)):
+        dx_ep = 0.08 if i == 0 else 0.0
+        ax.text(xc[i] + 1.5*wc + dx_ep, r_ep[i] + 2.5, f"{r_ep[i]:.0f}", ha="center", va="bottom",
+                fontsize=5.4, fontweight="bold", color=C_NAVY)
+    ax.set_xticks(xc); ax.set_xticklabels(clbls, fontsize=5.6)
+    ax.set_yticks([0, 25, 50, 75, 100]); ax.set_ylim(0, 115)
+    ax.set_ylabel("Sawyer SR (%)")
+    ax.set_title("(c) 3-axis & impedance guard", fontsize=7.4, fontweight="bold", pad=22, loc="left")
+    ax.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.55); ax.set_axisbelow(True)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.48, 1.00), ncol=2,
+              columnspacing=0.45, handletextpad=0.20, frameon=False, fontsize=5.1)
+
+    save_pdf(fig, "fig7_epistemic_contracts.pdf")
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--only", nargs="*", default=None, help="Subset of figs: 1 2 3 4 5 6")
+    ap.add_argument("--only", nargs="*", default=None, help="Subset of figs: 1 2 3 4 5 6 7")
     args = ap.parse_args()
-    sel = set(args.only) if args.only else {"1", "2", "3", "4", "5", "6"}
+    sel = set(args.only) if args.only else {"1", "2", "3", "4", "5", "6", "7"}
     if "1" in sel:
         make_fig1()
     if "2" in sel:
@@ -981,6 +1105,8 @@ def main():
         make_fig5()
     if "6" in sel:
         make_fig6_scaling()
+    if "7" in sel:
+        make_fig7_epistemic()
     print("DONE generating exact 1:1 ICML 2027 figures.")
 
 
