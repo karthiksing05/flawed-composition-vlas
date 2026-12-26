@@ -79,13 +79,14 @@ Across LIBERO, SimplerEnv WidowX, Meta-World Sawyer, and continual control (two 
 \section{Introduction}
 \label{sec:intro}
 
-Modern tabletop policies routinely exceed 90\% completion on canonical manipulation suites, yet fail basic \emph{embodied reasoning} the moment a scene departs from the training distribution.
+Modern tabletop policies routinely exceed 90\% completion on canonical manipulation suites, yet fail basic \emph{embodied reasoning} the moment a scene, goal, or body shifts.
+We define embodied reasoning operationally by a counterfactual test: choosing whether and how to act based on \emph{this scene}, \emph{this goal}, and \emph{this body}, rather than merely naming objects or replaying a move that worked yesterday.
 Remove the target bowl, prepend ``do not touch any object,'' or shift actuator velocity gain, and released Vision-Language-Action models (VLAs; \citealp{openvla2024,pi0_2410,pi05_2504,pi1_2026}) and World Action Models (WAMs; \citealp{cosmospolicy2026,fastwam2026,lawam2026,worldvla2025}) sweep empty tables, execute forbidden commands, or stall.
-This exposes a central question for embodied intelligence: \emph{when does multimodal grounding help embodied reasoning, and when does coupled grounding actively destroy it?}
+This exposes a central question: \emph{when does multimodal grounding help embodied reasoning, and when does coupled grounding actively destroy it?}
 
-End-to-end VLAs and WAMs assume that joint motor or dynamics pretraining grounds high-level reasoning \citep{rt2_2023,pi05_2504,lawam2026}, whereas the opposite camp decouples a frozen VLM planner (System~2) from motor control (System~1; \citealp{kahneman2011thinking}) in a Robot-Use Agent (RUA; \citealp{huang2023voxposer,huang2024rekep,guo2026fastrua,li2026neso}).
-Our controlled studies reveal that \emph{both} extremes misplace the grounding boundary.
-Updating shared weights for motor or latent-dynamics prediction collapses relational geometry, while leaving perception and actuator physics ungrounded behind raw-pixel prompts causes a severe pixel-coupling tax and poor abstention.
+End-to-end VLAs and WAMs assume joint motor or dynamics pretraining grounds reasoning \citep{rt2_2023,pi05_2504,lawam2026}, whereas the opposite camp decouples a frozen VLM planner (System~2) from motor control (System~1; \citealp{kahneman2011thinking}) in a Robot-Use Agent (RUA; \citealp{huang2023voxposer,huang2024rekep,guo2026fastrua,li2026neso}).
+Our studies show that \emph{both} fail the counterfactual test for opposite reasons.
+Coupled VLAs and WAMs replay yesterday's motor priors while connector updates collapse relational geometry; ungrounded LLM/VLM planners fail even when low-level skills reach 97.5\% SR because words and raw pixels miss scene geometry, clutter preconditions, and actuator physics.
 
 We factor embodied reasoning into three regimes (Section~\ref{sec:mechanisms}): (1)~\emph{non-grounded abstract reasoning} (refusal, scope, paraphrase, numeric rules), kept frozen and pixel-free to avoid connector drift and pixel interference; (2)~\emph{factored visual precondition grounding}, using multi-depth, multi-tile readouts as spatial geometry erodes with depth; and (3)~\emph{System~1 motor-level grounding}, calibrating velocity gain online and isolating overlapping continual skills.
 This yields \textbf{VF-RUA} (Figure~\ref{fig:overview}, Section~\ref{sec:method}), validated across LIBERO, SimplerEnv, Meta-World, and continual control (Sections~\ref{sec:results}--\ref{sec:ablations}).
@@ -126,7 +127,7 @@ Released VLAs and WAMs show the same collapse.
 OpenVLA-OFT drops REL-680 from 66.8\% (Prismatic-7B; \citealp{karamcheti2024prismatic}) to 51.8\% (0.502 AUROC), halting on 0/30 negations and 0/32 deletions despite 96.7\% canonical SR.
 Fast-WAM \citep{fastwam2026} uses a Wan2.2 video backbone \citep{wan2025wan} with no language head, while LaWAM \citep{lawam2026} truncates Qwen3-VL-2B \citep{bai2025qwen3vl} after Layer~15 and unfreezes the merger ($\|\Delta W_{\text{merger}}\|_2 = 58.2$).
 Grafting untouched Layers~16--27 and the language head onto LaWAM drops REL-680 from 63.7\% (0.761 AUROC, 100\% Yes/No mass) to 50.3\% (0.527 AUROC, 12.3\% mass), and a rotation-invariant 5-fold image-grouped linear probe on Layer~15 drops from 85.4\% (0.924 AUROC) to 59.7\% (0.641 AUROC; $-25.7$~pp), proving relational geometry collapses inside fine-tuned WAM layers.
-By contrast, RL-trained RUAs (Fast-RUA-4B 83.8\%, Neso-4B 78.2\%; distinct tool policies orthogonal to our wrapper) and VF-RUA's frozen Qwen3.5-9B (78.5\%, 0.887 AUROC, 0.0\% drift) keep abstract reasoning intact.
+By contrast, reinforcement-learning (RL) RUAs (Fast-RUA-4B 83.8\%, Neso-4B 78.2\%; distinct tool policies orthogonal to our wrapper) and VF-RUA's frozen Qwen3.5-9B (78.5\%, 0.887 AUROC, 0.0\% drift) keep abstract reasoning intact.
 
 \subsection{Linear Geometry Erosion and Motor Interference}
 \label{sec:mech_depth_s1}
@@ -155,7 +156,7 @@ Third, attaching raw pixels imposes a direct \emph{pixel-coupling tax} below tex
 \label{sec:method}
 
 Section~\ref{sec:mechanisms} shows that general reasoning, dense verification, and motor control impose conflicting demands on shared weights and raw pixels.
-VF-RUA (Algorithm~\ref{alg:vfrua}, Figure~\ref{fig:overview}a) keeps System~2 strictly frozen behind structured visual and physical boundaries; perception and System~2 run once on frame $I_0$, adding zero control-loop latency at run time.
+VF-RUA (Algorithm~\ref{alg:vfrua}, Figure~\ref{fig:overview}a) shares invariant strategy inside frozen System~2 while measuring scene and body numbers online, letting every motor skill know when it does not apply; perception and System~2 run once on $I_0$ with zero control-loop latency.
 
 \begin{algorithm}[t]
 \caption{VF-RUA Inference Loop}
@@ -359,28 +360,29 @@ Freezing the merger and tapping Layer~8 gives zero upper drift ($\|\Delta B_{\te
 \label{sec:related}
 
 \paragraph{End-to-end VLAs and World Action Models.}
-Monolithic VLAs adapt VLMs via discrete tokens or fine-tuning \citep{brohan2023rt1,rt2_2023,ghosh2024octo,openvla2024,kim2025openvlaoft}, flow/diffusion policies add continuous heads \citep{chi2023diffusionpolicy,zhao2023act,pi0_2410,pi05_2504,smolvla2506,xvla2510,pi1_2026}, and WAMs couple video or latent dynamics with control \citep{cosmospolicy2026,fastwam2026,lawam2026,reswam2026,worldvla2025}.
-Prior audits report paraphrase, negation, missing-target, and reasoning failures \citep{kumar2022finetuning,liberopro2510,zhou2025chatvla,hancock2025vlm2vla,liberoplus2510,liberocf2602}; we localize connector drift and Layer-15 collapse in WAMs.
+Monolithic VLAs adapt VLMs with discrete tokens \citep{brohan2023rt1,rt2_2023,ghosh2024octo,openvla2024,kim2025openvlaoft}, flow/diffusion policies add continuous heads \citep{chi2023diffusionpolicy,zhao2023act,pi0_2410,pi05_2504,smolvla2506,xvla2510,pi1_2026}, and WAMs couple video or latent dynamics with control \citep{cosmospolicy2026,fastwam2026,lawam2026,reswam2026,worldvla2025}.
+Prior audits report paraphrase, negation, deletion, and reasoning failures \citep{kumar2022finetuning,liberopro2510,zhou2025chatvla,hancock2025vlm2vla,liberoplus2510,liberocf2602}; we isolate connector drift and Layer-15 WAM collapse.
 
 \paragraph{Dual-system policies, continual memory, and geometry.}
-Dual-system policies insulate System~2 via stop-gradients \citep{bu2024robodual,gr00tn1_2503,driess2025knowledge,shi2025hirobot} yet share System~1; EWC \citep{kirkpatrick2017ewc}, O-LoRA \citep{wang2023olora}, and LoRA/rsLoRA \citep{hu2022lora,kalajdzievski2023rslora} address forgetting, whereas we scope when isolation wins under overlap.
-DINOv2 \citep{oquab2024dinov2} beats SigLIP \citep{zhai2023siglip} on 3D geometry \citep{elbanani2024probe3d,shang2024theia,tong2024cambrian}, and probes track visual processing across VLM layers \citep{neo2024visual}; we link $512^2$ probes to a gated verifier.
+Dual-system policies insulate System~2 via stop-gradients \citep{bu2024robodual,gr00tn1_2503,driess2025knowledge,shi2025hirobot} yet share System~1; EWC \citep{kirkpatrick2017ewc}, O-LoRA \citep{wang2023olora}, and LoRA/rsLoRA \citep{hu2022lora,kalajdzievski2023rslora} mitigate forgetting, while we scope isolation under overlap.
+DINOv2 \citep{oquab2024dinov2} beats SigLIP \citep{zhai2023siglip} on 3D geometry \citep{elbanani2024probe3d,shang2024theia,tong2024cambrian}, and probes track visual depth \citep{neo2024visual}; we link $512^2$ probes to gating.
 
-\paragraph{Modular planners and Robot-Use Agents.}
-Modular stacks ground LLMs via affordances, code, value maps, abstention, and keypoints \citep{ichter2023saycan,liang2023codeaspolicies,huang2023voxposer,ren2023knowno,huang2024rekep}; recent RUAs apply reinforcement learning (RL) in Fast-RUA \citep{guo2026fastrua} via GRPO \citep{shao2024deepseekmath} and Neso \citep{li2026neso}, or re-couple decoding in Unified-RUA \citep{zhan2026unifiedrua}, while VLM benchmarks expose order and physics errors \citep{pezeshkpour2024order,chow2025physbench}.
-VF-RUA is complementary, keeping System~2 frozen behind calibrated multi-depth verification and typed System~1 interfaces.
+\paragraph{Modular planners, embodied reasoning, and RUAs.}
+Modular stacks ground LLMs via affordances, code, value maps, abstention, and keypoints \citep{ichter2023saycan,liang2023codeaspolicies,huang2023voxposer,ren2023knowno,huang2024rekep}, while benchmarks expose top-heavy grounding \citep{pezeshkpour2024order,chow2025physbench,geminirobotics2025,yang2025embodiedbench}.
+Recent work drops test-time embodied chain-of-thought \citep{chen2025ecotlite,sun2026ervla}, steers policies via latent alignment \citep{wu2025forewarn}, or trains RUAs with RL via GRPO \citep{shao2024deepseekmath,guo2026fastrua,li2026neso} and re-coupled decoding \citep{zhan2026unifiedrua}.
+VF-RUA freezes System~2 behind calibrated perception and typed contracts.
 
 %=====================================================================
 \section{Conclusion, Limitations, and Discussion}
 \label{sec:conclusion}
 
-Embodied reasoning fails not from insufficient scale or dynamics pretraining, but from misplacing grounding boundaries across perception, language, and actuation.
-Rather than routing reasoning, 3D verification, and motor dynamics through one mutable connector and raw pixels, future models should keep semantic interfaces frozen, expose multi-depth visual readouts, and delegate calibration to typed System~1 contracts.
+Embodied reasoning fails not from insufficient scale or dynamics pretraining, but from misplaced grounding boundaries across perception, language, and actuation.
+Rather than routing reasoning, 3D verification, and motor control through one mutable connector and raw pixels, future models should freeze semantic interfaces, expose multi-depth readouts, and delegate calibration to typed contracts.
 
 \paragraph{Limitations.}
 Experiments run in MuJoCo and SAPIEN (450M--9B) without tactile sensing or hardware.
-VF-RUA verifies once on $I_0$ (missing mid-episode shifts), uses a closed skill menu $\mathcal{S}$, assumes a collision-free sweep with isotropic post-gearing gain shifts (ignoring torque limits or inertia), and uses task-specified phrases $q$ (needing text extraction from $L_{\text{user}}$ in open-ended use).
-High abstention also trades clean SR for safety (4/40 false halts on LIBERO \emph{1-VLM multi-tile} and SAPIEN spoons), motivating wrist-camera fusion and hardware tests.
+VF-RUA verifies once on $I_0$ (missing mid-episode shifts) with a closed skill menu $\mathcal{S}$, collision-free isotropic gain sweeps (ignoring torque/inertia), and task phrases $q$ (needing extraction from $L_{\text{user}}$).
+High abstention trades clean SR for safety (4/40 false halts on LIBERO \emph{1-VLM multi-tile} and SAPIEN spoons), motivating wrist-camera fusion, contact probing, and hardware tests.
 
 \clearpage
 %=====================================================================
