@@ -81,10 +81,10 @@ def _eval_crn_offline(probs_crn: np.ndarray, crn_items: List[Dict[str, Any]], ta
         ev = json.loads((R49B_DIR / f"eval_live_s{sd}.json").read_text())["arms"]["no_vlm_proprio_switch"]
         for r in ev:
             tid, ii, cond = int(r["task_id"]), int(r["init_idx"]), r["condition"]
-            key = (tid, ii, "deleted" if cond == "deleted" else "intact")
+            key = (tid, ii, "missing_target" if cond == "missing_target" else "intact")
             pv = pmap[key]
             halted = pv < tau
-            if cond == "deleted":
+            if cond == "missing_target":
                 n_del += 1
                 if halted:
                     dh += 1

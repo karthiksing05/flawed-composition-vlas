@@ -51,3 +51,8 @@
 - Job `5420145` failed with `FileNotFoundError: eval_live_s202.json` because the 3 seeds are `(101, 112, 123)`.
 - Updated seed tuple in `_eval_crn_offline()` before `r69_view_matched_audit.json` was produced.
 - Updated SHA-256 of `experiments/revival_r69_view_matched_and_audit.py`: `e4e3a1d5c9c6b11ddf8e58ab22da4132b23642ac27d6c3b245759a6de8b4b699`.
+
+## Amendment 4 (Condition-Name Bug Fix in PR69-D Offline Continual Evaluator)
+- In job `5420152`, `_eval_crn_offline()` checked `cond == 'deleted'` whereas `r49b` and `crn_test` store `'missing_target'`, causing `deleted_halt_rate = 0.0` across all arms.
+- Fixed string match to `'missing_target'` (zero change to model training, Platt calibration, or AUROC computation).
+- Updated SHA-256 of `experiments/revival_r69_view_matched_and_audit.py`: `7f0260387a859e776d8286b1bdd3b879e990b94358730da952ea2d47415f5bce`.
