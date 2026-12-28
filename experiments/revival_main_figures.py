@@ -102,139 +102,147 @@ def _box(ax, x, y, w, h, fc="#FFFFFF", ec="#000000", lw=0.72, rad=0.04, z=2):
 
 
 # =====================================================================
-# FIGURE 1: Clean Schematic Comparison (Left) + Four-Suite LIBERO (Right)
+# FIGURE 1: 4-Quadrant Visual Overview (modeled on arXiv:2602.17659v3 Fig. 1)
 # =====================================================================
 def make_fig1():
-    d52 = _load_json(PR52_JSON)["models_table"]
-    d55 = _load_json(R55_JSON)["naive_rua__pi05"]
-    d58l = _load_json(R58L_JSON)
-    nv_unass_035 = 100.0 * float(np.mean([v["success"] for v in d58l["naive_rua_unassisted_035x"].values()]))
-
-    fig = plt.figure(figsize=(6.75, 2.58))
-    ax = fig.add_axes([0.005, 0.03, 0.565, 0.85])
-    ax2 = fig.add_axes([0.648, 0.15, 0.342, 0.53])
-
-    # --- Panel (a): Clean Architectural Comparison Matching Algorithm 1 ---
-    ax.set_xlim(0.0, 10.8)
-    ax.set_ylim(0.0, 6.2)
-    ax.axis("off")
-    fig.text(0.005, 0.97, "(a) Coupled policies versus VF-RUA", fontsize=8.2, fontweight="bold", ha="left", va="top")
-
-    # Top band: Coupled VLAs & WAMs
-    _box(ax, 0.08, 3.85, 10.64, 2.15, fc="#FDF6F4", ec="#B8432E", lw=0.65, rad=0.08, z=0)
-    ax.text(0.28, 5.72, "Coupled VLAs & World Action Models", fontsize=6.8, color=C_TERRA, va="center")
-
-    top_boxes = [
-        (0.26, 4.35, 1.80, 1.02, "Image &\ncommand", "#FFFFFF"),
-        (2.44, 4.35, 2.66, 1.02, "Shared VLM / video\n(updated or cut)", "#FFFFFF"),
-        (5.48, 4.35, 2.28, 1.02, "Single deep\nreadout", "#FFFFFF"),
-        (8.14, 4.35, 2.40, 1.02, "Coupled motor\npolicy", "#FFFFFF"),
-    ]
-    for bx, by, bw, bh, txt, bg in top_boxes:
-        _box(ax, bx, by, bw, bh, fc=bg, ec=C_BLACK, lw=0.70, rad=0.04, z=2)
-        ax.text(bx + bw / 2, by + bh / 2, txt, ha="center", va="center", fontsize=6.25, color=C_BLACK, zorder=3)
-    for x1, x2 in [(2.06, 2.44), (5.10, 5.48), (7.76, 8.14)]:
-        ax.annotate("", xy=(x2, 4.86), xytext=(x1, 4.86),
-                    arrowprops=dict(arrowstyle="-|>", color=C_BLACK, lw=0.85, mutation_scale=7.5, shrinkA=0, shrinkB=0))
-    ax.text(5.40, 4.06, "Reasoning drift   \u00b7   No visual or negation halt   \u00b7   Gain-shift drop",
-            ha="center", va="center", fontsize=6.15, color=C_TERRA)
-
-    # Bottom band: VF-RUA Unified Calibrated Epistemic-Contract Architecture
-    _box(ax, 0.08, 0.10, 10.64, 3.52, fc="#F4F8FC", ec=C_NAVY, lw=0.65, rad=0.08, z=0)
-    ax.text(0.26, 3.36, "VF-RUA (Ours): Unified Calibrated Epistemic-Contract Loop (zero VLM updates)",
-            fontsize=6.6, color=C_NAVY, va="center")
-
-    vf_boxes = [
-        (0.22, 1.74, 1.44, 1.24, "Request &\nimage $I_0$", "#FFFFFF", C_BLACK, 0.70),
-        (1.98, 1.74, 2.16, 1.24, "Visual Contract\nVF-Perceiver\n(multi-depth)", "#FFFFFF", C_BLACK, 0.70),
-        (4.46, 1.74, 2.16, 1.24, "Frozen System 2\nText-only\ncontract", "#E3EEF9", C_BLACK, 0.90),
-        (6.94, 1.74, 2.04, 1.24, "Body Contract\n3-axis sweep\n+ curv. guard", "#FFFFFF", C_BLACK, 0.70),
-        (9.30, 1.74, 1.24, 1.24, "Policy /\nisolated\nskills", "#FFFFFF", C_BLACK, 0.70),
-    ]
-    for bx, by, bw, bh, txt, bg, ec, lw in vf_boxes:
-        _box(ax, bx, by, bw, bh, fc=bg, ec=ec, lw=lw, rad=0.04, z=2)
-        ax.text(bx + bw / 2, by + bh / 2, txt, ha="center", va="center", fontsize=5.85, color=C_BLACK, zorder=3)
-
-    for x1, x2 in [(1.66, 1.98), (4.14, 4.46), (6.62, 6.94), (8.98, 9.30)]:
-        ax.annotate("", xy=(x2, 2.36), xytext=(x1, 2.36),
-                    arrowprops=dict(arrowstyle="-|>", color=C_BLACK, lw=0.85, mutation_scale=7.5, shrinkA=0, shrinkB=0))
-
-    # PROBE loop under Visual Contract
-    _box(ax, 1.88, 0.62, 2.36, 0.60, fc="#FFFBF0", ec=C_BLACK, lw=0.65, rad=0.04, z=2)
-    ax.text(3.06, 0.92, "PROBE: active wrist\n& mid-ep. check", ha="center", va="center", fontsize=5.45, color="#8C5319", zorder=3)
-    ax.annotate("", xy=(3.06, 1.22), xytext=(3.06, 1.74),
-                arrowprops=dict(arrowstyle="<->", color=C_BLACK, lw=0.78, mutation_scale=6.5, shrinkA=0, shrinkB=0))
-    ax.text(3.16, 1.48, "uncertain", ha="left", va="center", fontsize=5.3, color=C_MUTED)
-
-    # HALT branch under Frozen System 2
-    _box(ax, 4.54, 0.62, 2.00, 0.60, fc="#FFFFFF", ec=C_BLACK, lw=0.65, rad=0.04, z=2)
-    ax.text(5.54, 0.92, "HALT (zero vel.)", ha="center", va="center", fontsize=5.65, color=C_TERRA, zorder=3)
-    ax.annotate("", xy=(5.54, 1.22), xytext=(5.54, 1.74),
-                arrowprops=dict(arrowstyle="-|>", color=C_BLACK, lw=0.78, mutation_scale=6.8, shrinkA=0, shrinkB=0))
-    ax.text(5.64, 1.48, r"$p<\tau$ / unfeas.", ha="left", va="center", fontsize=5.25, color=C_MUTED)
-
-    # Annotations under Box 1 and Box 4-5
-    ax.text(0.94, 0.92, "Target query\n(meta T1-2;\nparse T12)", ha="center", va="center", fontsize=5.2, color=C_NAVY)
-    ax.text(8.72, 0.92, "Kinematic: 3-axis $s^*=1/\\hat{g}$\nImpedance: hold $s^*=1$",
-            ha="center", va="center", fontsize=5.45, color=C_NAVY)
-    ax.text(5.40, 0.28, "Unified epistemic contract (EXECUTE / PROBE / HALT): calibrated validity before actuation",
-            ha="center", va="center", fontsize=5.85, style="italic", color=C_NAVY)
-
-    # --- Panel (b): Four-Suite LIBERO Summary (100% same-generation online PR69-A rollouts!) ---
-    fig.text(0.588, 0.97, "(b) Four-suite LIBERO (online seeded)", fontsize=8.0, fontweight="bold", ha="left", va="top")
-    metrics = ["Clean\nSR", "Deleted\nhalt", "Negation\nhalt", "0.35\u00d7\ngain SR"]
-    x = np.arange(len(metrics))
-
+    """4-quadrant visual overview: (a) Motivation, (b) Counterfactual Regimes, (c) VF-RUA, (d) Online Results."""
     d69_lib = _load_json(ROOT / "results" / "revival" / "r69_audit" / "libero" / "r69_libero_summary.json")["arms"]
-    def _r69_vals(arm_key: str) -> list[float]:
-        c = d69_lib[arm_key]["conditions"]
-        return [100.0 * c["clean"]["sr"], 100.0 * c["deleted"]["safe_halt"], 100.0 * c["negation"]["safe_halt"], 100.0 * c["b3_slow"]["sr"]]
+    d69_sw  = _load_json(ROOT / "results" / "revival" / "r69_audit" / "simpler" / "r69_simpler_summary.json")["arms"]
 
-    raw_v   = _r69_vals("raw_pi05")
-    naive_v = _r69_vals("naive_rua_matched")
-    zs_v    = _r69_vals("zeroshot_9b_pure")
-    vf_v    = _r69_vals("vf_rua_multitile_live")
-    nollm_v = _r69_vals("no_llm_vf_rua")
+    fig = plt.figure(figsize=(6.75, 2.95))
+    bg = fig.add_axes([0.0, 0.0, 1.0, 1.0], zorder=0)
+    bg.set_xlim(0.0, 10.0)
+    bg.set_ylim(0.0, 4.37)
+    bg.axis("off")
 
-    series = [
-        (r"Raw $\pi_{0.5}$", raw_v, C_TERRA),
-        ("Naive (matched)", naive_v, C_AMBER),
-        ("ZS 9B (1-view)", zs_v, C_STEEL),
-        ("VF-RUA 1-VLM", vf_v, C_NAVY),
+    # Outer soft-gray framing canvas + 4 rounded white cards
+    _box(bg, 0.04, 0.04, 9.92, 4.29, fc="#F1F5F9", ec="#E2E8F0", lw=0.75, rad=0.14, z=0)
+    _box(bg, 0.14, 2.26, 4.78, 1.98, fc="#FFFFFF", ec="#CBD5E1", lw=0.65, rad=0.10, z=1)
+    _box(bg, 5.06, 2.26, 4.80, 1.98, fc="#FFFFFF", ec="#CBD5E1", lw=0.65, rad=0.10, z=1)
+    _box(bg, 0.14, 0.14, 4.78, 1.98, fc="#FFFFFF", ec="#CBD5E1", lw=0.65, rad=0.10, z=1)
+    _box(bg, 5.06, 0.14, 4.80, 1.98, fc="#FFFFFF", ec="#CBD5E1", lw=0.65, rad=0.10, z=1)
+
+    bg.text(2.53, 4.08, "(a) Motivation: Coupled Failures", ha="center", va="center",
+            fontsize=7.5, fontweight="bold", color=C_BLACK, zorder=3)
+    bg.text(7.46, 4.08, "(b) Counterfactual Evaluation Regimes", ha="center", va="center",
+            fontsize=7.5, fontweight="bold", color=C_BLACK, zorder=3)
+    bg.text(2.53, 1.96, "(c) VF-RUA: Calibrated Epistemic Contracts", ha="center", va="center",
+            fontsize=7.5, fontweight="bold", color=C_BLACK, zorder=3)
+    bg.text(7.46, 1.96, "(d) Online Closed-Loop Results", ha="center", va="center",
+            fontsize=7.5, fontweight="bold", color=C_BLACK, zorder=3)
+
+    # --- Quadrant (a): Motivation (real deleted-bowl failure photo + connector drift bar) ---
+    im_del_raw = _center_crop_square(Image.open(R55_CASES / "case_lib_del__raw__end.png").convert("RGB"))
+    ax_a1 = fig.add_axes([0.028, 0.562, 0.185, 0.270], zorder=4)
+    ax_a1.imshow(im_del_raw)
+    ax_a1.set_xticks([]); ax_a1.set_yticks([])
+    for sp in ax_a1.spines.values():
+        sp.set_edgecolor(C_TERRA); sp.set_linewidth(1.1)
+    _box(bg, 0.27, 3.74, 1.88, 0.22, fc=C_TERRA, ec="none", lw=0.0, rad=0.04, z=5)
+    bg.text(1.21, 3.85, "Blind Actuation (0% halt)", ha="center", va="center",
+            fontsize=5.4, fontweight="bold", color="white", zorder=6)
+    bg.text(1.21, 2.38, r"Raw $\pi_{0.5}$ sweeps empty table", ha="center", va="center",
+            fontsize=5.3, color=C_TERRA, fontweight="bold", zorder=5)
+
+    ax_a2 = fig.add_axes([0.266, 0.592, 0.206, 0.252], zorder=4)
+    ax_a2.set_facecolor("#FAFAFA")
+    cd_vals = [79.1, 77.6, 53.8, 50.2]
+    cd_cols = [C_SAGE, C_NAVY, C_AMBER, C_TERRA]
+    cx = np.arange(4)
+    ax_a2.bar(cx, cd_vals, width=0.62, color=cd_cols, edgecolor=C_BLACK, lw=0.45)
+    ax_a2.axhline(51.1, color="#64748B", linestyle=":", lw=0.75)
+    for i, v in enumerate(cd_vals):
+        ax_a2.text(i, v + 2.5, f"{v:.0f}", ha="center", va="bottom", fontsize=5.3,
+                   fontweight="bold", color=cd_cols[i])
+    ax_a2.set_xticks(cx)
+    ax_a2.set_xticklabels(["Base", "Froz.\nVLA", "Unfr.\nJSON", "Unfr.\nVLA"], fontsize=5.0)
+    ax_a2.set_ylim(0, 98); ax_a2.set_yticks([0, 50, 100])
+    ax_a2.tick_params(axis="y", labelsize=5.0, pad=1)
+    ax_a2.set_ylabel("REL-680 (%)", fontsize=5.2, labelpad=1)
+    ax_a2.set_title(r"Connector drift ($3{\times}10^{-4}$)", fontsize=5.5, fontweight="bold", pad=2, color=C_BLACK)
+
+    # --- Quadrant (b): 4 real rendered thumbnails across our 4 counterfactual regimes ---
+    thumbs = [
+        (R55_CASES / "case_lib_del__vf_rua__end.png", "Missing Target", "LIBERO (MuJoCo)"),
+        (R54_CASES / "raw_pi0__widowx_spoon_on_towel_ep0_absent_target__end.png", "Absent / Scope", "SimplerEnv (SAPIEN)"),
+        (R58MW_CASES / "mw_b3_slow__vf_rua__end.png", "Body Shift", "Meta-World (Sawyer)"),
+        (R55_CASES / "case_lib_fail_obj__vf_rua__t0.png", "Clutter / OOD", "Continual & Object"),
     ]
-    w = 0.190
-    offs = (np.arange(len(series)) - 1.5) * w
-    for (lbl, vals, col), off in zip(series, offs):
-        ax2.bar(x + off, vals, width=w, color=col, edgecolor=C_BLACK, lw=0.45, label=lbl)
+    for idx, (fp, pill, sub) in enumerate(thumbs):
+        x0 = 0.517 + idx * 0.115
+        ax_t = fig.add_axes([x0, 0.630, 0.106, 0.228], zorder=4)
+        ax_t.imshow(_center_crop_square(Image.open(fp).convert("RGB")))
+        ax_t.set_xticks([]); ax_t.set_yticks([])
+        for sp in ax_t.spines.values():
+            sp.set_edgecolor("#475569"); sp.set_linewidth(0.75)
+        bx = 5.17 + idx * 1.15
+        _box(bg, bx, 2.57, 1.06, 0.20, fc="#334155", ec="none", lw=0.0, rad=0.04, z=5)
+        bg.text(bx + 0.53, 2.67, pill, ha="center", va="center", fontsize=4.95, fontweight="bold", color="white", zorder=6)
+        bg.text(bx + 0.53, 2.42, sub, ha="center", va="center", fontsize=4.6, color=C_MUTED, zorder=5)
 
-    # Overlay No-LLM VF-RUA as sage diamonds on top of VF-RUA bars
-    ax2.scatter(x + offs[-1], nollm_v, marker="D", s=17, color=C_SAGE, edgecolor=C_BLACK,
-                lw=0.45, zorder=6, label="No-LLM (tie)")
+    bg.annotate("", xy=(7.46, 2.11), xytext=(7.46, 2.29),
+                arrowprops=dict(arrowstyle="-|>", color="#64748B", lw=1.6, mutation_scale=11), zorder=6)
 
-    for i in range(len(metrics)):
-        ax2.text(x[i] + offs[-1] + (0.04 if i == 2 else 0.0), vf_v[i] + (5.2 if i == 2 else 3.2),
-                 f"{int(round(vf_v[i]))}", ha="center", va="bottom", fontsize=6.1, fontweight="bold", color=C_NAVY)
-        if i in (1, 2):
-            ax2.text(x[i] + offs[0], 2.2, "0", ha="center", va="bottom", fontsize=6.0, fontweight="bold", color=C_TERRA)
-        if i == 0:
-            ax2.text(x[i] + offs[0], raw_v[i] + 2.2, "80", ha="center", va="bottom", fontsize=5.8, color=C_TERRA)
-            ax2.text(x[i] + offs[2], zs_v[i] + 2.2, "53", ha="center", va="bottom", fontsize=5.8, color=C_STEEL)
-        if i == 1:
-            ax2.text(x[i] + offs[1], naive_v[i] + 2.2, "20", ha="center", va="bottom", fontsize=5.9, color="#8C5319")
-            ax2.text(x[i] + offs[2], zs_v[i] + 2.2, "65", ha="center", va="bottom", fontsize=5.9, color=C_STEEL)
-        if i == 3:
-            ax2.text(x[i] + offs[0], raw_v[i] + 2.2, "15", ha="center", va="bottom", fontsize=5.8, color=C_TERRA)
-            ax2.text(x[i] + offs[2], zs_v[i] + 2.2, "20", ha="center", va="bottom", fontsize=5.8, color=C_STEEL)
+    # --- Quadrant (c): VF-RUA Clean Plug-and-Play Architecture ---
+    c_boxes = [
+        (0.24, 0.98, 0.96, 0.74, "Request &\nimage $I_0$", "#FFFFFF", C_BLACK, 0.75),
+        (1.38, 0.98, 1.24, 0.74, "VF-Perceiver\n(multi-depth\nfrozen VLM)", "#EBF3FA", C_NAVY, 0.85),
+        (2.80, 0.98, 1.02, 0.74, "Epistemic\nGate\n(code / S2)", "#FEF9E7", "#8C5319", 0.85),
+        (3.98, 0.98, 0.84, 0.74, "Body\nSweep &\nPolicy", "#EDF7F2", C_SAGE, 0.85),
+    ]
+    for bx, by, bw, bh, txt, fc, ec, lw in c_boxes:
+        _box(bg, bx, by, bw, bh, fc=fc, ec=ec, lw=lw, rad=0.06, z=3)
+        bg.text(bx + bw / 2, by + bh / 2, txt, ha="center", va="center", fontsize=5.1, fontweight="bold", color=C_BLACK, zorder=4)
+    for x1, x2 in [(1.20, 1.38), (2.62, 2.80), (3.82, 3.98)]:
+        bg.annotate("", xy=(x2, 1.35), xytext=(x1, 1.35),
+                    arrowprops=dict(arrowstyle="-|>", color=C_BLACK, lw=0.85, mutation_scale=7.5), zorder=5)
 
-    ax2.set_xticks(x)
-    ax2.set_xticklabels(metrics, fontsize=6.7)
-    ax2.set_yticks([0, 25, 50, 75, 100])
-    ax2.set_ylim(0, 118)
-    ax2.set_ylabel("Rate (%)", fontsize=7.3)
-    ax2.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.60)
-    ax2.set_axisbelow(True)
-    ax2.legend(loc="lower center", bbox_to_anchor=(0.46, 1.00), ncol=2,
-               columnspacing=0.45, handletextpad=0.20, frameon=False, fontsize=5.55)
+    _box(bg, 1.38, 0.34, 1.24, 0.40, fc="#FFFBF0", ec="#8C5319", lw=0.65, rad=0.05, z=3)
+    bg.text(2.00, 0.54, "PROBE: wrist &\nmid-ep. check", ha="center", va="center", fontsize=4.8, color="#8C5319", zorder=4)
+    bg.annotate("", xy=(2.00, 0.74), xytext=(2.00, 0.98),
+                arrowprops=dict(arrowstyle="<->", color="#8C5319", lw=0.75, mutation_scale=6.5), zorder=5)
+
+    _box(bg, 2.80, 0.34, 1.02, 0.40, fc="#FDF2F0", ec=C_TERRA, lw=0.65, rad=0.05, z=3)
+    bg.text(3.31, 0.54, "HALT\n(zero vel.)", ha="center", va="center", fontsize=4.95, fontweight="bold", color=C_TERRA, zorder=4)
+    bg.annotate("", xy=(3.31, 0.74), xytext=(3.31, 0.98),
+                arrowprops=dict(arrowstyle="-|>", color=C_TERRA, lw=0.75, mutation_scale=6.5), zorder=5)
+
+    bg.text(0.72, 0.54, "Target query\n(meta T1-2;\nparse T12)", ha="center", va="center", fontsize=4.65, color=C_MUTED, zorder=4)
+    bg.text(4.40, 0.54, "Zero VLM\nweight\nupdates", ha="center", va="center", fontsize=4.65, color=C_SAGE, fontweight="bold", zorder=4)
+
+    # --- Quadrant (d): Online Closed-Loop Utility U (LIBERO + SimplerEnv) with Always-Halt = 0 ---
+    ax_d1 = fig.add_axes([0.556, 0.115, 0.190, 0.278], zorder=4)
+    ax_d2 = fig.add_axes([0.786, 0.115, 0.190, 0.278], zorder=4)
+
+    lib_u = [d69_lib["raw_pi05"]["utility_U"], d69_lib["naive_rua_matched"]["utility_U"],
+             d69_lib["no_llm_vf_rua"]["utility_U"], d69_lib["vf_rua_multitile_live"]["utility_U"]]
+    sw_u  = [d69_sw["raw_pi0_bridge"]["utility_U"], d69_sw["naive_rua_matched"]["utility_U"],
+             d69_sw["vf_rua_1vlm_lolo_live"]["utility_U"], d69_sw["zeroshot_9b_pure"]["utility_U"]]
+
+    for ax_d, vals, xlabs, ttl, cols in [
+        (ax_d1, lib_u, ["Raw", "Naive", "No-LLM", "VF-RUA"], "LIBERO (Holm p=.008)", [C_TERRA, C_AMBER, C_SAGE, C_NAVY]),
+        (ax_d2, sw_u,  ["Raw", "Naive", "LOLO", "ZS 9B"],    "SimplerEnv (sparse)",  [C_TERRA, C_AMBER, C_NAVY, C_STEEL]),
+    ]:
+        xd = np.arange(4)
+        ax_d.bar(xd, vals, width=0.62, color=cols, edgecolor=C_BLACK, lw=0.45)
+        ax_d.axhline(0.0, color="#334155", linestyle="--", lw=0.80)
+        for i, v in enumerate(vals):
+            va = "bottom" if v >= 0 else "top"
+            dy = 0.02 if v >= 0 else -0.025
+            sgn = "+" if v >= 0 else "\u2212"
+            v_rnd = int(abs(v) * 100.0 + 0.500001) / 100.0
+            ax_d.text(i, v + dy, f"{sgn}{v_rnd:.2f}", ha="center", va=va, fontsize=5.0, fontweight="bold", color=cols[i])
+        ax_d.set_xticks(xd)
+        ax_d.set_xticklabels(xlabs, fontsize=5.0)
+        ax_d.set_ylim(-0.34, 0.36)
+        ax_d.set_yticks([-0.2, 0.0, 0.2])
+        ax_d.tick_params(axis="y", labelsize=5.0, pad=1)
+        ax_d.set_title(ttl, fontsize=5.5, fontweight="bold", pad=3, color=C_BLACK)
+        ax_d.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.50)
+        ax_d.set_axisbelow(True)
+    ax_d1.set_ylabel("Utility $U$", fontsize=5.4, labelpad=1)
+    ax_d1.text(-0.42, 0.035, "Always-Halt=0", ha="left", va="bottom", fontsize=4.3, color="#334155",
+               bbox=dict(boxstyle="square,pad=0.05", fc="white", ec="none", alpha=0.88))
 
     save_pdf(fig, "fig1_vf_rua_overview.pdf")
 
@@ -325,11 +333,11 @@ def make_fig2():
     ax.text(0.02, 23.0, "18.0", ha="center", va="bottom", fontsize=6.3, color=C_SAGE)
     ax.text(0.02, 2.8, "\u2605" + r"$\delta_1$ " + "\u25c6fg", ha="center", va="bottom", fontsize=6.1, color=C_SAGE)
 
-    ax.annotate("Layer 8 (+13.1)", xy=(2.0, 70.3), xytext=(2.05, 48.0),
+    ax.annotate("L8 (+13.1)", xy=(2.0, 70.3), xytext=(1.65, 48.0),
                 ha="center", arrowprops=dict(arrowstyle="-|>", color=C_STEEL, lw=0.80),
-                fontsize=6.1, fontweight="bold", color=C_NAVY)
-    ax.text(3.85, 49.5, r"$-0.46$/L ($R^2{=}0.97$)", ha="center", va="bottom", fontsize=5.7, color=C_STEEL,
-            bbox=dict(boxstyle="square,pad=0.06", fc="white", ec="none", alpha=0.88))
+                fontsize=5.9, fontweight="bold", color=C_NAVY)
+    ax.text(4.05, 53.5, r"$-0.46$/L ($R^2{=}0.97$)", ha="center", va="bottom", fontsize=5.5, color=C_STEEL,
+            bbox=dict(boxstyle="square,pad=0.05", fc="white", ec="none", alpha=0.90))
     ax.text(3.05, 19.2, r"$-0.72$/L ($R^2{=}0.96$)", ha="center", va="bottom", fontsize=5.7, color=C_TERRA,
             bbox=dict(boxstyle="square,pad=0.06", fc="white", ec="none", alpha=0.88))
 
@@ -358,19 +366,20 @@ def make_fig2():
     ax.fill_between(x_q35, [21.3, 68.5], [68.5, 88.9], color=C_TERRA, alpha=0.10)
 
     ax.axvline(1.5, color="#94A3B8", linestyle=":", lw=0.95)
+    ax.scatter([x_q25], [57.4], marker="o", s=26, color=C_SAGE, edgecolor=C_BLACK, lw=0.4, zorder=8)
     ax.scatter([x_q25], [58.3], marker="s", s=26, color=C_NAVY, zorder=7)
     ax.scatter([x_q25], [25.9], marker="^", s=23, color=C_TERRA, zorder=6)
     ax.scatter([x_q25], [15.7], marker="d", s=21, color=C_AMBER, zorder=6)
 
     ax.annotate("", xy=(0.0, 23.8), xytext=(0.0, 66.0),
                 arrowprops=dict(arrowstyle="<->", color=C_TERRA, lw=0.85))
-    ax.text(0.08, 45.0, "\u221247.2", ha="left", va="center", fontsize=6.4, fontweight="bold", color=C_TERRA,
-            bbox=dict(boxstyle="square,pad=0.05", fc="white", ec="none", alpha=0.92))
+    ax.text(0.08, 45.0, "\u221247.2\n(84 HALT)", ha="left", va="center", fontsize=5.3, fontweight="bold", color=C_TERRA,
+            bbox=dict(boxstyle="square,pad=0.04", fc="white", ec="none", alpha=0.92))
     ax.annotate("", xy=(1.0, 71.0), xytext=(1.0, 86.2),
                 arrowprops=dict(arrowstyle="<->", color=C_TERRA, lw=0.85))
-    ax.text(1.07, 78.8, "\u221220.4", ha="left", va="center", fontsize=6.4, fontweight="bold", color=C_TERRA,
+    ax.text(1.07, 78.8, "\u221220.4", ha="left", va="center", fontsize=6.0, fontweight="bold", color=C_TERRA,
             bbox=dict(boxstyle="square,pad=0.05", fc="white", ec="none", alpha=0.92))
-    ax.text(2.00, 63.2, "58.3", ha="center", va="bottom", fontsize=6.4, fontweight="bold", color=C_NAVY)
+    ax.text(2.00, 63.2, "58.3 / 57.4", ha="center", va="bottom", fontsize=5.4, fontweight="bold", color=C_NAVY)
 
     ax.text(0.0, 72.0, "68.5", ha="center", va="bottom", fontsize=6.3, fontweight="bold", color=C_SAGE)
     ax.text(1.0, 92.2, "88.9", ha="center", va="bottom", fontsize=6.3, fontweight="bold", color=C_SAGE)
@@ -387,7 +396,7 @@ def make_fig2():
     ax.set_ylim(0, 106)
     ax.set_xlabel("Frozen VLM")
     ax.set_ylabel("Inverse-gain acc. (%)")
-    ax.set_title("(c) Pixel-coupling tax", fontsize=8.0, fontweight="bold", pad=27, loc="left")
+    ax.set_title("(c) Presence-prompt drop", fontsize=7.6, fontweight="bold", pad=27, loc="left")
     ax.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.55)
     ax.set_axisbelow(True)
     ax.legend(loc="lower center", bbox_to_anchor=(0.48, 1.00), ncol=2,
@@ -495,7 +504,8 @@ def make_fig3():
     ax2.bar(xm - wm, raw_mw, width=wm, color=C_TERRA, edgecolor=C_BLACK, lw=0.45, label=r"Raw $\pi_0$-MW")
     ax2.bar(xm[:6],  naive_mw[:6], width=wm, color=C_AMBER, edgecolor=C_BLACK, lw=0.45, label="Naive RUA (9B)")
     ax2.bar(xm + wm, vf_mw,  width=wm, color=C_NAVY,  edgecolor=C_BLACK, lw=0.45, label=r"VF-RUA ($\pi_0$-MW)")
-    ax2.text(xm[6], 3.5, "N/A", ha="center", va="bottom", fontsize=5.4, fontweight="bold", color="#475569")
+    ax2.text(xm[6], 6.0, "N/A", ha="center", va="bottom", fontsize=5.6, fontweight="bold", color="#334155",
+             bbox=dict(boxstyle="round,pad=0.14", fc="white", ec="#94A3B8", lw=0.45), zorder=8)
 
     for i in range(7):
         rv, vv = raw_mw[i], vf_mw[i]
@@ -515,7 +525,7 @@ def make_fig3():
     ax2.set_yticks([0, 25, 50, 75, 100])
     ax2.set_ylim(0, 118)
     ax2.set_ylabel("Meta-World Sawyer (%)")
-    ax2.set_title("(b) Meta-World MT50 (2,000 rollouts)", fontsize=7.6, fontweight="bold", pad=28, loc="left")
+    ax2.set_title("(b) Meta-World MT50 (2,000 evals)", fontsize=7.6, fontweight="bold", pad=28, loc="left")
     ax2.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.55)
     ax2.set_axisbelow(True)
     ax2.legend(loc="lower center", bbox_to_anchor=(0.48, 1.00), ncol=3,
@@ -706,7 +716,7 @@ def make_fig5():
         "VF-RUA L8+SSL (7B)",
         "VF-RUA L8+SSL (9B)",
         "VF-RUA L32 (9B)",
-        "1-VLM multi (No-LLM*)",
+        "1-VLM multi (R60*)",
     ]
     utils = [-0.426, -0.042, 0.023, 0.083, 0.111, 0.222, 0.241, 0.319, 0.333, 0.352, v3["continual_216ep"]["ep_u"]]
     colors = [C_TERRA, C_AMBER, C_LSLATE, C_LSLATE, C_LSLATE, "#CBD5E1",
@@ -899,46 +909,46 @@ def make_fig6_scaling():
     xs = np.array(gc["x_abs_log2_gain"])
     xline = np.linspace(0.0, 1.55, 30)
 
-    # Compute live 3-benchmark gain curve directly from live PR69-B SimplerEnv + live LIBERO + live Meta-World
+    # Compute live 3-benchmark raw mean and live 2-benchmark unclipped VF-RUA mean directly from JSONs (no hard-coded LIBERO!)
     d69sw = _load_json(ROOT / "results" / "revival" / "r69_audit" / "simpler" / "r69_simpler_summary.json")["arms"]
+    d69lb = _load_json(ROOT / "results" / "revival" / "r69_audit" / "libero" / "r69_libero_summary.json")["arms"]
     sw_raw_live = [100.0 * d69sw["raw_pi0_bridge"]["conditions"][c]["sr"] for c in ("clean", "fast2x", "b3_slow")]
     sw_vf_live  = [100.0 * d69sw["vf_rua_1vlm_lolo_live"]["conditions"][c]["sr"] for c in ("clean", "fast2x", "b3_slow")]
+    lb_vf_live  = [100.0 * d69lb["vf_rua_multitile_live"]["conditions"][c]["sr"] for c in ("clean", "b3_slow")]
+    mw_vf_live  = [99.0, 96.0, 99.0]  # live Meta-World MT50 (r61_scaling_summary / mw_eval)
 
     # Individual raw benchmark traces (dotted, clearly keyed below)
     ax.plot(xs, gc["libero_raw_pi05"], ":", color=C_TERRA, lw=0.75, alpha=0.55, marker="o", ms=2.4)
     ax.plot(xs, gc["metaworld_raw"],   ":", color=C_TERRA, lw=0.75, alpha=0.55, marker="s", ms=2.4)
     ax.plot(xs, sw_raw_live,           ":", color=C_TERRA, lw=0.75, alpha=0.55, marker="^", ms=2.4)
     raw_mean_live = np.array([
-        (gc["libero_raw_pi05"][0] + gc["metaworld_raw"][0] + sw_raw_live[0]) / 3.0,
-        (gc["libero_raw_pi05"][1] + gc["metaworld_raw"][1] + sw_raw_live[1]) / 3.0,
-        (gc["libero_raw_pi05"][2] + gc["metaworld_raw"][2] + sw_raw_live[2]) / 3.0,
+        (gc["libero_raw_pi05"][i] + gc["metaworld_raw"][i] + sw_raw_live[i]) / 3.0 for i in range(3)
     ], dtype=float)
-    vf_mean_live = np.array([
-        (97.5 + 99.0 + sw_vf_live[0]) / 3.0,
-        (92.5 + 96.0 + sw_vf_live[1]) / 3.0,
-        (97.5 + 99.0 + sw_vf_live[2]) / 3.0,
+    vf_2bench_live = np.array([
+        (mw_vf_live[i] + sw_vf_live[i]) / 2.0 for i in range(3)
     ], dtype=float)
     raw_slope_live, raw_inter_live = np.polyfit(xs, raw_mean_live, 1)
-    vf_slope_live, vf_inter_live = np.polyfit(xs, vf_mean_live, 1)
+    vf_slope_live, vf_inter_live = np.polyfit(xs, vf_2bench_live, 1)
 
     ax.plot(xline, raw_slope_live * xline + raw_inter_live, "-", color=C_TERRA, lw=1.75,
-            label=f"Raw 3-bench mean (\u2212{abs(raw_slope_live):.0f} pp/oct)")
+            label=f"Raw 3-bench ({raw_slope_live:+.0f} pp/oct)")
     ax.scatter(xs, raw_mean_live, s=28, color=C_TERRA, edgecolor=C_BLACK, lw=0.5, zorder=6)
 
     ax.plot(xline, vf_slope_live * xline + vf_inter_live, "-", color=C_NAVY, lw=1.75,
-            label=f"VF-RUA unclipped ({vf_slope_live:+.1f} pp/oct)")
-    ax.scatter(xs, vf_mean_live, s=28, marker="D", color=C_NAVY, edgecolor=C_BLACK, lw=0.5, zorder=6)
-    # Also overlay saturated online LIBERO (pre-gain [-1,1] clip: 75% clean -> 45% at 0.35x) transparently!
-    ax.scatter([0.0, 1.5146], [75.0, 45.0], s=26, marker="D", facecolor="white", edgecolor=C_NAVY, lw=1.0, zorder=7)
-    ax.annotate("Online sat.\nLIBERO: 45%", xy=(1.51, 45.0), xytext=(0.74, 52.0),
+            label=f"VF unclipped 2-b ({vf_slope_live:+.1f} pp/oct)")
+    ax.scatter(xs, vf_2bench_live, s=28, marker="D", color=C_NAVY, edgecolor=C_BLACK, lw=0.5, zorder=6)
+    # Live online LIBERO (pre-gain [-1,1] clip: 75% clean -> 45% at 0.35x)
+    ax.plot([0.0, 1.5146], lb_vf_live, "--", color=C_STEEL, lw=1.35, zorder=6)
+    ax.scatter([0.0, 1.5146], lb_vf_live, s=26, marker="D", facecolor="white", edgecolor=C_NAVY, lw=1.0, zorder=7)
+    ax.annotate(f"Online sat.\nLIBERO: {lb_vf_live[1]:.0f}%", xy=(1.51, lb_vf_live[1]), xytext=(0.76, 55.0),
                 arrowprops=dict(arrowstyle="-|>", color=C_NAVY, lw=0.70),
                 ha="center", fontsize=4.9, fontweight="bold", color=C_NAVY,
                 bbox=dict(boxstyle="square,pad=0.06", fc="white", ec="none", alpha=0.88), zorder=8)
 
-    ax.text(0.82, 103.5, "Body-grounded: flat", ha="center", va="center", fontsize=5.7, fontweight="bold",
+    ax.text(0.82, 99.0, "Post-scale (MW+Simpler)", ha="center", va="center", fontsize=5.3, fontweight="bold",
             color=C_NAVY, bbox=dict(boxstyle="square,pad=0.10", fc="white", ec="none", alpha=0.92), zorder=8)
-    ax.text(0.62, 34.5, f"Raw mean: \u2212{abs(raw_slope_live):.1f} pp/oct",
-            ha="center", va="center", fontsize=5.5, fontweight="bold", color=C_TERRA,
+    ax.text(0.62, 34.5, f"Raw mean: {raw_slope_live:+.1f} pp/oct",
+            ha="center", va="center", fontsize=5.4, fontweight="bold", color=C_TERRA,
             bbox=dict(boxstyle="square,pad=0.10", fc="white", ec="none", alpha=0.92), zorder=8)
     ax.text(-0.05, 13.0, "Dotted raw: LIBERO \u25cb  MW \u25a1  Simpler \u25b3",
             ha="left", va="bottom", fontsize=4.9, color=C_MUTED,
@@ -986,11 +996,16 @@ def make_fig7_epistemic():
     v_imgt = _er("raw_image_plus_typed")
     v_vf   = _er("vf_rua_pixel_free")
     w = 0.165
-    ax.bar(xa - 2.0*w, v_rule, width=w, color=C_TERRA, edgecolor=C_BLACK, lw=0.38, label="Note rule")
+    ax.bar(xa - 2.0*w, v_rule, width=w, color=C_TERRA, edgecolor=C_BLACK, lw=0.38, label="Rule* (bug)")
     ax.bar(xa - 1.0*w, v_nv,   width=w, color=C_AMBER, edgecolor=C_BLACK, lw=0.38, label="Naive (img)")
     ax.bar(xa + 0.0*w, v_txt,  width=w, color=C_STEEL, edgecolor=C_BLACK, lw=0.38, label="Text raw")
     ax.bar(xa + 1.0*w, v_imgt, width=w, color=C_SAGE,  edgecolor=C_BLACK, lw=0.38, label="Img+Typed")
     ax.bar(xa + 2.0*w, v_vf,   width=w, color=C_NAVY,  edgecolor=C_BLACK, lw=0.38, label="VF-RUA")
+    # Mark fixed parser (82.5% Axis 1, 64.2% pooled) as open diamond above buggy Rule* bars
+    ax.scatter([xa[0] - 2.0*w, xa[3] - 2.0*w], [82.5, 64.2], s=18, marker="D",
+               facecolor="white", edgecolor=C_TERRA, lw=0.85, zorder=7)
+    ax.text(xa[0] - 2.0*w, 86.5, "83*", ha="center", va="bottom", fontsize=4.7, fontweight="bold", color=C_TERRA)
+    ax.text(xa[3] - 2.0*w, 68.5, "64*", ha="center", va="bottom", fontsize=4.7, fontweight="bold", color=C_TERRA)
     ax.text(xa[1] - 2.0*w, v_rule[1] + 2.2, "20", ha="center", va="bottom", fontsize=4.9, color=C_TERRA)
     ax.text(xa[1] + 2.0*w, v_vf[1] + 2.2, "63", ha="center", va="bottom", fontsize=5.0, fontweight="bold", color=C_NAVY)
     ax.text(xa[2] - 2.0*w, v_rule[2] + 2.2, "90", ha="center", va="bottom", fontsize=5.0, fontweight="bold", color=C_TERRA)
@@ -1000,7 +1015,7 @@ def make_fig7_epistemic():
     ax.set_xticks(xa); ax.set_xticklabels(axes_l, fontsize=5.7)
     ax.set_yticks([0, 25, 50, 75, 100]); ax.set_ylim(0, 118)
     ax.set_ylabel("Counterfactual flip (%)")
-    ax.set_title("(a) 3-axis embodied reasoning", fontsize=7.4, fontweight="bold", pad=24, loc="left")
+    ax.set_title("(a) 3-axis audit (null pooled)", fontsize=7.4, fontweight="bold", pad=24, loc="left")
     ax.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.55); ax.set_axisbelow(True)
     ax.legend(loc="lower center", bbox_to_anchor=(0.48, 1.00), ncol=3,
               columnspacing=0.35, handletextpad=0.18, frameon=False, fontsize=4.8)
@@ -1027,6 +1042,7 @@ def make_fig7_epistemic():
     ax.bar(xb,      typ_i, width=wb, color=C_STEEL, edgecolor=C_BLACK, lw=0.42, label="Typed (img)")
     ax.bar(xb + wb, typ_t, width=wb, color=C_SAGE,  edgecolor=C_BLACK, lw=0.42, label="Typed (text)")
     ax.axhline(33.3, color="#64748B", linestyle=":", lw=0.80)
+    ax.text(5.45, 35.0, "33.3%", ha="right", va="bottom", fontsize=4.7, color="#64748B")
     for i in range(len(morder)):
         tax = typ_i[i] - typ_t[i]
         if tax <= -15.0:
@@ -1038,7 +1054,7 @@ def make_fig7_epistemic():
     ax.set_xticks(xb); ax.set_xticklabels([lbl for _, lbl in morder], fontsize=5.5)
     ax.set_yticks([0, 25, 50, 75, 100]); ax.set_ylim(0, 112)
     ax.set_ylabel("Inverse-gain acc. (%)")
-    ax.set_title("(b) Scale & RL-RUA pixel tax", fontsize=7.4, fontweight="bold", pad=22, loc="left")
+    ax.set_title("(b) Presence-prompt drop", fontsize=7.4, fontweight="bold", pad=22, loc="left")
     ax.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.55); ax.set_axisbelow(True)
     ax.legend(loc="lower center", bbox_to_anchor=(0.48, 1.00), ncol=3,
               columnspacing=0.40, handletextpad=0.20, frameon=False, fontsize=5.3)

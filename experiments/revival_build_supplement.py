@@ -180,6 +180,7 @@ SCRIPTS = [
     "experiments/revival_r69_true_live_simpler.py",
     "experiments/revival_r69_valid_embodied_reasoning.py",
     "experiments/revival_r69_full_stats.py",
+    "experiments/revival_r69_posthoc_checks.py",
     "experiments/revival_stats_position.py",
     "experiments/revival_gen_holm_tex.py",
     "experiments/revival_main_figures.py",
@@ -367,12 +368,18 @@ README_TXT = """# ICML 2027 Main Track Supplementary Archive (Anonymized)
 - `rollout_gallery.html`: Self-contained offline 16-rollout dual-camera video gallery (zero external URLs).
 - `REVIVAL_PROVENANCE.md`: Complete experiment inventory, Round-5 through Round-53 + `XB` deviation, retraction & pre-eval fix disclosures, and file-to-claim mapping.
 - `REDACTION_MAP.md`: Exact anonymization substitutions applied to bundled scripts, SLURM batch files, and preregistration logs (explicitly explaining why path-sanitized script SHA-256 digests in this anonymized zip---such as `revival_r41_a` through `revival_r53_*` where the internal policy-wrapper package name or local cache literals are replaced---intentionally differ from the raw pre-run cluster SHA-256 digests recorded in `prereg/` and `JSON` metadata; unredacted files with identical hashes will be released post-review). Note that inside this standalone archive, repository paths `docs/` and `experiments/` are packaged under `prereg/` and `scripts/`, respectively.
-- `prereg/`: Preregistration documents with exact SHA-256 hashes (`revival_r5_prereg.md` through `revival_r52_r53_prereg.md`, plus `xb_pred.txt`).
-- `sbatch/`: Anonymized SLURM execution scripts for Rounds 6--53.
+- `prereg/`: Preregistration documents with exact SHA-256 hashes (`revival_r5_prereg.md` through `revival_r69_prereg.md`, plus `xb_pred.txt`).
+- `sbatch/`: Anonymized SLURM execution scripts for all preregistered studies (including `r69` online LIBERO, SimplerEnv, multi-view audit, and counterfactual audit).
 - `logs/`: Anonymized stdout/stderr logs for all four PR24 runs (`pr24_run{1..4}_{out,err}.txt`), documenting the three pre-JSON crashes, all three Qwen7B-RefLoRA-18R outcomes, and the final 23m15s completion.
 - `vla_eval_pkg/policy/`: Minimal anonymized policy-hook package (`backbone.py`, `serve.py`) imported by live evaluation scripts.
 - `scripts/`: All anonymized evaluation, factorial, verifier-frontier, same-room deletion, multi-room fold-wise BIR (`E3`/`E5a`/`PR11-B`), offline-gated (`E5b`) and 100% real-time live gated MuJoCo (`PR11-C` leave-room-out, `PR12` gate-unseen `K6+K7`, `PR13` powered 40-scene suite across 14 untouched rooms `K8..K21`, `PR16`/`PR18` new arenas, `PR25-C` 100% unmirrored live `pi0.5` + equal-horizon displacement control), powered 4-suite / ablation / fresh-room / unmirrored / transfer / learned-refusal / VLA interconnectedness-ablation / RUA / frozen-merger / exact JSON-dose / 9k Joint-12 / 12-seed pinned-node continual / exact 2x2 unused-room & blind 5-room 3-arena self-calibrating tool / bottom-layer embodied vision probes & Action-Grounded Detachment embodiment-shift 3x2 VLM-scaling audits (`PR14`--`PR44`), 2x2 transfer (`E1`), modular control (`E2`/`E2b`), Abstain-BC & loader check (`E4`/`E6`/`PR11-A`), statistical, Eq. (3) audit, and figure scripts. Note: locked pre-run script docstrings retain their original pre-run wording for hash fidelity (see `REVIVAL_PROVENANCE.md` for full disclosures).
 - `results/`: All verified JSON summaries (including `results/bench/xb/read_main_fix2.json`, `r9_e1..e4`, `r9_e2b`, `r10_e5a/e5b/e6`, `r11`--`r44` incl. `r30_clustered_stats.json`, `r34_*` through `r44_*`), per-episode logs, route logs, and GR00T phase-track arrays.
+
+## Reproducing Primary PR69 Online Statistics & Post-Hoc Checks
+```bash
+python3 scripts/revival_r69_full_stats.py
+python3 scripts/revival_r69_posthoc_checks.py
+```
 
 ## Reproducing the Complete Holm Audit, Held-Out LOSO Calibration, Clustered Permutations & Eq. (3) Statistical Audit
 ```bash
