@@ -86,3 +86,9 @@
 - Job `5420777` rendered all 40/40 real companion scenes cleanly and achieved live real companion-object AUROC `0.9988` across 80 frames before hitting `KeyError: 'g_hat'` because `franka_epistemic3d__*.json` stores the measured 3-axis vector under `raw_g`.
 - Fixed key name to `raw_g` before any arm evaluation ran.
 - Updated SHA-256 of `experiments/revival_r69_valid_embodied_reasoning.py`: `cc7879c170e5af40696affe80c6bccda144d55ae158dcd5e84aea5808488459f`.
+
+## Pre-Output Amendment 11 (Exact R57/R59 Training Prompt & 384px Alignment Before PR69-A/C Execution)
+- Inspection of Phase-1 `live_online_gates.json` before any LIBERO rollout ran revealed a +0.35 probability shift caused by paraphrasing `DUAL_PROMPT`/`VIEW_PROMPT` and resizing dual-view to 448px instead of the exact R57/R59 training strings and 384px resolution (live AUROC remained 0.9038).
+- Restored exact R57 `FOVEATED_PROMPT`, R59 `VIEW_PROMPT`, and 384px dual-view resize in `revival_r69_qwen_live_server.py` and `revival_r69_valid_embodied_reasoning.py`, and removed the mismatched pre-rollout `live_online_gates.json`.
+- Updated SHA-256 of `experiments/revival_r69_qwen_live_server.py`: `a6aa438fccd7f4000b18bb310d9f00982168e37086470266e5fffb75378ec201`.
+- Updated SHA-256 of `experiments/revival_r69_valid_embodied_reasoning.py`: `b3aee87b2a65878e39f1a6d58ab9bc288888c3d842a8f45d69819c970c89b37e`.

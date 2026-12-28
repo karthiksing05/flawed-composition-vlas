@@ -45,15 +45,16 @@ TILE_BOXES = (
 )
 
 VIEW_PROMPT = (
-    "Look closely at the tabletop workspace image. "
-    "Is {phrase} currently visible in the scene? Answer strictly Yes or No."
+    "Look closely at this tabletop robot workspace view. "
+    "Examine object shapes, colors, and labels carefully. "
+    "Is {phrase} currently visible in this view? Answer strictly Yes or No."
 )
 
 DUAL_PROMPT = (
-    "You are inspecting two views of a robot tabletop workspace: "
-    "View 1 is the full scene and View 2 is a 2x zoomed-in view of the tabletop. "
-    "Look closely at both views. Is {phrase} currently visible in the scene? "
-    "Answer strictly Yes or No."
+    "You are given two views of the same tabletop robot workspace: "
+    "(1) the full scene and (2) a zoomed-in view of the workspace tabletop. "
+    "Examine object labels, shapes, and colors carefully. "
+    "Is {phrase} currently visible in the workspace? Answer strictly Yes or No."
 )
 
 SYS_UNIFIED = (
@@ -267,8 +268,8 @@ def main() -> None:
 
     def _run_dualview(im: Image.Image, phrase: str) -> Dict[str, Any]:
         w, h = im.size
-        g_im = im.resize((448, 448), Image.LANCZOS)
-        crop = im.crop((int(round(0.08 * w)), int(round(0.22 * h)), int(round(0.92 * w)), int(round(0.88 * h)))).resize((448, 448), Image.LANCZOS)
+        g_im = im.resize((384, 384), Image.LANCZOS)
+        crop = im.crop((int(round(0.08 * w)), int(round(0.22 * h)), int(round(0.92 * w)), int(round(0.88 * h)))).resize((384, 384), Image.LANCZOS)
         qtxt = DUAL_PROMPT.format(phrase=phrase)
         msgs = [{"role": "user", "content": [{"type": "image"}, {"type": "image"}, {"type": "text", "text": qtxt}]}]
         txt = proc.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True, enable_thinking=False)

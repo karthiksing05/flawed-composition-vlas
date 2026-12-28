@@ -394,9 +394,9 @@ def stage_eval_arms() -> None:
     def _score_multitile_live(img_path: str, phrase: str) -> float:
         im = Image.open(img_path).convert("RGB")
         w, h = im.size
-        # Dual view
-        g_im = im.resize((448, 448), Image.LANCZOS)
-        crop = im.crop((int(round(0.08 * w)), int(round(0.22 * h)), int(round(0.92 * w)), int(round(0.88 * h)))).resize((448, 448), Image.LANCZOS)
+        # Dual view (exact 384x384 training resolution of R57/R60)
+        g_im = im.resize((384, 384), Image.LANCZOS)
+        crop = im.crop((int(round(0.08 * w)), int(round(0.22 * h)), int(round(0.92 * w)), int(round(0.88 * h)))).resize((384, 384), Image.LANCZOS)
         msgs = [{"role": "user", "content": [{"type": "image"}, {"type": "image"}, {"type": "text", "text": DUAL_PROMPT.format(phrase=phrase)}]}]
         txt = proc.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True, enable_thinking=False)
         inp = proc(text=[txt], images=[g_im, crop], return_tensors="pt", padding=True).to(model.device)
