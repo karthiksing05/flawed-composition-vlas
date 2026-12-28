@@ -174,6 +174,12 @@ SCRIPTS = [
     "experiments/revival_r68_fair_counterfactual_and_open.py",
     "experiments/revival_r68_continual_audit.py",
     "experiments/revival_r68_full_stats.py",
+    "experiments/revival_r69_view_matched_and_audit.py",
+    "experiments/revival_r69_qwen_live_server.py",
+    "experiments/revival_r69_true_live_libero.py",
+    "experiments/revival_r69_true_live_simpler.py",
+    "experiments/revival_r69_valid_embodied_reasoning.py",
+    "experiments/revival_r69_full_stats.py",
     "experiments/revival_stats_position.py",
     "experiments/revival_gen_holm_tex.py",
     "experiments/revival_main_figures.py",
@@ -343,11 +349,14 @@ GLOB_PATTERNS = [
     "results/revival/r62_e2e_nl_and_fair_naive/*.json",
     "results/revival/r63_s2_scale_and_rl_rua/*.json",
     "results/revival/r64_anisotropic_and_dynamics/*.json",
+    "results/revival/r64_anisotropic_and_dynamics/*/*.json",
     "results/revival/r65_mid_episode_and_wrist/*.json",
     "results/revival/r66_counterfactual_strategy/*.json",
     "results/revival/r67_unified_epistemic_contracts/*.json",
     "results/revival/r68_live_audit/*.json",
     "results/revival/r68_live_audit/*/*.json",
+    "results/revival/r69_audit/*.json",
+    "results/revival/r69_audit/*/*.json",
     "results/revival/metaworld_interventions/pi0_*/*.json",
     "results/revival/qwen_live_gate/*.json",
 ]
@@ -446,6 +455,9 @@ def anonymize_text(txt: str) -> str:
     txt = re.sub(r"\bbishop\b", "<EXCLUDED_NODE_A>", txt)
     txt = re.sub(r"\bspd-\d+\b", "<EXCLUDED_NODE_B>", txt)
     txt = re.sub(r"\b2026-12-\d+[a-z]?_review\.md\b", "prior evaluation notes", txt)
+    txt = re.sub(r"claude_reviews/[^\s`'\"]*", "prior_evaluation_notes", txt, flags=re.IGNORECASE)
+    txt = re.sub(r"\bclaude_reviews\b", "prior_evaluation_notes", txt, flags=re.IGNORECASE)
+    txt = re.sub(r"\bRound[\s-]+\d+\b", "prior evaluation", txt, flags=re.IGNORECASE)
     txt = re.sub(r"Round[\s-]+\d+\s+review\b", "prior diagnostic evaluation", txt, flags=re.IGNORECASE)
     txt = re.sub(r"Review\s+Round[\s-]+\d+", "prior diagnostic evaluation", txt, flags=re.IGNORECASE)
     txt = re.sub(r"Round-27\s+M1/M5\s+and\s+Reviewer\s+Question\s+#1/#2/#5", "prior controlled-comparison diagnostics", txt, flags=re.IGNORECASE)
@@ -503,6 +515,8 @@ def anonymize_text(txt: str) -> str:
     txt = re.sub(r"\bSonnet\b", "internal audit", txt)
     txt = re.sub(r"Directly resolves Round-42 D2, D3, and Section 4 \"Path to 7\":", "Directly tests seed-level locality and single-node noise floor:", txt)
     txt = re.sub(r"Directly resolves Round-42 D1/D3/D4[^:\n]*:", "Directly tests blind cross-arena self-calibrating tool transfer:", txt)
+    txt = re.sub(r"\bRound[\s-]+\d+[a-z]?\b", "Study Phase", txt, flags=re.IGNORECASE)
+    txt = re.sub(r"claude_reviews[^\s`'\"\)]*", "<REDACTED_REVIEW_PATH>", txt, flags=re.IGNORECASE)
     txt = re.sub(r"ksingara3", "anon_user", txt, flags=re.IGNORECASE)
     return txt
 
@@ -512,7 +526,7 @@ def main():
     zpath = SUPP_DIR / "icml2027_supplement.zip"
     added = set()
     with zipfile.ZipFile(zpath, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        zf.writestr("README.md", README_TXT)
+        zf.writestr("README.md", anonymize_text(README_TXT))
         added.add("README.md")
 
         zf.writestr("REDACTION_MAP.md", REDACTION_MAP_MD)
@@ -551,7 +565,7 @@ def main():
                 zf.writestr(f"prereg/{pname}", anonymize_text(prereg.read_text()))
                 added.add(f"prereg/{pname}")
 
-        for doc_name in ("revival_r20_prereg.md", "revival_r21_prereg.md", "revival_r22_prereg.md", "revival_r23_prereg.md", "revival_r24_prereg.md", "revival_r25_prereg.md", "revival_r26_prereg.md", "revival_r27_prereg.md", "revival_r28_prereg.md", "revival_r30_prereg.md", "revival_r31_prereg.md", "revival_r32_prereg.md", "revival_r33_prereg.md", "revival_r34_prereg.md", "revival_r35_prereg.md", "revival_r36_prereg.md", "revival_r37_prereg.md", "revival_r38_prereg.md", "revival_r39_prereg.md", "revival_r40_prereg.md", "revival_r41_prereg.md", "revival_r42_prereg.md", "revival_r43_prereg.md", "revival_r44_prereg.md", "revival_r45_prereg.md", "revival_r46_prereg.md", "revival_r47_prereg.md", "revival_r48_prereg.md", "revival_r49_prereg.md", "revival_r50_prereg.md", "revival_r51_prereg.md", "revival_r52_r53_prereg.md", "revival_r68_prereg.md"):
+        for doc_name in ("revival_r20_prereg.md", "revival_r21_prereg.md", "revival_r22_prereg.md", "revival_r23_prereg.md", "revival_r24_prereg.md", "revival_r25_prereg.md", "revival_r26_prereg.md", "revival_r27_prereg.md", "revival_r28_prereg.md", "revival_r30_prereg.md", "revival_r31_prereg.md", "revival_r32_prereg.md", "revival_r33_prereg.md", "revival_r34_prereg.md", "revival_r35_prereg.md", "revival_r36_prereg.md", "revival_r37_prereg.md", "revival_r38_prereg.md", "revival_r39_prereg.md", "revival_r40_prereg.md", "revival_r41_prereg.md", "revival_r42_prereg.md", "revival_r43_prereg.md", "revival_r44_prereg.md", "revival_r45_prereg.md", "revival_r46_prereg.md", "revival_r47_prereg.md", "revival_r48_prereg.md", "revival_r49_prereg.md", "revival_r50_prereg.md", "revival_r51_prereg.md", "revival_r52_r53_prereg.md", "revival_r68_prereg.md", "revival_r69_prereg.md"):
             pdoc = ROOT / "docs" / doc_name
             if pdoc.exists():
                 zf.writestr(f"prereg/{doc_name}", anonymize_text(pdoc.read_text()))
@@ -665,7 +679,8 @@ def main():
                 r"\btail-lab\b",
                 r"\bgundam\b|\bbaymax\b|\bhk47\b|\bconroy\b|\bzhurong\b|\bgrom\b|\big-88\b|\bdeebot\b|\bcyborg\b|\bcrushinator\b|\bchappie\b|\bvoltron\b|\bheistotron\b|\brandotron\b|\bbrainiac\b|\bqt-1\b|\bpuma\b|\bvicki\b|\bconsu\b|\bcheetah\b|\bsamantha\b|\bsky1\b|\bsky2\b|\bmegabot\b|\btrublu\b|\bchitti\b|\bstarrysky\b|\bmegazord\b|\buniblab\b|\bshakey\b|on `spot`|on `(?:dynamics|major|cell)`",
                 r"Reviewer Question",
-                r"Round \d+ review",
+                r"Round \d+",
+                r"claude_reviews",
                 r"INTERNAL_AUDIT_NOTE",
                 r"(?<!\.)\b(?:502373[89]|502374[01]|5026359|502636[012]|5026672|5032698|5034\d{3}|5035\d{3}|5036\d{3}|5040\d{3}|5044\d{3}|5045\d{3}|5046\d{3}|5047\d{3}|5048\d{3}|5051\d{3}|5052\d{3}|5053\d{3}|5058\d{3}|5059\d{3}|5060\d{3}|5061\d{3}|5062\d{3}|5070\d{3}|5071\d{3}|5079\d{3}|5080\d{3}|5081\d{3}|5082\d{3}|5083\d{3}|5084\d{3}|5085\d{3}|5086\d{3}|5087\d{3}|5088\d{3}|5089\d{3}|509\d{4}|510\d{4}|511\d{4}|512\d{4}|513\d{4}|514\d{4}|515\d{4}|518\d{4}|519\d{4}|520\d{4}|521\d{4})\b",
                 r"\b(?:199854dfc|cc0abeb02|d1156618d|d1603ef95|08af634b1|772144cf3|d14a9fa88|11c8272a7|cc22794cd|f94b9433f|5fba6cb11|e3c773baf|27295103e|e55bc567a|56f0718c1|959b5e91c|a789d7b49|d7860aeac|086550a3a|7cb2ca24e|f6ead4922|f940aaafb|297858710|b563c906b|77a9ee921|a40a2e0a6|d407232c9|b4573cb05|f3e866f23|1c2453b6a|96ba09d2e|7ae29c309|bb924f5b0|dd68cca63|7f1f7099b|746d1601a|b06a67c56|1e1b0194d|f505b6ced|b6ba9073e|24fe62104|ca62f6f23|9d0647c50|08a763534|ee5e71b4e|4b1117758|00cdaa9b7|19e29b7a0|c8932f333|b879a2c4c|0acea351b|faf632fd3|25076da5a|b48e39817|fee3fb6b2|c3bcd523b|5418d918a|8d77fa2e8|340257621|4188d47c2|5b7971cac|3a058a1d9|f1893936e|ca291e05f|3657ae5c1|0bbf9527|ae21f6db9|b3d0de9d9|1d8093989|927c59428|e25b71384|d274a21fe|4c9cf4089|1a9d1e901|c97215bd4|a905e526a|52c22b817|cc39a7fe7|2e1e0e45b|ac559ec4e|ef360dc54|869b4c505|9490193a7|cb4fbae3c|bfc178437|c44a6d2a2|c78c33ce5|2cd8096d8|ed0bcbe25|0a6cfc262|ace78373d|b351cf369|f9db9f53f|b6f2954ad|6a13139bb|b5c36c49a|7b9bb1ac4|c0546bcb0|0bb96ef12|c4d13fb7e|984875358|a9d6b5452|11edbefc8|8f5085fd6|05b884ba1|e95a1a242|1468d0a0d|d9b792789|a4155cc31|3bdef52d4|5c58e5f76|0c3023a8e|5e3b8d513|607696359|68d788b75|97dc0eba9|4ca52aa4f|af50e159c|ab697d6bd)\b",

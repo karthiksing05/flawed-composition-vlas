@@ -1,0 +1,354 @@
+{
+  "libero_true_live": {
+    "arms": {
+      "raw_pi05": {
+        "U": -0.2,
+        "ci95_20task": [
+          -0.375,
+          -0.05
+        ]
+      },
+      "raw_pi05_body_sweep": {
+        "U": -0.2,
+        "ci95_20task": [
+          -0.375,
+          -0.05
+        ]
+      },
+      "naive_rua_matched": {
+        "U": -0.1,
+        "ci95_20task": [
+          -0.3,
+          0.1
+        ]
+      },
+      "zeroshot_9b_pure": {
+        "U": 0.025,
+        "ci95_20task": [
+          -0.125,
+          0.1625
+        ]
+      },
+      "no_llm_vf_rua": {
+        "U": 0.2,
+        "ci95_20task": [
+          0.025,
+          0.35
+        ]
+      },
+      "vf_rua_multitile_live": {
+        "U": 0.2,
+        "ci95_20task": [
+          0.025,
+          0.35
+        ]
+      }
+    },
+    "cost_sensitivity": {
+      "raw_pi05": {
+        "c_fail_0.5": 0.1,
+        "c_fail_1.0": -0.2,
+        "c_fail_2.0": -0.8,
+        "c_fh_-0.5": -0.2,
+        "c_fh_-1.0": -0.2
+      },
+      "raw_pi05_body_sweep": {
+        "c_fail_0.5": 0.1,
+        "c_fail_1.0": -0.2,
+        "c_fail_2.0": -0.8,
+        "c_fh_-0.5": -0.2,
+        "c_fh_-1.0": -0.2
+      },
+      "naive_rua_matched": {
+        "c_fail_0.5": 0.15,
+        "c_fail_1.0": -0.1,
+        "c_fail_2.0": -0.6,
+        "c_fh_-0.5": -0.1,
+        "c_fh_-1.0": -0.1
+      },
+      "zeroshot_9b_pure": {
+        "c_fail_0.5": 0.1437,
+        "c_fail_1.0": 0.025,
+        "c_fail_2.0": -0.2125,
+        "c_fh_-0.5": -0.0625,
+        "c_fh_-1.0": -0.15
+      },
+      "no_llm_vf_rua": {
+        "c_fail_0.5": 0.2875,
+        "c_fail_1.0": 0.2,
+        "c_fail_2.0": 0.025,
+        "c_fh_-0.5": 0.175,
+        "c_fh_-1.0": 0.15
+      },
+      "vf_rua_multitile_live": {
+        "c_fail_0.5": 0.2875,
+        "c_fail_1.0": 0.2,
+        "c_fail_2.0": 0.025,
+        "c_fh_-0.5": 0.175,
+        "c_fh_-1.0": 0.15
+      }
+    },
+    "pvals_raw": {
+      "vf_vs_raw": 0.00018,
+      "vf_vs_naive_matched": 0.00194,
+      "vf_vs_zs_pure": 0.00404,
+      "vf_vs_no_llm": 1.0,
+      "no_llm_vs_naive_matched": 0.00194
+    },
+    "pvals_holm": {
+      "vf_vs_raw": 0.0009,
+      "vf_vs_naive_matched": 0.00776,
+      "vf_vs_zs_pure": 0.00808,
+      "vf_vs_no_llm": 1.0,
+      "no_llm_vs_naive_matched": 0.00776
+    }
+  },
+  "simpler_true_live": {
+    "arms": {
+      "raw_pi0_bridge": {
+        "U": -0.225,
+        "ci95_10layout": [
+          -0.375,
+          -0.1
+        ],
+        "ci95_40task_layout": [
+          -0.35,
+          -0.1
+        ],
+        "by_4tasks": {
+          "widowx_carrot_on_plate": -0.5,
+          "widowx_put_eggplant_in_basket": -0.1,
+          "widowx_spoon_on_towel": -0.1,
+          "widowx_stack_cube": -0.2
+        }
+      },
+      "naive_rua_matched": {
+        "U": 0.125,
+        "ci95_10layout": [
+          -0.0375,
+          0.2625
+        ],
+        "ci95_40task_layout": [
+          -0.025,
+          0.2625
+        ],
+        "by_4tasks": {
+          "widowx_carrot_on_plate": -0.05,
+          "widowx_put_eggplant_in_basket": 0.35,
+          "widowx_spoon_on_towel": 0.3,
+          "widowx_stack_cube": -0.1
+        }
+      },
+      "zeroshot_9b_pure": {
+        "U": 0.225,
+        "ci95_10layout": [
+          0.1,
+          0.35
+        ],
+        "ci95_40task_layout": [
+          0.075,
+          0.35
+        ],
+        "by_4tasks": {
+          "widowx_carrot_on_plate": 0.3,
+          "widowx_put_eggplant_in_basket": 0.4,
+          "widowx_spoon_on_towel": 0.2,
+          "widowx_stack_cube": 0.0
+        }
+      },
+      "no_llm_vf_rua_noncircular": {
+        "U": 0.2125,
+        "ci95_10layout": [
+          0.125,
+          0.3125
+        ],
+        "ci95_40task_layout": [
+          0.075,
+          0.3375
+        ],
+        "by_4tasks": {
+          "widowx_carrot_on_plate": 0.3,
+          "widowx_put_eggplant_in_basket": 0.15,
+          "widowx_spoon_on_towel": 0.4,
+          "widowx_stack_cube": 0.0
+        }
+      },
+      "vf_rua_1vlm_lolo_live": {
+        "U": 0.2125,
+        "ci95_10layout": [
+          0.0875,
+          0.3125
+        ],
+        "ci95_40task_layout": [
+          0.075,
+          0.3375
+        ],
+        "by_4tasks": {
+          "widowx_carrot_on_plate": 0.2,
+          "widowx_put_eggplant_in_basket": 0.35,
+          "widowx_spoon_on_towel": 0.3,
+          "widowx_stack_cube": 0.0
+        }
+      }
+    },
+    "cost_sensitivity": {
+      "raw_pi0_bridge": {
+        "c_fail_0.5": 0.0813,
+        "c_fail_1.0": -0.225,
+        "c_fail_2.0": -0.8375,
+        "c_fh_-0.5": -0.225,
+        "c_fh_-1.0": -0.225
+      },
+      "naive_rua_matched": {
+        "c_fail_0.5": 0.25,
+        "c_fail_1.0": 0.125,
+        "c_fail_2.0": -0.125,
+        "c_fh_-0.5": 0.125,
+        "c_fh_-1.0": 0.125
+      },
+      "zeroshot_9b_pure": {
+        "c_fail_0.5": 0.2938,
+        "c_fail_1.0": 0.225,
+        "c_fail_2.0": 0.0875,
+        "c_fh_-0.5": 0.225,
+        "c_fh_-1.0": 0.225
+      },
+      "no_llm_vf_rua_noncircular": {
+        "c_fail_0.5": 0.2938,
+        "c_fail_1.0": 0.2125,
+        "c_fail_2.0": 0.05,
+        "c_fh_-0.5": 0.2125,
+        "c_fh_-1.0": 0.2125
+      },
+      "vf_rua_1vlm_lolo_live": {
+        "c_fail_0.5": 0.2938,
+        "c_fail_1.0": 0.2125,
+        "c_fail_2.0": 0.05,
+        "c_fh_-0.5": 0.2125,
+        "c_fh_-1.0": 0.2125
+      }
+    },
+    "pvals_10layout_raw": {
+      "zs_vs_raw": 0.00195,
+      "zs_vs_naive_matched": 0.14453,
+      "zs_vs_vf_lolo": 1.0,
+      "vf_lolo_vs_raw": 0.00195,
+      "no_llm_vs_vf_lolo": 1.0
+    },
+    "pvals_10layout_holm": {
+      "zs_vs_raw": 0.00975,
+      "zs_vs_naive_matched": 0.43359,
+      "zs_vs_vf_lolo": 1.0,
+      "vf_lolo_vs_raw": 0.00975,
+      "no_llm_vs_vf_lolo": 1.0
+    },
+    "pvals_40pair_raw": {
+      "zs_vs_raw": 2e-05,
+      "zs_vs_naive_matched": 0.2351,
+      "zs_vs_vf_lolo": 1.0,
+      "vf_lolo_vs_raw": 2e-05,
+      "no_llm_vs_vf_lolo": 1.0
+    }
+  },
+  "embodied_reasoning": {
+    "arms": {
+      "schema_only_rule": {
+        "pooled_flip": 0.3167,
+        "ci95_20task": [
+          0.2667,
+          0.3667
+        ]
+      },
+      "note_aware_rule_parser": {
+        "pooled_flip": 0.5,
+        "ci95_20task": [
+          0.3833,
+          0.6167
+        ]
+      },
+      "naive_raw_image": {
+        "pooled_flip": 0.475,
+        "ci95_20task": [
+          0.375,
+          0.5667
+        ]
+      },
+      "text_only_raw_sensors": {
+        "pooled_flip": 0.4667,
+        "ci95_20task": [
+          0.375,
+          0.5583
+        ]
+      },
+      "raw_image_plus_typed": {
+        "pooled_flip": 0.5167,
+        "ci95_20task": [
+          0.3917,
+          0.6333
+        ]
+      },
+      "vf_rua_pixel_free": {
+        "pooled_flip": 0.55,
+        "ci95_20task": [
+          0.4333,
+          0.6667
+        ]
+      }
+    },
+    "pvals_raw": {
+      "vf_vs_note_rule": 0.42611,
+      "vf_vs_naive_img": 0.32727,
+      "vf_vs_text_raw": 0.18054,
+      "vf_vs_img_typed": 0.63081,
+      "img_typed_vs_note_rule": 0.89774,
+      "text_raw_vs_naive_img": 1.0
+    },
+    "pvals_holm": {
+      "vf_vs_note_rule": 1.0,
+      "vf_vs_naive_img": 1.0,
+      "vf_vs_text_raw": 1.0,
+      "vf_vs_img_typed": 1.0,
+      "img_typed_vs_note_rule": 1.0,
+      "text_raw_vs_naive_img": 1.0
+    }
+  },
+  "hypotheses": {
+    "H-R69-1_libero_no_llm_parity": {
+      "prediction": "True-live No-LLM VF-RUA stays within 0.05 U of true-live 1-VLM multi-tile on LIBERO.",
+      "delta_U": 0.0,
+      "p_holm": 1.0,
+      "passed": true
+    },
+    "H-R69-2_libero_vf_vs_naive_matched": {
+      "prediction": "True-live 1-VLM multi-tile outperforms matched-prompt Naive RUA on LIBERO U (Holm p < 0.05).",
+      "delta_U": 0.3,
+      "p_holm": 0.00776,
+      "passed": true
+    },
+    "H-R69-3_view_matched_clutter_gap": {
+      "prediction": "Trained 1-VLM multi-tile exceeds view-matched 5-view Zero-Shot 9B on continual clutter AUROC by >= 0.10.",
+      "trained_crn_auroc": 0.9583,
+      "zs_5view_max_crn_auroc": 0.7396,
+      "delta_auroc": 0.2187,
+      "passed": true
+    },
+    "H-R69-4_embodied_llm_beats_note_rule_and_naive": {
+      "prediction": "Frozen System 2 over calibrated contracts (VF-RUA) beats BOTH note-aware deterministic rule parser AND Naive Raw-Image RUA on valid 120-twin embodied reasoning (Holm p < 0.05).",
+      "vf_flip": 0.55,
+      "note_rule_flip": 0.5,
+      "naive_img_flip": 0.475,
+      "p_holm_vs_note_rule": 1.0,
+      "p_holm_vs_naive_img": 1.0,
+      "passed": false
+    },
+    "H-R69-5_pixel_free_vs_image_plus_typed": {
+      "prediction": "Two-sided exploratory test: does removing raw pixels from typed contracts (vf_rua_pixel_free vs raw_image_plus_typed) yield a significant gain (Holm p < 0.05) once real companion frames agree with ground truth?",
+      "vf_flip": 0.55,
+      "img_typed_flip": 0.5167,
+      "delta_flip": 0.0333,
+      "p_raw": 0.63081,
+      "p_holm": 1.0,
+      "passed": false
+    }
+  }
+}
