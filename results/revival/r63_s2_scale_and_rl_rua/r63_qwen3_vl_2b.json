@@ -1,0 +1,154 @@
+{
+  "model_key": "qwen3_vl_2b",
+  "meta": {
+    "repo_id": "Qwen/Qwen3-VL-2B-Instruct",
+    "params_b": 2.1,
+    "family": "Frozen VLM",
+    "offline": true
+  },
+  "latin_square": {
+    "text_only": {
+      "raw_zero_rule": {
+        "acc": 0.3704,
+        "task_sd": 0.0547,
+        "per_task": [
+          0.3333,
+          0.3333,
+          0.4444,
+          0.3333,
+          0.4444,
+          0.3333,
+          0.3333,
+          0.4444,
+          0.3333,
+          0.4444,
+          0.3333,
+          0.3333
+        ]
+      },
+      "rule_stated": {
+        "acc": 0.3426,
+        "task_sd": 0.0743,
+        "per_task": [
+          0.3333,
+          0.3333,
+          0.4444,
+          0.4444,
+          0.3333,
+          0.3333,
+          0.2222,
+          0.3333,
+          0.3333,
+          0.3333,
+          0.2222,
+          0.4444
+        ]
+      },
+      "typed_contract": {
+        "acc": 0.5556,
+        "task_sd": 0.0,
+        "per_task": [
+          0.5556,
+          0.5556,
+          0.5556,
+          0.5556,
+          0.5556,
+          0.5556,
+          0.5556,
+          0.5556,
+          0.5556,
+          0.5556,
+          0.5556,
+          0.5556
+        ]
+      }
+    },
+    "raw_image": {
+      "raw_zero_rule": {
+        "acc": 0.0648,
+        "task_sd": 0.1294,
+        "per_task": [
+          0.0,
+          0.0,
+          0.0,
+          0.3333,
+          0.3333,
+          0.1111,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "rule_stated": {
+        "acc": 0.0,
+        "task_sd": 0.0,
+        "per_task": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "typed_contract": {
+        "acc": 0.25,
+        "task_sd": 0.1173,
+        "per_task": [
+          0.2222,
+          0.2222,
+          0.2222,
+          0.3333,
+          0.4444,
+          0.4444,
+          0.0,
+          0.2222,
+          0.2222,
+          0.2222,
+          0.2222,
+          0.2222
+        ]
+      }
+    }
+  },
+  "pixel_coupling_tax_typed": -0.3056,
+  "deletion_zeroshot": {
+    "libero_4suite": {
+      "n": 80,
+      "auroc": 0.7262,
+      "acc_zero": 0.6,
+      "del_halt_zero": 0.9,
+      "clean_acc_zero": 0.3
+    },
+    "continual_clutter": {
+      "n": 36,
+      "auroc": 0.434,
+      "acc_zero": 0.4722,
+      "del_halt_zero": 0.5,
+      "clean_acc_zero": 0.4583
+    },
+    "simpler_widowx": {
+      "n": 80,
+      "auroc": 0.9844,
+      "acc_zero": 0.875,
+      "del_halt_zero": 1.0,
+      "clean_acc_zero": 0.75
+    }
+  },
+  "rel680": {
+    "n": 680,
+    "acc": 0.6456,
+    "auroc": 0.7605,
+    "yn_mass": 1.0
+  },
+  "elapsed_s": 133.9
+}

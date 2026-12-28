@@ -3,8 +3,8 @@
 #SBATCH --partition=overcap
 #SBATCH --account=overcap
 #SBATCH --qos=short
-#SBATCH --gres=gpu:a40:1
-#SBATCH --exclude=bishop,spd-13,gundam,chappie,voltron,sky1,sky2,conroy,consu,olivaw,oppy,chomps,clank,gideon
+#SBATCH --gres=gpu:1
+#SBATCH --exclude=hal,jill,walle,asimo,c3po,johnny5,t1000,tars,vicki,neo,smith,ripl-s1,eva,kipp,gideon,chomps,friday,vincent,clank,bmo,flexo,bishop,olivaw,oppy,sky1,sky2,spd-13,consu
 #SBATCH --cpus-per-task=2
 #SBATCH --mem=36G
 #SBATCH --time=01:15:00

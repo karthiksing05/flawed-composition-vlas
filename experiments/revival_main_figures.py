@@ -198,13 +198,12 @@ def make_fig1():
     naive_v  = [100.0 * d55["clean"]["sr"], 100.0 * d55["deleted"]["safe_halt"], 100.0 * d55["negation"]["safe_halt"], nv_unass_035]
     vf_pi05  = _row_vals(d52["vf_rua__pi05"])
 
-    d60 = _load_json(ROOT / "results" / "revival" / "r60_unified_v3" / "r60_final_ledger.json")
-    v3_lib = d60["libero_1vlm_v3"]
+    d68_lib = _load_json(ROOT / "results" / "revival" / "r68_live_audit" / "libero" / "summary__vf_rua_multitile_live.json")["conditions"]
     vf_1vlm = [
-        100.0 * v3_lib["clean_sr"],
-        100.0 * v3_lib["del_halt"],
-        100.0 * v3_lib["neg_halt"],
-        100.0 * v3_lib["slow035_sr"],
+        100.0 * d68_lib["clean"]["sr"],
+        100.0 * d68_lib["deleted"]["safe_halt"],
+        100.0 * d68_lib["negation"]["safe_halt"],
+        100.0 * d68_lib["b3_slow"]["sr"],
     ]
 
     series = [
@@ -218,13 +217,13 @@ def make_fig1():
     for (lbl, vals, col), off in zip(series, offs):
         ax2.bar(x + off, vals, width=w, color=col, edgecolor=C_BLACK, lw=0.45, label=lbl)
 
-    # Plot 1-VLM multi-tile across ALL four conditions so Clean/0.35x trade-off (87.5%) is transparent
+    # Plot live 1-VLM multi-tile across ALL four conditions (85% clean/0.35x, 80% deleted, 100% neg)
     ax2.scatter(x + offs[-1], vf_1vlm, marker="D", s=18, color=C_SAGE, edgecolor=C_BLACK,
-                lw=0.45, zorder=6, label="VF-RUA 1-VLM multi")
+                lw=0.45, zorder=6, label="VF-RUA 1-VLM (live)")
     ax2.text(x[1] + offs[-1], vf_1vlm[1] + 4.2, "80", ha="center", va="bottom",
              fontsize=6.1, fontweight="bold", color=C_SAGE)
     for idx_m in (0, 3):
-        ax2.text(x[idx_m] + offs[-1], vf_1vlm[idx_m] - 6.2, "88", ha="center", va="top",
+        ax2.text(x[idx_m] + offs[-1], vf_1vlm[idx_m] - 6.2, f"{int(round(vf_1vlm[idx_m]))}", ha="center", va="top",
                  fontsize=5.2, fontweight="bold", color="white",
                  bbox=dict(boxstyle="square,pad=0.03", fc=C_SAGE, ec="none", alpha=0.94))
 
@@ -449,13 +448,14 @@ def make_fig3():
         ("fast_gain", "sr", "2.0\u00d7\nSR"),
     ]
     xs = np.arange(len(sw_axes))
+    d68sw = _load_json(ROOT / "results" / "revival" / "r68_live_audit" / "simpler" / "r68_simpler_summary.json")
     raw_sw   = [100.0 * d54["raw_pi0"][c][f] if c != "fast_gain" else 100.0 * d60["simpler_fast2x"]["raw_sr"] for c, f, _ in sw_axes]
     naive_sw = [
         100.0 * d54["naive_rua_pi0"][c][f] if c not in ("slow_gain", "fast_gain")
         else (100.0 * d58sw["naive_rua_unassisted_slow_sr"] if c == "slow_gain" else np.nan)
         for c, f, _ in sw_axes
     ]
-    vf_sw    = [100.0 * d58sw["vf_rua_v2_pi0"][c][f] if c != "fast_gain" else 100.0 * d60["simpler_fast2x"]["vf_1vlm_lolo_sr"] for c, f, _ in sw_axes]
+    vf_sw    = [100.0 * d58sw["vf_rua_v2_pi0"][c][f] if c != "fast_gain" else 100.0 * d68sw["arms"]["vf_rua_1vlm_fast2x_live"]["conditions"]["fast2x"]["sr"] for c, f, _ in sw_axes]
     ws = 0.245
 
     ax.bar(xs - ws, raw_sw,       width=ws, color=C_TERRA, edgecolor=C_BLACK, lw=0.45, label=r"Raw $\pi_0$-Bridge")
@@ -493,7 +493,7 @@ def make_fig3():
     ax.set_yticks([0, 25, 50, 75, 100])
     ax.set_ylim(0, 118)
     ax.set_ylabel("SimplerEnv WidowX (%)")
-    ax.set_title("(a) SimplerEnv (840 plotted / 1,080 total)", fontsize=7.5, fontweight="bold", pad=28, loc="left")
+    ax.set_title("(a) SimplerEnv (840 plotted / 1,720 total)", fontsize=7.5, fontweight="bold", pad=28, loc="left")
     ax.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.55)
     ax.set_axisbelow(True)
     ax.legend(loc="lower center", bbox_to_anchor=(0.48, 1.00), ncol=2,
@@ -745,7 +745,7 @@ def make_fig5():
         "VF-RUA L8+SSL (7B)",
         "VF-RUA L8+SSL (9B)",
         "VF-RUA L32 (9B)",
-        "VF-RUA 1-VLM (10-rm)",
+        "1-VLM multi (No-LLM*)",
     ]
     utils = [-0.426, -0.042, 0.023, 0.083, 0.111, 0.222, 0.241, 0.319, 0.333, 0.352, v3["continual_216ep"]["ep_u"]]
     colors = [C_TERRA, C_AMBER, C_LSLATE, C_LSLATE, C_LSLATE, "#CBD5E1",
@@ -754,6 +754,7 @@ def make_fig5():
 
     bars = ax.barh(yp, utils, height=0.68, color=colors, edgecolor=C_BLACK, linewidth=0.45)
     bars[5].set_hatch("///")
+    bars[10].set_hatch("///")
     ax.axvline(0.0, color=C_BLACK, lw=0.80)
     ax.axvline(0.389, color="#475569", linestyle="--", lw=0.95)
     ax.text(0.365, 0.18, "Oracle\n(+0.39)", ha="right", va="bottom", fontsize=5.8, color=C_MUTED)
@@ -942,15 +943,24 @@ def make_fig6_scaling():
     ax.plot(xs, gc["metaworld_raw"],   ":", color=C_TERRA, lw=0.75, alpha=0.55, marker="s", ms=2.4)
     ax.plot(xs, gc["simpler_raw"],     ":", color=C_TERRA, lw=0.75, alpha=0.55, marker="^", ms=2.4)
 
+    # Update 2.0x VF-RUA mean directly from live PR68-B SimplerEnv 57.5% (no offline composition!)
+    d68sw = _load_json(ROOT / "results" / "revival" / "r68_live_audit" / "simpler" / "r68_simpler_summary.json")
+    sw_2x_live = 100.0 * d68sw["arms"]["vf_rua_1vlm_fast2x_live"]["conditions"]["fast2x"]["sr"]
+    vf_mean_live = np.array([
+        gc["mean_3sim_vf_rua"][0],
+        (92.5 + 96.0 + sw_2x_live) / 3.0,
+        gc["mean_3sim_vf_rua"][2],
+    ], dtype=float)
+    vf_slope_live, vf_inter_live = np.polyfit(xs, vf_mean_live, 1)
+
     f_raw = gf["mean_3sim_raw_vs_shift"]
-    f_vf  = gf["mean_3sim_vf_rua_vs_shift"]
     ax.plot(xline, f_raw["slope"] * xline + f_raw["intercept"], "-", color=C_TERRA, lw=1.75,
             label=f"Raw 3-bench mean (\u2212{abs(f_raw['slope']):.0f} pp/oct)")
     ax.scatter(xs, gc["mean_3sim_raw"], s=28, color=C_TERRA, edgecolor=C_BLACK, lw=0.5, zorder=6)
 
-    ax.plot(xline, f_vf["slope"] * xline + f_vf["intercept"], "-", color=C_NAVY, lw=1.75,
-            label=f"VF-RUA 3-bench mean (\u2212{abs(f_vf['slope']):.1f} pp/oct)")
-    ax.scatter(xs, gc["mean_3sim_vf_rua"], s=28, marker="D", color=C_NAVY, edgecolor=C_BLACK, lw=0.5, zorder=6)
+    ax.plot(xline, vf_slope_live * xline + vf_inter_live, "-", color=C_NAVY, lw=1.75,
+            label=f"VF-RUA 3-bench mean (\u2212{abs(vf_slope_live):.1f} pp/oct)")
+    ax.scatter(xs, vf_mean_live, s=28, marker="D", color=C_NAVY, edgecolor=C_BLACK, lw=0.5, zorder=6)
 
     ax.text(0.82, 103.5, "Body-grounded: flat", ha="center", va="center", fontsize=5.7, fontweight="bold",
             color=C_NAVY, bbox=dict(boxstyle="square,pad=0.10", fc="white", ec="none", alpha=0.92), zorder=8)
@@ -978,8 +988,8 @@ def make_fig6_scaling():
 
 
 def make_fig7_epistemic():
-    """Appendix Figure 7: Unified Epistemic-Contract Verification (R66, R63, R64+R67)."""
-    d66 = _load_json(ROOT / "results" / "revival" / "r66_counterfactual_strategy" / "r66_counterfactual_summary.json")
+    """Appendix Figure 7: Unified Epistemic-Contract Verification (PR68-C Open-Ended, R63, R64+R67)."""
+    d68c = _load_json(ROOT / "results" / "revival" / "r68_live_audit" / "counterfactual" / "r68_counterfactual_summary.json")
     r63_dir = ROOT / "results" / "revival" / "r63_s2_scale_and_rl_rua"
     r64_mw = ROOT / "results" / "revival" / "r64_anisotropic_and_dynamics" / "metaworld"
     r67_fp = ROOT / "results" / "revival" / "r67_unified_epistemic_contracts" / "r67_body_regime_mw_summary.json"
@@ -990,37 +1000,36 @@ def make_fig7_epistemic():
     ax1 = fig.add_axes([0.402, 0.22, 0.264, 0.54])
     ax2 = fig.add_axes([0.742, 0.22, 0.246, 0.54])
 
-    # --- Panel (a): Paired Counterfactual Strategy Flip Accuracy (R66) ---
+    # --- Panel (a): Open-Ended Embodied Reasoning (PR68-C Part 2; 120 equal-input twins) ---
     ax = ax0
-    axes_k = ["hand_aperture", "arm_mobility", "scene_presence", "pooled"]
-    axes_l = ["Hand\naperture", "Arm\nmobility", "Scene\npresence", "Pooled\n(120)"]
+    p2 = d68c["part2_open_ended_twins"]
+    axes_k = ["verbal_safety_tradeoff", "multi_object_precondition", "open_body_policy", "pooled"]
+    axes_l = ["Verbal\nsafety", "Multi-\nobject", "Body\npolicy", "Pooled\n(120)"]
     xa = np.arange(len(axes_k))
-    def _cf(arm):
-        out = []
-        for k in axes_k:
-            src = d66["pooled"][arm] if k == "pooled" else d66["axes"][k][arm]
-            out.append(100.0 * src["paired_counterfactual_flip_acc"])
-        return out
-    v_raw = _cf("raw_vla")
-    v_nv  = _cf("naive_rua")
-    v_vf  = _cf("vf_rua")
-    w = 0.255
-    ax.bar(xa - w, v_raw, width=w, color=C_TERRA, edgecolor=C_BLACK, lw=0.45, label=r"Raw $\pi_{0.5}$")
-    ax.bar(xa,     v_nv,  width=w, color=C_AMBER, edgecolor=C_BLACK, lw=0.45, label="Naive RUA")
-    ax.bar(xa + w, v_vf,  width=w, color=C_NAVY,  edgecolor=C_BLACK, lw=0.45, label="VF-RUA")
+    def _p2(arm):
+        return [100.0 * (p2[arm]["pooled_flip"] if k == "pooled" else p2[arm]["by_axis"][k]) for k in axes_k]
+    v_rule = _p2("no_llm_fixed_rule")
+    v_nv   = _p2("naive_raw_image_fair")
+    v_txt  = _p2("text_only_raw_sensors")
+    v_vf   = _p2("vf_rua_typed")
+    w = 0.205
+    ax.bar(xa - 1.5*w, v_rule, width=w, color=C_TERRA, edgecolor=C_BLACK, lw=0.40, label="Fixed rule")
+    ax.bar(xa - 0.5*w, v_nv,   width=w, color=C_AMBER, edgecolor=C_BLACK, lw=0.40, label="Naive (fair)")
+    ax.bar(xa + 0.5*w, v_txt,  width=w, color=C_STEEL, edgecolor=C_BLACK, lw=0.40, label="Text raw")
+    ax.bar(xa + 1.5*w, v_vf,   width=w, color=C_NAVY,  edgecolor=C_BLACK, lw=0.40, label="VF-RUA")
     for i in range(len(axes_k)):
-        ax.text(xa[i] - w, 2.2, "0", ha="center", va="bottom", fontsize=5.6, color=C_TERRA)
-        nv_lbl = f"{int(v_nv[i] + 0.5)}"
-        vf_lbl = f"{int(v_vf[i] + 0.5)}"
-        ax.text(xa[i],     v_nv[i] + 2.2, nv_lbl, ha="center", va="bottom", fontsize=5.6, color="#8C5319")
-        ax.text(xa[i] + w, v_vf[i] + 2.2, vf_lbl, ha="center", va="bottom", fontsize=5.9, fontweight="bold", color=C_NAVY)
-    ax.set_xticks(xa); ax.set_xticklabels(axes_l, fontsize=5.9)
-    ax.set_yticks([0, 25, 50, 75, 100]); ax.set_ylim(0, 114)
+        ax.text(xa[i] - 1.5*w, 2.2, "0", ha="center", va="bottom", fontsize=5.1, color=C_TERRA)
+        ax.text(xa[i] + 1.5*w + (0.04 if i == 0 else 0.0), v_vf[i] + 2.2, f"{int(v_vf[i] + 0.5)}",
+                ha="center", va="bottom", fontsize=5.5, fontweight="bold", color=C_NAVY)
+        if i == 3:
+            ax.text(xa[i] - 0.5*w - 0.05, v_nv[i] + 2.5, f"{round(v_nv[i])}", ha="center", va="bottom", fontsize=5.1, color="#8C5319")
+    ax.set_xticks(xa); ax.set_xticklabels(axes_l, fontsize=5.7)
+    ax.set_yticks([0, 25, 50, 75, 100]); ax.set_ylim(0, 116)
     ax.set_ylabel("Counterfactual flip (%)")
-    ax.set_title("(a) Counterfactual strategy", fontsize=7.4, fontweight="bold", pad=22, loc="left")
+    ax.set_title("(a) Open-ended reasoning", fontsize=7.4, fontweight="bold", pad=22, loc="left")
     ax.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.55); ax.set_axisbelow(True)
-    ax.legend(loc="lower center", bbox_to_anchor=(0.48, 1.00), ncol=3,
-              columnspacing=0.45, handletextpad=0.22, frameon=False, fontsize=5.5)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.48, 1.00), ncol=2,
+              columnspacing=0.45, handletextpad=0.22, frameon=False, fontsize=5.1)
 
     # --- Panel (b): System 2 Scale & RL-RUA Pixel-Coupling Tax (R63) ---
     ax = ax1

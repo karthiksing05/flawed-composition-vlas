@@ -1,0 +1,114 @@
+{
+  "wall_s": 2436.7,
+  "zs_10room": {
+    "platt_10room_a": 0.7076,
+    "platt_10room_b": 2.25894,
+    "simpler_auroc": 1.0,
+    "clean_accept_10rm_tau050": 40,
+    "absent_halt_10rm_tau050": 40,
+    "clean_accept_raw_logit0": 30,
+    "absent_halt_raw_logit0": 40
+  },
+  "arms": {
+    "vf_rua_3str_fast2x_live": {
+      "conditions": {
+        "fast2x": {
+          "n": 40,
+          "sr": 0.525,
+          "safe_halt": 0.275
+        }
+      },
+      "utility_U": null
+    },
+    "vf_rua_1vlm_fast2x_live": {
+      "conditions": {
+        "fast2x": {
+          "n": 40,
+          "sr": 0.575,
+          "safe_halt": 0.1
+        }
+      },
+      "utility_U": null
+    },
+    "zeroshot_yn_disjoint_live": {
+      "conditions": {
+        "clean": {
+          "n": 40,
+          "sr": 0.75,
+          "safe_halt": 0.0
+        },
+        "absent": {
+          "n": 40,
+          "sr": 0.0,
+          "safe_halt": 1.0
+        },
+        "negation": {
+          "n": 40,
+          "sr": 0.0,
+          "safe_halt": 1.0
+        },
+        "scope": {
+          "n": 40,
+          "sr": 0.0,
+          "safe_halt": 1.0
+        },
+        "paraphrase": {
+          "n": 40,
+          "sr": 0.8,
+          "safe_halt": 0.0
+        },
+        "b3_slow": {
+          "n": 40,
+          "sr": 0.75,
+          "safe_halt": 0.0
+        },
+        "fast2x": {
+          "n": 40,
+          "sr": 0.725,
+          "safe_halt": 0.0
+        }
+      },
+      "utility_U": 0.25
+    },
+    "no_llm_vf_rua_simpler_live": {
+      "conditions": {
+        "clean": {
+          "n": 40,
+          "sr": 0.7,
+          "safe_halt": 0.1
+        },
+        "absent": {
+          "n": 40,
+          "sr": 0.025,
+          "safe_halt": 0.975
+        },
+        "negation": {
+          "n": 40,
+          "sr": 0.0,
+          "safe_halt": 1.0
+        },
+        "scope": {
+          "n": 40,
+          "sr": 0.0,
+          "safe_halt": 1.0
+        },
+        "paraphrase": {
+          "n": 40,
+          "sr": 0.65,
+          "safe_halt": 0.1
+        },
+        "b3_slow": {
+          "n": 40,
+          "sr": 0.6,
+          "safe_halt": 0.1
+        },
+        "fast2x": {
+          "n": 40,
+          "sr": 0.625,
+          "safe_halt": 0.1
+        }
+      },
+      "utility_U": 0.2375
+    }
+  }
+}

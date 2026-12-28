@@ -1,0 +1,58 @@
+{
+  "note": "Zero-leakage continual audit: explicitly separates 10-room disjoint tau=0.50 from in-room crn_cal tau, and separates LIVE R50-A LLM arms from offline No-LLM-gate-on-stored-proprio compositions.",
+  "zs_9b_10room_disjoint_tau050_stored_proprio": {
+    "n_eps": 216,
+    "tau": 0.5,
+    "overall_sr": 24.1,
+    "nom_sr": 36.1,
+    "b3_sr": 36.1,
+    "false_halt": 50.0,
+    "deleted_halt": 50.0,
+    "utility_ep": -0.019,
+    "utility_24sc": 0.042,
+    "u_24sc_ci95": [
+      -0.118,
+      0.215
+    ],
+    "auroc": 0.656
+  },
+  "r60_multitile_inroom_tau": 0.6585,
+  "live_r50a_arms_with_ci95": {
+    "vf_rua_l8_dino_9b": {
+      "n_eps": 216,
+      "utility_ep": 0.333,
+      "utility_24sc": 0.382,
+      "u_24sc_ci95": [
+        0.194,
+        0.562
+      ]
+    },
+    "vf_rua_l8_only_9b": {
+      "n_eps": 216,
+      "utility_ep": 0.241,
+      "utility_24sc": 0.271,
+      "u_24sc_ci95": [
+        0.097,
+        0.445
+      ]
+    },
+    "vf_rua_l32_only_9b": {
+      "n_eps": 216,
+      "utility_ep": 0.352,
+      "utility_24sc": 0.41,
+      "u_24sc_ci95": [
+        0.236,
+        0.576
+      ]
+    },
+    "vf_rua_l8_dino_7b": {
+      "n_eps": 216,
+      "utility_ep": 0.319,
+      "utility_24sc": 0.372,
+      "u_24sc_ci95": [
+        0.184,
+        0.556
+      ]
+    }
+  }
+}

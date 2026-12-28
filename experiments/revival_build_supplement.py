@@ -163,6 +163,17 @@ SCRIPTS = [
     "experiments/revival_r59_simpler_v3_and_fast2x.py",
     "experiments/revival_r60_unified_foveated_and_s2.py",
     "experiments/revival_r61_scaling_laws.py",
+    "experiments/revival_r62_e2e_nl_and_fair_naive.py",
+    "experiments/revival_r63_s2_scale_and_rl_rua.py",
+    "experiments/revival_r64_anisotropic_and_dynamics.py",
+    "experiments/revival_r65_mid_episode_and_wrist.py",
+    "experiments/revival_r66_counterfactual_strategy.py",
+    "experiments/revival_r67_unified_epistemic_contracts.py",
+    "experiments/revival_r68_live_libero.py",
+    "experiments/revival_r68_live_simpler.py",
+    "experiments/revival_r68_fair_counterfactual_and_open.py",
+    "experiments/revival_r68_continual_audit.py",
+    "experiments/revival_r68_full_stats.py",
     "experiments/revival_stats_position.py",
     "experiments/revival_gen_holm_tex.py",
     "experiments/revival_main_figures.py",
@@ -329,6 +340,14 @@ GLOB_PATTERNS = [
     "results/revival/r59_simpler_v3/*.json",
     "results/revival/r60_unified_v3/*.json",
     "results/revival/r61_scaling_laws/*.json",
+    "results/revival/r62_e2e_nl_and_fair_naive/*.json",
+    "results/revival/r63_s2_scale_and_rl_rua/*.json",
+    "results/revival/r64_anisotropic_and_dynamics/*.json",
+    "results/revival/r65_mid_episode_and_wrist/*.json",
+    "results/revival/r66_counterfactual_strategy/*.json",
+    "results/revival/r67_unified_epistemic_contracts/*.json",
+    "results/revival/r68_live_audit/*.json",
+    "results/revival/r68_live_audit/*/*.json",
     "results/revival/metaworld_interventions/pi0_*/*.json",
     "results/revival/qwen_live_gate/*.json",
 ]
@@ -532,7 +551,7 @@ def main():
                 zf.writestr(f"prereg/{pname}", anonymize_text(prereg.read_text()))
                 added.add(f"prereg/{pname}")
 
-        for doc_name in ("revival_r20_prereg.md", "revival_r21_prereg.md", "revival_r22_prereg.md", "revival_r23_prereg.md", "revival_r24_prereg.md", "revival_r25_prereg.md", "revival_r26_prereg.md", "revival_r27_prereg.md", "revival_r28_prereg.md", "revival_r30_prereg.md", "revival_r31_prereg.md", "revival_r32_prereg.md", "revival_r33_prereg.md", "revival_r34_prereg.md", "revival_r35_prereg.md", "revival_r36_prereg.md", "revival_r37_prereg.md", "revival_r38_prereg.md", "revival_r39_prereg.md", "revival_r40_prereg.md", "revival_r41_prereg.md", "revival_r42_prereg.md", "revival_r43_prereg.md", "revival_r44_prereg.md", "revival_r45_prereg.md", "revival_r46_prereg.md", "revival_r47_prereg.md", "revival_r48_prereg.md", "revival_r49_prereg.md", "revival_r50_prereg.md", "revival_r51_prereg.md", "revival_r52_r53_prereg.md"):
+        for doc_name in ("revival_r20_prereg.md", "revival_r21_prereg.md", "revival_r22_prereg.md", "revival_r23_prereg.md", "revival_r24_prereg.md", "revival_r25_prereg.md", "revival_r26_prereg.md", "revival_r27_prereg.md", "revival_r28_prereg.md", "revival_r30_prereg.md", "revival_r31_prereg.md", "revival_r32_prereg.md", "revival_r33_prereg.md", "revival_r34_prereg.md", "revival_r35_prereg.md", "revival_r36_prereg.md", "revival_r37_prereg.md", "revival_r38_prereg.md", "revival_r39_prereg.md", "revival_r40_prereg.md", "revival_r41_prereg.md", "revival_r42_prereg.md", "revival_r43_prereg.md", "revival_r44_prereg.md", "revival_r45_prereg.md", "revival_r46_prereg.md", "revival_r47_prereg.md", "revival_r48_prereg.md", "revival_r49_prereg.md", "revival_r50_prereg.md", "revival_r51_prereg.md", "revival_r52_r53_prereg.md", "revival_r68_prereg.md"):
             pdoc = ROOT / "docs" / doc_name
             if pdoc.exists():
                 zf.writestr(f"prereg/{doc_name}", anonymize_text(pdoc.read_text()))
@@ -628,7 +647,7 @@ def main():
                 r"\bSonnet\b",
                 r"\bcritique\b",
                 r"R[234]-C[0-9]",
-                r"4978843|4981723",
+                r"(?<!\.)\b(?:4978843|4981723)\b",
                 r"lifelong_ood",
                 r"flawed-composition-vlas",
                 r"results/flawed",

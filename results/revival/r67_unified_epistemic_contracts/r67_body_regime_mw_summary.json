@@ -1,0 +1,166 @@
+{
+  "telemetry": {
+    "nominal": {
+      "g_raw": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "ratio_devs": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ret_errs": [
+        1.195,
+        0.717,
+        0.966
+      ],
+      "regime": "NOMINAL",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "aniso_gain": {
+      "g_raw": [
+        0.362,
+        1.042,
+        2.001
+      ],
+      "ratio_devs": [
+        0.03,
+        0.118,
+        0.038
+      ],
+      "ret_errs": [
+        1.26,
+        0.798,
+        0.95
+      ],
+      "regime": "KINEMATIC_SHIFT",
+      "scale": [
+        2.759,
+        1.0,
+        0.5
+      ]
+    },
+    "axis_invert": {
+      "g_raw": [
+        -0.97,
+        1.143,
+        1.074
+      ],
+      "ratio_devs": [
+        0.044,
+        0.399,
+        0.067
+      ],
+      "ret_errs": [
+        1.09,
+        0.947,
+        0.991
+      ],
+      "regime": "KINEMATIC_SHIFT",
+      "scale": [
+        -1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "damping_5x": {
+      "g_raw": [
+        0.879,
+        0.567,
+        0.549
+      ],
+      "ratio_devs": [
+        0.308,
+        0.539,
+        0.599
+      ],
+      "ret_errs": [
+        1.777,
+        0.686,
+        0.761
+      ],
+      "regime": "IMPEDANCE_SHIFT",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "contact_shift": {
+      "g_raw": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "ratio_devs": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "ret_errs": [
+        1.195,
+        0.717,
+        0.966
+      ],
+      "regime": "NOMINAL",
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    }
+  },
+  "results": {
+    "aniso_gain": {
+      "perturb": "aniso_gain",
+      "success_rate": 0.91,
+      "successes": 91,
+      "n": 100,
+      "regimes": {
+        "KINEMATIC_SHIFT": 40,
+        "IMPEDANCE_SHIFT": 60
+      },
+      "dt_s": 555.0
+    },
+    "axis_invert": {
+      "perturb": "axis_invert",
+      "success_rate": 0.99,
+      "successes": 99,
+      "n": 100,
+      "regimes": {
+        "KINEMATIC_SHIFT": 100
+      },
+      "dt_s": 112.6
+    },
+    "damping_5x": {
+      "perturb": "damping_5x",
+      "success_rate": 0.75,
+      "successes": 75,
+      "n": 100,
+      "regimes": {
+        "IMPEDANCE_SHIFT": 84,
+        "KINEMATIC_SHIFT": 11,
+        "AXIS_JAMMED": 5
+      },
+      "dt_s": 173.7
+    },
+    "contact_shift": {
+      "perturb": "contact_shift",
+      "success_rate": 0.86,
+      "successes": 86,
+      "n": 100,
+      "regimes": {
+        "NOMINAL": 40,
+        "IMPEDANCE_SHIFT": 13,
+        "KINEMATIC_SHIFT": 47
+      },
+      "dt_s": 634.1
+    }
+  }
+}
