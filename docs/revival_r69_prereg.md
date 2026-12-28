@@ -56,3 +56,8 @@
 - In job `5420152`, `_eval_crn_offline()` checked `cond == 'deleted'` whereas `r49b` and `crn_test` store `'missing_target'`, causing `deleted_halt_rate = 0.0` across all arms.
 - Fixed string match to `'missing_target'` (zero change to model training, Platt calibration, or AUROC computation).
 - Updated SHA-256 of `experiments/revival_r69_view_matched_and_audit.py`: `7f0260387a859e776d8286b1bdd3b879e990b94358730da952ea2d47415f5bce`.
+
+## Pre-Output Amendment 5 (Zero LIBERO Outputs Written — 2-Phase VRAM Isolation)
+- Job `5420457` OOMed when co-loading Qwen3.5-9B and pi0.5 simultaneously on one 44 GiB GPU and lacked `PYTHONPATH` for `libero`.
+- Split `revival_r69_true_live_libero.py` cleanly into `--stage gates` (Phase 1: live online Qwen3.5-9B verifier + System 2 gates on live MuJoCo I_0 frames, then shutdown) and `--stage rollouts` (Phase 2: live per-episode-seeded pi0.5 rollouts on the exact same node), preserving 100% identical logic with zero replayed external files.
+- Updated SHA-256 of `experiments/revival_r69_true_live_libero.py`: `70b565474bcaebbcbee6cb75cb519d6392e43558b5b6d53cbd64321dd731367c`.

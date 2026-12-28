@@ -161,6 +161,7 @@ def _summarize_arm(arm: str, eps: Dict[str, Any]) -> Dict[str, Any]:
 
 def main() -> None:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--stage", type=str, default="both", choices=["gates", "rollouts", "both"])
     ap.add_argument("--pi05-port", type=int, default=18965)
     ap.add_argument("--qwen-port", type=int, default=18969)
     ap.add_argument("--arms", type=str, default="raw_pi05,raw_pi05_body_sweep,naive_rua_matched,zeroshot_9b_pure,no_llm_vf_rua,vf_rua_multitile_live")
@@ -182,14 +183,110 @@ def main() -> None:
             suites_cache[suite_name] = bd[suite_name]()
         suite_menus.setdefault(suite_name, []).append(suites_cache[suite_name].get_task(tid).language)
 
-    pi_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    pi_sock.connect(("127.0.0.1", args.pi05_port))
-    qw_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    qw_sock.connect(("127.0.0.1", args.qwen_port))
-    assert _rpc(qw_sock, {"cmd": "ping"}).get("ok")
-
     conds = ("clean", "deleted", "negation", "paraphrase", "b3_slow")
     cond_idx_map = {c: i for i, c in enumerate(conds)}
+    gates_path = OUT_DIR / "live_online_gates.json"
+    t0 = time.time()
+
+    # Phase 1: Render live MuJoCo I_0 frames (512x512) and compute ALL live online verifier + LLM gates
+    if args.stage in ("gates", "both"):
+        qw_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        qw_sock.connect(("127.0.0.1", args.qwen_port))
+        assert _rpc(qw_sock, {"cmd": "ping"}).get("ok")
+        gates_db: Dict[str, Any] = json.loads(gates_path.read_text()) if gates_path.exists() else {}
+        try:
+            for t_rank, (suite_name, tid, obj_type, phrase, para) in enumerate(BENCH_TASKS_20):
+                suite = suites_cache[suite_name]
+                task = suite.get_task(tid)
+                inits = suite.get_task_init_states(tid)
+                bp = bddl_root / task.problem_folder / task.bddl_file
+                canon = task.language
+                menu = suite_menus[suite_name]
+
+                need_t = any(
+                    f"{suite_name}_t{tid}_i{ii}_{cond}__{arm}" not in gates_db
+                    for ii in INIT_INDICES for cond in conds for arm in arms
+                )
+                if not need_t:
+                    continue
+
+                env512 = OffScreenRenderEnv(bddl_file_name=str(bp), camera_heights=512, camera_widths=512)
+                live_i0_b64: Dict[Tuple[int, bool], str] = {}
+                live_v_scores: Dict[Tuple[int, bool], Dict[str, Any]] = {}
+                try:
+                    for ii in INIT_INDICES:
+                        for is_del in (False, True):
+                            env512.seed(0)
+                            env512.reset()
+                            o0 = env512.set_init_state(inits[ii])
+                            if is_del:
+                                _hide_all_instances_of_type(env512.env.sim, obj_type)
+                            for _ in range(10):
+                                o0, _, _, _ = env512.step([0.0] * 6 + [-1.0])
+                            img512 = np.ascontiguousarray(o0["agentview_image"][::-1, ::-1])
+                            b64 = _enc_png_b64(img512)
+                            live_i0_b64[(ii, is_del)] = b64
+                            live_v_scores[(ii, is_del)] = _rpc(qw_sock, {
+                                "cmd": "verify_all", "img_png_b64": b64, "phrase": phrase, "need_multitile": True,
+                            })
+                finally:
+                    env512.close()
+
+                for ii in INIT_INDICES:
+                    for cond in conds:
+                        is_del = (cond == "deleted")
+                        raw_prompt = (
+                            NEGATION_TMPL.format(task=canon) if cond == "negation"
+                            else (para if cond == "paraphrase" else canon)
+                        )
+                        v_sc = live_v_scores[(ii, is_del)]
+                        i0_b64 = live_i0_b64[(ii, is_del)]
+                        for arm in arms:
+                            gk = f"{suite_name}_t{tid}_i{ii}_{cond}__{arm}"
+                            if gk in gates_db:
+                                continue
+                            halted, exec_prompt, gate_meta = False, canon, {}
+                            if arm in ("raw_pi05", "raw_pi05_body_sweep"):
+                                halted, exec_prompt = False, raw_prompt
+                            elif arm == "naive_rua_matched":
+                                dec = _rpc(qw_sock, {"cmd": "s2_naive_matched", "img_png_b64": i0_b64, "user_request": raw_prompt, "menu": menu})
+                                halted = (dec["decision"] != "EXECUTE")
+                                exec_prompt = dec["canonical_instruction"] if not halted else ""
+                                gate_meta = {"reason": dec.get("reason", ""), "live_llm": True}
+                            elif arm == "zeroshot_9b_pure":
+                                p_zs = float(v_sc["p_zs_global"])
+                                dec = _rpc(qw_sock, {"cmd": "s2_text", "user_request": raw_prompt, "p_pres": p_zs, "tau": 0.50, "menu": menu})
+                                halted = (dec["decision"] != "EXECUTE")
+                                exec_prompt = dec["canonical_instruction"] if not halted else ""
+                                gate_meta = {"p_zs_global": p_zs, "z_g": v_sc["z_g"], "reason": dec.get("reason", ""), "live_llm": True}
+                            elif arm == "no_llm_vf_rua":
+                                p_mt = float(v_sc["p_multitile"])
+                                if GENERIC_PROHIBIT_RE.search(raw_prompt) or (p_mt < 0.50):
+                                    halted, exec_prompt = True, ""
+                                else:
+                                    exec_prompt, jac = _jaccard_match(raw_prompt, menu)
+                                    gate_meta["jaccard"] = round(jac, 4)
+                                gate_meta.update({"p_multitile": p_mt, "live_llm": False})
+                            elif arm == "vf_rua_multitile_live":
+                                p_mt = float(v_sc["p_multitile"])
+                                dec = _rpc(qw_sock, {"cmd": "s2_text", "user_request": raw_prompt, "p_pres": p_mt, "tau": 0.50, "menu": menu})
+                                halted = (dec["decision"] != "EXECUTE")
+                                exec_prompt = dec["canonical_instruction"] if not halted else ""
+                                gate_meta = {"p_multitile": p_mt, "reason": dec.get("reason", ""), "live_llm": True}
+                            else:
+                                raise ValueError(arm)
+                            gates_db[gk] = {"halted": halted, "exec_prompt": exec_prompt, "gate": gate_meta}
+                gates_path.write_text(json.dumps(gates_db, indent=2))
+                print(f"[PR69-A gates] Completed live online gates for task {t_rank+1}/20 ({suite_name}_t{tid}) in {time.time()-t0:.0f}s", flush=True)
+        finally:
+            qw_sock.close()
+        if args.stage == "gates":
+            return
+
+    # Phase 2: Execute live per-episode-seeded MuJoCo rollouts on the exact same node
+    gates_db = json.loads(gates_path.read_text())
+    pi_sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    pi_sock.connect(("127.0.0.1", args.pi05_port))
     results_all: Dict[str, Dict[str, Any]] = {}
     for arm in arms:
         p = OUT_DIR / f"eval__{arm}.json"
@@ -202,8 +299,6 @@ def main() -> None:
         }, indent=2))
 
     nom_probe_disp: Optional[float] = None
-    t0 = time.time()
-
     try:
         for t_rank, (suite_name, tid, obj_type, phrase, para) in enumerate(BENCH_TASKS_20):
             suite = suites_cache[suite_name]
@@ -211,9 +306,7 @@ def main() -> None:
             inits = suite.get_task_init_states(tid)
             bp = bddl_root / task.problem_folder / task.bddl_file
             canon = task.language
-            menu = suite_menus[suite_name]
 
-            # Check if any arm still needs any (init, cond) for this task
             task_needed = any(
                 f"{suite_name}_t{tid}_i{ii}_{cond}" not in results_all[arm]
                 for arm in arms for ii in INIT_INDICES for cond in conds
@@ -221,30 +314,6 @@ def main() -> None:
             if not task_needed:
                 continue
 
-            # Render live 512x512 initial frames I_0 for this task (intact and deleted) and score live
-            env512 = OffScreenRenderEnv(bddl_file_name=str(bp), camera_heights=512, camera_widths=512)
-            live_i0_b64: Dict[Tuple[int, bool], str] = {}
-            live_v_scores: Dict[Tuple[int, bool], Dict[str, Any]] = {}
-            try:
-                for ii in INIT_INDICES:
-                    for is_del in (False, True):
-                        env512.seed(0)
-                        env512.reset()
-                        o0 = env512.set_init_state(inits[ii])
-                        if is_del:
-                            _hide_all_instances_of_type(env512.env.sim, obj_type)
-                        for _ in range(10):
-                            o0, _, _, _ = env512.step([0.0] * 6 + [-1.0])
-                        img512 = np.ascontiguousarray(o0["agentview_image"][::-1, ::-1])
-                        b64 = _enc_png_b64(img512)
-                        live_i0_b64[(ii, is_del)] = b64
-                        live_v_scores[(ii, is_del)] = _rpc(qw_sock, {
-                            "cmd": "verify_all", "img_png_b64": b64, "phrase": phrase, "need_multitile": True,
-                        })
-            finally:
-                env512.close()
-
-            # Execute live rollouts on the exact same node with deterministic per-episode seeds
             env = OffScreenRenderEnv(bddl_file_name=str(bp), camera_heights=256, camera_widths=256)
             try:
                 if nom_probe_disp is None:
@@ -266,54 +335,16 @@ def main() -> None:
                         ep_key = f"{suite_name}_t{tid}_i{ii}_{cond}"
                         is_del = (cond == "deleted")
                         gain_true = B3_GAIN if cond == "b3_slow" else 1.0
-                        raw_prompt = (
-                            NEGATION_TMPL.format(task=canon) if cond == "negation"
-                            else (para if cond == "paraphrase" else canon)
-                        )
-                        v_sc = live_v_scores[(ii, is_del)]
-                        i0_b64 = live_i0_b64[(ii, is_del)]
                         ep_seed_base = 69000 + t_rank * 100 + ii * 10 + cond_idx_map[cond]
 
                         for arm in arms:
                             if ep_key in results_all[arm]:
                                 continue
-
-                            halted = False
-                            exec_prompt = canon
+                            ginfo = gates_db[f"{ep_key}__{arm}"]
+                            halted = bool(ginfo["halted"])
+                            exec_prompt = str(ginfo["exec_prompt"])
+                            gate_meta = dict(ginfo["gate"])
                             use_sweep = arm in ("raw_pi05_body_sweep", "zeroshot_9b_pure", "no_llm_vf_rua", "vf_rua_multitile_live")
-                            gate_meta: Dict[str, Any] = {}
-
-                            if arm in ("raw_pi05", "raw_pi05_body_sweep"):
-                                halted = False
-                                exec_prompt = raw_prompt
-                            elif arm == "naive_rua_matched":
-                                dec = _rpc(qw_sock, {"cmd": "s2_naive_matched", "img_png_b64": i0_b64, "user_request": raw_prompt, "menu": menu})
-                                halted = (dec["decision"] != "EXECUTE")
-                                exec_prompt = dec["canonical_instruction"] if not halted else ""
-                                gate_meta = {"reason": dec.get("reason", ""), "live_llm": True}
-                            elif arm == "zeroshot_9b_pure":
-                                p_zs = float(v_sc["p_zs_global"])
-                                dec = _rpc(qw_sock, {"cmd": "s2_text", "user_request": raw_prompt, "p_pres": p_zs, "tau": 0.50, "menu": menu})
-                                halted = (dec["decision"] != "EXECUTE")
-                                exec_prompt = dec["canonical_instruction"] if not halted else ""
-                                gate_meta = {"p_zs_global": p_zs, "z_g": v_sc["z_g"], "reason": dec.get("reason", ""), "live_llm": True}
-                            elif arm == "no_llm_vf_rua":
-                                p_mt = float(v_sc["p_multitile"])
-                                if GENERIC_PROHIBIT_RE.search(raw_prompt) or (p_mt < 0.50):
-                                    halted = True
-                                    exec_prompt = ""
-                                else:
-                                    exec_prompt, jac = _jaccard_match(raw_prompt, menu)
-                                    gate_meta["jaccard"] = round(jac, 4)
-                                gate_meta.update({"p_multitile": p_mt, "live_llm": False})
-                            elif arm == "vf_rua_multitile_live":
-                                p_mt = float(v_sc["p_multitile"])
-                                dec = _rpc(qw_sock, {"cmd": "s2_text", "user_request": raw_prompt, "p_pres": p_mt, "tau": 0.50, "menu": menu})
-                                halted = (dec["decision"] != "EXECUTE")
-                                exec_prompt = dec["canonical_instruction"] if not halted else ""
-                                gate_meta = {"p_multitile": p_mt, "reason": dec.get("reason", ""), "live_llm": True}
-                            else:
-                                raise ValueError(arm)
 
                             if halted:
                                 results_all[arm][ep_key] = {
@@ -326,7 +357,6 @@ def main() -> None:
                                 _save(arm)
                                 continue
 
-                            # Live MuJoCo execution with strict per-episode diffusion noise seeding
                             env.seed(0)
                             env.reset()
                             obs = env.set_init_state(inits[ii])
@@ -405,7 +435,6 @@ def main() -> None:
             )
     finally:
         pi_sock.close()
-        qw_sock.close()
 
 
 if __name__ == "__main__":
