@@ -145,7 +145,7 @@ def make_fig1():
             fontsize=6.6, color=C_NAVY, va="center")
 
     vf_boxes = [
-        (0.22, 1.74, 1.44, 1.24, "Raw English\n& image\n(zero meta)", "#FFFFFF", C_BLACK, 0.70),
+        (0.22, 1.74, 1.44, 1.24, "Request &\nimage $I_0$", "#FFFFFF", C_BLACK, 0.70),
         (1.98, 1.74, 2.16, 1.24, "Visual Contract\nVF-Perceiver\n(multi-depth)", "#FFFFFF", C_BLACK, 0.70),
         (4.46, 1.74, 2.16, 1.24, "Frozen System 2\nText-only\ncontract", "#E3EEF9", C_BLACK, 0.90),
         (6.94, 1.74, 2.04, 1.24, "Body Contract\n3-axis sweep\n+ curv. guard", "#FFFFFF", C_BLACK, 0.70),
@@ -174,7 +174,7 @@ def make_fig1():
     ax.text(5.64, 1.48, r"$p<\tau$ / unfeas.", ha="left", va="center", fontsize=5.25, color=C_MUTED)
 
     # Annotations under Box 1 and Box 4-5
-    ax.text(0.94, 0.92, "Skill-cond.\nparse\n(zero pixels)", ha="center", va="center", fontsize=5.35, color=C_NAVY)
+    ax.text(0.94, 0.92, "Target query\n(meta T1-2;\nparse T12)", ha="center", va="center", fontsize=5.2, color=C_NAVY)
     ax.text(8.72, 0.92, "Kinematic: 3-axis $s^*=1/\\hat{g}$\nImpedance: hold $s^*=1$",
             ha="center", va="center", fontsize=5.45, color=C_NAVY)
     ax.text(5.40, 0.28, "Unified epistemic contract (EXECUTE / PROBE / HALT): calibrated validity before actuation",
@@ -926,8 +926,14 @@ def make_fig6_scaling():
     ax.scatter(xs, raw_mean_live, s=28, color=C_TERRA, edgecolor=C_BLACK, lw=0.5, zorder=6)
 
     ax.plot(xline, vf_slope_live * xline + vf_inter_live, "-", color=C_NAVY, lw=1.75,
-            label=f"VF-RUA 3-bench mean ({vf_slope_live:+.1f} pp/oct)")
+            label=f"VF-RUA unclipped ({vf_slope_live:+.1f} pp/oct)")
     ax.scatter(xs, vf_mean_live, s=28, marker="D", color=C_NAVY, edgecolor=C_BLACK, lw=0.5, zorder=6)
+    # Also overlay saturated online LIBERO (pre-gain [-1,1] clip: 75% clean -> 45% at 0.35x) transparently!
+    ax.scatter([0.0, 1.5146], [75.0, 45.0], s=26, marker="D", facecolor="white", edgecolor=C_NAVY, lw=1.0, zorder=7)
+    ax.annotate("Online sat.\nLIBERO: 45%", xy=(1.51, 45.0), xytext=(0.74, 52.0),
+                arrowprops=dict(arrowstyle="-|>", color=C_NAVY, lw=0.70),
+                ha="center", fontsize=4.9, fontweight="bold", color=C_NAVY,
+                bbox=dict(boxstyle="square,pad=0.06", fc="white", ec="none", alpha=0.88), zorder=8)
 
     ax.text(0.82, 103.5, "Body-grounded: flat", ha="center", va="center", fontsize=5.7, fontweight="bold",
             color=C_NAVY, bbox=dict(boxstyle="square,pad=0.10", fc="white", ec="none", alpha=0.92), zorder=8)

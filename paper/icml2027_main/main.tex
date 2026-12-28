@@ -68,11 +68,12 @@
 
 %=====================================================================
 \begin{abstract}
-Which parts of robot reasoning should be embodied, and which are damaged by embodiment?
-Updating the vision-language connector in Vision-Language-Action models and World Action Models collapses abstract spatial reasoning toward chance (50.2\% monolithic, 53.8\% motor-free JSON, 59.7\% LaWAM Layer~15 vs.\ 79.1\% base) while released policies lack an abstention interface and stall under kinematic shifts.
-Prompting frozen Vision-Language Models on raw pixels avoids weight drift, yet taxes quantitative reasoning by $-19.4$ to $-57.4$~pp across five of six 2.1B--9.0B models and misses cluttered preconditions.
-We introduce \textbf{VF-RUA}, a plug-and-play wrapper routing perception, planning, and control through \emph{calibrated epistemic contracts} above pretrained policies or isolated skills.
-Across MuJoCo, SAPIEN, three benchmarks, and counterbalanced counterfactuals, we separate where deterministic code suffices (fixed thresholds, gain scaling, numeric rules: 90.0\% vs.\ 62.5\% LLM), where view-matched zero-shot perception matches trained probes (SimplerEnv 1.000 AUROC; 20-task LIBERO 0.896 vs.\ 0.882) versus where trained multi-depth probes help (continual clutter 0.958 vs.\ 0.740--0.809), and where frozen reasoning is needed (20 physical affordances: 62.5\% vs.\ 20.0\% note-aware rules, $p{=}0.0038$), while exposing free-space sweeps as a boundary on damping (75\% vs.\ 90\% raw) and friction (86\% vs.\ 94\%).
+Which parts of robot reasoning should be embodied, and which are damaged by shared multimodal fine-tuning?
+Updating the vision-language connector collapses abstract spatial reasoning toward chance in both motor-trained and motor-free models (50.2\% monolithic, 53.8\% motor-free JSON vs.\ 79.1\% Qwen3.5-4B; 59.7\% LaWAM Layer~15 vs.\ 85.4\% Qwen3-VL-2B), while released policies lack abstention and stall under kinematic shifts.
+Prompting frozen VLMs on raw pixels avoids drift yet taxes quantitative reasoning by $-19.4$ to $-57.4$~pp across five of six 2.1B--9.0B models and misses cluttered preconditions.
+We introduce \textbf{VF-RUA}, wrapping pretrained policies or isolated skills behind \emph{calibrated epistemic contracts}.
+Across MuJoCo, SAPIEN, and three benchmarks, deterministic perception and kinematic contracts drive closed-loop gains---matching full LLM stacks identically on online LIBERO ($U{=}{+}0.200$ vs.\ $-0.100$ matched Naive, Holm $p{=}0.0078$) and SimplerEnv ($+0.213$ vs.\ $-0.225$ raw, $p{=}0.0098$)---while 1-view zero-shot hits 1.000 AUROC on SimplerEnv ($+0.225$), 5-view zero-shot matches trained probing on 20-task LIBERO (0.896 vs.\ 0.882), and trained multi-depth probing helps on 36-frame continual clutter (0.958 AUROC, offline $U{=}{+}0.306$ vs.\ 0.767--0.809, $+0.204$--$+0.232$).
+We expose clear boundaries: free-space sweeps trail raw Sawyer on damping (75\% vs.\ 90\%) and friction (86\% vs.\ 94\%), and a diagnostic counterfactual audit fails pooled significance (Holm $p{=}1.0$) while revealing frozen 9B failures on inverted preconditions (0/20) and safety notes (22.5\% unsafe).
 \end{abstract}
 
 %=====================================================================
@@ -84,32 +85,32 @@ We define embodied reasoning operationally: choosing what to do, inspect, or ref
 Remove the target bowl, narrow the gripper jaw, jam an axis, prepend ``do not touch any object,'' or shift actuator gain, and released Vision-Language-Action models (VLAs; \citealp{openvla2024,pi05_2504,pi0_2410,pi1_2026}) and World Action Models (WAMs; \citealp{cosmospolicy2026,fastwam2026,lawam2026,worldvla2025}) sweep empty tables, execute forbidden commands, or stall.
 This raises an architectural question: \emph{which parts of embodied reasoning benefit from scene and body grounding, and which are damaged by shared motor weights or raw pixels?}
 
-Embodied stacks typically sit at two extremes.
-End-to-end VLAs and WAMs train perception, language, and control jointly \citep{rt2_2023,pi05_2504,lawam2026}, betting that motor or dynamics updates ground reasoning in the body.
-Modular Robot-Use Agents (RUAs; \citealp{huang2023voxposer,huang2024rekep,guo2026fastrua,li2026neso}) decouple a Vision-Language Model (VLM) planner (System~2) from low-level control (System~1; \citealp{kahneman2011thinking}), preserving language fluency above action-pretrained policies.
-We show that \emph{both} paradigms fail counterfactuals for distinct reasons: coupled VLAs and WAMs lack abstention interfaces while connector updates collapse relational geometry, whereas raw-pixel and reinforcement-learning (RL) RUAs pay a pixel-coupling tax on quantitative reasoning and miss cluttered preconditions and actuator faults.
+Embodied stacks sit at two extremes.
+End-to-end VLAs and WAMs train perception, language, and control jointly \citep{rt2_2023,pi05_2504,lawam2026}, betting that shared updates ground reasoning in the body.
+Modular Robot-Use Agents (RUAs; \citealp{huang2023voxposer,huang2024rekep,guo2026fastrua,li2026neso}) decouple a VLM planner (System~2) from control (System~1; \citealp{kahneman2011thinking}).
+Both fail counterfactuals for distinct reasons: coupled policies lack abstention while connector updates collapse relational geometry, whereas raw-pixel and RL RUAs pay a quantitative pixel-coupling tax and miss cluttered preconditions and actuator faults.
 
 We introduce \textbf{VF-RUA} (\emph{Visually-Factored Typed Robot-Use Agent}), a factored verification and control wrapper above pretrained policies or isolated skill banks that routes perception, planning, and control through \emph{calibrated epistemic contracts} (\texttt{EXECUTE}/\texttt{PROBE}/\texttt{HALT}; Figure~\ref{fig:overview}, Section~\ref{sec:method}).
-We map three regimes empirically (Sections~\ref{sec:mechanisms}--\ref{sec:ablations}):
-(1)~\emph{deterministic contracts} suffice for fixed thresholds, gain scaling, and numeric inequalities;
-(2)~\emph{visual verification} splits between sparse/standard scenes where view-matched zero-shot VLMs match trained probes versus continual clutter needing multi-depth probes; and
-(3)~\emph{frozen reasoning} handles unseen paraphrase and qualitative physical affordances, where pixels are neutral on qualitative safety yet tax quantitative synthesis.
+We map three empirical regimes (Sections~\ref{sec:mechanisms}--\ref{sec:ablations}):
+(1)~\emph{deterministic visual and kinematic contracts} match full LLM stacks identically on structured closed-loop benchmarks;
+(2)~\emph{visual verification} splits between sparse SimplerEnv (1-view zero-shot) and 20-task LIBERO (5-view zero-shot) versus 36-frame continual clutter where trained multi-depth probes retain a margin; and
+(3)~\emph{frozen 9B System~2 reasoning} preserves REL-680 abstract geometry without connector drift, yet adds at most one episode on closed-loop paraphrase and still fails compositional preconditions and 22.5\% of verbal safety notes.
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.83\textwidth]{fig1_vf_rua_overview.pdf}
+  \includegraphics[width=0.79\textwidth]{fig1_vf_rua_overview.pdf}
   \vskip -0.13in
   \caption{Architecture and online LIBERO summary. \textbf{(a)}~Coupled VLAs/WAMs share reasoning and motor weights; VF-RUA wraps pretrained policies behind calibrated epistemic contracts (\texttt{EXECUTE}/\texttt{PROBE}/\texttt{HALT}). \textbf{(b)}~Four-suite LIBERO (1{,}200 online seeded evaluations / 856 executed rollouts; Table~\ref{tab:libero4suite}): \emph{1-VLM multi-tile} and \emph{No-LLM} lift deleted halt (80\% vs.\ 20\% matched Naive) and $0.35\times$ SR (40--45\% vs.\ 15\%) at top $U{=}{+}0.200$ (Holm $p{=}0.0078$ vs.\ Naive).}
   \label{fig:overview}
 \end{figure*}
 
 %=====================================================================
-\section{Why Coupled Grounding Breaks Embodied Reasoning}
+\section{Why Connector Updates, Depth Decay, and Raw Pixels Break Reasoning}
 \label{sec:mechanisms}
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.81\textwidth]{fig2_mechanistic_foundations.pdf}
+  \includegraphics[width=0.79\textwidth]{fig2_mechanistic_foundations.pdf}
   \vskip -0.13in
   \caption{Mechanistic diagnosis. \textbf{(a)}~Connector drift collapses REL-680 (chance 51.1\%): unfreezing \texttt{visual.merger} at $3{\times}10^{-4}$ collapses monolithic and motor-free JSON Qwen3.5-4B models, mirroring OpenVLA-OFT and LaWAM (\texttt{LW graft} and Layer-15 probe \texttt{LW L15}: 85.4\% to 59.7\%). \textbf{(b)}~Native-$512^2$ probes (5 unseen rooms): linear $\delta_1$ peaks at Layer~8 ($+13.1$~pp) then decays across Layers~8--32 ($-0.46$~pp/layer, $R^2{=}0.97$); fgIoU decays at $-0.72$~pp/layer ($R^2{=}0.96$). \textbf{(c)}~Continual-room Latin square ($\{0.35, 0.6, 1.0, 1.4, 2.0\}$ gains): raw/formula prompts fail, typed contracts restore scaling, and raw pixels impose a $-47.2$~pp (4B) / $-20.4$~pp (9B) tax.}
   \label{fig:mechanisms}
@@ -160,8 +161,8 @@ Third, six 2.1B--9.0B frozen VLMs and RL/SFT RUAs on 12 four-suite LIBERO tasks 
 
 Acting under partial observability over scene state $s_t$, body dynamics $\theta$, and request $L_{\text{user}}$ partitions any decision into three exhaustive epistemic primitives: \emph{commit} via $\texttt{EXECUTE}(\text{skill}, \text{regime})$, \emph{gather information} via $\texttt{PROBE}(\text{channel})$, or \emph{abstain} via $\texttt{HALT}(\text{reason})$.
 Extensibility comes from typed \texttt{PROBE} channels (visual glimpses, proprioceptive sweeps, temporal re-checks, or drop-in linguistic clarification and contact probes) and typed \texttt{EXECUTE} regimes (nominal, kinematic-rescaled, impedance-held, or compliant/repair sub-skills) without retraining System~2.
-\textbf{VF-RUA} instantiates this wrapper above any pretrained policy or isolated skill bank (Algorithm~\ref{alg:vfrua}, Figure~\ref{fig:overview}a): System~1 measures scene and body numbers online, deterministic gates enforce fixed thresholds and gain scaling, and frozen System~2 handles open-ended language and qualitative physical constraints.
-Tables~\ref{tab:libero4suite}--\ref{tab:simpler_widowx} run initial-frame verification, online System~2, and body calibration per episode (zero per-step overhead); Sections~\ref{sec:res_libero4}--\ref{sec:res_crn} and Appendix~\ref{app:epistemic} isolate each extension.
+\textbf{VF-RUA} instantiates this wrapper above any pretrained policy or isolated skill bank (Algorithm~\ref{alg:vfrua}, Figure~\ref{fig:overview}a): System~1 measures scene and body numbers online, calibrated threshold and gain gates govern actuation (enforced in code for \emph{No-LLM} and via prompt Rule~1 for \emph{VF-RUA}), and frozen System~2 handles natural-language requests.
+Tables~\ref{tab:libero4suite}--\ref{tab:simpler_widowx} evaluate the core initial-frame verifier, 1D sweep, and \texttt{EXECUTE}/\texttt{HALT} loop (supplying the benchmark target phrase to verifier arms; zero-metadata parsing is isolated in Table~\ref{tab:app_r62_r65}), while wrist \texttt{PROBE}, mid-episode checks, and 3-axis+guard are isolated separately in Sections~\ref{sec:res_crosssim}--\ref{sec:res_crn} and Appendix~\ref{app:epistemic}.
 
 \begin{algorithm}[t]
 \caption{VF-RUA Unified Epistemic-Contract Loop}
@@ -197,7 +198,7 @@ To consolidate perception and System~2 onto one frozen Qwen3.5-9B (Appendix~\ref
 When $p_{\text{pres}} \in [0.20, 0.80]$, the visual contract triggers an active wrist-camera \texttt{PROBE} (10-room wrist Ridge fusion), and optionally re-checks $f_{\text{VP}}(I_t, q)$ at coarse mid-episode checkpoints ($t \in \{60, 140\}$).
 
 \begin{table*}[t]
-\caption{Four-suite LIBERO (20 tasks $\times$ 2 inits $= 40$ eps/cond.). Top rows report released policies under suite-scaled horizons (up to 520 steps on LIBERO-10, unclipped scaling); bottom six rows ($\ddagger$) run \emph{fully online} in one per-episode-seeded generation (1{,}200 evaluated episodes / 856 executed simulator rollouts, uniform 220-step horizon, pre-gain $[-1,1]$ command saturation, zero replayed gates). Parentheses: forbidden negation SR and paraphrase abstention; $U \in [-1, +1]$ carries 20-task clustered 95\% CIs. Best online bolded.}
+\caption{Four-suite LIBERO (20 tasks $\times$ 2 inits $= 40$ eps/cond.). Top rows report released policies under suite-scaled horizons (up to 520 steps on LIBERO-10, unclipped scaling); bottom six rows ($\ddagger$) run live Qwen3.5-9B verification and System~2 in a two-phase per-episode-seeded generation (1{,}200 evaluations / 856 executed rollouts, uniform 220-step horizon, pre-gain $[-1,1]$ command saturation; verifier arms receive the benchmark target phrase while Naive infers it from the request/menu; zero-metadata parsing in Table~\ref{tab:app_r62_r65}). Parentheses: forbidden negation SR and paraphrase abstention; $U \in [-1, +1]$ carries 20-task clustered 95\% CIs. Best online bolded.}
 \label{tab:libero4suite}
 \vskip 0.02in
 \begin{center}
@@ -229,12 +230,11 @@ VF-RUA 1-VLM multi-tile (110 exec)$^\ddagger$ & Ours & 75.0 & \textbf{80.0} & \t
 \subsection{Body Validity Contracts and Pixel-Free Reasoning}
 \label{sec:method_ckin}
 
-Rather than asking a VLM for inverse-physics arithmetic from raw pixels, System~1 probes its own kinematics via a free-space 6-step signed micro-sweep ($+e_j$ then $-e_j$, $\approx 0$~cm net displacement) plus a jaw-aperture probe ($w_{\text{jaw}}$).
-Isotropic gain benchmarks (Tables~\ref{tab:libero4suite}--\ref{tab:simpler_widowx}) run a 1D $x$-axis sweep ($d_{\text{nom}} = 2.78$~cm Franka, 1.34~cm Sawyer, 5.42~cm WidowX bidirectional; $[0.85, 1.15]$ deadband leaves nominal arms untouched), while anisotropic/inverted/dynamics stress tests (Table~\ref{tab:app_r64_body}) run the full 3-axis sweep estimating $\hat{g}_j = \mathrm{clip}(d_{\text{obs},j} / d_{\text{nom},j}, -2.5, 2.5)$ and early-vs.-late linearity $\rho_j = |d_{\text{late},j}| / |d_{\text{early},j}|$.
-On Sawyer, positive-gain scaling yields $\Delta\rho_{\text{lin}} = \text{mean}_j |\rho_j / \rho_{\text{nom},j} - 1| \approx 0.00$--$0.06$ (axis inversion gives $0.170$, so the guard is gated to non-negative axes), whereas $5\times$ viscous joint damping yields $\Delta\rho_{\text{lin}} = 0.482$ (on Franka $5\times$ damping, $\Delta\rho_{\text{lin}} = 0.0085$ and the guard stays \texttt{NOMINAL}).
-The 3-axis sweep flags \texttt{UNFEASIBLE} on jammed axes ($|\hat{g}_j| < 0.15$), \texttt{IMPEDANCE\_SHIFT} ($\Delta\rho_{\text{lin}} > 0.20$: hold $\mathbf{s}^* = \mathbf{1}$), or \texttt{KINEMATIC\_SHIFT} ($\mathbf{s}^* = \mathrm{clip}(1/\hat{\mathbf{g}}, -4, 4)$).
-
-Frozen System~2 (Qwen3.5-9B or Qwen2.5-VL-7B; Appendix~\ref{app:protocols}) reads only text ($L_{\text{user}}$, calibrated contracts, and skill menu $\mathcal{S}$), avoiding the pixel-coupling tax on quantitative synthesis while leaving fixed thresholds and gain rescaling to deterministic code.
+Rather than asking a VLM for inverse-physics arithmetic from raw pixels, System~1 runs a free-space 6-step signed micro-sweep ($+e_j$ then $-e_j$, $\approx 0$~cm net displacement) plus a jaw-aperture probe ($w_{\text{jaw}}$).
+Isotropic gain benchmarks (Tables~\ref{tab:libero4suite}--\ref{tab:simpler_widowx}) run a 1D $x$-axis sweep ($d_{\text{nom}} = 2.78$~cm Franka, 1.34~cm Sawyer, 5.42~cm WidowX; $[0.85, 1.15]$ deadband), while anisotropic/inverted/dynamics stress tests (Table~\ref{tab:app_r64_body}) run the 3-axis sweep estimating $\hat{g}_j = \mathrm{clip}(d_{\text{obs},j} / d_{\text{nom},j}, -2.5, 2.5)$ and linearity $\rho_j = |d_{\text{late},j}| / |d_{\text{early},j}|$.
+On Sawyer, positive gains give $\Delta\rho_{\text{lin}} \approx 0.00$--$0.06$ (inversion gives $0.170$, so the guard is gated to non-negative axes), whereas $5\times$ damping yields $0.482$ (Franka $5\times$ damping: $0.0085$, \texttt{NOMINAL}).
+The 3-axis sweep flags \texttt{UNFEASIBLE} ($|\hat{g}_j| < 0.15$), \texttt{IMPEDANCE\_SHIFT} ($\Delta\rho_{\text{lin}} > 0.20$: hold $\mathbf{s}^* = \mathbf{1}$), or \texttt{KINEMATIC\_SHIFT} ($\mathbf{s}^* = \mathrm{clip}(1/\hat{\mathbf{g}}, -4, 4)$).
+Frozen System~2 (Qwen3.5-9B/Qwen2.5-VL-7B; Appendix~\ref{app:protocols}) reads only text ($L_{\text{user}}$, calibrated contracts, menu $\mathcal{S}$).
 
 %=====================================================================
 \section{Experiments}
@@ -243,20 +243,21 @@ Frozen System~2 (Qwen3.5-9B or Qwen2.5-VL-7B; Appendix~\ref{app:protocols}) read
 \subsection{Four-Suite LIBERO, No-LLM, and Zero-Shot Controls}
 \label{sec:res_libero4}
 
-We evaluate clean execution and missing-target abstention jointly via $U = \tfrac{1}{2}(\text{SR}_{\text{clean}} - \text{Fail}_{\text{clean}}) - \tfrac{1}{2}\text{Act}_{\text{del}} \in [-1, +1]$ ($+1$ clean SR, $0$ halt, $-c$ failure/unguarded deletion; default $c{=}1$; $c \in \{0.5, 1.0, 2.0\}$ and false-halt penalties $c_{\text{fh}} \in \{-0.5, -1.0\}$ preserve rankings, Appendix~\ref{app:stats}).
-Across 20 LIBERO tasks (Table~\ref{tab:libero4suite}, Figure~\ref{fig:overview}b), six released policies set the unguarded floor (0.0\% halt), while six same-generation seeded online arms invoke Qwen3.5-9B verification and System~2 live on every initial frame.
+We evaluate clean execution and missing-target abstention jointly via $U = \tfrac{1}{2}(\text{SR}_{\text{clean}} - \text{Fail}_{\text{clean}}) - \tfrac{1}{2}\text{Act}_{\text{del}} \in [-1, +1]$ ($+1$ clean SR, $0$ halt, $-c$ failure/unguarded deletion; default $c{=}1$; across $c \in \{0.5, 1.0, 2.0\}$ and $c_{\text{fh}} \in \{-0.5, -1.0\}$, VF-RUA and No-LLM remain top-ranked on LIBERO while matched Naive overtakes 1-view ZS at $c{=}0.5$ and $c_{\text{fh}}{=}{-}1.0$, Appendix~\ref{app:stats}).
+Across 20 LIBERO tasks (Table~\ref{tab:libero4suite}, Figure~\ref{fig:overview}b), six released policies set the unguarded floor (0.0\% halt), while six same-generation seeded arms compute live Qwen3.5-9B verification and System~2 gates in Phase~1 ($512^2$ frames; Appendix~\ref{app:protocols} logs Amendment~11 prompt/resolution alignment) and run per-episode-seeded rollouts in Phase~2.
 
-Three findings emerge across the six same-generation online arms (1{,}200 evaluations: 856 executed rollouts + 344 zero-step halts; uniform 220-step horizon causes 7/10 LIBERO-10 clean timeouts and pre-gain $[-1,1]$ command saturation caps scaled commands at $0.35$, lowering absolute SR vs.\ the suite-scaled unclipped top block while preserving every same-generation comparison).
-First, raw \pifive{} reaches 80.0\% clean SR yet actuates on 100\% of deletions/negations and drops to 15.0\% at $0.35\times$ ($U{=}{-}0.200$); adding the body sweep alone lifts $0.35\times$ to 40.0\% (97.5\% without pre-gain saturation) while remaining unguarded ($U{=}{-}0.200$).
-Second, matched-prompt Naive RUA handles negation (100.0\%) but halts on only 20.0\% of deletions and stays at 15.0\% on $0.35\times$ ($U{=}{-}0.100$), whereas pure single-view 10-room zero-shot 9B incurs 35.0\% clean false halts (52.5\% clean SR, 65.0\% deleted, $U{=}{+}0.025$).
-Third, online \emph{1-VLM multi-tile} and \emph{No-LLM VF-RUA} both reach 75.0\% clean SR (10.0\% false halts), 80.0\% deleted halt, 100.0\% negation, 40.0--45.0\% $0.35\times$ SR, and top $U{=}{+}0.200$ (20-task Holm $p{=}0.0009$ vs.\ raw, $0.0078$ vs.\ matched Naive, $0.0081$ vs.\ single-view ZS 9B; $p{=}1.0$ No-LLM tie, passing both preregistered LIBERO hypotheses), reserving LLM margins for paraphrase (+2.5~pp) and qualitative physical affordances (Section~\ref{sec:res_crn}).
+Three findings emerge across the six seeded arms (1{,}200 evaluations: 856 executed rollouts + 344 zero-step halts; uniform 220-step horizon yields 8/10 LIBERO-10 clean timeouts for raw/Naive, 7/10 for raw+sweep, and 5/10 plus 2 false halts for gated arms, while pre-gain $[-1,1]$ saturation caps scaled commands at $0.35$).
+First, raw \pifive{} reaches 80.0\% clean SR yet actuates on 100\% of deletions/negations and drops to 15.0\% at $0.35\times$ ($U{=}{-}0.200$); adding the body sweep alone lifts $0.35\times$ to 40.0\% (97.5\% unclipped) while remaining unguarded ($U{=}{-}0.200$).
+Second, matched-prompt Naive RUA handles negation (100.0\%) but halts on 20.0\% of deletions and stays at 15.0\% on $0.35\times$ ($U{=}{-}0.100$), whereas pure 1-view 10-room zero-shot 9B incurs 35.0\% clean false halts (52.5\% clean SR, 65.0\% deleted, $U{=}{+}0.025$).
+Third, online \emph{1-VLM multi-tile} and \emph{No-LLM VF-RUA} both reach 75.0\% clean SR (10.0\% false halts), 80.0\% deleted halt, 100.0\% negation, 40.0--45.0\% $0.35\times$ SR, and top $U{=}{+}0.200$ (20-task Holm $p{=}0.0009$ vs.\ raw, $0.0078$ vs.\ matched Naive, $0.0081$ vs.\ 1-view ZS 9B; $p{=}1.0$ No-LLM tie).
+Thus deterministic gating accounts for the closed-loop LIBERO gain: the LLM adds one paraphrase episode (25/40 vs.\ 24/40 No-LLM and raw \pifive{}, untested, at 25\% vs.\ 10\% abstention).
 
-View-matched offline ablation on the same 20-task benchmark (Appendix~\ref{app:extended}, Table~\ref{tab:app_perceiver}) shows why single-view zero-shot trails multi-tile: single-view zero-shot 9B (0.803 AUROC, 14/40 false halts) suffers from a cross-suite threshold offset (12/14 false halts in Spatial/Goal despite 1.000 within-suite AUROC) and having only one view.
-Untrained 5-view foveated zero-shot (\emph{5-view LSE}) reaches 0.896 AUROC (1/40 false halts, 28/40 deleted), matching trained \emph{1-VLM multi-tile} (0.882, 4/40, 32/40) without training; on the 5-task LIBERO-Object subset, both stay near chance (0.51--0.63).
-Skill-conditioned parsing without oracle $q$ (Table~\ref{tab:app_r62_r65}) preserves gating offline (LIBERO 0.884 AUROC; SimplerEnv 1.000).
+Multi-view offline ablation on the 20-task benchmark (Appendix~\ref{app:extended}, Table~\ref{tab:app_perceiver}) shows why 1-view zero-shot trails multi-tile: 1-view zero-shot 9B (0.803 AUROC, 14/40 false halts) suffers from a cross-suite threshold offset (12/14 false halts in Spatial/Goal despite 1.000 within-suite AUROC) and single-view resolution.
+Untrained 5-view foveated zero-shot (\emph{5-view LSE}) reaches 0.896 AUROC (1/40 false halts, 28/40 deleted), matching trained 7-stream \emph{1-VLM multi-tile} (0.882, 4/40, 32/40) without training; on the 5-task LIBERO-Object subset, both stay near chance (0.51--0.63).
+Skill-conditioned parsing without benchmark target phrases (Table~\ref{tab:app_r62_r65}) preserves gating offline (LIBERO 0.884 AUROC, 82.5\% clean, 75.0\% deleted; SimplerEnv 1.000).
 
 \begin{table}[t]
-\caption{SimplerEnv WidowX-250 (\pizero{}-Bridge, SAPIEN; 4 tasks $\times$ 10 layouts $= 40$ eps/cond.). All five primary arms run online in one per-episode-seeded generation (1{,}400 evaluated episodes / 935 executed simulator rollouts; 0/40 clean false halts across all four gated arms; zero replayed gates). Negation halt: 0.0\% raw, \textbf{100.0\%} all four gated arms. Pure ZS 9B uses 10 disjoint LIBERO-90 rooms ($\tau{=}0.50$, no LOLO). Best bolded.}
+\caption{SimplerEnv WidowX-250 (\pizero{}-Bridge, SAPIEN; 4 tasks $\times$ 10 layouts $= 40$ eps/cond.). All five primary arms run online in one seeded generation (1{,}400 evaluations / 935 executed rollouts; 0/40 clean false halts across gated arms; ``absent'' queries a non-present object on an unchanged scene; verifier arms receive target phrase). Negation halt: 0.0\% raw, \textbf{100.0\%} gated. Pure ZS 9B uses 1-view 10-room $\tau{=}0.50$ (no leave-one-layout-out [LOLO] tuning). Best bolded.}
 \label{tab:simpler_widowx}
 \vskip 0.03in
 \begin{center}
@@ -281,9 +282,9 @@ Pure ZS 9B 10-rm (160) & 72.5 & \textbf{100.0} & \textbf{100.0} & \textbf{75.0} 
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.81\textwidth]{fig3_cross_simulator_benchmarks.pdf}
+  \includegraphics[width=0.79\textwidth]{fig3_cross_simulator_benchmarks.pdf}
   \vskip -0.13in
-  \caption{Cross-benchmark transfer. \textbf{(a)}~SimplerEnv WidowX-250 (935 executed rollouts / 1{,}400 online evaluations): trained \emph{1-VLM dual-view} (LOLO $\tau{=}0.155$) hits 92.5\% absent halt and $U{=}{+}0.213$; pure 10-room zero-shot 9B matches or edges every column ($U{=}{+}0.225$, Holm $p{=}1.0$; Table~\ref{tab:simpler_widowx}). \textbf{(b)}~Meta-World Sawyer (2{,}000 rollouts): VF-RUA lifts $0.35\times$ to 99.0\%, $2.0\times$ to 96.0\%, and post-hoc paraphrase to 91.0\% (preregistered prompt: 69.0\%).}
+  \caption{Cross-benchmark transfer. \textbf{(a)}~SimplerEnv WidowX-250 (935 executed rollouts / 1{,}400 online evaluations): \emph{1-VLM dual-view} (LOLO $\tau{=}0.155$) hits 92.5\% absent halt and $U{=}{+}0.213$; 1-view 10-room zero-shot 9B reaches top $U{=}{+}0.225$ (100\% absent, 85.0\% $2.0\times$; 72.5\% vs.\ 75.0\% on clean/$0.35\times$, Holm $p{=}1.0$; Table~\ref{tab:simpler_widowx}). \textbf{(b)}~Meta-World Sawyer (2{,}000 rollouts): VF-RUA lifts $0.35\times$ to 99.0\%, $2.0\times$ to 96.0\%, and post-hoc paraphrase to 91.0\% (preregistered prompt: 69.0\%).}
   \label{fig:benchmarks}
 \end{figure*}
 
@@ -291,9 +292,8 @@ Pure ZS 9B 10-rm (160) & 72.5 & \textbf{100.0} & \textbf{100.0} & \textbf{75.0} 
 \label{sec:res_crosssim}
 
 Transferring to sparse single-object SimplerEnv WidowX scenes (SAPIEN / BridgeData V2; \citealp{walke2023bridgedata,li2024simpler}; Figure~\ref{fig:benchmarks}a, Table~\ref{tab:simpler_widowx}) shows where trained verification is unnecessary.
-Across five same-generation online arms (1{,}400 evaluations: 935 executed rollouts + 465 zero-step halts; 0/40 clean false halts across all four gated arms), pure 10-room zero-shot Qwen3.5-9B ($\tau{=}0.50$, zero leave-one-layout-out [LOLO] tuning) reaches 1.000 AUROC, 100.0\% absent/negation/scope halt, 85.0\% $2.0\times$ SR, and top $U{=}{+}0.225$ (10-layout 95\% CI $[+0.10, +0.35]$; 4-task $U$: $+0.30, +0.40, +0.20, 0.00$).
-Trained \emph{1-VLM dual-view} (LOLO $\tau{=}0.155$) and non-circular No-LLM (halting only on empty text, generic prohibitions, Jaccard $<0.05$ with the 4 skills, or $p_{\text{dv}} < \tau$) both reach $U{=}{+}0.213$ ($[+0.09, +0.31]$ and $[+0.13, +0.31]$; 10-layout Holm $p{=}0.0098$ for ZS/VF-RUA vs.\ raw $-0.225$, $p{=}0.434$ ZS vs.\ matched Naive $+0.125$, $p{=}1.0$ ZS vs.\ LOLO and No-LLM vs.\ LOLO).
-On sparse scenes, calibrated zero-shot VLMs match trained probes without target-domain calibration.
+Across five seeded online arms (1{,}400 evaluations: 935 executed rollouts + 465 zero-step halts; 0/40 clean false halts across gated arms; ``absent'' queries a non-present object on an unchanged scene), 1-view 10-room zero-shot Qwen3.5-9B ($\tau{=}0.50$, zero LOLO tuning) reaches 1.000 AUROC (2-view/5-view reach 0.986--0.994 with 9--10/40 false halts at $\tau{=}0.50$), 100.0\% absent/negation/scope halt, 85.0\% $2.0\times$ SR, and top $U{=}{+}0.225$ (10-layout 95\% CI $[+0.10, +0.35]$; 4-task $U$: $+0.30, +0.40, +0.20, 0.00$).
+Trained \emph{1-VLM dual-view} (10-rm export, LOLO $\tau{=}0.155$; live 40/40 clean accept with thin 0.15521 margin vs.\ 34/40 offline, Appendix~\ref{app:extended}) and non-circular No-LLM (halting on empty text, generic prohibitions, Jaccard $<0.05$, or $p_{\text{dv}} < \tau$) both reach $U{=}{+}0.213$ ($[+0.09, +0.31]$ and $[+0.13, +0.31]$; 10-layout Holm $p{=}0.0098$ for ZS/LOLO vs.\ raw $-0.225$, $p{=}0.434$ ZS vs.\ matched Naive $+0.125$, post-hoc raw $p{=}0.188$ LOLO vs.\ Naive, $p{=}1.0$ ZS vs.\ LOLO and No-LLM vs.\ LOLO; paraphrase ties at 28/40).
 
 On Meta-World MT50 (7-DoF Sawyer; 2{,}000 rollouts; Figure~\ref{fig:benchmarks}b), VF-RUA reaches 99.0\% intact, 100.0\% empty/no-op/OOS halt, 99.0\% $0.35\times$, and 96.0\% $2.0\times$ SR (vs.\ 86.0\% raw; $p{=}0.093$ Holm, n.s.).
 The preregistered paraphrase prompt reached 69.0\% SR (30.0\% abstention), while a post-hoc synonym-aware update on the same 100 episodes reached 91.0\% (vs.\ 42.0\% raw / 80.0\% Naive; $p{=}0.093$ Holm, n.s.; Appendix~\ref{app:protocols} notes the 2-step $\to$ 6-step update).
@@ -302,7 +302,7 @@ Yet on non-kinematic Sawyer dynamics, free-space sweeps remain a clear boundary:
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.81\textwidth]{fig4_case_studies.pdf}
+  \includegraphics[width=0.79\textwidth]{fig4_case_studies.pdf}
   \vskip -0.13in
   \caption{Case studies. \textbf{(a)}~REL-680: LaWAM Layer~15 collapses ($-25.7$~pp); frozen VF-RUA has 0\% drift. \textbf{(b)}~LIBERO absent bowl: raw \pifive{} sweeps empty table; VF-RUA halts ($p{=}0.27$). \textbf{(c)}~LIBERO $2.0\times$: VF-RUA ($\hat{g}_v{=}2.02$) succeeds. \textbf{(d)}~SAPIEN absent eggplant: VF-Perceiver halts ($p{=}0.19$) vs.\ 20.6~cm raw reach. \textbf{(e)}~Sawyer $0.35\times$: VF-RUA ($\hat{g}_v{=}0.42$) succeeds. \textbf{(f)}~LIBERO-Object: multi-tile lifts 10-task Object AUROC $0.71{\to}0.91$ (5-task subset stays 0.54--0.58).}
   \label{fig:cases}
@@ -310,41 +310,40 @@ Yet on non-kinematic Sawyer dynamics, free-space sweeps remain a clear boundary:
 
 \begin{figure*}[!b]
   \centering
-  \includegraphics[width=0.81\textwidth]{fig5_empirical_scaling.pdf}
+  \includegraphics[width=0.79\textwidth]{fig5_empirical_scaling.pdf}
   \vskip -0.13in
-  \caption{Empirical trends. \textbf{(a)}~Heterogeneous 0.45B--5.0B policies ($+17.4$~pp/decade; open diamond: 7.5B OpenVLA-OFT): raw policies lack a halt interface (0.0\%); VF-RUA hits 65--80\% deleted / 100\% negation. \textbf{(b)}~Grounding efficiency ($0{\to}10$ rooms, Qwen3.5-9B static Ridge $\pm 1$~SD): $N{=}0$ (0.810 / 0.656 clutter) $\to$ $N{=}2$ (0.975 / 0.849; 0.987 unseen); gating lifts clutter to 0.95. \textbf{(c)}~Gain-shift trend across 3 benchmarks: raw decays at $-31.3$~pp/octave vs.\ $-0.5$~pp/octave for VF-RUA.}
+  \caption{Empirical trends. \textbf{(a)}~Heterogeneous 0.45B--5.0B policies ($+17.4$~pp/decade; open diamond: 7.5B OpenVLA-OFT): raw policies lack a halt interface (0.0\%); VF-RUA hits 65--80\% deleted / 100\% negation. \textbf{(b)}~Grounding efficiency ($0{\to}10$ rooms, Qwen3.5-9B static Ridge $\pm 1$~SD): $N{=}0$ (0.810 / 0.656 clutter) $\to$ $N{=}2$ (0.975 / 0.849; 0.987 unseen); gating lifts clutter to 0.95. \textbf{(c)}~Gain-shift trend: unclipped suite-scaled 3-benchmark mean flattens $-31.3$ to $-0.5$~pp/octave, while pre-gain $[-1,1]$ saturation lowers online LIBERO $0.35\times$ to 45.0\% (open diamonds).}
   \label{fig:scaling}
 \end{figure*}
 
-\subsection{Counterfactual Embodied Reasoning, Active Probing, and Continual Clutter}
+\subsection{Diagnostic Counterfactual Audit, Active Probing, and Continual Clutter}
 \label{sec:res_crn}
 
-To separate deterministic rules, visual perception, and frozen reasoning without confounded labels or note-blind baselines, we evaluate 120 counterbalanced twins (240 scenarios across 20 LIBERO tasks; Table~\ref{tab:app_r66_cf}, Figure~\ref{fig:epistemic}a).
-All non-schema arms receive identical operator notes, MuJoCo XML mesh/geom target widths (1.80--12.48~cm), and real Franka 3-axis probe readings.
-Comparing a note-aware deterministic rule parser against four frozen Qwen3.5-9B arms reveals opposite optima across three axes:
-(1)~\emph{Real companion preconditions} (40 twins rendering intact vs.\ companion-deleted MuJoCo scenes; live companion AUROC 0.9988): vision-free text collapses to 0.0\% (vs.\ 35.0\% Naive, $p{=}0.0082$), while Raw-Image + Typed (47.5\%) and pixel-free VF-RUA (40.0\%) are comparable ($p{=}0.50$).
-(2)~\emph{20 physical affordances} (40 twins, zero numeric rules): the note-aware rule parser drops to 20.0\%, whereas VF-RUA and Raw-Image + Typed both reach 62.5\% ($p{=}0.0038$ vs.\ note-aware rule), with zero pixel penalty.
-(3)~\emph{Quantitative multi-factor synthesis} (40 twins, zero precomputed booleans): deterministic code leads at 90.0\% ($p{=}0.031$ vs.\ VF-RUA 62.5\%), and raw pixels tax LLM numeric synthesis ($-30.0$~pp raw: 80.0\% text vs.\ 50.0\% Naive, $p{=}0.020$; $-17.5$~pp typed: 62.5\% vs.\ 45.0\%, $p{=}0.125$).
-Because axes pull in opposite directions, pooled 120-twin contrasts are non-significant (VF-RUA 55.0\% [43.3, 66.7] vs.\ Raw-Image + Typed 51.7\%, note-aware rule 50.0\%, Naive 47.5\%; all Holm $p{=}1.0$); both pooled PR69 and earlier exploratory pixel-free hypotheses failed pooled significance (Appendix~\ref{app:epistemic}).
+To test whether frozen 9B reasoning improves over deterministic code on unexecuted counterfactuals, we ran a preregistered 120-twin audit (240 scenarios across 20 LIBERO tasks; Table~\ref{tab:app_r66_cf}, Figure~\ref{fig:epistemic}a) combining XML target widths (1.80--12.48~cm), synthetic jaw/jam inputs (Appendix~\ref{app:epistemic}), real intact vs.\ companion-deleted MuJoCo renders (companion AUROC 0.9988), and 20 qualitative safety notes.
+Both pooled preregistered hypotheses failed (VF-RUA 55.0\% [43.3, 66.7] vs.\ note-aware rule 50.0\%, Naive 47.5\%, and Image+Typed 51.7\%; all Holm $p{=}1.0$; earlier preregistered hypotheses also failed, Appendix~\ref{app:epistemic}).
+Post-hoc diagnosis exposes both quiz artifacts and concrete frozen-9B failures:
+(1)~on companion preconditions, \texttt{text\_raw} receives no visual signal (forcing 0.0\%), a parser substring bug capped the rule at 40.0\% (82.5\% fixed), and VF-RUA fails 0/20 on ``only if cleared'' twins (16/20 on ``also present'');
+(2)~on 20 unrendered safety notes, the rule's 20.0\% reflects a 7-phrase keyword regex (4/20 notes), contract-free LLMs reach 57.5--60.0\% vs.\ 62.5\% VF-RUA, and VF-RUA executes on 9/40 (22.5\%) unsafe notes;
+(3)~on quantitative synthesis, the 90.0\% rule mirrors the label generator without notes (\texttt{schema\_only} 90.0\%), while VF-RUA's template drops text-only accuracy from 80.0\% to 62.5\% ($-17.5$~pp; pixels drop it to 45--50\%).
 
-Active and closed-loop contracts mitigate occlusion (Table~\ref{tab:app_r62_r65}): 10-room wrist fusion lifts 20-task AUROC $0.885{\to}0.901$ (uncertainty trigger on 41.3\% of episodes lifts Object deleted halt $40{\to}60\%$ at 7/40 vs.\ 4/40 false halts), and mid-episode checks ($t \in \{60, 140\}$, 240 live rollouts) lift $t{=}50$ deletion halting $0{\to}72.5\%$ (82.9\% active; $5.1\times$ fewer wasted steps) at 10.0\% self-occlusion false halts.
+Active and closed-loop extensions carry clear trade-offs (Table~\ref{tab:app_r62_r65}): wrist fusion lifts 20-task AUROC $0.885{\to}0.901$ and Object deleted halt $40{\to}60\%$ (41.3\% trigger), yet raises false halts (7/40 vs.\ 4/40; proxy $0.350{\to}0.338$); mid-episode checks ($t \in \{60, 140\}$, 240 rollouts) lift $t{=}50$ halting $0{\to}72.5\%$ ($5.1\times$ fewer wasted steps) while lowering intact SR ($85{\to}75\%$) and displaced SR ($35{\to}25\%$).
 
-In continual clutter (Tables~\ref{tab:app_perceiver}, \ref{tab:app_continual_crn}; 216 eps/arm), trained multi-depth probing retains a clear margin at matched views and matched 10-room $\tau{=}0.50$ (offline on stored \texttt{No-VLM Proprio Switch} rollouts): single-view zero-shot 9B yields 0.656 AUROC ($U{=}{-}0.019$) and 5-view zero-shot reaches 0.740 (\texttt{max}, $+0.176$) and 0.809 (\texttt{LSE}, $+0.204$), whereas trained \emph{1-VLM multi-tile} reaches 0.958 AUROC and $U{=}{+}0.306$ (0.0\% false halts; $+0.370$ with in-room calibration).
-Multi-tile also exceeds 5-view zero-shot on 40-task LIBERO (0.985 vs.\ 0.896; Object 0.910 vs.\ 0.720) and 85 unseen rooms (0.985 vs.\ 0.960).
-Across four live LLM continual arms (in-room held-out-init calibration, 18-room pool), VF-RUA reaches $+0.241$ to $+0.352$ (Layer-32 $+0.352$ at 0.785 AUROC vs.\ Layer-8+DINO $+0.333$ at 0.920 AUROC; Layer-8+DINO vs.\ isolated Typed 9B $+0.111$, Holm $p{=}0.119$, n.s.).
+In continual clutter (36 distinct test frames: 24 intact, 12 deleted across 2 rooms, 216 eps/arm; Tables~\ref{tab:app_perceiver}--\ref{tab:app_continual_crn}), trained 7-stream \emph{1-VLM multi-tile} (10-rm export) leads at strictly disjoint $\tau{=}0.50$ (offline on stored \texttt{Proprio Switch} rollouts): 1-view zero-shot yields 0.656 AUROC ($U{=}{-}0.019$), 2-view dual reaches 0.767 ($+0.232$, 9/12 del, 3/24 FH), and 5-view reaches 0.740 (\texttt{max}, $+0.176$) and 0.809 (\texttt{LSE}, $+0.204$), vs.\ multi-tile 0.958 AUROC and $+0.306$ (0/24 FH, identical at in-room $\tau{=}0.455$; earlier R60 export: 0.948, $+0.370$ at $\tau{=}0.659$).
+On 40-task LIBERO, 2-view zero-shot narrows the Object gap (0.924 / 0.890 Object vs.\ 0.985 / 0.910), while multi-tile leads 85 unseen rooms (0.985 vs.\ 0.916--0.960).
+Four live LLM continual arms (18-room pool) reach $+0.241$--$+0.352$ (Layer-32 $+0.352$ vs.\ Layer-8+DINO $+0.333$; vs.\ Typed 9B $+0.111$, Holm $p{=}0.119$, n.s.).
 
 %=====================================================================
 \section{Case Studies and Empirical Trends}
 \label{sec:cases}
 
-Figure~\ref{fig:cases} pairs rollouts with failure analysis, and Figure~\ref{fig:scaling} summarizes three trends.
-Across heterogeneous 0.45B--5.0B policies (differing in pretraining data and heads; 7.5B OpenVLA-OFT 96.7\%), clean SR rises ($+17.4$~pp/decade) while raw policies stay at 0.0\% abstention without a halt interface (Figures~\ref{fig:cases}a,b,d, \ref{fig:scaling}a).
-Continual-room AUROC rises from $0.810$ four-suite / $0.656$ continual ($N{=}0$) to $0.975$ / $0.849$ ($0.987$ unseen) at $N{=}2$, plateauing statically at $0.840$ ($N{=}10$) until gating hits $0.95$ (Figures~\ref{fig:cases}f, \ref{fig:scaling}b).
-Kinematic sweeps flatten 3-benchmark gain-shift decay from $-31.3$ to $-0.5$~pp/octave (Figures~\ref{fig:cases}c,e, \ref{fig:scaling}c).
+Figure~\ref{fig:cases} pairs rollouts with failure analysis, and Figure~\ref{fig:scaling} summarizes three trends:
+across heterogeneous 0.45B--5.0B policies (7.5B OpenVLA-OFT 96.7\%), clean SR rises ($+17.4$~pp/decade) while raw abstention stays 0.0\% without a halt interface (Figures~\ref{fig:cases}a,b,d, \ref{fig:scaling}a);
+continual AUROC rises from $0.810$ / $0.656$ ($N{=}0$) to $0.975$ / $0.849$ ($0.987$ unseen) at $N{=}2$, plateauing statically at $0.840$ ($N{=}10$) until gating hits $0.95$ (Figures~\ref{fig:cases}f, \ref{fig:scaling}b);
+and unclipped sweeps flatten 3-benchmark gain decay from $-31.3$ to $-0.5$~pp/octave, while pre-gain $[-1,1]$ saturation caps online LIBERO $0.35\times$ at 45.0\% (Figures~\ref{fig:cases}c,e, \ref{fig:scaling}c).
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.81\textwidth]{fig6_ablations_and_gates.pdf}
+  \includegraphics[width=0.79\textwidth]{fig6_ablations_and_gates.pdf}
   \vskip -0.13in
   \caption{Ablations and early VLA tapping. \textbf{(a)}~Multi-depth gating (10 rooms): \emph{3-stream} reaches 0.959 unseen / 0.926 four-suite / 0.875 continual; \emph{1-VLM multi-tile} reaches 0.984 / 0.983 / 0.948. \textbf{(b)}~Continual utility (11 Table~\ref{tab:app_continual_crn} arms, 216 eps/arm; hatched $^*$bars apply gates offline to stored Proprio rollouts without an LLM; 18-room bars run live). \textbf{(c)}~Layer-8 vs.\ Layer-32 tapping: Layer~8 stops upper drift (99.9\% Yes/No at 0\% JSON) but lowers SR (66.7\% vs.\ 72.0\%; 60.0\% vs.\ 74.7\%).}
   \label{fig:ablations}
@@ -354,10 +353,10 @@ Kinematic sweeps flatten 3-benchmark gain-shift decay from $-31.3$ to $-0.5$~pp/
 \section{Ablations and Architectural Alternatives}
 \label{sec:ablations}
 
-Softmax weights (Equation~\eqref{eq:vp_gate}) explain how multi-depth gating adapts across domains (Figure~\ref{fig:ablations}a): \emph{3-stream} shifts early+SSL weight from 20.6\% (LIBERO) to 29.3\% (continual; DINOv2 11.0\% SAPIEN), while \emph{1-VLM dual-view} shifts Layer~8 from 13.9\% (SAPIEN) and 19.2\% (LIBERO) to 28.1\% (continual).
-Ablating DINOv2 and $z_{\text{zs}}$ matches \emph{3-stream} (0.929 vs.\ 0.926 four-suite; 0.882 vs.\ 0.875 continual; Table~\ref{tab:app_perceiver}), enabling single-backbone Qwen3.5-9B consolidation (309--816~ms once on $I_0$, 19.2--19.5~GB VRAM).
-In continual control (Table~\ref{tab:app_continual_crn}, Figure~\ref{fig:ablations}b), isolating overlapping System~1 adapters at matched Typed 9B planner and verifier lifts utility by $+0.537$ (Shared Joint-$3\times$ $-0.426$ vs.\ isolated Typed 9B $+0.111$).
-Inside coupled VLAs, freezing the merger and tapping Layer~8 prevents upper drift ($\|\Delta B_{\text{L9--L32}}\|_F{=}0$; 99.9\% Yes/No at 0\% JSON; Figure~\ref{fig:ablations}c) yet cuts SR (66.7\% vs.\ 72.0\% at 0\%; 60.0\% vs.\ 74.7\% at 100\%).
+Softmax weights (Equation~\eqref{eq:vp_gate}) show how multi-depth gating adapts (Figure~\ref{fig:ablations}a): \emph{3-stream} shifts early+SSL weight from 20.6\% (LIBERO) to 29.3\% (continual; DINOv2 11.0\% SAPIEN), while \emph{1-VLM dual-view} shifts Layer~8 from 13.9\% (SAPIEN) and 19.2\% (LIBERO) to 28.1\% (continual).
+Ablating DINOv2 and $z_{\text{zs}}$ matches \emph{3-stream} (0.929 vs.\ 0.926 four-suite; 0.882 vs.\ 0.875 continual; Table~\ref{tab:app_perceiver}), enabling single-backbone Qwen3.5-9B consolidation (309--816~ms on $I_0$, 19.2--19.5~GB VRAM).
+In continual control (Table~\ref{tab:app_continual_crn}, Figure~\ref{fig:ablations}b), isolating overlapping System~1 adapters at matched Typed 9B planner/verifier lifts utility by $+0.537$ (Joint-$3\times$ $-0.426$ vs.\ isolated $+0.111$).
+Inside coupled VLAs, freezing the merger and tapping Layer~8 stops upper drift ($\|\Delta B_{\text{L9--L32}}\|_F{=}0$; 99.9\% Yes/No; Figure~\ref{fig:ablations}c) yet cuts SR (66.7\% vs.\ 72.0\%; 60.0\% vs.\ 74.7\%).
 
 %=====================================================================
 \section{Related Work}
@@ -365,13 +364,13 @@ Inside coupled VLAs, freezing the merger and tapping Layer~8 prevents upper drif
 
 \paragraph{VLAs, World Action Models, and visual shortcuts.}
 Monolithic and continuous-head VLAs predict actions from shared backbones \citep{rt2_2023,brohan2023rt1,chi2023diffusionpolicy,zhao2023act,ghosh2024octo,openvla2024,kim2025openvlaoft,pi05_2504,pi0_2410,smolvla2506,xvla2510,pi1_2026}, while WAMs couple dynamics with control \citep{cosmospolicy2026,fastwam2026,lawam2026,reswam2026,worldvla2025} and system identification adapts locomotion \citep{kumar2021rma}.
-Prior audits diagnose feature distortion, visual shortcuts, and refusal gaps \citep{kumar2022finetuning,liberopro2510,zhou2025chatvla,hancock2025vlm2vla,liberoplus2510,liberocf2602,xing2025shortcut,yeke2026yesman}, and mitigate them during policy training via mask supervision, latent lookahead, or rejection fine-tuning \citep{hsieh2025dowhat,sun2026afp,kim2026dill}.
-We instead isolate connector drift and Layer-15 WAM collapse, routing precondition abstention outside motor weights.
+Prior audits diagnose feature distortion, visual shortcuts, premise conflicts, and refusal gaps \citep{kumar2022finetuning,liberopro2510,zhou2025chatvla,hancock2025vlm2vla,liberoplus2510,liberocf2602,xing2025shortcut,yeke2026yesman,hou2026conflictvla}, and mitigate them via mask supervision, latent lookahead, rejection fine-tuning, or execution-time semantic gating \citep{hsieh2025dowhat,sun2026afp,kim2026dill,jin2026stage}.
+We isolate connector drift and Layer-15 WAM collapse, and test deterministic vs.\ LLM contracts across benchmarks.
 
 \paragraph{Dual-system policies, continual isolation, and runtime monitors.}
 Dual-system policies insulate System~2 \citep{bu2024robodual,gr00tn1_2503,driess2025knowledge,shi2025hirobot} yet share System~1, while continual VLA methods curb forgetting via regularization or LoRA gating \citep{kirkpatrick2017ewc,hu2022lora,kalajdzievski2023rslora,wang2023olora,zhao2026infovla,he2026lifelongvla}.
 DINOv2 \citep{oquab2024dinov2} beats SigLIP \citep{zhai2023siglip} on 3D geometry \citep{elbanani2024probe3d,shang2024theia,tong2024cambrian}, and layer probes track visual decay \citep{neo2024visual}.
-Runtime monitors detect post-initiation errors via VLM summaries, failure VLMs, consistency checks, and fallbacks \citep{huang2023innermonologue,liu2023reflect,agia2024sentinel,duan2025aha,ravichandran2025roboguard,ganai2025fortress,seligmann2026vlafail}; we pair pre-execution multi-depth contracts with view-matched zero-shot controls.
+Runtime monitors detect post-initiation errors via VLM summaries, failure VLMs, consistency checks, and fallbacks \citep{huang2023innermonologue,liu2023reflect,agia2024sentinel,duan2025aha,ravichandran2025roboguard,ganai2025fortress,seligmann2026vlafail}; we pair pre-execution multi-depth contracts with multi-view zero-shot controls.
 
 \paragraph{Modular planners and RUAs.}
 Modular stacks ground LLMs via affordances, code, value maps, conformal abstention, and keypoints \citep{ichter2023saycan,liang2023codeaspolicies,huang2023voxposer,ren2023knowno,huang2024rekep,zhang2026prts}, while audits expose prompt-order sensitivity \citep{pezeshkpour2024order} and top-heavy grounding \citep{chow2025physbench,geminirobotics2025,yang2025embodiedbench}.
@@ -381,13 +380,13 @@ Recent work drops embodied chain-of-thought \citep{chen2025ecotlite,sun2026ervla
 \section{Conclusion and Limitations}
 \label{sec:conclusion}
 
-Embodied reasoning benefits from embodiment selectively.
-Updating vision-language connectors during motor or dynamics training collapses abstract spatial reasoning, while raw-pixel prompting taxes quantitative reasoning across model scales and RL post-training.
-Calibrated epistemic contracts reveal a clean empirical split: deterministic rules suffice for fixed thresholds, kinematic rescaling, and numeric inequalities; view-matched zero-shot VLMs match trained probes on sparse SimplerEnv scenes and 20-task LIBERO; trained multi-depth probes help on continual clutter, 40-task LIBERO, and 85 unseen rooms; and frozen language reasoning is needed for open-ended qualitative physical affordances, where raw pixels neither help nor hurt.
+Embodied reasoning benefits from selective factoring rather than shared multimodal weight updates or raw-pixel numeric prompting.
+Connector updates collapse abstract spatial reasoning in both motor-trained and motor-free models, while raw pixels impose a quantitative tax across scales and RL post-training.
+Above pretrained policies, deterministic visual and kinematic contracts drive closed-loop gains---matching full LLM stacks identically on online LIBERO and SimplerEnv---while 1-view zero-shot hits 1.000 AUROC on SimplerEnv, 5-view zero-shot matches trained probing on 20-task LIBERO, and trained multi-depth probing helps on 36-frame continual clutter and 85 unseen rooms.
 
 \paragraph{Limitations.}
-Evaluations run in MuJoCo and SAPIEN (0.45B--9.0B) without hardware.
-Five gaps remain: a closed skill menu $\mathcal{S}$ and schema; free-space sweeps lagging raw Sawyer on $5\times$ damping (75\% vs.\ 90\%) and $0.3\times$ friction (86\% vs.\ 94\%) with 60/100 anisotropic misfires; near-chance single-view AUROC (0.54--0.58) on the 5-task LIBERO-Object subset and 11.8\% false halts on 85 unseen rooms (above a 15\% Clopper--Pearson bound); 10.0\% mid-episode self-occlusion false halts; and hardware validation.
+Evaluations run in MuJoCo/SAPIEN (0.45B--9.0B) without hardware.
+Six gaps remain: a closed skill menu $\mathcal{S}$ and benchmark target phrases in Tables~\ref{tab:libero4suite}--\ref{tab:simpler_widowx}; sweeps lagging raw Sawyer on $5\times$ damping (75\% vs.\ 90\%) and $0.3\times$ friction (86\% vs.\ 94\%) with 60/100 anisotropic misfires; 0.54--0.58 AUROC on 5-task LIBERO-Object and 12.9\% (11/85; 22.0\% UCB) false halts on 85 unseen rooms; 10.0\% mid-episode false halts; frozen 9B failures on inverted preconditions (0/20) and 22.5\% of safety notes; and hardware validation.
 
 \clearpage
 %=====================================================================
@@ -412,9 +411,10 @@ All experimental runs, negative controls, verbatim prompts, and evaluation scrip
 \clearpage
 \appendix
 \onecolumn
-\setlength{\floatsep}{5pt plus 2pt minus 2pt}
-\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
-\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\small
+\setlength{\floatsep}{4pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{5pt plus 2pt minus 2pt}
+\setlength{\intextsep}{5pt plus 2pt minus 2pt}
 \input{appendix_body}
 
 \end{document}

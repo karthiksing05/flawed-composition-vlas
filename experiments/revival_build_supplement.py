@@ -515,6 +515,7 @@ def anonymize_text(txt: str) -> str:
     txt = re.sub(r"\bSonnet\b", "internal audit", txt)
     txt = re.sub(r"Directly resolves Round-42 D2, D3, and Section 4 \"Path to 7\":", "Directly tests seed-level locality and single-node noise floor:", txt)
     txt = re.sub(r"Directly resolves Round-42 D1/D3/D4[^:\n]*:", "Directly tests blind cross-arena self-calibrating tool transfer:", txt)
+    txt = re.sub(r"\breviewer objections?\b", "methodological questions", txt, flags=re.IGNORECASE)
     txt = re.sub(r"\bRound[\s-]+\d+[a-z]?\b", "Study Phase", txt, flags=re.IGNORECASE)
     txt = re.sub(r"claude_reviews[^\s`'\"\)]*", "<REDACTED_REVIEW_PATH>", txt, flags=re.IGNORECASE)
     txt = re.sub(r"ksingara3", "anon_user", txt, flags=re.IGNORECASE)
@@ -679,6 +680,7 @@ def main():
                 r"\btail-lab\b",
                 r"\bgundam\b|\bbaymax\b|\bhk47\b|\bconroy\b|\bzhurong\b|\bgrom\b|\big-88\b|\bdeebot\b|\bcyborg\b|\bcrushinator\b|\bchappie\b|\bvoltron\b|\bheistotron\b|\brandotron\b|\bbrainiac\b|\bqt-1\b|\bpuma\b|\bvicki\b|\bconsu\b|\bcheetah\b|\bsamantha\b|\bsky1\b|\bsky2\b|\bmegabot\b|\btrublu\b|\bchitti\b|\bstarrysky\b|\bmegazord\b|\buniblab\b|\bshakey\b|on `spot`|on `(?:dynamics|major|cell)`",
                 r"Reviewer Question",
+                r"reviewer objections?",
                 r"Round \d+",
                 r"claude_reviews",
                 r"INTERNAL_AUDIT_NOTE",
