@@ -277,7 +277,7 @@ def _suite_metrics(items: List[Dict[str, Any]], probs: np.ndarray, tau: float = 
 
 def main() -> None:
     t0 = time.time()
-    splits, sl59, sl57 = build_splits()
+    splits, sl57, sl59 = build_splits()
     d57 = np.load(R57_CACHE)
     d59 = np.load(R59_CACHE)
 

@@ -36,3 +36,8 @@
 - **H-R69-3 (View-matched clutter gap):** Trained `1-VLM multi-tile` exceeds view-matched 5-view zero-shot (`zs_5view_max`) on continual clutter AUROC by at least `+0.10`.
 - **H-R69-4 (Frozen LLM vs. note-aware rule parser and naive image RUA):** On the valid 120-twin embodied reasoning benchmark (PR69-C), `vf_rua_pixel_free` outperforms BOTH `note_aware_rule_parser` and `naive_raw_image` (20-task clustered, Holm `p < 0.05`).
 - **H-R69-5 (Pixel-free vs. raw-image + typed on unconfounded constraints):** Exploratory two-sided test of `vf_rua_pixel_free` vs. `raw_image_plus_typed` (Holm `p < 0.05`) once real companion frames agree with ground truth. Both passing and failing outcomes will be reported in full in the paper and plotted together.
+
+## Pre-Output Amendment 1 (Zero Outputs Written)
+- Job `5420115` failed after 6s with `ValueError: could not broadcast input array from shape (44,) into shape (48,)` because `build_splits()` returns `(splits, sl57, sl59)` and line 280 unpacked `(splits, sl59, sl57)`.
+- Fixed tuple unpacking order in `experiments/revival_r69_view_matched_and_audit.py` before any PR69 output was produced.
+- Updated SHA-256 of `experiments/revival_r69_view_matched_and_audit.py`: `2c330c54f4ac24ef3ad647d135c6a21496ad323825f9e06294233c1bd174bca0`.
