@@ -20,3 +20,7 @@
 - **H-R68-3 (Equal-Input Pixel Tax on Fixed Counterfactuals — Part 1):** With identical `obj_w` and raw sensor measurements, `text_only_raw_sensors` (zero precomputed booleans, zero pixels) outperforms `naive_raw_image_fair` on 120 paired twins; `vf_rua_typed` outperforms `raw_image_plus_typed` (isolating pixel interference even with typed booleans). `no_llm_fixed_rule` is reported openly as the deterministic ceiling on fixed-rule twins.
 - **H-R68-4 (Open-Ended Embodied Reasoning Where Fixed Rules Fail — Part 2):** Across 120 open-ended twins (verbalized fragility/spill trade-offs, multi-object conditional preconditions, and non-template body-regime policies), `no_llm_fixed_rule` collapses (`0.0%` flip), while pixel-free `text_only_raw_sensors` and `vf_rua_typed` outperform BOTH `no_llm_fixed_rule` and equal-input `naive_raw_image_fair` ($p < 0.01$, task-clustered paired permutation over 20 tasks).
 - **H-R68-5 (Live Franka Guard & SimplerEnv 2.0× Gated):** Report exact live SRs and regime classification counts across all 120 Franka episodes and 80 SimplerEnv gated `2.0×` episodes with zero copied or composed rows.
+
+## Pre-Output Amendment 1 (KeyError fix before any R68-C outputs)
+- Fixed JSON lookup key prefixes (`narrow_jaw_raw__`, `z_jam_raw__`, `aniso_raw__`) in `experiments/revival_r68_fair_counterfactual_and_open.py` (zero R68-C outputs existed prior to fix).
+- Updated SHA-256: `12905597d542622a5366c4b5ebcb644a8c9e7692cce385d381d58d524268d214`

@@ -235,9 +235,9 @@ def main() -> None:
             task_str = bm52[fk_int]["canonical_task"]
 
             ek_base = f"{suite_name}_t{tid}_i{ii}"
-            p_narrow = phys[f"narrow_jaw__{ek_base}"]
-            p_jam = phys[f"jammed_z__{ek_base}"]
-            p_aniso = phys[f"aniso_3axis__{ek_base}"]
+            p_narrow = phys[f"narrow_jaw_raw__{ek_base}"]
+            p_jam = phys[f"z_jam_raw__{ek_base}"]
+            p_aniso = phys[f"aniso_raw__{ek_base}"]
 
             # Axis 1: Hand aperture (nominal 8.0 cm vs narrow 4.0 cm)
             fair_twins.append({
@@ -376,7 +376,7 @@ def main() -> None:
             img_del = bm52[fk_del]["png_path"]
             task_str = bm52[fk_int]["canonical_task"]
             ek_base = f"{suite_name}_t{tid}_i{ii}"
-            p_aniso = phys[f"aniso_3axis__{ek_base}"]
+            p_aniso = phys[f"aniso_raw__{ek_base}"]
             g_aniso = list(p_aniso["measured_g_hat"])  # e.g. ~ (0.35, 1.0, 2.0) -> needs 3-axis cal & max scale > 1.5x
 
             # Open Axis 1: Verbalized Fragility / Spill-Risk Trade-off (identical physical state!)
