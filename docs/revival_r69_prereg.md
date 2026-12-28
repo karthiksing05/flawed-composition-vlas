@@ -71,3 +71,8 @@
 - Job `5420717` failed with `AttributeError: 'MjSim' object has no attribute 'env'` because `_hide_all_instances_of_type` takes `env` rather than `env.env.sim`.
 - Fixed both calls in `revival_r69_true_live_libero.py` before any PR69-A outputs existed.
 - Updated SHA-256 of `experiments/revival_r69_true_live_libero.py`: `29cf4ef14953c945ec37da5a98ace4b4b4c1eabaa1b86ccf6e54f2f984450276`.
+
+## Pre-Output Amendment 8 (Zero Eval Outputs Written — Lazy Fixture Fallback)
+- Job `5420744` hit `StopIteration` because Python evaluated the second argument to `next()` eagerly.
+- Replaced with lazy `if c_prefix is None:` check before any `eval_arms` outputs existed.
+- Updated SHA-256 of `experiments/revival_r69_valid_embodied_reasoning.py`: `e9b4ce58724d88593a5ed3fbc9b422e8693d16379cffc7c6f56120b84bb0b01e`.

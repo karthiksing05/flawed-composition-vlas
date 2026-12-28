@@ -238,10 +238,9 @@ def stage_render_scenes() -> None:
                 env.reset()
                 o_cdel = env.set_init_state(inits[ii])
                 sim = env.env.sim
-                c_prefix = next(
-                    (pref for pref, _ in BODY_TO_PHRASE if pref in c_bname.lower()),
-                    next(pref for pref in ("flat_stove", "microwave", "wooden_cabinet") if pref in c_bname.lower()),
-                )
+                c_prefix = next((pref for pref, _ in BODY_TO_PHRASE if pref in c_bname.lower()), None)
+                if c_prefix is None:
+                    c_prefix = next(pref for pref in ("flat_stove", "microwave", "wooden_cabinet") if pref in c_bname.lower())
                 hidden_names = []
                 for jid in range(sim.model.njnt):
                     if int(sim.model.jnt_type[jid]) == 0:
