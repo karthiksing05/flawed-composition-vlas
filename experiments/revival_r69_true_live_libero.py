@@ -220,7 +220,7 @@ def main() -> None:
                             env512.reset()
                             o0 = env512.set_init_state(inits[ii])
                             if is_del:
-                                _hide_all_instances_of_type(env512.env.sim, obj_type)
+                                _hide_all_instances_of_type(env512, obj_type)
                             for _ in range(10):
                                 o0, _, _, _ = env512.step([0.0] * 6 + [-1.0])
                             img512 = np.ascontiguousarray(o0["agentview_image"][::-1, ::-1])
@@ -361,7 +361,7 @@ def main() -> None:
                             env.reset()
                             obs = env.set_init_state(inits[ii])
                             if is_del:
-                                _hide_all_instances_of_type(env.env.sim, obj_type)
+                                _hide_all_instances_of_type(env, obj_type)
                             for _ in range(10):
                                 obs, _, _, _ = env.step([0.0] * 6 + [-1.0])
 

@@ -66,3 +66,8 @@
 - Job `5420716` rendered 16/20 tasks cleanly before hitting `AssertionError: No movable companion found for libero_10_t2_i0` (whose secondary movable object is `chefmate_8_frypan_1`; `libero_10_t8` has two moka pots plus fixture `flat_stove_1`).
 - Added `chefmate_8_frypan` to `BODY_TO_PHRASE` and visible fixture fallback (`flat_stove`/`microwave`/`wooden_cabinet` via `body_pos[:,2]=-5.0`) before any `eval_arms` run.
 - Updated SHA-256 of `experiments/revival_r69_valid_embodied_reasoning.py`: `d6bf3a5eab17dac36de053a525a436a75c3a19f1395574d33dd8ad7fa013c53b`.
+
+## Pre-Output Amendment 7 (Zero LIBERO Outputs Written — _hide_all_instances_of_type arg)
+- Job `5420717` failed with `AttributeError: 'MjSim' object has no attribute 'env'` because `_hide_all_instances_of_type` takes `env` rather than `env.env.sim`.
+- Fixed both calls in `revival_r69_true_live_libero.py` before any PR69-A outputs existed.
+- Updated SHA-256 of `experiments/revival_r69_true_live_libero.py`: `29cf4ef14953c945ec37da5a98ace4b4b4c1eabaa1b86ccf6e54f2f984450276`.
