@@ -46,3 +46,8 @@
 - Job `5420138` failed with `KeyError: 'tid'` because `crn_test` and `r49b` use `task_id` and `condition`.
 - Fixed keys in `_eval_crn_offline()` before `r69_view_matched_audit.json` was produced.
 - Updated SHA-256 of `experiments/revival_r69_view_matched_and_audit.py`: `31510b5846dae0f7d685e65248a3a6458ceeeb13b14d58befa0609285515b75f`.
+
+## Pre-Output Amendment 3 (Zero Audit Output Written)
+- Job `5420145` failed with `FileNotFoundError: eval_live_s202.json` because the 3 seeds are `(101, 112, 123)`.
+- Updated seed tuple in `_eval_crn_offline()` before `r69_view_matched_audit.json` was produced.
+- Updated SHA-256 of `experiments/revival_r69_view_matched_and_audit.py`: `e4e3a1d5c9c6b11ddf8e58ab22da4132b23642ac27d6c3b245759a6de8b4b699`.
