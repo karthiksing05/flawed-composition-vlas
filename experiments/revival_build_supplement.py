@@ -426,8 +426,12 @@ archive builder applies deterministic literal string substitutions to text files
 ## Effect on Pre-Registered SHA-256 Digests
 
 - **Why anonymized script hashes differ from `prereg/` digests:** The SHA-256 digests recorded
-  in `prereg/revival_r5_prereg.md` through `prereg/revival_r48_prereg.md` were computed on the
+  in `prereg/revival_r5_prereg.md` through `prereg/revival_r69_prereg.md` were computed on the
   original unredacted repository files *before* GPU job execution and *before* double-blind
+  path redaction. In addition, the bundled copy of `scripts/revival_r69_full_stats.py` replaces
+  the literal absolute repository path with `Path(__file__).resolve().parents[1]` and falls back
+  to `results/r69_audit/` so that the README reproduction commands execute directly inside an
+  unzipped archive without editing paths (statistical logic is unchanged).
   anonymization. Any file containing a cluster path, package import name (`vla_eval_pkg`), or
   cache directory therefore has a different SHA-256 inside this anonymized zip than its original
   pre-run digest in `prereg/`.

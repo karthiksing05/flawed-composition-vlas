@@ -150,7 +150,7 @@ def make_fig1():
     cd_cols = [C_SAGE, C_NAVY, C_AMBER, C_TERRA]
     cx = np.arange(4)
     ax_a2.bar(cx, cd_vals, width=0.62, color=cd_cols, edgecolor=C_BLACK, lw=0.45)
-    ax_a2.axhline(51.1, color="#64748B", linestyle=":", lw=0.75)
+    ax_a2.axhline(50.0, color="#64748B", linestyle=":", lw=0.75)
     for i, v in enumerate(cd_vals):
         ax_a2.text(i, v + 2.5, f"{v:.0f}", ha="center", va="bottom", fontsize=5.3,
                    fontweight="bold", color=cd_cols[i])
@@ -186,7 +186,7 @@ def make_fig1():
     # --- Quadrant (c): VF-RUA Clean Plug-and-Play Architecture ---
     c_boxes = [
         (0.24, 0.98, 0.96, 0.74, "Request &\nimage $I_0$", "#FFFFFF", C_BLACK, 0.75),
-        (1.38, 0.98, 1.24, 0.74, "VF-Perceiver\n(multi-depth\nfrozen VLM)", "#EBF3FA", C_NAVY, 0.85),
+        (1.38, 0.98, 1.24, 0.74, "VF-Perceiver\n(frozen-feature\nverifier)", "#EBF3FA", C_NAVY, 0.85),
         (2.80, 0.98, 1.02, 0.74, "Epistemic\nGate\n(code / S2)", "#FEF9E7", "#8C5319", 0.85),
         (3.98, 0.98, 0.84, 0.74, "Body\nSweep &\nPolicy", "#EDF7F2", C_SAGE, 0.85),
     ]
@@ -384,19 +384,19 @@ def make_fig2():
 
     ax.annotate("", xy=(0.0, 23.8), xytext=(0.0, 66.0),
                 arrowprops=dict(arrowstyle="<->", color=C_TERRA, lw=0.85))
-    ax.text(0.08, 45.0, "\u221247.2\n(84 HALT)", ha="left", va="center", fontsize=5.1, fontweight="bold", color=C_TERRA,
+    ax.text(0.08, 49.5, "\u221247.2\n(84 HALT)", ha="left", va="center", fontsize=5.0, fontweight="bold", color=C_TERRA,
             bbox=dict(boxstyle="square,pad=0.04", fc="white", ec="none", alpha=0.92))
     ax.annotate("", xy=(1.0, 71.0), xytext=(1.0, 86.2),
                 arrowprops=dict(arrowstyle="<->", color=C_TERRA, lw=0.85))
     ax.text(1.07, 78.8, "\u221220.4", ha="left", va="center", fontsize=5.8, fontweight="bold", color=C_TERRA,
             bbox=dict(boxstyle="square,pad=0.05", fc="white", ec="none", alpha=0.92))
-    ax.text(1.02, 51.2, "49.1", ha="left", va="bottom", fontsize=5.4, fontweight="bold", color=C_STEEL)
+    ax.text(1.06, 46.5, "49.1", ha="left", va="top", fontsize=5.3, fontweight="bold", color=C_STEEL)
     ax.text(2.00, 63.2, "57.4 / 58.3", ha="center", va="bottom", fontsize=5.2, fontweight="bold", color=C_NAVY)
 
-    ax.text(0.0, 72.0, "68.5", ha="center", va="bottom", fontsize=6.1, fontweight="bold", color=C_SAGE)
-    ax.text(1.0, 92.2, "88.9", ha="center", va="bottom", fontsize=6.1, fontweight="bold", color=C_SAGE)
-    ax.text(0.0, 15.8, "21.3", ha="center", va="top", fontsize=6.1, fontweight="bold", color=C_NAVY)
-    ax.text(1.00, 63.0, "68.5", ha="center", va="top", fontsize=6.1, fontweight="bold", color=C_NAVY)
+    ax.text(0.0, 72.0, "68.5", ha="center", va="bottom", fontsize=6.0, fontweight="bold", color=C_SAGE)
+    ax.text(1.0, 92.2, "88.9", ha="center", va="bottom", fontsize=6.0, fontweight="bold", color=C_SAGE)
+    ax.text(0.0, 15.8, "21.3", ha="center", va="top", fontsize=6.0, fontweight="bold", color=C_NAVY)
+    ax.text(0.91, 64.5, "68.5", ha="right", va="top", fontsize=5.8, fontweight="bold", color=C_NAVY)
 
     ax.axhline(33.3, color="#64748B", linestyle=":", lw=0.85)
     ax.text(2.40, 35.8, "1.0\u00d7 floor", ha="right", va="bottom", fontsize=6.0, color=C_MUTED)
@@ -408,7 +408,7 @@ def make_fig2():
     ax.set_ylim(0, 106)
     ax.set_xlabel("Frozen VLM")
     ax.set_ylabel("Inverse-gain acc. (%)")
-    ax.set_title("(c) Gain-induced refusal", fontsize=7.6, fontweight="bold", pad=27, loc="left")
+    ax.set_title("(c) Single-token typed refusal", fontsize=7.4, fontweight="bold", pad=27, loc="left")
     ax.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.55)
     ax.set_axisbelow(True)
     ax.legend(loc="lower center", bbox_to_anchor=(0.48, 1.00), ncol=2,
@@ -711,16 +711,16 @@ def make_fig5():
     ax.set_ylim(0.50, 1.13)
     ax.set_xlabel("Disjoint 10-room verifier")
     ax.set_ylabel("Zero-shot AUROC")
-    ax.set_title("(a) Multi-depth gating", fontsize=8.0, fontweight="bold", pad=22, loc="left")
+    ax.set_title("(a) Multi-stream gating", fontsize=8.0, fontweight="bold", pad=22, loc="left")
     ax.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.55)
     ax.set_axisbelow(True)
     ax.legend(loc="lower center", bbox_to_anchor=(0.48, 1.00), ncol=3,
               columnspacing=0.72, handletextpad=0.22, frameon=False, fontsize=5.7)
 
-    # --- Panel (b): Continual-Control Utility Ladder (All 11 Table 7 Arms, Zero Line Collision!) ---
+    # --- Panel (b): Continual-Control Utility Ladder (10 Valid Table 7 Arms; invalid prompt-tag Joint-3x retracted!) ---
     ax = ax1
     arms = [
-        "Shared S1+Typed 9B",
+        "Always-Nominal",
         "Raw image 9B",
         "Typed 7B (img)",
         "GDINO + Proprio",
@@ -732,7 +732,7 @@ def make_fig5():
         "VF-RUA L32 (9B)",
         "1-VLM multi (R60*)",
     ]
-    utils = [-0.426, -0.042, 0.023, 0.083, 0.111, 0.222, 0.241, 0.319, 0.333, 0.352, v3["continual_216ep"]["ep_u"]]
+    utils = [-0.185, -0.042, 0.023, 0.083, 0.111, 0.222, 0.241, 0.319, 0.333, 0.352, v3["continual_216ep"]["ep_u"]]
     colors = [C_TERRA, C_AMBER, C_LSLATE, C_LSLATE, C_LSLATE, "#CBD5E1",
               C_STEEL, C_STEEL, C_NAVY, C_NAVY, C_SAGE]
     yp = np.arange(len(arms))
@@ -751,7 +751,7 @@ def make_fig5():
         elif i == 5:
             ax.text(u + 0.014, yp[i], lbl, ha="left", va="center", fontsize=5.6, fontweight="bold", color=C_BLACK)
         elif i == 0:
-            ax.text(u / 2.0, yp[i], lbl, ha="center", va="center", fontsize=5.6, fontweight="bold", color="white")
+            ax.text(u - 0.014, yp[i], lbl, ha="right", va="center", fontsize=5.6, fontweight="bold", color=C_TERRA)
         elif u >= 0:
             ax.text(u + 0.012, yp[i], lbl, ha="left", va="center", fontsize=5.6, color=C_BLACK)
         else:
@@ -767,9 +767,9 @@ def make_fig5():
 
     ax.set_yticks(yp)
     ax.set_yticklabels(arms, fontsize=5.9)
-    ax.set_xlim(-0.56, 0.48)
-    ax.set_xticks([-0.4, -0.2, 0.0, 0.2, 0.4])
-    ax.set_xticklabels(["\u22120.4", "\u22120.2", "0.0", "0.2", "0.4"], fontsize=6.2)
+    ax.set_xlim(-0.38, 0.48)
+    ax.set_xticks([-0.3, -0.1, 0.0, 0.2, 0.4])
+    ax.set_xticklabels(["\u22120.3", "\u22120.1", "0.0", "0.2", "0.4"], fontsize=6.2)
     ax.set_xlabel("Continual utility $U$")
     ax.set_title("(b) Paired continual utility", fontsize=8.0, fontweight="bold", pad=22, loc="left")
     ax.grid(axis="x", linestyle="--", color="#CBD5E1", alpha=0.55)
@@ -855,7 +855,7 @@ def make_fig6_scaling():
     ax.axhline(65, color=C_NAVY, linestyle="-.", lw=0.95, label="VF-RUA (65\u2013100%)")
     ax.axhline(100, color=C_NAVY, linestyle="-.", lw=0.80, alpha=0.65)
 
-    ax.text(0.45, 59.5, f"+{slope6:.1f} pp/dec\n(6 Table 1)", ha="left", va="top", fontsize=5.4, fontweight="bold", color=C_STEEL, linespacing=1.12)
+    ax.text(0.45, 59.5, f"+{slope6:.1f} pp/dec\n(6 Table 1, n.s.)", ha="left", va="top", fontsize=5.1, fontweight="bold", color=C_STEEL, linespacing=1.12)
     ax.text(2.1, 7.5, "0.0 pp/dec (all 7 coupled)", ha="center", fontsize=5.5, fontweight="bold", color=C_TERRA)
     ax.text(2.0, 104.5, "VF-RUA: 65\u201380% del / 100% neg", ha="center", fontsize=5.3, fontweight="bold", color=C_NAVY)
 
@@ -954,10 +954,10 @@ def make_fig6_scaling():
     # Live online LIBERO VF (pre-gain [-1,1] clip: 75% clean -> 45% at 0.35x)
     ax.plot([0.0, 1.5146], lb_vf_live, "--", color=C_STEEL, lw=1.35, zorder=6)
     ax.scatter([0.0, 1.5146], lb_vf_live, s=26, marker="D", facecolor="white", edgecolor=C_NAVY, lw=1.0, zorder=7)
-    ax.annotate(f"Online LIBERO VF: {lb_vf_live[1]:.0f}%", xy=(1.51, lb_vf_live[1]), xytext=(0.74, 59.5),
+    ax.annotate(f"Online LIBERO VF: {lb_vf_live[1]:.0f}%", xy=(1.51, lb_vf_live[1]), xytext=(0.45, 45.5),
                 arrowprops=dict(arrowstyle="-|>", color=C_NAVY, lw=0.70),
-                ha="center", fontsize=4.8, fontweight="bold", color=C_NAVY,
-                bbox=dict(boxstyle="square,pad=0.06", fc="white", ec="none", alpha=0.88), zorder=8)
+                ha="center", fontsize=4.7, fontweight="bold", color=C_NAVY,
+                bbox=dict(boxstyle="square,pad=0.06", fc="white", ec="none", alpha=0.92), zorder=9)
     ax.annotate(f"Online LIBERO raw: {lb_raw_live[1]:.0f}%", xy=(1.51, lb_raw_live[1]), xytext=(0.68, 22.0),
                 arrowprops=dict(arrowstyle="-|>", color=C_TERRA, lw=0.65),
                 ha="center", fontsize=4.6, color=C_TERRA,
@@ -1016,18 +1016,22 @@ def make_fig7_epistemic():
     ax.bar(xa + 0.0*w, v_txt,  width=w, color=C_STEEL, edgecolor=C_BLACK, lw=0.38, label="Text raw")
     ax.bar(xa + 1.0*w, v_imgt, width=w, color=C_SAGE,  edgecolor=C_BLACK, lw=0.38, label="Img+Typed")
     ax.bar(xa + 2.0*w, v_vf,   width=w, color=C_NAVY,  edgecolor=C_BLACK, lw=0.38, label="VF-RUA")
-    # Mark fixed parser (82.5% Axis 1, 64.2% pooled) as open diamond above buggy Rule* bars
-    ax.scatter([xa[0] - 2.0*w, xa[3] - 2.0*w], [82.5, 64.2], s=18, marker="D",
+    # Mark fixed parser (computed in r69_posthoc_checks.json) as open diamond above buggy Rule* bars
+    d69ph = _load_json(ROOT / "results" / "revival" / "r69_audit" / "r69_posthoc_checks.json")
+    fx_a1 = 100.0 * d69ph["cf_fixed_rule_parser_axis1_flip"]
+    fx_pl = 100.0 * d69ph["cf_fixed_rule_parser_pooled_flip"]
+    ax.scatter([xa[0] - 2.0*w, xa[3] - 2.0*w], [fx_a1, fx_pl], s=18, marker="D",
                facecolor="white", edgecolor=C_TERRA, lw=0.85, zorder=7)
-    ax.text(xa[0] - 2.0*w, 86.5, "83*", ha="center", va="bottom", fontsize=4.7, fontweight="bold", color=C_TERRA)
-    ax.text(xa[3] - 2.0*w, 68.5, "64*", ha="center", va="bottom", fontsize=4.7, fontweight="bold", color=C_TERRA)
-    ax.text(xa[1] - 2.15*w, v_rule[1] + 2.8, "20", ha="center", va="bottom", fontsize=4.7, color=C_TERRA)
-    ax.text(xa[1] + 2.0*w, v_vf[1] + 2.4, "63", ha="center", va="bottom", fontsize=4.9, fontweight="bold", color=C_NAVY)
-    ax.text(xa[2] - 2.0*w, v_rule[2] + 2.4, "90", ha="center", va="bottom", fontsize=4.9, fontweight="bold", color=C_TERRA)
-    ax.text(xa[2] + 0.0*w, v_txt[2] + 2.4, "80", ha="center", va="bottom", fontsize=4.9, fontweight="bold", color=C_STEEL)
-    ax.text(xa[2] + 1.0*w, v_imgt[2] + 2.8, "45", ha="center", va="bottom", fontsize=4.6, color=C_SAGE,
+    ax.text(xa[0] - 2.0*w, fx_a1 + 4.0, f"{fx_a1:.0f}*", ha="center", va="bottom", fontsize=4.7, fontweight="bold", color=C_TERRA)
+    ax.text(xa[3] - 2.0*w, fx_pl + 4.0, f"{fx_pl:.0f}*", ha="center", va="bottom", fontsize=4.7, fontweight="bold", color=C_TERRA)
+    ax.text(xa[1] - 2.0*w, v_rule[1] + 5.5, "20", ha="center", va="bottom", fontsize=4.6, color=C_TERRA,
             bbox=dict(boxstyle="square,pad=0.02", fc="white", ec="none", alpha=0.85))
-    ax.text(xa[3] + 2.0*w, v_vf[3] + 2.4, "55", ha="center", va="bottom", fontsize=4.9, fontweight="bold", color=C_NAVY)
+    ax.text(xa[1] + 2.0*w, v_vf[1] + 2.6, "63", ha="center", va="bottom", fontsize=4.9, fontweight="bold", color=C_NAVY)
+    ax.text(xa[2] - 2.0*w, v_rule[2] + 2.6, "90", ha="center", va="bottom", fontsize=4.9, fontweight="bold", color=C_TERRA)
+    ax.text(xa[2] + 0.0*w, v_txt[2] + 2.6, "80", ha="center", va="bottom", fontsize=4.9, fontweight="bold", color=C_STEEL)
+    ax.text(xa[2] + 1.0*w, v_imgt[2] + 6.0, "45", ha="center", va="bottom", fontsize=4.5, color=C_SAGE,
+            bbox=dict(boxstyle="square,pad=0.02", fc="white", ec="none", alpha=0.90))
+    ax.text(xa[3] + 2.0*w, v_vf[3] + 2.6, "55", ha="center", va="bottom", fontsize=4.9, fontweight="bold", color=C_NAVY)
     ax.set_xticks(xa); ax.set_xticklabels(axes_l, fontsize=5.7)
     ax.set_yticks([0, 25, 50, 75, 100]); ax.set_ylim(0, 118)
     ax.set_ylabel("Counterfactual flip (%)")
@@ -1058,8 +1062,7 @@ def make_fig7_epistemic():
     ax.bar(xb,      typ_i, width=wb, color=C_STEEL, edgecolor=C_BLACK, lw=0.42, label="Typed (img)")
     ax.bar(xb + wb, typ_t, width=wb, color=C_SAGE,  edgecolor=C_BLACK, lw=0.42, label="Typed (text)")
     ax.axhline(33.3, color="#64748B", linestyle=":", lw=0.80)
-    ax.text(-0.42, 35.5, "33.3%", ha="left", va="bottom", fontsize=4.7, color="#64748B",
-            bbox=dict(boxstyle="square,pad=0.04", fc="white", ec="none", alpha=0.85))
+    ax.text(-0.46, 72.0, "33.3%\nfloor", ha="left", va="center", fontsize=4.6, color="#64748B")
     for i in range(len(morder)):
         tax = typ_i[i] - typ_t[i]
         if tax <= -15.0:

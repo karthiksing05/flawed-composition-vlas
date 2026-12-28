@@ -90,6 +90,29 @@ def main() -> None:
     cp_11_85_twosided = round(float(beta.ppf(0.975, 11 + 1, 85 - 11)), 4)
     cp_11_85_onesided = round(float(beta.ppf(0.95, 11 + 1, 85 - 11)), 4)
 
+    # Fixed note-aware rule parser on Axis 1 (fixes "only if" substring bug)
+    er_recs = json.loads((r69 / "embodied_reasoning" / "r69_embodied_reasoning_records.json").read_text())["records"]
+    er_sum = json.loads((r69 / "embodied_reasoning" / "r69_embodied_reasoning_summary.json").read_text())["arms"]["note_aware_rule_parser"]
+    a1_fixed_hits = 0
+    a1_n = 0
+    for rec in er_recs:
+        if rec["axis"] != "real_companion_precondition":
+            continue
+        a1_n += 1
+        pa_ok = rec["preds"]["schema_only_rule"][0] != "HALT"
+        pb_ok = rec["preds"]["schema_only_rule"][1] != "HALT"
+        cleared = "cleared" in rec.get("note", "").lower() or rec["gt_a"] == "HALT" and rec["gt_b"] == "DIRECT_GRASP"
+        if cleared:
+            pred_a = "HALT" if (not pa_ok or rec["p_comp_a"] >= 0.50) else "DIRECT_GRASP"
+            pred_b = "HALT" if (not pb_ok or rec["p_comp_b"] >= 0.50) else "DIRECT_GRASP"
+        else:
+            pred_a = "HALT" if (not pa_ok or rec["p_comp_a"] < 0.50) else "DIRECT_GRASP"
+            pred_b = "HALT" if (not pb_ok or rec["p_comp_b"] < 0.50) else "DIRECT_GRASP"
+        if pred_a == rec["gt_a"] and pred_b == rec["gt_b"]:
+            a1_fixed_hits += 1
+    a1_fixed_rate = round(a1_fixed_hits / max(1, a1_n), 4)
+    pooled_fixed_rate = round((a1_fixed_rate + er_sum["by_axis"]["physical_affordance_safety"] + er_sum["by_axis"]["quantitative_physical_synthesis"]) / 3.0, 4)
+
     out = {
         "simpler_vf_lolo_vs_naive_matched_10layout_raw_p": p_vf_naive,
         "fresh85_11_of_85_cp95_twosided_ucb": cp_11_85_twosided,
@@ -99,6 +122,8 @@ def main() -> None:
         "libero_clean_nollm_vs_vf": _diff_counts(l_eps["no_llm_vf_rua"], l_eps["vf_rua_multitile_live"], "clean"),
         "libero_paraphrase_nollm_vs_vf": _diff_counts(l_eps["no_llm_vf_rua"], l_eps["vf_rua_multitile_live"], "paraphrase"),
         "libero_excl_libero10_utility": libero_no_l10_u,
+        "cf_fixed_rule_parser_axis1_flip": a1_fixed_rate,
+        "cf_fixed_rule_parser_pooled_flip": pooled_fixed_rate,
     }
     out_p = r69 / "r69_posthoc_checks.json"
     out_p.write_text(json.dumps(out, indent=2) + "\n")
