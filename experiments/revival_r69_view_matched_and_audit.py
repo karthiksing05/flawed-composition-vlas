@@ -74,13 +74,13 @@ def _best_bal_acc_tau(y: np.ndarray, p: np.ndarray) -> float:
 
 def _eval_crn_offline(probs_crn: np.ndarray, crn_items: List[Dict[str, Any]], tau: float) -> Dict[str, Any]:
     """Offline gate composition on stored No-VLM Proprio Switch rollouts (explicitly No-LLM)."""
-    pmap = {(int(it["tid"]), int(it["init_idx"]), it["cond"]): float(probs_crn[i]) for i, it in enumerate(crn_items)}
+    pmap = {(int(it["task_id"]), int(it["init_idx"]), it["condition"]): float(probs_crn[i]) for i, it in enumerate(crn_items)}
     ep_u, sc_u = [], defaultdict(list)
     n_int, n_del, fh, dh, sr_all = 0, 0, 0, 0, 0
     for sd in (101, 202, 303):
         ev = json.loads((R49B_DIR / f"eval_live_s{sd}.json").read_text())["arms"]["no_vlm_proprio_switch"]
         for r in ev:
-            tid, ii, cond = int(r["task_id"]), int(r["init_idx"]), r["cond"]
+            tid, ii, cond = int(r["task_id"]), int(r["init_idx"]), r["condition"]
             key = (tid, ii, "deleted" if cond == "deleted" else "intact")
             pv = pmap[key]
             halted = pv < tau

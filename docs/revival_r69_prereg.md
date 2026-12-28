@@ -41,3 +41,8 @@
 - Job `5420115` failed after 6s with `ValueError: could not broadcast input array from shape (44,) into shape (48,)` because `build_splits()` returns `(splits, sl57, sl59)` and line 280 unpacked `(splits, sl59, sl57)`.
 - Fixed tuple unpacking order in `experiments/revival_r69_view_matched_and_audit.py` before any PR69 output was produced.
 - Updated SHA-256 of `experiments/revival_r69_view_matched_and_audit.py`: `2c330c54f4ac24ef3ad647d135c6a21496ad323825f9e06294233c1bd174bca0`.
+
+## Pre-Output Amendment 2 (Zero Audit Output Written)
+- Job `5420138` failed with `KeyError: 'tid'` because `crn_test` and `r49b` use `task_id` and `condition`.
+- Fixed keys in `_eval_crn_offline()` before `r69_view_matched_audit.json` was produced.
+- Updated SHA-256 of `experiments/revival_r69_view_matched_and_audit.py`: `31510b5846dae0f7d685e65248a3a6458ceeeb13b14d58befa0609285515b75f`.
