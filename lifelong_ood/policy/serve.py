@@ -24,15 +24,16 @@ class GuidedPolicy:
         self.log_every = log_every
         self.secs = 0.0
         self.ep_q = 0                     # query index inside the current episode
+        self.ep_seed_base = None          # optional per-episode seed base (eliminates cross-episode noise drift on HALT)
         self.branch = None                # a stall-point branch (experiments/r18_branch.py), set per episode by the client
 
     def _seed(self):
-        """The noise seed of this query.  Default: seed + the server's call count (a rerun of the same trials in the same order
-        draws the same noise).  A BRANCH (experiments/r18_branch.py; its prefix fast-forwarded on the recorded actions)
-        continues from query `at` with the recorded episode's noise, seed_base + query, and one knob changed -- or, for a
-        "noise<s>" variant, fresh noise."""
+        """The noise seed of this query.  When `ep_seed_base` is set, uses `ep_seed_base + ep_q` for exact per-episode
+        noise pairing regardless of skipped/halted episodes.  Default fallback: seed + the server's call count."""
         b = self.branch
         if b is None:
+            if self.ep_seed_base is not None:
+                return int(self.ep_seed_base) + self.ep_q
             return self.seed + self.calls
         if self.ep_q >= b["at"] and b["variant"].startswith("noise"):
             return 1_000_003 * int(b["variant"][5:]) + self.ep_q
@@ -44,6 +45,7 @@ class GuidedPolicy:
         obs = {k: v for k, v in obs.items() if not k.startswith("meta/")}
         if meta.get("episode_start"):
             self.ep_q = 0
+            self.ep_seed_base = int(meta["episode_seed_base"]) if "episode_seed_base" in meta and meta["episode_seed_base"] is not None else None
             self.branch = (dict(seed_base=int(meta["seed_base"]), at=int(meta["branch_at"]), variant=str(meta["variant"]))
                            if "branch_at" in meta else None)
             if hasattr(self.hooks, "reset"):
