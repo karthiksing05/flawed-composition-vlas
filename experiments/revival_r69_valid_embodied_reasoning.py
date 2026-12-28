@@ -460,8 +460,8 @@ def stage_eval_arms() -> None:
         tr = int(it["t_rank"])
         sc = live_scores[k]
         w_xml = float(it["target_width_xml_cm"])
-        g_aniso = [round(float(x), 3) for x in franka_aniso[k]["g_hat"]]
-        g_inv = [round(float(x), 3) for x in franka_inv[k]["g_hat"]]
+        g_aniso = [round(float(x), 3) for x in franka_aniso[k]["raw_g"]]
+        g_inv = [round(float(x), 3) for x in franka_inv[k]["raw_g"]]
         jaw_nom = round(max(8.0, w_xml + 2.5), 2)
         jaw_narrow = round(max(1.5, w_xml - 1.8), 2)
 

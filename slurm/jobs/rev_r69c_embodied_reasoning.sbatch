@@ -23,5 +23,7 @@ cd /nethome/ksingara3/flash/flawed-composition-vlas
 LIBERO_PY=/coc/flash10/ksingara3/robot/openpi/examples/libero/.venv/bin/python
 QWEN35_PY=/coc/flash10/ksingara3/robot/qwen35/.venv/bin/python
 
-$LIBERO_PY experiments/revival_r69_valid_embodied_reasoning.py --stage render_scenes
+if [ ! -f results/revival/r69_audit/embodied_reasoning/scene_manifest.json ]; then
+  $LIBERO_PY experiments/revival_r69_valid_embodied_reasoning.py --stage render_scenes
+fi
 $QWEN35_PY experiments/revival_r69_valid_embodied_reasoning.py --stage eval_arms

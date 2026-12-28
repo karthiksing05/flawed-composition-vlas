@@ -81,3 +81,8 @@
 - Job `5420749` completed all 1,200/1,200 live online gates cleanly (`live_online_gates.json`) and hit `KeyError: 'image'` on the very first Phase-2 policy RPC because `serve_vla_seeded` expects `seed_base`, `image`, and PNG-encoded `wrist`.
 - Fixed the 2 RPC keys in `revival_r69_true_live_libero.py` before any PR69-A rollout episode was produced.
 - Updated SHA-256 of `experiments/revival_r69_true_live_libero.py`: `74e989a10a93bb322b131fd31fa4802cb13894743be6faaa4816fac9296a44ec`.
+
+## Pre-Output Amendment 10 (Zero Arm Eval Outputs Written — raw_g key)
+- Job `5420777` rendered all 40/40 real companion scenes cleanly and achieved live real companion-object AUROC `0.9988` across 80 frames before hitting `KeyError: 'g_hat'` because `franka_epistemic3d__*.json` stores the measured 3-axis vector under `raw_g`.
+- Fixed key name to `raw_g` before any arm evaluation ran.
+- Updated SHA-256 of `experiments/revival_r69_valid_embodied_reasoning.py`: `cc7879c170e5af40696affe80c6bccda144d55ae158dcd5e84aea5808488459f`.
