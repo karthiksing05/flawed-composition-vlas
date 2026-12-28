@@ -76,3 +76,8 @@
 - Job `5420744` hit `StopIteration` because Python evaluated the second argument to `next()` eagerly.
 - Replaced with lazy `if c_prefix is None:` check before any `eval_arms` outputs existed.
 - Updated SHA-256 of `experiments/revival_r69_valid_embodied_reasoning.py`: `e9b4ce58724d88593a5ed3fbc9b422e8693d16379cffc7c6f56120b84bb0b01e`.
+
+## Pre-Output Amendment 9 (Zero LIBERO Rollout Outputs Written — RPC Key Match)
+- Job `5420749` completed all 1,200/1,200 live online gates cleanly (`live_online_gates.json`) and hit `KeyError: 'image'` on the very first Phase-2 policy RPC because `serve_vla_seeded` expects `seed_base`, `image`, and PNG-encoded `wrist`.
+- Fixed the 2 RPC keys in `revival_r69_true_live_libero.py` before any PR69-A rollout episode was produced.
+- Updated SHA-256 of `experiments/revival_r69_true_live_libero.py`: `74e989a10a93bb322b131fd31fa4802cb13894743be6faaa4816fac9296a44ec`.

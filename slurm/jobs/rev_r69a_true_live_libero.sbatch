@@ -36,7 +36,8 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# Phase 1: Live online Qwen3.5-9B verifier + System 2 gates (18 GB VRAM)
+# Phase 1: Live online Qwen3.5-9B verifier + System 2 gates (skip if all 1,200 live gates already completed)
+if [ ! -f results/revival/r69_audit/libero/live_online_gates.json ] || [ "$(grep -c '"halted"' results/revival/r69_audit/libero/live_online_gates.json)" -lt 1200 ]; then
 $QWEN35_PY experiments/revival_r69_qwen_live_server.py --port $QW_PORT &
 PID_QW=$!
 for i in $(seq 1 180); do
@@ -51,6 +52,7 @@ kill $PID_QW 2>/dev/null || true
 wait $PID_QW 2>/dev/null || true
 PID_QW=""
 sleep 3
+fi
 
 # Phase 2: Live per-episode-seeded pi0.5 rollouts on the exact same node (14 GB VRAM)
 $OPENPI_PY experiments/revival_r68_live_libero.py --mode serve_vla --port $PI_PORT &

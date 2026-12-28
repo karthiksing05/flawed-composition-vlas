@@ -370,7 +370,7 @@ def main() -> None:
                                 g_hat, obs = _estimate_online_gain_1d(env, obs, gain_true, nom_probe_disp)
                                 scale = float(np.clip(1.0 / g_hat, 0.4, 4.0))
 
-                            _rpc(pi_sock, {"cmd": "reset", "ep_seed_base": ep_seed_base})
+                            _rpc(pi_sock, {"cmd": "reset", "seed_base": ep_seed_base})
                             eef0 = np.asarray(obs["robot0_eef_pos"], dtype=np.float64).copy()
                             max_disp = 0.0
                             succ = False
@@ -387,9 +387,9 @@ def main() -> None:
                                         obs["robot0_gripper_qpos"],
                                     ]).astype(np.float32)
                                     resp = _rpc(pi_sock, {
-                                        "cmd": "infer",
-                                        "img": _enc_rgb_npy(img), "img_shape": list(img.shape),
-                                        "wrist": _enc_rgb_npy(wri), "wrist_shape": list(wri.shape),
+                                        "cmd": "predict",
+                                        "image": _enc_png_b64(img),
+                                        "wrist": _enc_png_b64(wri),
                                         "state": state.tolist(), "prompt": exec_prompt,
                                     })
                                     plan = [np.asarray(a, dtype=np.float64) for a in resp["actions"][:ACT_CHUNK]]
