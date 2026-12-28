@@ -343,8 +343,8 @@ def make_fig2():
     ax.annotate("L8 (+13.1)", xy=(2.0, 70.3), xytext=(1.65, 48.0),
                 ha="center", arrowprops=dict(arrowstyle="-|>", color=C_STEEL, lw=0.80),
                 fontsize=5.9, fontweight="bold", color=C_NAVY)
-    ax.text(4.05, 53.5, r"$-0.46$/L ($R^2{=}0.97$)", ha="center", va="bottom", fontsize=5.5, color=C_STEEL,
-            bbox=dict(boxstyle="square,pad=0.05", fc="white", ec="none", alpha=0.90))
+    ax.text(4.15, 50.0, r"$-0.46$/L ($R^2{=}0.97$)", ha="center", va="bottom", fontsize=5.4, color=C_STEEL,
+            bbox=dict(boxstyle="square,pad=0.05", fc="white", ec="none", alpha=0.92))
     ax.text(3.05, 19.2, r"$-0.72$/L ($R^2{=}0.96$)", ha="center", va="bottom", fontsize=5.7, color=C_TERRA,
             bbox=dict(boxstyle="square,pad=0.06", fc="white", ec="none", alpha=0.88))
 
@@ -355,7 +355,7 @@ def make_fig2():
     ax.set_ylim(0, 92)
     ax.set_xlabel("SSL ref.  |  Qwen3.5-4B depth")
     ax.set_ylabel("Unseen-room OOD (%)")
-    ax.set_title("(b) Depth & mask erosion", fontsize=8.0, fontweight="bold", pad=27, loc="left")
+    ax.set_title("(b) Depth & mask probes", fontsize=8.0, fontweight="bold", pad=27, loc="left")
     ax.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.55)
     ax.set_axisbelow(True)
     ax.legend(loc="lower center", bbox_to_anchor=(0.48, 1.00), ncol=2,
@@ -396,7 +396,8 @@ def make_fig2():
     ax.text(0.0, 72.0, "68.5", ha="center", va="bottom", fontsize=6.0, fontweight="bold", color=C_SAGE)
     ax.text(1.0, 92.2, "88.9", ha="center", va="bottom", fontsize=6.0, fontweight="bold", color=C_SAGE)
     ax.text(0.0, 15.8, "21.3", ha="center", va="top", fontsize=6.0, fontweight="bold", color=C_NAVY)
-    ax.text(0.91, 64.5, "68.5", ha="right", va="top", fontsize=5.8, fontweight="bold", color=C_NAVY)
+    ax.text(0.76, 68.5, "68.5", ha="right", va="center", fontsize=5.7, fontweight="bold", color=C_NAVY,
+            bbox=dict(boxstyle="square,pad=0.03", fc="white", ec="none", alpha=0.90))
 
     ax.axhline(33.3, color="#64748B", linestyle=":", lw=0.85)
     ax.text(2.40, 35.8, "1.0\u00d7 floor", ha="right", va="bottom", fontsize=6.0, color=C_MUTED)
@@ -730,9 +731,9 @@ def make_fig5():
         "VF-RUA L8+SSL (7B)",
         "VF-RUA L8+SSL (9B)",
         "VF-RUA L32 (9B)",
-        "1-VLM multi (R60*)",
+        "1-VLM multi (prior*)",
     ]
-    utils = [-0.185, -0.042, 0.023, 0.083, 0.111, 0.222, 0.241, 0.319, 0.333, 0.352, v3["continual_216ep"]["ep_u"]]
+    utils = [-0.1852, -0.042, 0.023, 0.083, 0.111, 0.222, 0.241, 0.319, 0.333, 0.352, v3["continual_216ep"]["ep_u"]]
     colors = [C_TERRA, C_AMBER, C_LSLATE, C_LSLATE, C_LSLATE, "#CBD5E1",
               C_STEEL, C_STEEL, C_NAVY, C_NAVY, C_SAGE]
     yp = np.arange(len(arms))
@@ -745,7 +746,8 @@ def make_fig5():
     ax.text(0.365, 0.18, "Oracle\n(+0.39)", ha="right", va="bottom", fontsize=5.8, color=C_MUTED)
 
     for i, u in enumerate(utils):
-        lbl = f"+{u:.2f}" if u >= 0 else f"\u2212{abs(u):.2f}"
+        v_r = int(abs(u) * 100.0 + 0.500001) / 100.0
+        lbl = f"+{v_r:.2f}" if u >= 0 else f"\u2212{v_r:.2f}"
         if i >= 6:
             ax.text(u - 0.014, yp[i], lbl, ha="right", va="center", fontsize=5.6, fontweight="bold", color="white")
         elif i == 5:
@@ -757,19 +759,19 @@ def make_fig5():
         else:
             ax.text(u - 0.014, yp[i], lbl, ha="right", va="center", fontsize=5.6, color=C_TERRA)
 
-    # Bracket spanning ALL 5 VF-RUA rows (6..10 -> 62-95% of +0.389 oracle!)
+    # Bracket spanning ALL 5 VF-RUA rows (6..10 -> 62-95% of +0.389 oracle; top bar offline No-LLM*)
     bx = -0.045
     ax.plot([bx, bx], [5.72, 10.28], color=C_NAVY, lw=0.85)
     ax.plot([bx, bx + 0.030], [5.72, 5.72], color=C_NAVY, lw=0.85)
     ax.plot([bx, bx + 0.030], [10.28, 10.28], color=C_NAVY, lw=0.85)
-    ax.text(bx - 0.03, 8.0, "VF-RUA:\n62\u201395%\noracle",
-            ha="right", va="center", fontsize=5.9, fontweight="bold", color=C_NAVY)
+    ax.text(bx - 0.03, 8.0, "VF-RUA:\n62\u201395%\noracle*",
+            ha="right", va="center", fontsize=5.8, fontweight="bold", color=C_NAVY)
 
     ax.set_yticks(yp)
     ax.set_yticklabels(arms, fontsize=5.9)
     ax.set_xlim(-0.38, 0.48)
-    ax.set_xticks([-0.3, -0.1, 0.0, 0.2, 0.4])
-    ax.set_xticklabels(["\u22120.3", "\u22120.1", "0.0", "0.2", "0.4"], fontsize=6.2)
+    ax.set_xticks([-0.2, 0.0, 0.2, 0.4])
+    ax.set_xticklabels(["\u22120.2", "0.0", "0.2", "0.4"], fontsize=6.2)
     ax.set_xlabel("Continual utility $U$")
     ax.set_title("(b) Paired continual utility", fontsize=8.0, fontweight="bold", pad=22, loc="left")
     ax.grid(axis="x", linestyle="--", color="#CBD5E1", alpha=0.55)
@@ -1061,8 +1063,7 @@ def make_fig7_epistemic():
     ax.bar(xb - wb, raw_i, width=wb, color=C_AMBER, edgecolor=C_BLACK, lw=0.42, label="Raw (img)")
     ax.bar(xb,      typ_i, width=wb, color=C_STEEL, edgecolor=C_BLACK, lw=0.42, label="Typed (img)")
     ax.bar(xb + wb, typ_t, width=wb, color=C_SAGE,  edgecolor=C_BLACK, lw=0.42, label="Typed (text)")
-    ax.axhline(33.3, color="#64748B", linestyle=":", lw=0.80)
-    ax.text(-0.46, 72.0, "33.3%\nfloor", ha="left", va="center", fontsize=4.6, color="#64748B")
+    ax.axhline(33.3, color="#64748B", linestyle=":", lw=0.85, label="33.3% floor")
     for i in range(len(morder)):
         tax = typ_i[i] - typ_t[i]
         if tax <= -15.0:
@@ -1074,10 +1075,10 @@ def make_fig7_epistemic():
     ax.set_xticks(xb); ax.set_xticklabels([lbl for _, lbl in morder], fontsize=5.5)
     ax.set_yticks([0, 25, 50, 75, 100]); ax.set_ylim(0, 112)
     ax.set_ylabel("Inverse-gain acc. (%)")
-    ax.set_title("(b) Image vs. text typed drop", fontsize=7.4, fontweight="bold", pad=22, loc="left")
+    ax.set_title("(b) Image vs. text typed drop", fontsize=7.4, fontweight="bold", pad=26, loc="left")
     ax.grid(axis="y", linestyle="--", color="#CBD5E1", alpha=0.55); ax.set_axisbelow(True)
-    ax.legend(loc="lower center", bbox_to_anchor=(0.48, 1.00), ncol=3,
-              columnspacing=0.40, handletextpad=0.20, frameon=False, fontsize=5.3)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.48, 1.00), ncol=2,
+              columnspacing=0.45, handletextpad=0.20, frameon=False, fontsize=5.0)
 
     # --- Panel (c): 3-Axis Kinematic vs Impedance Guard on Sawyer (R64 + R67) ---
     ax = ax2
