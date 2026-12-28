@@ -623,7 +623,14 @@ def main():
             p = ROOT / rel
             if p.exists():
                 arc = "scripts/" + p.name
-                zf.writestr(arc, anonymize_text(p.read_text()))
+                txt = anonymize_text(p.read_text())
+                if p.name == "revival_r69_full_stats.py":
+                    txt = txt.replace('REPO = Path("<REPO_ROOT>")', "REPO = Path(__file__).resolve().parents[1]")
+                    txt = txt.replace(
+                        'R69_DIR = REPO / "results" / "revival" / "r69_audit"',
+                        'R69_DIR = REPO / "results" / "r69_audit" if (REPO / "results" / "r69_audit").exists() else REPO / "results" / "revival" / "r69_audit"',
+                    )
+                zf.writestr(arc, txt)
                 added.add(arc)
 
         # n2_tasks.json bundled cleanly under results/n2_tasks.json
