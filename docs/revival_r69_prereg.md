@@ -1,0 +1,38 @@
+# PR69 Preregistration: End-to-End Online Verification, View-Matched Clutter Audit, and Valid Embodied Reasoning
+
+**Status:** Locked BEFORE any PR69 execution or output generation.
+
+## 1. Locked Script SHA-256 Digests
+
+| Script | SHA-256 |
+|---|---|
+| `experiments/revival_r69_view_matched_and_audit.py` | `627525b8a17bbe10a5887527fee43cb1b0e9dc5977b7574589067442f8edfdc5` |
+| `experiments/revival_r69_qwen_live_server.py` | `e073c8f79bff5be2e90bda95442aafbfc85848e1a1ab820b63fd5842197c701a` |
+| `experiments/revival_r69_true_live_libero.py` | `957d118d42d4ef2ea899528a362dbf413991c37947a80794f264ed0a28ec5aa8` |
+| `experiments/revival_r69_true_live_simpler.py` | `13036a54af1c5658c96fffae75e0b815ec7f8bd9e3e47b2019c03d5bd477b4f8` |
+| `experiments/revival_r69_valid_embodied_reasoning.py` | `039b66daca16cd95ad36e6c3be8299a1268f2d0138dedabbeb4215dc32adea44` |
+| `experiments/revival_r69_full_stats.py` | `9581bbfc06c9f1aac94addb16fe7f546012ae93f070820cc155155088eef4672` |
+
+## 2. Experimental Studies
+
+1. **PR69-D (`revival_r69_view_matched_and_audit.py`):**
+   - Fits strictly on the 10 room- and task-disjoint LIBERO-90 pretraining rooms (400 frames) and exports `multitile_10room_model.pt`, `dualview_10room_model.pt`, and `zs_10room_platt.json`.
+   - Compares 1-view global zero-shot (`z_g`), 2-view dual zero-shot (`z_dual`), and 5-view multi-tile zero-shot (`max_t z_t`, `LSE(z_t)`, `0.5*(z_g + max_t z_t)`) against trained `1-VLM dual-view` and `1-VLM multi-tile` across 20-task LIBERO (per-suite), 40-task LIBERO (per-suite), 85 unseen procedural rooms, SimplerEnv WidowX, and cluttered continual control (`crn_test`) at BOTH strictly disjoint 10-room `tau = 0.50` and in-room `crn_cal` thresholds (applied offline to stored `no_vlm_proprio_switch` rollouts, explicitly labeled offline/No-LLM).
+2. **PR69-A (`revival_r69_true_live_libero.py` + `revival_r69_qwen_live_server.py`):**
+   - Evaluates all 6 LIBERO arms (`raw_pi05`, `raw_pi05_body_sweep`, `naive_rua_matched`, `zeroshot_9b_pure`, `no_llm_vf_rua`, `vf_rua_multitile_live`) inside ONE same-node, per-episode-seeded process across all 20 tasks x 2 inits x 5 conditions (`clean`, `deleted`, `negation`, `paraphrase`, `0.35x` = 200 episodes/arm).
+   - Every visual verification score and System 2 LLM decision is computed online from live MuJoCo initial frames `I_0` (zero replayed decision/probability JSONs, zero borrowed trained scores for the pure zero-shot arm, zero off-menu ground-truth fallback). Logs `executed_in_sim` vs. `gated_halt_0step` separately.
+3. **PR69-B (`revival_r69_true_live_simpler.py` + `revival_r69_qwen_live_server.py`):**
+   - Evaluates all 5 SimplerEnv WidowX-250 arms (`raw_pi0_bridge`, `naive_rua_matched`, `zeroshot_9b_pure`, `no_llm_vf_rua_noncircular`, `vf_rua_1vlm_lolo_live`) inside ONE same-node, per-episode-seeded process across all 4 tasks x 10 layouts x 7 conditions (`clean`, `absent`, `negation`, `scope`, `paraphrase`, `0.35x`, `2.0x` = 280 episodes/arm) with live online verification, live online System 2 LLM, unified bidirectional sweep, and a non-circular No-LLM scope rule (empty OR generic prohibition OR Jaccard overlap `< 0.05` with the skill menu; zero benchmark-specific keywords).
+4. **PR69-C (`revival_r69_valid_embodied_reasoning.py`):**
+   - Renders real MuJoCo intact vs. companion-deleted 512x512 scene pairs across all 20 LIBERO tasks x 2 inits, measures true physical target widths directly from MuJoCo XML mesh/geom bounds, and runs live `multitile_10room_model.pt` on both target and real companion phrases so pixels, verifier scores, and ground truth agree.
+   - Evaluates 120 counterbalanced (50/50 A/B), non-template embodied reasoning twins (240 scenarios) across 3 axes (40 real companion-object preconditions, 40 diverse physical affordance/safety constraints using real per-episode Franka probes across 20 unique scenarios, and 40 quantitative multi-factor synthesis twins without precomputed booleans) on 6 arms: `schema_only_rule` (explicitly labeled note-blind), `note_aware_rule_parser` (receives exact operator note + all signals), `naive_raw_image`, `text_only_raw_sensors`, `raw_image_plus_typed`, and `vf_rua_pixel_free`.
+5. **PR69-E (`revival_r69_full_stats.py`):**
+   - Computes Holm-Bonferroni corrected p-values (20-task clustered on LIBERO & PR69-C; 10-layout & 40-pair + 4-task descriptive breakdown on SimplerEnv), 95% bootstrap CIs, symmetric failure-cost sensitivity (`c in {0.5, 1.0, 2.0}`), and false-halt sensitivity (`c_fh in {-0.5, -1.0}`).
+
+## 3. Preregistered Hypotheses (All Outcomes Reported Regardless of PASS/FAIL)
+
+- **H-R69-1 (LIBERO No-LLM parity):** True-live `no_llm_vf_rua` stays within `0.05` utility `U` of true-live `vf_rua_multitile_live` on four-suite LIBERO.
+- **H-R69-2 (LIBERO multi-tile vs. matched-prompt Naive RUA):** True-live `vf_rua_multitile_live` exceeds true-live `naive_rua_matched` on LIBERO utility `U` (20-task clustered, Holm `p < 0.05`).
+- **H-R69-3 (View-matched clutter gap):** Trained `1-VLM multi-tile` exceeds view-matched 5-view zero-shot (`zs_5view_max`) on continual clutter AUROC by at least `+0.10`.
+- **H-R69-4 (Frozen LLM vs. note-aware rule parser and naive image RUA):** On the valid 120-twin embodied reasoning benchmark (PR69-C), `vf_rua_pixel_free` outperforms BOTH `note_aware_rule_parser` and `naive_raw_image` (20-task clustered, Holm `p < 0.05`).
+- **H-R69-5 (Pixel-free vs. raw-image + typed on unconfounded constraints):** Exploratory two-sided test of `vf_rua_pixel_free` vs. `raw_image_plus_typed` (Holm `p < 0.05`) once real companion frames agree with ground truth. Both passing and failing outcomes will be reported in full in the paper and plotted together.

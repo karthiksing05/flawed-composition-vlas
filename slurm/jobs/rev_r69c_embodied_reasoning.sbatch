@@ -1,0 +1,21 @@
+#!/bin/bash
+#SBATCH --job-name=rev_r69c_er
+#SBATCH --partition=overcap
+#SBATCH --gres=gpu:a40:1
+#SBATCH --cpus-per-task=6
+#SBATCH --mem=48G
+#SBATCH --time=01:00:00
+#SBATCH --requeue
+#SBATCH --output=/nethome/ksingara3/flash/flawed-composition-vlas/slurm/logs/rev_r69c_er_%j.out
+#SBATCH --error=/nethome/ksingara3/flash/flawed-composition-vlas/slurm/logs/rev_r69c_er_%j.err
+set -euo pipefail
+export PYTHONUNBUFFERED=1
+export MUJOCO_GL=egl
+export PYOPENGL_PLATFORM=egl
+cd /nethome/ksingara3/flash/flawed-composition-vlas
+
+LIBERO_PY=/coc/flash10/ksingara3/robot/openpi/examples/libero/.venv/bin/python
+QWEN35_PY=/coc/flash10/ksingara3/robot/qwen35/.venv/bin/python
+
+$LIBERO_PY experiments/revival_r69_valid_embodied_reasoning.py --stage render_scenes
+$QWEN35_PY experiments/revival_r69_valid_embodied_reasoning.py --stage eval_arms
