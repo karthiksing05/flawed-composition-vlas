@@ -61,3 +61,8 @@
 - Job `5420457` OOMed when co-loading Qwen3.5-9B and pi0.5 simultaneously on one 44 GiB GPU and lacked `PYTHONPATH` for `libero`.
 - Split `revival_r69_true_live_libero.py` cleanly into `--stage gates` (Phase 1: live online Qwen3.5-9B verifier + System 2 gates on live MuJoCo I_0 frames, then shutdown) and `--stage rollouts` (Phase 2: live per-episode-seeded pi0.5 rollouts on the exact same node), preserving 100% identical logic with zero replayed external files.
 - Updated SHA-256 of `experiments/revival_r69_true_live_libero.py`: `70b565474bcaebbcbee6cb75cb519d6392e43558b5b6d53cbd64321dd731367c`.
+
+## Pre-Output Amendment 6 (Zero Eval Outputs Written — Add frypan & fixture companion support for libero_10_t2/t8)
+- Job `5420716` rendered 16/20 tasks cleanly before hitting `AssertionError: No movable companion found for libero_10_t2_i0` (whose secondary movable object is `chefmate_8_frypan_1`; `libero_10_t8` has two moka pots plus fixture `flat_stove_1`).
+- Added `chefmate_8_frypan` to `BODY_TO_PHRASE` and visible fixture fallback (`flat_stove`/`microwave`/`wooden_cabinet` via `body_pos[:,2]=-5.0`) before any `eval_arms` run.
+- Updated SHA-256 of `experiments/revival_r69_valid_embodied_reasoning.py`: `d6bf3a5eab17dac36de053a525a436a75c3a19f1395574d33dd8ad7fa013c53b`.

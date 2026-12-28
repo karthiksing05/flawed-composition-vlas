@@ -64,6 +64,7 @@ BODY_TO_PHRASE = [
     ("porcelain_mug", "a white mug"),
     ("red_coffee_mug", "a red mug"),
     ("moka_pot", "a moka pot"),
+    ("chefmate_8_frypan", "a frying pan"),
     ("bbq_sauce", "a barbecue sauce bottle"),
     ("macaroni_and_cheese", "a macaroni box"),
 ]
@@ -185,6 +186,16 @@ def _find_target_and_companion(sim: Any, target_obj_type: str) -> Tuple[Optional
         if ph is not None:
             comp_bid, comp_name, comp_phrase = bid, bname, ph
             break
+    # Fallback when all free-joint objects belong to target class (e.g., two moka pots): use visible fixture (stove/microwave)
+    if comp_bid is None:
+        for bid in range(model.nbody):
+            bname = model.body_id2name(bid)
+            if not bname:
+                continue
+            low = bname.lower()
+            for pref, ph in (("flat_stove", "a stove"), ("microwave", "a microwave"), ("wooden_cabinet", "a wooden cabinet")):
+                if pref in low and low.endswith("_main"):
+                    return target_bid, target_name, bid, bname, ph
     return target_bid, target_name, comp_bid, comp_name, comp_phrase
 
 
@@ -222,12 +233,15 @@ def stage_render_scenes() -> None:
                 assert c_bid is not None and c_phrase is not None, f"No movable companion found for {key}"
                 target_w_cm = _measure_body_width_cm(env.env.sim, t_bid) if t_bid is not None else 6.0
 
-                # Hide ALL instances matching the companion prefix so the companion is genuinely absent from pixels!
+                # Hide ALL instances matching the companion prefix (free joint or fixture body_pos)
                 env.seed(0)
                 env.reset()
                 o_cdel = env.set_init_state(inits[ii])
                 sim = env.env.sim
-                c_prefix = next(pref for pref, _ in BODY_TO_PHRASE if pref in c_bname.lower())
+                c_prefix = next(
+                    (pref for pref, _ in BODY_TO_PHRASE if pref in c_bname.lower()),
+                    next(pref for pref in ("flat_stove", "microwave", "wooden_cabinet") if pref in c_bname.lower()),
+                )
                 hidden_names = []
                 for jid in range(sim.model.njnt):
                     if int(sim.model.jnt_type[jid]) == 0:
@@ -236,6 +250,12 @@ def stage_render_scenes() -> None:
                         if c_prefix in bn.lower():
                             qadr = int(sim.model.jnt_qposadr[jid])
                             sim.data.qpos[qadr + 2] = -5.0
+                            hidden_names.append(bn)
+                if not hidden_names:
+                    for bid in range(sim.model.nbody):
+                        bn = sim.model.body_id2name(bid)
+                        if bn and c_prefix in bn.lower() and bn.lower().endswith("_main"):
+                            sim.model.body_pos[bid, 2] = -5.0
                             hidden_names.append(bn)
                 sim.forward()
                 for _ in range(10):
