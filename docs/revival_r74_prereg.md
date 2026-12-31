@@ -71,3 +71,9 @@ All primary statistical tests across PR74-A/B/C/D are strictly **exact cluster-l
 - **All 8 arms (including sweep-matched raw comparators and no-LLM):** `raw_pi0_prefault`, `no_llm__convex_fec`, `qwen35_9b__raw_5view`, `qwen35_9b__raw_5view_sweep`, `qwen35_9b__convex_fec`, `fastrua_9b__raw_5view`, `fastrua_9b__raw_5view_sweep`, `fastrua_9b__convex_fec`.
 - **All 7 conditions:** `clean`, `absent` (16 distinct absent queries in fixed 20-skill menu), `diverse_refusal` (6 indirect templates), `scope`, `paraphrase`, `b3_slow` ($0.35\times$), `fast2x` ($2.0\times$).
 - **Primary inference:** Exact 10-layout two-sided sign-flip permutation tests ($2^{10} = 1{,}024$) across all 8 endpoints, plus exact logging of unique simulations vs. `sim_memo` reuses.
+
+---
+
+## 3. Pre-Execution Amendment Log
+
+- **Amendment #1 (Pre-Training, Zero PR74-C Model/Router/Rollout Outputs Written):** On initial execution of `rev_r74c.sbatch` (job `5496473_0`), `run_router_live()` raised `FileNotFoundError` resolving `Qwen/Qwen2.5-VL-7B-Instruct` via `_resolve_snap` because the offline cache stores that model at `QWEN_LOCAL_PATH` (`revival_r25_c_live_unmirrored.py`). Zero router predictions, zero training steps, zero checkpoints, and zero rollouts had been written (only the 32 initial RGB frames in `virgin_frames_manifest.json`). We replaced the 4-line local path lookup with `QWEN_LOCAL_PATH` (matching `revival_r72b_universal_rua_plugin.py`) without altering any prompt, hyperparameter, seed, or evaluation rule; updated SHA-256 of `experiments/revival_r74c_schedule_matched_continual.py`: `fb1227848cc0c3549f01135513b97ef57af820e0ec376381866437e05ebe844f` (committed & pushed before relaunching). All `rev_r74*.sbatch` files remain untouched at their locked pre-run SHA-256 hashes (queue/partition/QoS routing passed via SLURM CLI flags / `scontrol`).

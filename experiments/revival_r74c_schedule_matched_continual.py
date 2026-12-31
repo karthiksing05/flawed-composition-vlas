@@ -292,16 +292,15 @@ def run_router_live() -> None:
         return
     import torch
     from transformers import AutoProcessor, Qwen2_5_VLForConditionalGeneration
-    from revival_r60_unified_foveated_and_s2 import _resolve_snap
+    from revival_r25_c_live_unmirrored import QWEN_LOCAL_PATH
 
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TRANSFORMERS_OFFLINE"] = "1"
     frames_meta = json.loads((OUT_DIR / "virgin_frames_manifest.json").read_text())
 
-    snap = _resolve_snap("Qwen/Qwen2.5-VL-7B-Instruct")
-    proc = AutoProcessor.from_pretrained(str(snap), local_files_only=True)
+    proc = AutoProcessor.from_pretrained(QWEN_LOCAL_PATH, local_files_only=True)
     model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
-        str(snap), dtype=torch.bfloat16, device_map="auto", local_files_only=True,
+        QWEN_LOCAL_PATH, torch_dtype=torch.bfloat16, device_map="cuda", local_files_only=True,
     ).eval()
 
     menu_lines = "\n".join(f"  {s['letter']}. {s['prompt']}" for s in SKILL_LIBRARY)
