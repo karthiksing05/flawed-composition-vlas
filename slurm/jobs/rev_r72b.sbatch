@@ -45,7 +45,11 @@ echo "=== [PR72-B Stage 2b: Parse & Raw-5v for Qwen2.5-VL-7B] $(date) ==="
 $SMOL_PY -u experiments/revival_r72b_universal_rua_plugin.py --stage parse_and_raw --models qwen25_7b
 
 echo "=== [PR72-B Stage 3: Score Upgraded Grounded-VLM Verifier v2] $(date) ==="
-$QWEN35_PY -u experiments/revival_r72b_universal_rua_plugin.py --stage score_v2
+if [ ! -f results/revival/r72_audit/universal_rua_libero17/verifier_v2_scores.json ]; then
+    $QWEN35_PY -u experiments/revival_r72b_universal_rua_plugin.py --stage score_v2
+else
+    echo "[PR72-B] Skipping Stage 3 (verifier_v2_scores.json already exists)."
+fi
 
 echo "=== [PR72-B Stage 4a: FEC Text-Only Gates (4 Qwen3.5 RUAs)] $(date) ==="
 $QWEN35_PY -u experiments/revival_r72b_universal_rua_plugin.py --stage fec_gates --models qwen35_9b,fastrua_9b,fastrua_4b,neso_4b

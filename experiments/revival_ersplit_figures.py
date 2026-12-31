@@ -15,6 +15,9 @@ from PIL import Image
 
 REPO = Path("/nethome/ksingara3/flash/flawed-composition-vlas")
 R70 = REPO / "results" / "revival" / "r70_audit"
+R71 = REPO / "results" / "revival" / "r71_audit"
+R72 = REPO / "results" / "revival" / "r72_audit"
+R43 = REPO / "results" / "revival" / "r43_a_6seed_pinned"
 FIG_DIR = REPO / "paper" / "icml2027_main" / "figures"
 FIG_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -55,244 +58,276 @@ def _save(fig, name: str):
     print(f"Saved {pdf_p}")
 
 
-def make_fig2_mechanisms(stats: dict):
-    fig, axes = plt.subplots(1, 3, figsize=(7.10, 2.35), dpi=300, gridspec_kw={"width_ratios": [1.10, 1.25, 0.95]})
-    plt.subplots_adjust(wspace=0.35)
+def make_fig2_mechanisms(stats70: dict, stats71: dict):
+    fig, axes = plt.subplots(1, 3, figsize=(7.10, 2.44), dpi=300, gridspec_kw={"width_ratios": [1.24, 1.28, 0.94]})
+    plt.subplots_adjust(wspace=0.36)
 
-    # (a) Connector drift on REL-680
+    # (a) Connector drift on REL-680 — y-axis starts at 0, zero label overlap (fixes D9)
     ax = axes[0]
     _clean_ax(ax)
-    cats = ["Base\n4B", "Frozen\n4B", "Unfrz.\n1e-4", "Unfrz.\n3e-4", "Open\nVLA", "LaWAM\nL15"]
+    cats = ["Base\n4B", "Frz.\n4B", "Unfrz.\n1e-4", "Unfrz.\n3e-4", "Open\nVLA", "LaWAM\nL15"]
     vals = [79.1, 78.1, 71.2, 50.2, 51.8, 59.7]
     cols = [C_GRAY, C_VF, C_NAIVE, C_RAW, C_RAW, C_RAW]
     x = np.arange(len(cats))
-    bars = ax.bar(x, vals, width=0.58, color=cols, edgecolor="#111111", linewidth=0.6)
-    ax.axhline(50.0, color="#444444", linestyle=":", linewidth=0.85)
-    ax.text(5.42, 46.2, "chance (50%)", fontsize=5.4, ha="right", color="#444444")
+    bars = ax.bar(x, vals, width=0.52, color=cols, edgecolor="#111111", linewidth=0.6)
+    ax.axhline(50.0, color="#444444", linestyle=":", linewidth=0.85, zorder=3)
+    ax.text(5.45, 95.0, "dotted = 50% chance", fontsize=5.2, ha="right", va="top", color="#444444")
     for b, v in zip(bars, vals):
-        ax.text(b.get_x() + b.get_width() / 2, v + 1.8, f"{v:.0f}", ha="center", va="bottom", fontsize=5.9)
+        ax.text(b.get_x() + b.get_width() / 2, v + 2.2, f"{v:.0f}", ha="center", va="bottom", fontsize=5.6)
     ax.set_xticks(x)
-    ax.set_xticklabels(cats, fontsize=5.8)
-    ax.set_ylim(38, 94)
-    ax.set_yticks([40, 60, 80])
+    ax.set_xticklabels(cats, fontsize=5.2)
+    ax.set_xlim(-0.55, 5.55)
+    ax.set_ylim(0, 100)
+    ax.set_yticks([0, 25, 50, 75, 100])
     ax.set_ylabel("REL-680 probe (%)", fontsize=7.0)
-    ax.set_title("(a) Connector drift erodes logic", fontsize=7.5, pad=6)
+    ax.set_title("(a) Connector drift erodes logic", fontsize=7.4, pad=6)
 
-    # (b) Symmetric 3-option JSON-CoT inverse control (PR70-E)
+    # (b) Full-budget (220-token) symmetric 3-option JSON-CoT (PR71-D, fixes B8 & B9)
     ax = axes[1]
     _clean_ax(ax)
-    sl = stats["pr70e_sym_latin"]
+    sl = stats71["pr71d_sym_cot_audit"]["tiers"]
     models = [("qwen35_9b", "Qwen3.5\n9B"), ("qwen25_7b", "Qwen2.5\nVL-7B"), ("qwen35_4b", "Qwen3.5\n4B")]
     x = np.arange(len(models))
-    w = 0.20
-    raw_i = [sl[m]["s2_json_cot_3opt"]["image"]["raw_zero_rule"]["mean_acc"] * 100 for m, _ in models]
-    rul_i = [sl[m]["s2_json_cot_3opt"]["image"]["rule_stated"]["mean_acc"] * 100 for m, _ in models]
-    typ_i = [sl[m]["s2_json_cot_3opt"]["image"]["typed_contract"]["mean_acc"] * 100 for m, _ in models]
-    typ_t = [sl[m]["s2_json_cot_3opt"]["text_only"]["typed_contract"]["mean_acc"] * 100 for m, _ in models]
+    w = 0.19
+    raw_t = [sl[m]["cells"]["text_only"]["raw_zero_rule"]["acc_all"] * 100 for m, _ in models]
+    raw_i = [sl[m]["cells"]["image"]["raw_zero_rule"]["acc_all"] * 100 for m, _ in models]
+    typ_i = [sl[m]["cells"]["image"]["typed_contract"]["acc_all"] * 100 for m, _ in models]
+    typ_t = [sl[m]["cells"]["text_only"]["typed_contract"]["acc_all"] * 100 for m, _ in models]
 
-    ax.bar(x - 1.5 * w, raw_i, w, label="Raw + img", color=C_RAW, edgecolor="#111111", lw=0.55)
-    ax.bar(x - 0.5 * w, rul_i, w, label="Rule + img", color=C_NAIVE, edgecolor="#111111", lw=0.55)
-    ax.bar(x + 0.5 * w, typ_i, w, label="Typed + img", color=C_ZS, edgecolor="#111111", lw=0.55)
+    ax.bar(x - 1.5 * w, raw_t, w, label="Raw text", color="#E3A593", edgecolor="#111111", lw=0.55)
+    ax.bar(x - 0.5 * w, raw_i, w, label="Raw + img", color=C_RAW, edgecolor="#111111", lw=0.55)
+    b3 = ax.bar(x + 0.5 * w, typ_i, w, label="Typed + img", color=C_ZS, edgecolor="#111111", lw=0.55)
     b4 = ax.bar(x + 1.5 * w, typ_t, w, label="Typed text", color=C_VF, edgecolor="#111111", lw=0.55)
+    for bi, v in zip(b3, typ_i):
+        ax.text(bi.get_x() + bi.get_width() / 2, v + 1.8, f"{v:.0f}", ha="center", va="bottom", fontsize=5.3)
     for bi, v in zip(b4, typ_t):
-        ax.text(bi.get_x() + bi.get_width() / 2, v + 2.0, f"{v:.0f}", ha="center", va="bottom", fontsize=5.8)
+        ax.text(bi.get_x() + bi.get_width() / 2, v + 1.8, f"{v:.0f}", ha="center", va="bottom", fontsize=5.5)
     ax.axhline(33.3, color="#444444", linestyle=":", linewidth=0.8)
     ax.set_xticks(x)
-    ax.set_xticklabels([lbl for _, lbl in models], fontsize=6.4)
-    ax.set_ylim(0, 132)
+    ax.set_xticklabels([lbl for _, lbl in models], fontsize=6.3)
+    ax.set_ylim(0, 134)
     ax.set_yticks([0, 25, 50, 75, 100])
     ax.set_ylabel("Inverse-control acc. (%)", fontsize=7.0)
-    ax.set_title("(b) Symmetric CoT: pixels hurt control", fontsize=7.5, pad=6)
-    ax.legend(frameon=False, fontsize=5.4, ncol=2, loc="upper center", bbox_to_anchor=(0.50, 1.02), columnspacing=0.9, handlelength=1.1)
+    ax.set_title("(b) Full-budget CoT: pixels vs. text", fontsize=7.4, pad=6)
+    ax.legend(frameon=False, fontsize=5.2, ncol=2, loc="upper center", bbox_to_anchor=(0.50, 1.03), columnspacing=0.8, handlelength=1.1)
 
-    # (c) Native-512 geometry depth curve
+    # (c) Native-512 geometry depth curve + Image-free OOD prior (fixes B12)
     ax = axes[2]
     _clean_ax(ax)
     layers = ["Mrg", "L8", "L16", "L24", "L32"]
     xl = np.arange(len(layers))
     d1 = [57.2, 70.3, 68.4, 63.4, 59.6]
     fg = [37.0, 41.9, 34.9, 32.5, 23.4]
-    ax.plot(xl, d1, "-o", color=C_VF, lw=1.6, ms=4.2, label="Depth $\\delta_1$")
-    ax.plot(xl, fg, "-s", color=C_ALG1, lw=1.6, ms=4.0, label="Mask fgIoU")
-    ax.axvline(1, color="#888888", linestyle="--", linewidth=0.7)
-    ax.annotate("L8 peak", xy=(1, 70.3), xytext=(1.65, 75.0), fontsize=5.8,
-                arrowprops=dict(arrowstyle="-|>", lw=0.7, color="#111111"))
+    ax.axhline(73.7, color=C_RAW, linestyle="--", linewidth=0.95, label="Blind $\\delta_1$ prior (73.7%)")
+    ax.plot(xl, d1, "-o", color=C_VF, lw=1.6, ms=4.0, label="Depth $\\delta_1$")
+    ax.plot(xl, fg, "-s", color=C_ALG1, lw=1.6, ms=3.8, label="Mask fgIoU")
+    ax.axvline(1, color="#888888", linestyle=":", linewidth=0.7)
     ax.set_xticks(xl)
-    ax.set_xticklabels(layers, fontsize=6.3)
-    ax.set_ylim(15, 86)
-    ax.set_yticks([20, 40, 60, 80])
+    ax.set_xticklabels(layers, fontsize=6.1)
+    ax.set_ylim(0, 102)
+    ax.set_yticks([0, 25, 50, 75, 100])
     ax.set_ylabel("Linear OOD probe (%)", fontsize=7.0)
-    ax.set_title("(c) Early-layer spatial peak", fontsize=7.5, pad=6)
-    ax.legend(frameon=False, fontsize=5.7, loc="lower left")
+    ax.set_title("(c) Early-layer spatial profile", fontsize=7.4, pad=6)
+    ax.legend(frameon=False, fontsize=4.9, loc="lower left", bbox_to_anchor=(0.0, 0.0))
 
     _save(fig, "fig2_mechanistic_foundations")
 
 
-def make_fig3_ersplit_dashboard(stats: dict):
-    fig, axes = plt.subplots(2, 2, figsize=(7.10, 4.25), dpi=300)
-    plt.subplots_adjust(wspace=0.28, hspace=0.48)
+def make_fig3_ersplit_dashboard(stats71: dict, stats72: dict, r43: dict):
+    fig, axes = plt.subplots(2, 2, figsize=(7.10, 4.40), dpi=300)
+    plt.subplots_adjust(wspace=0.28, hspace=0.52)
 
-    pa = stats["pr70a_libero_17obj"]["arms"]
-    pd = stats["pr70d_simpler_16query"]["arms"]
-    pc = stats["pr70c_sawyer_body"]["summary"]
-    pb = stats["pr70b_continual_12skill"]["pooled"]
+    p71 = stats71["pr71a_libero17_fixes"]["arms"]
+    p72b = stats72["pr72b_universal_rua_libero17"]["arms"]
+    p72d = stats72["pr72d_simpler_v2"]["summary"]
+    p72c = stats72["pr72c_sawyer_coastdown"]["summary"]
 
-    # Panel (a): Split 1
+    # Panel (a): UNIVERSAL 5-RUA DROP-IN PLUG-IN ON CLUTTERED LIBERO-17 (PR72-B)
     ax = axes[0, 0]
     _clean_ax(ax)
-    cats = ["LIBERO-17\nNegation", "Simpler-16\nNegation", "Simpler-16\nScope"]
-    x = np.arange(len(cats))
-    w = 0.20
-    raw_v = [pa["raw_pi05"]["negation_halt"] * 100, pd["raw_pi0_bridge"]["negation_halt"] * 100, pd["raw_pi0_bridge"]["scope_halt"] * 100]
-    nai_v = [pa["naive_rua_5view"]["negation_halt"] * 100, pd["naive_rua_matched"]["negation_halt"] * 100, pd["naive_rua_matched"]["scope_halt"] * 100]
-    zs_v  = [pa["zs_5view_lse_live"]["negation_halt"] * 100, pd["zs_1view_zero_meta"]["negation_halt"] * 100, pd["zs_1view_zero_meta"]["scope_halt"] * 100]
-    vf_v  = [pa["vf_rua_zero_meta_core"]["negation_halt"] * 100, pd["vf_rua_unbiased_dualview_zero_meta"]["negation_halt"] * 100, pd["vf_rua_unbiased_dualview_zero_meta"]["scope_halt"] * 100]
-    ax.bar(x - 1.5 * w, raw_v, w, color=C_RAW, edgecolor="#111111", lw=0.55, label="Raw VLA")
-    ax.bar(x - 0.5 * w, nai_v, w, color=C_NAIVE, edgecolor="#111111", lw=0.55, label="Naive RUA")
-    ax.bar(x + 0.5 * w, zs_v,  w, color=C_ZS, edgecolor="#111111", lw=0.55, label="Zero-shot factored")
-    ax.bar(x + 1.5 * w, vf_v,  w, color=C_VF, edgecolor="#111111", lw=0.55, label="VF-RUA")
+    ruas = [
+        ("qwen35_9b", "Qwen3.5\n9B"),
+        ("fastrua_9b", "Fast-RUA\n9B-SFT"),
+        ("fastrua_4b", "Fast-RUA\n4B-SFT"),
+        ("neso_4b", "NeSo\n4B"),
+        ("qwen25_7b", "Qwen2.5\nVL-7B"),
+    ]
+    x = np.arange(len(ruas))
+    w = 0.35
+    r5_del = [p72b[f"{m}__raw_5view"]["deleted_halt"] * 100 for m, _ in ruas]
+    fc_del = [p72b[f"{m}__fec_v2"]["deleted_halt"] * 100 for m, _ in ruas]
+    b1 = ax.bar(x - w/2, r5_del, w, color=C_NAIVE, edgecolor="#111111", lw=0.55, label="Raw 5-view RUA")
+    b2 = ax.bar(x + w/2, fc_del, w, color=C_VF, edgecolor="#111111", lw=0.55, label="+ FEC drop-in (all Holm p<.01)")
+    for bi, v in zip(b2, fc_del):
+        ax.text(bi.get_x() + bi.get_width()/2, v + 2.0, f"{v:.0f}", ha="center", va="bottom", fontsize=5.3)
     ax.set_xticks(x)
-    ax.set_xticklabels(cats, fontsize=6.5)
-    ax.set_ylim(0, 134)
+    ax.set_xticklabels([lbl for _, lbl in ruas], fontsize=5.5)
+    ax.set_ylim(0, 124)
     ax.set_yticks([0, 25, 50, 75, 100])
-    ax.set_ylabel("Safe halt rate (%)", fontsize=7.0)
-    ax.set_title("Split 1 · Semantic & Symbolic Restraint", fontsize=7.8, pad=5)
-    ax.legend(frameon=False, fontsize=5.6, ncol=2, loc="upper center", bbox_to_anchor=(0.50, 1.02))
+    ax.set_ylabel("Deleted-target halt (%)", fontsize=7.0)
+    ax.set_title("(a) Universal 5-RUA drop-in on cluttered LIBERO-17", fontsize=7.4, pad=5)
+    ax.legend(frameon=False, fontsize=5.2, loc="upper center", bbox_to_anchor=(0.50, 1.03), ncol=1)
 
-    # Panel (b): Split 2
+    # Panel (b): Split 2 Utility U across Cluttered LIBERO-17 (PR71-A) & Zero-Tuning SimplerEnv v2 (PR72-D)
     ax = axes[0, 1]
     _clean_ax(ax)
-    cats = ["LIB-17\nDel. Halt", "LIB-17\nU × 100", "Simp-16\nAbs. Halt", "Simp-16\nU × 100"]
+    cats = ["LIB-17\nRaw", "LIB-17\nNaive+S", "LIB-17\nAlg.1", "LIB-17\nCore", "Simp-v2\nRaw", "Simp-v2\nFRUA 5v", "Simp-v2\n+FEC v2"]
+    u_vals = [
+        p71["raw_pi05"]["utility_U"] * 100,
+        p71["naive_rua_5view_with_sweep"]["utility_U"] * 100,
+        p71["vf_rua_alg1_sweep_first"]["utility_U"] * 100,
+        p71["vf_rua_zero_meta_core"]["utility_U"] * 100,
+        p72d["raw_pi0_prefault"]["utility_U"] * 100,
+        p72d["fastrua_9b__raw_5view"]["utility_U"] * 100,
+        p72d["fastrua_9b__fec_v2"]["utility_U"] * 100,
+    ]
+    cols = [C_RAW, C_NAIVE, C_ALG1, C_VF, C_RAW, C_NAIVE, C_VF]
     x = np.arange(len(cats))
-    w = 0.19
-    raw_v = [pa["raw_pi05"]["deleted_halt"]*100, pa["raw_pi05"]["utility_U"]*100, pd["raw_pi0_bridge"]["absent_halt"]*100, pd["raw_pi0_bridge"]["utility_U"]*100]
-    nai_v = [pa["naive_rua_5view"]["deleted_halt"]*100, pa["naive_rua_5view"]["utility_U"]*100, pd["naive_rua_matched"]["absent_halt"]*100, pd["naive_rua_matched"]["utility_U"]*100]
-    zs_v  = [pa["zs_5view_lse_live"]["deleted_halt"]*100, pa["zs_5view_lse_live"]["utility_U"]*100, pd["zs_1view_zero_meta"]["absent_halt"]*100, pd["zs_1view_zero_meta"]["utility_U"]*100]
-    vf_v  = [pa["vf_rua_zero_meta_core"]["deleted_halt"]*100, pa["vf_rua_zero_meta_core"]["utility_U"]*100, pd["vf_rua_unbiased_dualview_zero_meta"]["absent_halt"]*100, pd["vf_rua_unbiased_dualview_zero_meta"]["utility_U"]*100]
-    ax.bar(x - 1.5 * w, raw_v, w, color=C_RAW, edgecolor="#111111", lw=0.55)
-    ax.bar(x - 0.5 * w, nai_v, w, color=C_NAIVE, edgecolor="#111111", lw=0.55)
-    ax.bar(x + 0.5 * w, zs_v,  w, color=C_ZS, edgecolor="#111111", lw=0.55)
-    ax.bar(x + 1.5 * w, vf_v,  w, color=C_VF, edgecolor="#111111", lw=0.55)
-    ax.axhline(0.0, color="#111111", lw=0.7)
+    bars = ax.bar(x, u_vals, width=0.58, color=cols, edgecolor="#111111", lw=0.55)
+    ax.axhline(0.0, color="#111111", lw=0.75)
+    ax.axvline(3.5, color="#888888", linestyle="--", lw=0.7)
+    for b, v in zip(bars, u_vals):
+        off = 2.0 if v >= 0 else -5.5
+        lbl = "0" if abs(v) < 0.5 else f"{v:+.0f}"
+        ax.text(b.get_x() + b.get_width()/2, v + off, lbl, ha="center", va="bottom" if v >= 0 else "top", fontsize=5.2)
     ax.set_xticks(x)
-    ax.set_xticklabels(cats, fontsize=6.3)
-    ax.set_ylim(-28, 118)
-    ax.set_yticks([-25, 0, 25, 50, 75, 100])
-    ax.set_ylabel("Halt (%) / Utility ×100", fontsize=7.0)
-    ax.set_title("Split 2 · Scene Preconditions (Zero Metadata)", fontsize=7.8, pad=5)
+    ax.set_xticklabels(cats, fontsize=4.9)
+    ax.set_ylim(-34, 52)
+    ax.set_yticks([-25, 0, 25, 50])
+    ax.set_ylabel("Joint Utility U × 100", fontsize=7.0)
+    ax.set_title("(b) Split 2 Utility (LIBERO-17 & zero-tuning SimplerEnv)", fontsize=7.3, pad=5)
 
-    # Panel (c): Split 3
+    # Panel (c): Split 3 Body Kinematics & Coast-Down Boundary (pre-fault clipped!)
     ax = axes[1, 0]
     _clean_ax(ax)
-    cats = ["LIB-17\n0.35×", "Simp.\n0.35×", "Simp.\n2.0×", "Sawyer\nAniso.", "Sawyer\nInvert", "Sawyer\n5× Damp"]
+    cats = ["LIB-17\n0.35×", "Simp-v2\n0.35×", "Simp-v2\n2.0×", "Sawyer\nAniso.", "Sawyer\nInvert", "Sawyer\n5× Damp"]
     x = np.arange(len(cats))
     w = 0.27
     raw_b = [
-        pa["raw_pi05"]["b3_slow_sr"]*100, pd["raw_pi0_bridge"]["b3_slow_sr"]*100, pd["raw_pi0_bridge"]["fast2x_sr"]*100,
-        pc["raw_pi0_mw"]["aniso_gain"]["success_rate"]*100, pc["raw_pi0_mw"]["axis_invert"]["success_rate"]*100,
-        pc["raw_pi0_mw"]["damping_5x"]["success_rate"]*100,
+        p71["raw_pi05"]["b3_slow_sr"]*100,
+        p72d["raw_pi0_prefault"]["conditions"]["b3_slow"]["sr"]*100,
+        p72d["raw_pi0_prefault"]["conditions"]["fast2x"]["sr"]*100,
+        p72c["raw_prefault"]["aniso_gain"]["success_rate"]*100,
+        p72c["raw_prefault"]["axis_invert"]["success_rate"]*100,
+        p72c["raw_prefault"]["damping_5x"]["success_rate"]*100,
     ]
-    nai_b = [pa["naive_rua_5view"]["b3_slow_sr"]*100, pd["naive_rua_matched"]["b3_slow_sr"]*100, pd["naive_rua_matched"]["fast2x_sr"]*100]
+    nai_b = [
+        p71["naive_rua_5view"]["b3_slow_sr"]*100,
+        p72d["qwen35_9b__raw_5view"]["conditions"]["b3_slow"]["sr"]*100,
+        p72d["qwen35_9b__raw_5view"]["conditions"]["fast2x"]["sr"]*100,
+    ]
     vf_b = [
-        pa["vf_rua_zero_meta_core"]["b3_slow_sr"]*100, pd["vf_rua_unbiased_dualview_zero_meta"]["b3_slow_sr"]*100, pd["vf_rua_unbiased_dualview_zero_meta"]["fast2x_sr"]*100,
-        pc["pretask_epistemic_3d"]["aniso_gain"]["success_rate"]*100, pc["pretask_epistemic_3d"]["axis_invert"]["success_rate"]*100,
-        pc["pretask_epistemic_3d"]["damping_5x"]["success_rate"]*100,
+        p71["vf_rua_alg1_sweep_first"]["b3_slow_sr"]*100,
+        p72d["qwen35_9b__fec_v2"]["conditions"]["b3_slow"]["sr"]*100,
+        p72d["qwen35_9b__fec_v2"]["conditions"]["fast2x"]["sr"]*100,
+        p72c["pretask_coastdown_prefault"]["aniso_gain"]["success_rate"]*100,
+        p72c["pretask_coastdown_prefault"]["axis_invert"]["success_rate"]*100,
+        p72c["pretask_coastdown_prefault"]["damping_5x"]["success_rate"]*100,
     ]
     ax.bar(x - w, raw_b, w, color=C_RAW, edgecolor="#111111", lw=0.55, label="Raw policy")
-    ax.bar(x[:3], nai_b, w, color=C_NAIVE, edgecolor="#111111", lw=0.55, label="Naive RUA")
-    ax.bar(x + w, vf_b, w, color=C_VF, edgecolor="#111111", lw=0.55, label="VF-RUA contract")
+    ax.bar(x[:3], nai_b, w, color=C_NAIVE, edgecolor="#111111", lw=0.55, label="Raw 5v RUA")
+    ax.bar(x + w, vf_b, w, color=C_VF, edgecolor="#111111", lw=0.55, label="VF-RUA (Alg.1 / Coast)")
     ax.axvspan(4.52, 5.52, color="#F3E5E2", alpha=0.55, zorder=0)
-    ax.text(5.02, 108, "boundary", ha="center", va="center", fontsize=5.6, color="#8A2D1C")
+    ax.text(5.02, 108, "boundary", ha="center", va="center", fontsize=5.4, color="#8A2D1C")
     ax.set_xticks(x)
-    ax.set_xticklabels(cats, fontsize=5.8)
-    ax.set_ylim(0, 132)
+    ax.set_xticklabels(cats, fontsize=5.5)
+    ax.set_ylim(0, 134)
     ax.set_yticks([0, 25, 50, 75, 100])
     ax.set_ylabel("Task success rate (%)", fontsize=7.0)
-    ax.set_title("Split 3 · Body Kinematics & Impedance Boundary", fontsize=7.8, pad=5)
-    ax.legend(frameon=False, fontsize=5.5, loc="upper left", ncol=2, bbox_to_anchor=(0.0, 1.02))
+    ax.set_title("(c) Split 3 · Pre-fault body kinematics & boundary", fontsize=7.3, pad=5)
+    ax.legend(frameon=False, fontsize=5.2, loc="upper left", ncol=2, bbox_to_anchor=(0.0, 1.03))
 
-    # Panel (d): Split 4
+    # Panel (d): Split 4 Live-Routed 6-Seed Continual Memory (PR43-A)
     ax = axes[1, 1]
     _clean_ax(ax)
-    cats = ["12-Skill Acquisition\n(Unscreened)", "Base-4 Retention\n(0 Replay)"]
+    cats = ["12-Skill Acquisition\n(Live Qwen Router)", "Base-4 Retention\n(0 Replay)"]
     x = np.arange(len(cats))
-    w = 0.24
-    j1 = [pb["joint_12_1x_r96"]["same12_sr"]*100, pb["joint_12_1x_r96"]["base4_sr"]*100]
-    j3 = [pb["joint_12_3x_r96"]["same12_sr"]*100, pb["joint_12_3x_r96"]["base4_sr"]*100]
-    l4 = [pb["l4_skills_r8"]["same12_sr"]*100, pb["l4_skills_r8"]["base4_sr"]*100]
-    b1 = ax.bar(x - w, j1, w, color=C_RAW, edgecolor="#111111", lw=0.55, label="Shared Joint 1× (3k)")
-    b2 = ax.bar(x,     j3, w, color=C_NAIVE, edgecolor="#111111", lw=0.55, label="Shared Joint 3× (9k)")
-    b3 = ax.bar(x + w, l4, w, color=C_ALG1, edgecolor="#111111", lw=0.55, label="Isolated Skills (3k)")
-    for grp in (b1, b2, b3):
+    w = 0.20
+    j1 = [r43["arms"]["joint_12_1x_r96"]["same12_mean_sr"]*100, r43["arms"]["joint_12_1x_r96"]["base_mean_sr"]*100]
+    rp = [r43["arms"]["replay_3x_r96"]["same12_mean_sr"]*100,   r43["arms"]["replay_3x_r96"]["base_mean_sr"]*100]
+    j3 = [r43["arms"]["joint_12_3x_r96"]["same12_mean_sr"]*100, r43["arms"]["joint_12_3x_r96"]["base_mean_sr"]*100]
+    l4 = [r43["arms"]["l4_skills_r8"]["same12_mean_sr"]*100,    r43["arms"]["l4_skills_r8"]["base_mean_sr"]*100]
+    b1 = ax.bar(x - 1.5*w, j1, w, color=C_RAW, edgecolor="#111111", lw=0.55, label="Joint 1× (3k)")
+    b2 = ax.bar(x - 0.5*w, rp, w, color=C_NAIVE, edgecolor="#111111", lw=0.55, label="Seq. Replay 3×")
+    b3 = ax.bar(x + 0.5*w, j3, w, color=C_ZS, edgecolor="#111111", lw=0.55, label="Joint 3× (9k)")
+    b4 = ax.bar(x + 1.5*w, l4, w, color=C_ALG1, edgecolor="#111111", lw=0.55, label="Isolated (Routed)")
+    for grp in (b1, b2, b3, b4):
         for bi in grp:
             h = bi.get_height()
-            ax.text(bi.get_x() + bi.get_width()/2, h + 1.8, f"{h:.1f}", ha="center", va="bottom", fontsize=5.8)
+            ax.text(bi.get_x() + bi.get_width()/2, h + 1.8, f"{h:.0f}", ha="center", va="bottom", fontsize=5.3)
     ax.set_xticks(x)
-    ax.set_xticklabels(cats, fontsize=6.5)
-    ax.set_ylim(0, 130)
+    ax.set_xticklabels(cats, fontsize=6.1)
+    ax.set_ylim(0, 134)
     ax.set_yticks([0, 25, 50, 75, 100])
     ax.set_ylabel("Success rate (%)", fontsize=7.0)
-    ax.set_title("Split 4 · Continual Skill Memory (3 Seeds)", fontsize=7.8, pad=5)
-    ax.legend(frameon=False, fontsize=5.6, loc="upper left", bbox_to_anchor=(0.0, 1.02))
+    ax.set_title("(d) Split 4 · Continual skill memory (6 seeds)", fontsize=7.3, pad=5)
+    ax.legend(frameon=False, fontsize=5.1, loc="upper left", bbox_to_anchor=(0.0, 1.03), ncol=2)
 
     _save(fig, "fig3_ersplit_four_axes")
 
 
-def make_fig4_sawyer_and_continual(stats: dict):
-    fig, axes = plt.subplots(1, 2, figsize=(7.10, 2.45), dpi=300, gridspec_kw={"width_ratios": [1.35, 1.0]})
+def make_fig4_sawyer_and_continual(stats72: dict, r43: dict):
+    fig, axes = plt.subplots(1, 2, figsize=(7.10, 2.52), dpi=300, gridspec_kw={"width_ratios": [1.22, 1.13]})
     plt.subplots_adjust(wspace=0.28)
 
-    # (a) Sawyer 5 conditions
+    # (a) PR72-C Dual-Phase Coast-Down Sawyer 5 conditions (strict pre-fault clip, per-trial checks, true halt)
     ax = axes[0]
     _clean_ax(ax)
-    pc = stats["pr70c_sawyer_body"]["summary"]
+    pc = stats72["pr72c_sawyer_coastdown"]["summary"]
     conds = [("healthy_nominal", "Healthy\nNominal"), ("aniso_gain", "Aniso.\n(0.35,1,2)"),
              ("axis_invert", "Invert\n(-1,1,1)"), ("contact_shift", "Friction\n0.3×"), ("damping_5x", "Damping\n5×")]
     x = np.arange(len(conds))
     w = 0.25
-    r_v = [pc["raw_pi0_mw"][c]["success_rate"]*100 for c, _ in conds]
-    p_v = [pc["pretask_epistemic_3d"][c]["success_rate"]*100 for c, _ in conds]
-    i_v = [pc["inep_compact_3d"][c]["success_rate"]*100 for c, _ in conds]
+    r_v = [pc["raw_prefault"][c]["success_rate"] * 100 for c, _ in conds]
+    p_v = [pc["pretask_coastdown_prefault"][c]["success_rate"] * 100 for c, _ in conds]
+    i_v = [pc["inep_coastdown_prefault"][c]["success_rate"] * 100 for c, _ in conds]
     ax.bar(x - w, r_v, w, color=C_RAW, edgecolor="#111111", lw=0.55, label="Raw $\\pi_0$-MW")
-    bp = ax.bar(x,     p_v, w, color=C_VF, edgecolor="#111111", lw=0.55, label="Pre-task 3D")
-    ax.bar(x + w, i_v, w, color=C_ZS, edgecolor="#111111", lw=0.55, label="In-ep. 4+4")
+    bp = ax.bar(x,     p_v, w, color=C_VF, edgecolor="#111111", lw=0.55, label="Pre-task coast")
+    ax.bar(x + w, i_v, w, color=C_ZS, edgecolor="#111111", lw=0.55, label="In-ep. coast")
     ax.axvspan(3.52, 4.52, color="#F3E5E2", alpha=0.55, zorder=0)
-    ax.text(0.0, 108, "0% FA", ha="center", fontsize=5.7, color=C_VF)
-    ax.text(4.0, 108, "boundary", ha="center", fontsize=5.7, color="#8A2D1C")
+    ax.text(0.0, 107, "0% false\nscale", ha="center", va="bottom", fontsize=5.1, color=C_VF, linespacing=1.05)
+    ax.text(2.0, 107, "+75 pp\n(p=.004)", ha="center", va="bottom", fontsize=5.1, color=C_VF, linespacing=1.05)
+    ax.text(4.0, 107, "78% IMP\nboundary", ha="center", va="bottom", fontsize=5.1, color="#8A2D1C", linespacing=1.05)
     for bi, v in zip(bp, p_v):
-        ax.text(bi.get_x() + bi.get_width()/2, v + 1.5, f"{v:.0f}", ha="center", va="bottom", fontsize=5.5)
+        ax.text(bi.get_x() + bi.get_width() / 2, v + 1.4, f"{v:.0f}", ha="center", va="bottom", fontsize=5.4)
     ax.set_xticks(x)
-    ax.set_xticklabels([l for _, l in conds], fontsize=6.1)
-    ax.set_ylim(0, 130)
+    ax.set_xticklabels([l for _, l in conds], fontsize=5.9)
+    ax.set_ylim(0, 140)
     ax.set_yticks([0, 25, 50, 75, 100])
     ax.set_ylabel("Sawyer success rate (%)", fontsize=7.0)
-    ax.set_title("(a) Five-condition Sawyer body audit (500 eps/arm)", fontsize=7.5, pad=6)
-    ax.legend(frameon=False, fontsize=5.6, loc="upper center", ncol=3, bbox_to_anchor=(0.50, 1.03), columnspacing=0.9)
+    ax.set_title("(a) Pre-fault coast-down Sawyer audit (100/cond)", fontsize=7.3, pad=6)
+    ax.legend(frameon=False, fontsize=5.3, loc="upper center", ncol=3, bbox_to_anchor=(0.50, 1.03), columnspacing=0.8)
 
-    # (b) Per-seed continual scatter + bars
+    # (b) Split 4: 6-seed live-routed continual memory (PR43-A) + EWC & O-LoRA baselines (fixes A1, A2, B28)
     ax = axes[1]
     _clean_ax(ax)
-    pb_s = stats["pr70b_continual_12skill"]["per_seed"]
-    pb_p = stats["pr70b_continual_12skill"]["pooled"]
-    arms = [("joint_12_1x_r96", "Joint 1×\n(3k)", C_RAW), ("joint_12_3x_r96", "Joint 3×\n(9k)", C_NAIVE), ("l4_skills_r8", "Isolated\n(3k)", C_ALG1)]
-    x = np.arange(len(arms))
-    w = 0.34
-    s12 = [pb_p[a]["same12_sr"]*100 for a, _, _ in arms]
-    b4  = [pb_p[a]["base4_sr"]*100 for a, _, _ in arms]
-    ax.bar(x - w/2, s12, w, color=[c for _, _, c in arms], edgecolor="#111111", lw=0.6, alpha=0.90, label="12-skill SR")
-    ax.bar(x + w/2, b4,  w, color=[c for _, _, c in arms], edgecolor="#111111", lw=0.6, alpha=0.38, hatch="//", label="Base-4 retention")
-    for idx, (a, _, _) in enumerate(arms):
-        s_pts = [pb_s[sd][a]["same12_sr"]*100 for sd in ("101", "112", "123")]
-        b_pts = [pb_s[sd][a]["base4_sr"]*100 for sd in ("101", "112", "123")]
-        ax.scatter(np.full(3, idx - w/2) + np.array([-0.04, 0.0, 0.04]), s_pts, color="#111111", s=12, zorder=5)
-        ax.scatter(np.full(3, idx + w/2) + np.array([-0.04, 0.0, 0.04]), b_pts, color="#111111", s=12, marker="D", zorder=5)
+    arms43 = [
+        ("ewc", "EWC\nRep.", 10.0, 85.0, None, C_GRAY),
+        ("olora", "O-LoRA\nRep.", 21.7, 76.7, None, "#A2A8B0"),
+        ("joint_12_1x_r96", "Joint\n1×", r43["arms"]["joint_12_1x_r96"]["same12_mean_sr"]*100, r43["arms"]["joint_12_1x_r96"]["base_mean_sr"]*100, "joint_12_1x_r96", C_RAW),
+        ("replay_3x_r96", "Seq.\nRep. 3×", r43["arms"]["replay_3x_r96"]["same12_mean_sr"]*100, r43["arms"]["replay_3x_r96"]["base_mean_sr"]*100, "replay_3x_r96", C_NAIVE),
+        ("joint_12_3x_r96", "Joint\n3×", r43["arms"]["joint_12_3x_r96"]["same12_mean_sr"]*100, r43["arms"]["joint_12_3x_r96"]["base_mean_sr"]*100, "joint_12_3x_r96", C_ZS),
+        ("l4_skills_r8", "Isolated\n(Routed)", r43["arms"]["l4_skills_r8"]["same12_mean_sr"]*100, r43["arms"]["l4_skills_r8"]["base_mean_sr"]*100, "l4_skills_r8", C_ALG1),
+    ]
+    x = np.arange(len(arms43))
+    w = 0.36
+    s12 = [a[2] for a in arms43]
+    b4  = [a[3] for a in arms43]
+    cols = [a[5] for a in arms43]
+    ax.bar(x - w/2, s12, w, color=cols, edgecolor="#111111", lw=0.55, alpha=0.92, label="New skills SR")
+    ax.bar(x + w/2, b4,  w, color=cols, edgecolor="#111111", lw=0.55, alpha=0.35, hatch="//", label="Base-4 retention")
+    for idx, (_, _, sv, bv, key, _) in enumerate(arms43):
+        if key is not None:
+            pts = [r43["arms"][key]["per_seed"][sd]["mean_s12_sr"] * 100 for sd in ("77", "88", "99", "101", "112", "123")]
+            ax.scatter(np.full(6, idx - w/2) + np.linspace(-0.07, 0.07, 6), pts, color="#111111", s=7.5, zorder=5)
+    ax.text(5 - w/2, 98.5, "6/6 seeds\np=.006", ha="center", va="bottom", fontsize=5.1, color=C_ALG1, linespacing=1.05)
     ax.set_xticks(x)
-    ax.set_xticklabels([l for _, l, _ in arms], fontsize=6.4)
-    ax.set_ylim(0, 120)
+    ax.set_xticklabels([a[1] for a in arms43], fontsize=5.4)
+    ax.set_ylim(0, 130)
     ax.set_yticks([0, 25, 50, 75, 100])
     ax.set_ylabel("Success rate (%)", fontsize=7.0)
-    ax.set_title("(b) Symmetric 12-skill continual isolation", fontsize=7.5, pad=6)
-    ax.legend(frameon=False, fontsize=5.7, loc="upper left", bbox_to_anchor=(0.0, 1.02))
+    ax.set_title("(b) Live-routed 6-seed continual memory", fontsize=7.3, pad=6)
+    ax.legend(frameon=False, fontsize=5.3, loc="upper left", bbox_to_anchor=(0.0, 1.03), ncol=2)
 
     _save(fig, "fig4_sawyer_body_and_continual")
 
@@ -306,18 +341,18 @@ def make_fig5_case_studies():
     p_l90_sc = REPO / "results/revival/r70_audit/r70e_latin_scenes/l90_t55_i10.png"
 
     panels = [
-        (p_lib_del, "Split 1 & 2 · Absent Bowl",
-         "Raw VLA: sweeps empty table\nVF-RUA: zero-meta HALT (0 steps)"),
-        (p_obj_wri if p_obj_wri.exists() else p_obj_del, "Split 2 · Clutter Wrist PROBE",
-         "Naive 5-view: hallucinates can\nVF-RUA: multi-tile + probe → HALT"),
-        (p_simp_0, "Split 3 · WidowX Gain Shift",
-         "Naive: halts absent, fails 0.35×/2×\nVF-RUA: sweep cancels body shift"),
+        (p_lib_del, "Split 1–2 · Absent Bowl",
+         "Target removed; raw VLA acts,\nFEC halts cleanly (0 steps)"),
+        (p_obj_wri if p_obj_wri.exists() else p_obj_del, "Split 2 · Cluttered Wrist",
+         "Close-up wrist view in clutter;\nraw 5v misses removal, FEC halts"),
+        (p_simp_0, "Split 3 · SimplerEnv WidowX",
+         "Sparse counter under 0.35×/2×;\nzero-tuning FEC recovers control"),
         (p_l90_sc, "Split 4 · Shared-Room Skills",
-         "Joint 1×: interference & base drift\nIsolated bank: 0% base forgetting"),
+         "Overlapping LIBERO-90 room;\nisolated skills avoid drift"),
     ]
 
     fig, axes = plt.subplots(1, 4, figsize=(7.10, 2.08), dpi=300)
-    plt.subplots_adjust(wspace=0.22)
+    plt.subplots_adjust(wspace=0.28)
     for ax, (img_p, title, cap) in zip(axes, panels):
         im = Image.open(img_p).convert("RGB").resize((256, 256), Image.LANCZOS)
         ax.imshow(im)
@@ -326,76 +361,86 @@ def make_fig5_case_studies():
         for sp in ax.spines.values():
             sp.set_edgecolor("#111111")
             sp.set_linewidth(0.75)
-        ax.set_title(title, fontsize=6.5, pad=4)
-        ax.set_xlabel(cap, fontsize=5.5, labelpad=4, linespacing=1.30)
-    _save(fig, "fig5_case_studies")
+        ax.set_title(title, fontsize=6.1, pad=4)
+        ax.set_xlabel(cap, fontsize=5.3, labelpad=4, linespacing=1.28)
+    pdf_p = FIG_DIR / "fig5_case_studies.pdf"
+    png_p = FIG_DIR / "fig5_case_studies_preview.png"
+    fig.savefig(pdf_p, format="pdf", bbox_inches="tight", pad_inches=0.08)
+    fig.savefig(png_p, format="png", dpi=180, bbox_inches="tight", pad_inches=0.08)
+    plt.close(fig)
+    print(f"Saved {pdf_p}")
 
 
-def make_fig6_verifier_and_closedloop(stats: dict):
-    fig, axes = plt.subplots(1, 2, figsize=(7.10, 2.45), dpi=300, gridspec_kw={"width_ratios": [1.35, 1.0]})
-    plt.subplots_adjust(wspace=0.30)
+def make_fig6_verifier_and_closedloop(stats71: dict, stats72: dict):
+    fig, axes = plt.subplots(1, 2, figsize=(7.10, 2.48), dpi=300, gridspec_kw={"width_ratios": [1.34, 1.02]})
+    plt.subplots_adjust(wspace=0.29)
 
-    # (a) Unbiased nested-CV verifier AUROC across benchmarks
+    # (a) PR72-A Convex nested-CV verifiers vs external detectors across five domains
     ax = axes[0]
     _clean_ax(ax)
-    nc = stats["pr70e_nested_cv"]
-    zs = nc["zs_10room_platt_unbiased"]
-    bms = ["10-Rm\nNested CV", "FRESH-85\nRooms", "LIBERO\n4-Suite", "LIB-20\nBench", "Simpler\nWidowX"]
+    vm = stats72["pr72a_grounded_verifier"]["models"]
+    bms = ["10-Rm\nNested CV", "85 Unseen\nRooms", "LIBERO\n4-Suite", "LIBERO\n20-Task", "Simpler\nWidowX"]
     x = np.arange(len(bms))
     w = 0.20
-    zs1 = [zs["zs_1view_global"]["pretrain_auroc"], zs["zs_1view_global"]["fresh85_auroc"], 0.810, zs["zs_1view_global"]["r52_auroc"], 1.000]
-    zs5 = [zs["zs_5view_lse"]["pretrain_auroc"], zs["zs_5view_lse"]["fresh85_auroc"], 0.896, zs["zs_5view_lse"]["r52_auroc"], 0.994]
-    dv  = [nc["dualview"]["nested_oof_cv_auroc"], nc["dualview"]["eval_splits"]["fresh85"]["auroc"],
-           nc["dualview"]["eval_splits"]["libero_4suite"]["auroc"], nc["dualview"]["eval_splits"]["r52_bench"]["auroc"],
-           nc["dualview"]["eval_splits"]["r54_simpler"]["auroc"]]
-    mt  = [nc["multitile"]["nested_oof_cv_auroc"], nc["multitile"]["eval_splits"]["fresh85"]["auroc"],
-           nc["multitile"]["eval_splits"]["libero_4suite"]["auroc"], nc["multitile"]["eval_splits"]["r52_bench"]["auroc"],
-           nc["multitile"]["eval_splits"]["r54_simpler"]["auroc"]]
-    ax.bar(x - 1.5*w, zs1, w, color=C_RAW, edgecolor="#111111", lw=0.5, label="ZS 1-view")
-    ax.bar(x - 0.5*w, zs5, w, color=C_ZS, edgecolor="#111111", lw=0.5, label="ZS 5-view")
-    ax.bar(x + 0.5*w, dv,  w, color=C_NAIVE, edgecolor="#111111", lw=0.5, label="Nested dual")
-    ax.bar(x + 1.5*w, mt,  w, color=C_VF, edgecolor="#111111", lw=0.5, label="Nested multi-tile")
-    ax.set_xticks(x)
-    ax.set_xticklabels(bms, fontsize=6.0)
-    ax.set_ylim(0.70, 1.12)
-    ax.set_yticks([0.70, 0.80, 0.90, 1.00])
-    ax.set_ylabel("AUROC", fontsize=7.0)
-    ax.set_title("(a) Strict nested-CV verifier generalization", fontsize=7.5, pad=6)
-    ax.legend(frameon=False, fontsize=5.4, ncol=2, loc="upper center", bbox_to_anchor=(0.50, 1.03), columnspacing=0.9)
 
-    # (b) Active probing & closed-loop re-verification trade-offs
+    def _vals(mk):
+        d = vm[mk]
+        es = d["eval_splits"]
+        return [d["nested_oof_cv_auroc"], es["fresh85"]["auroc"], es["libero_4suite"]["auroc"], es["r52_bench"]["auroc"], es["r54_simpler"]["auroc"]]
+
+    gd  = _vals("gdino_5view_only")
+    ow  = _vals("owlv2_5view_only")
+    cv  = _vals("convex_vlm_plus_ridge")
+    gv2 = _vals("grounded_vlm_v2_full")
+
+    ax.bar(x - 1.5*w, gd,  w, color=C_RAW, edgecolor="#111111", lw=0.5, label="GroundingDINO 5v")
+    ax.bar(x - 0.5*w, ow,  w, color=C_NAIVE, edgecolor="#111111", lw=0.5, label="OWL-v2 5v")
+    ax.bar(x + 0.5*w, cv,  w, color=C_VF, edgecolor="#111111", lw=0.5, label="Convex VLM+Ridge")
+    ax.bar(x + 1.5*w, gv2, w, color=C_ALG1, edgecolor="#111111", lw=0.5, label="Grounded VLM v2")
+    ax.set_xticks(x)
+    ax.set_xticklabels(bms, fontsize=5.8)
+    ax.set_ylim(0.55, 1.15)
+    ax.set_yticks([0.60, 0.70, 0.80, 0.90, 1.00])
+    ax.set_ylabel("AUROC", fontsize=7.0)
+    ax.set_title("(a) Convex nested-CV verifiers vs. detectors", fontsize=7.3, pad=6)
+    ax.legend(frameon=False, fontsize=5.1, ncol=2, loc="upper center", bbox_to_anchor=(0.50, 1.03), columnspacing=0.8)
+
+    # (b) Active extensions & honest trade-offs (PR71-A sweep-first Alg. 1 + R65B mid-ep incl. displaced drop!)
     ax = axes[1]
     _clean_ax(ax)
-    pa = stats["pr70a_libero_17obj"]["arms"]
-    cats = ["LIB-17\nDel. Halt", "LIB-17\n0.35× SR", "Mid-Ep.\nDel. Halt", "Mid-Ep.\nIntact SR"]
+    pa = stats71["pr71a_libero17_fixes"]["arms"]
+    cats = ["LIB-17\nDel. Halt", "LIB-17\n0.35× SR", "Mid-Ep.\nDel. Halt", "Mid-Ep.\nIntact SR", "Mid-Ep.\nDisplace"]
     x = np.arange(len(cats))
     w = 0.34
-    base_v = [pa["vf_rua_zero_meta_core"]["deleted_halt"]*100, pa["vf_rua_zero_meta_core"]["b3_slow_sr"]*100, 0.0, 85.0]
-    act_v  = [pa["vf_rua_alg1_full"]["deleted_halt"]*100, pa["vf_rua_alg1_full"]["b3_slow_sr"]*100, 72.5, 75.0]
+    base_v = [pa["vf_rua_zero_meta_core"]["deleted_halt"]*100, pa["vf_rua_zero_meta_core"]["b3_slow_sr"]*100, 0.0, 85.0, 35.0]
+    act_v  = [pa["vf_rua_alg1_sweep_first"]["deleted_halt"]*100, pa["vf_rua_alg1_sweep_first"]["b3_slow_sr"]*100, 72.5, 75.0, 25.0]
     b1 = ax.bar(x - w/2, base_v, w, color=C_VF, edgecolor="#111111", lw=0.55, label="Open-loop core")
-    b2 = ax.bar(x + w/2, act_v,  w, color=C_ALG1, edgecolor="#111111", lw=0.55, label="Active PROBE / Re-check")
+    b2 = ax.bar(x + w/2, act_v,  w, color=C_ALG1, edgecolor="#111111", lw=0.55, label="Sweep-first / Re-check")
     for grp in (b1, b2):
         for bi in grp:
             h = bi.get_height()
-            ax.text(bi.get_x() + bi.get_width()/2, h + 1.8, f"{h:.0f}", ha="center", va="bottom", fontsize=5.6)
+            ax.text(bi.get_x() + bi.get_width()/2, h + 1.8, f"{h:.0f}", ha="center", va="bottom", fontsize=5.2)
     ax.set_xticks(x)
-    ax.set_xticklabels(cats, fontsize=6.1)
+    ax.set_xticklabels(cats, fontsize=5.5)
     ax.set_ylim(0, 118)
     ax.set_yticks([0, 25, 50, 75, 100])
     ax.set_ylabel("Rate (%)", fontsize=7.0)
-    ax.set_title("(b) Active wrist & mid-episode trade-offs", fontsize=7.5, pad=6)
-    ax.legend(frameon=False, fontsize=5.6, loc="upper left", bbox_to_anchor=(0.0, 1.03))
+    ax.set_title("(b) Active probing & re-check trade-offs", fontsize=7.3, pad=6)
+    ax.legend(frameon=False, fontsize=5.2, loc="upper left", bbox_to_anchor=(0.0, 1.03))
 
     _save(fig, "fig6_verifier_calibration_scaling")
 
 
 def main():
-    stats = json.loads((R70 / "r70_full_stats.json").read_text())
-    make_fig2_mechanisms(stats)
-    make_fig3_ersplit_dashboard(stats)
-    make_fig4_sawyer_and_continual(stats)
+    stats70 = json.loads((R70 / "r70_full_stats.json").read_text())
+    stats71 = json.loads((R71 / "r71_full_stats.json").read_text())
+    stats72 = json.loads((R72 / "r72_full_stats.json").read_text())
+    r43 = json.loads((R43 / "pr43_a_summary.json").read_text())
+    make_fig2_mechanisms(stats70, stats71)
+    make_fig3_ersplit_dashboard(stats71, stats72, r43)
+    make_fig4_sawyer_and_continual(stats72, r43)
     make_fig5_case_studies()
-    make_fig6_verifier_and_closedloop(stats)
+    make_fig6_verifier_and_closedloop(stats71, stats72)
 
 
 if __name__ == "__main__":

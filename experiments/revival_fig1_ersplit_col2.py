@@ -93,43 +93,43 @@ def main() -> None:
     # BOTTOM SECTION (y = 0.012 .. 0.654): SELECTIVE FACTORING (VF-RUA + ER-SPLIT)
     # ------------------------------------------------------------------
     _box(ax, 0.012, 0.012, 0.976, 0.644, fc="#FFFFFF", ec=C_INK, lw=0.85, r=0.016)
-    ax.text(0.50, 0.632, "(b) Selective factoring across four ER-Split reasoning types",
-            ha="center", va="center", fontsize=7.6, color=C_INK, zorder=3)
+    ax.text(0.50, 0.632, "(b) Drop-in factored contracts for any RUA across ER-Split",
+            ha="center", va="center", fontsize=7.4, color=C_INK, zorder=3)
 
     # LAYER 1: Frozen System 2 (Delocalized Cognition) — Split 1
     _box(ax, 0.036, 0.482, 0.928, 0.122, fc=C_BLUE_BG, ec=C_BLUE_BD, lw=0.85, r=0.013)
-    ax.text(0.500, 0.578, "Delocalized Cognition — Frozen System 2 (text & scalars)",
-            ha="center", va="center", fontsize=6.7, color=C_INK, zorder=3)
+    ax.text(0.500, 0.578, "Delocalized Cognition — Any Frozen RUA / VLM (text & scalars)",
+            ha="center", va="center", fontsize=6.5, color=C_INK, zorder=3)
     ax.text(0.500, 0.540, "Split 1 · Semantic & Symbolic: refusal, scope, paraphrase",
-            ha="center", va="center", fontsize=6.1, color=C_BLUE_BD, zorder=3)
-    ax.text(0.500, 0.504, "Zero pixel interference  ·  Zero weight drift",
-            ha="center", va="center", fontsize=5.9, color=C_SUB, zorder=3)
+            ha="center", va="center", fontsize=6.0, color=C_BLUE_BD, zorder=3)
+    ax.text(0.500, 0.504, "Generalist & SFT/RL RUAs  ·  Zero pixel distraction or weight drift",
+            ha="center", va="center", fontsize=5.7, color=C_SUB, zorder=3)
 
     # LAYER 2: Calibrated Epistemic Contracts (Thin Typed Bridge) — Splits 2 & 3
     _box(ax, 0.036, 0.236, 0.928, 0.194, fc=C_TEAL_BG, ec=C_TEAL_BD, lw=0.85, r=0.013)
-    ax.text(0.500, 0.408, "Calibrated Typed Physical Contracts  (EXECUTE · PROBE · HALT)",
+    ax.text(0.500, 0.408, "Embodied Physical Boundary  (EXECUTE · PROBE · HALT)",
             ha="center", va="center", fontsize=6.6, color=C_INK, zorder=3)
 
     # Split 2 sub-box (left)
     _box(ax, 0.054, 0.252, 0.436, 0.132, fc="#FFFFFF", ec=C_TEAL_BD, lw=0.70, r=0.010)
     ax.text(0.272, 0.364, "Split 2 · Scene Preconditions", ha="center", va="center", fontsize=6.1, color=C_TEAL_BD, zorder=3)
-    ax.text(0.272, 0.327, "Factored multi-tile verifier", ha="center", va="center", fontsize=5.9, color=C_INK, zorder=3)
-    ax.text(0.272, 0.296, "+ active wrist PROBE", ha="center", va="center", fontsize=5.9, color=C_INK, zorder=3)
-    ax.text(0.272, 0.268, "calibrated presence score", ha="center", va="center", fontsize=5.7, color=C_SUB, zorder=3)
+    ax.text(0.272, 0.327, "Nested-CV multi-tile verifier", ha="center", va="center", fontsize=5.8, color=C_INK, zorder=3)
+    ax.text(0.272, 0.296, "+ sweep-first wrist PROBE", ha="center", va="center", fontsize=5.8, color=C_INK, zorder=3)
+    ax.text(0.272, 0.268, "zero target metadata", ha="center", va="center", fontsize=5.6, color=C_SUB, zorder=3)
 
     # Split 3 sub-box (right)
     _box(ax, 0.510, 0.252, 0.436, 0.132, fc="#FFFFFF", ec=C_TEAL_BD, lw=0.70, r=0.010)
     ax.text(0.728, 0.364, "Split 3 · Body Kinematics", ha="center", va="center", fontsize=6.1, color=C_TEAL_BD, zorder=3)
-    ax.text(0.728, 0.327, "Free-space micro-sweep", ha="center", va="center", fontsize=5.9, color=C_INK, zorder=3)
-    ax.text(0.728, 0.296, "+ impedance regime check", ha="center", va="center", fontsize=5.9, color=C_INK, zorder=3)
-    ax.text(0.728, 0.268, "signed scale & boundary", ha="center", va="center", fontsize=5.7, color=C_SUB, zorder=3)
+    ax.text(0.728, 0.327, "Drive + coast-down sweep", ha="center", va="center", fontsize=5.8, color=C_INK, zorder=3)
+    ax.text(0.728, 0.296, "+ impedance regime check", ha="center", va="center", fontsize=5.8, color=C_INK, zorder=3)
+    ax.text(0.728, 0.268, "signed scale & halt", ha="center", va="center", fontsize=5.6, color=C_SUB, zorder=3)
 
     # LAYER 3: Isolated Motor Execution (System 1) — Split 4
     _box(ax, 0.036, 0.032, 0.928, 0.150, fc=C_IND_BG, ec=C_IND_BD, lw=0.85, r=0.013)
     ax.text(0.500, 0.158, "Embodied Control — System 1 (pretrained or isolated skills)",
-            ha="center", va="center", fontsize=6.6, color=C_INK, zorder=3)
-    ax.text(0.500, 0.122, "Split 4 · Continual Skill Memory: isolated adapters (0% forgetting)",
-            ha="center", va="center", fontsize=6.0, color=C_IND_BD, zorder=3)
+            ha="center", va="center", fontsize=6.5, color=C_INK, zorder=3)
+    ax.text(0.500, 0.122, "Split 4 · Continual Memory: isolated adapters (no base drift)",
+            ha="center", va="center", fontsize=5.9, color=C_IND_BD, zorder=3)
     for cx, lbl in ((0.195, "Pretrained VLA / WAM"), (0.500, "Isolated LoRA Bank"), (0.805, "Scaled Actions")):
         _box(ax, cx - 0.140, 0.046, 0.280, 0.050, fc="#FFFFFF", ec=C_IND_BD, lw=0.65, r=0.008)
         ax.text(cx, 0.071, lbl, ha="center", va="center", fontsize=5.7, color=C_INK, zorder=3)

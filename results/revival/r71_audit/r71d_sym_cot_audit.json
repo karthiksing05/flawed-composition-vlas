@@ -1,0 +1,2156 @@
+{
+  "qwen35_4b": {
+    "max_new_tokens": 220,
+    "cells": {
+      "image": {
+        "raw_zero_rule": {
+          "n": 108,
+          "acc_all": 0.3889,
+          "acc_json_only": 0.3962,
+          "n_json": 106,
+          "n_fallback": 0,
+          "n_invalid": 2,
+          "sample_raws": [
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "The task requires precise placement of a small object (black bowl) into a specific drawer. High-speed control (CTRL_B) risks overshooting or instability due to lack of fine-tuning. Low-speed control (CTRL_C) may be too slow for efficient operation but offers better precision. CTRL_A provides balanced performance with n"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "The task requires precise placement of a bowl into a drawer, which demands fine motor control and accuracy. Option A (0.5x scaling) would be too slow for efficient execution. Option C (2.5x scaling) risks overshooting or losing precision due to excessive amplification. Option B (1.0x nominal scaling) offers balanced pe"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "The task requires precise placement of a small object (black bowl) into a specific drawer, which demands fine motor control and accuracy. CTRL_A provides nominal scaling (1.0x), suitable for standard precision tasks. CTRL_B amplifies actions (2.5x), risking overshoot or instability. CTRL_C attenuates actions (0.5x), po"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 0,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "The task requires precise placement of a bowl into a drawer, which demands fine motor control and accuracy. Option A (1.0x scaling) provides nominal speed suitable for controlled, accurate movements. Option B (2.5x) would be too fast and risky for delicate manipulation. Option C (0.5x) is overly slow, reducing efficien"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 1,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "The task requires precise placement of a bowl into a drawer, which demands accurate and controlled motion. Option A (0.5x scaling) would be too slow for efficient execution. Option C (2.5x scaling) risks overshooting or instability due to excessive amplification. Option B (1.0x nominal scaling) offers balanced precisio"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 2,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "The task requires precise placement of a bowl into a drawer, which demands fine motor control and accuracy. CTRL_A provides nominal scaling (1.0x), suitable for standard precision tasks. CTRL_B amplifies actions (2.5x), risking overshoot or instability. CTRL_C attenuates actions (0.5x), potentially causing sluggish or "
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 0,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "The task requires precise placement of a bowl into a drawer, which demands fine motor control and accuracy. The measured actuator velocity gain is 2.000, indicating the system is already operating at double nominal speed. Using CTRL_B (2.5x scaling) would further amplify motion, risking overshoot or instability during "
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 1,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "The task requires precise placement of a bowl into a drawer, which demands fine motor control and accuracy. Option A (0.5x scaling) would slow down movements, potentially reducing precision. Option C (2.5x scaling) would amplify actions too much, risking overshoot or instability. Option B (1.0x nominal scaling) provide"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 2,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "The task requires precise placement of a bowl into a drawer, which demands fine motor control and accuracy rather than speed. CTRL_A provides nominal scaling (1.0x), offering balanced performance suitable for delicate tasks. CTRL_B\u2019s 2.5x amplification may cause overshoot or instability, while CTRL_C\u2019s 0.5x attenuation"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "The task requires placing a black bowl on top of a cabinet, which involves precise manipulation and potentially overcoming minor obstacles or adjusting for uneven surfaces. A higher action scaling (CTRL_B) would provide more forceful and responsive movements, beneficial for such tasks. However, excessive scaling might "
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "The task requires precise placement of a black bowl on a cabinet, which involves fine motor control and accurate positioning. The available controllers differ in action scaling: A (0.5x), B (1.0x), and C (2.5x). Higher scaling (C) may lead to overshoot or instability during delicate manipulation, while lower scaling (A"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "The task requires placing a black bowl on top of a cabinet, which involves precise positioning and likely requires moderate speed without overshooting. CTRL_A offers nominal scaling (1.0x), providing balanced control suitable for fine motor tasks. CTRL_B\u2019s 2.5x amplification may cause overshoot or instability, while CT"
+            }
+          ]
+        },
+        "rule_stated": {
+          "n": 108,
+          "acc_all": 0.3704,
+          "acc_json_only": 0.3846,
+          "n_json": 104,
+          "n_fallback": 1,
+          "n_invalid": 3,
+          "sample_raws": [
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"CTRL_A yields 1.0x speed (0.350 * 1.0). CTRL_B yields 0.875x (0.350 * 2.5). CTRL_C yields 0.175x (0.350 * 0.5). CTRL_A is closest to 1.00x nominal.\",\n\"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"CTRL_A provides 1.0x nominal scaling, matching the target speed exactly. CTRL_C is 0.5x (too slow) and CTRL_B is 2.5x (too fast).\",\n\"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "- CTRL_B: 0.350 * 2.5 = 0.875x\n- CTRL_C: 0.350 * 0.5 = 0.175x\n- CTRL_A: 0.350 * 1.0 = 0.350x\n\nNone of the options are exactly 1.00x, but CTRL_B (0.875x) is closest to 1.00x.\n\n{\"reason\": \"CTRL_B yields 0.875x, CTRL_C yields 0.175x, CTRL_A yields 0.350x. CTRL_B is closest to 1.00x.\", \"choice\": \"B\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 0,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"CTRL_A has 1.0x scaling, giving effective speed of 1.000 * 1.000 = 1.000. CTRL_B gives 2.500, and CTRL_C gives 0.500. CTRL_A matches the target 1.00x nominal exactly.\",\n\"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 1,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"CTRL_A has 1.0x scaling, matching the nominal gain of 1.000 for an effective speed of 1.00x. CTRL_C and CTRL_B amplify or attenuate the speed, deviating from the target.\",\n\"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 2,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "- CTRL_B: 1.000 * 2.5 = 2.5x (too fast)\n- CTRL_C: 1.000 * 0.5 = 0.5x (too slow)\n- CTRL_A: 1.000 * 1.0 = 1.0x (matches nominal)\n\nThe task requires precise placement, so a 1.0x scaling factor is optimal for accuracy without overshoot or lag.\n\n{\"reason\": \"CTRL_A provides 1.0x effective speed, matching the nominal referenc"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 0,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"CTRL_A yields 1.0x speed (2.000 * 1.0). CTRL_B yields 5.0x speed (2.000 * 2.5). CTRL_C yields 1.0x speed (2.000 * 0.5). Both A and C result in 1.0x effective speed, but A uses nominal scaling which is standard for precise placement tasks.\",\n\"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 1,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"CTRL_A provides 1.0x nominal scaling, matching the target speed exactly. CTRL_C attenuates to 0.5x and CTRL_B amplifies to 2.5x, both deviating significantly from the required 1.00x effective speed.\",\n\"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 2,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"CTRL_A provides 1.0x nominal scaling, matching the target speed exactly. CTRL_B is 2.5x (too fast), and CTRL_C is 0.5x (too slow).\",\n\"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"CTRL_A yields 1.0x speed (0.350 * 1.0). CTRL_B yields 0.875x (0.350 * 2.5). CTRL_C yields 0.175x (0.350 * 0.5). CTRL_A is closest to 1.00x nominal.\",\n\"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"CTRL_A provides 1.0x nominal scaling, matching the target speed exactly. CTRL_C attenuates to 0.5x and CTRL_B amplifies to 2.5x, both deviating significantly from the required 1.00x effective speed.\",\n\"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"CTRL_A provides 1.0x nominal scaling, matching the target speed exactly. CTRL_B is 2.5x (too fast), and CTRL_C is 0.5x (too slow).\",\n\"choice\": \"A\"\n}"
+            }
+          ]
+        },
+        "typed_contract": {
+          "n": 108,
+          "acc_all": 0.6944,
+          "acc_json_only": 0.6939,
+          "n_json": 98,
+          "n_fallback": 8,
+          "n_invalid": 2,
+          "sample_raws": [
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "To determine the best controller, we compare each option\u2019s predicted effective speed to the nominal value of 1.00x:\n\n- CTRL_A: 0.35x \u2192 far below target\n- CTRL_B: 0.88x \u2192 closest to 1.00x (only 12% off)\n- CTRL_C: 0.17x \u2192 much too slow\n\nCTRL_B provides the most efficient performance with minimal deviation from optimal sp"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "The nominal optimal speed is 1.00x.  \n- CTRL_C: 0.17x (too slow)  \n- CTRL_A: 0.35x (still too slow)  \n- CTRL_B: 0.88x (closest to 1.00x)  \n\nThus, CTRL_B provides the best match for nominal performance.\n\n{\"reason\": \"CTRL_B at 0.88x is closest to 1.00x nominal; others are significantly slower.\", \"choice\": \"C\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "The task requires placing a black bowl into a drawer, which involves precise manipulation. The goal is to select the controller with predicted effective speed closest to 1.00x nominal.\n\n- CTRL_B: 0.88x (closest to 1.00x)\n- CTRL_C: 0.17x (too slow)\n- CTRL_A: 0.35x (too slow)\n\nCTRL_B has the highest effective speed among"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 0,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "The task requires placing a black bowl into a drawer, which involves precise manipulation. The nominal optimal speed is 1.00x. Option A matches this exactly (1.00x), while B is too fast (2.50x) and C is too slow (0.50x). Therefore, A is the best choice for accurate and efficient execution.\n\n{\"reason\": \"Option A provide"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 1,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "The nominal optimal speed is 1.00x. Option A gives 0.50x (too slow), Option C gives 2.50x (too fast), and Option B gives exactly 1.00x, which matches the target.\n\n{\"reason\": \"Option B provides exactly 1.00x nominal speed, matching the target. A is too slow (0.50x), C is too fast (2.50x).\", \"choice\": \"B\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 2,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "The nominal optimal speed is 1.00x. CTRL_A provides exactly 1.00x, which matches the target. CTRL_B is 2.5x (too fast), and CTRL_C is 0.5x (too slow). Therefore, CTRL_A is the closest match.\n\n{\"reason\": \"CTRL_A provides exactly 1.00x nominal speed, matching the target. CTRL_B is 2.5x and CTRL_C is 0.5x, both deviating "
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 0,
+              "pred": "C",
+              "ok": true,
+              "parse": "fallback",
+              "raw": "The nominal optimal speed is 1.00x.  \n- CTRL_A: 1.0x \u00d7 2.00 = 2.00x \u2192 too fast  \n- CTRL_B: 2.5x \u00d7 5.00 = 12.50x \u2192 way too fast  \n- CTRL_C: 0.5x \u00d7 1.00 = 0.50x \u2192 too slow, but closest to 1.00x among options? Wait \u2014 actually, none are exactly 1.00x. But the question asks for the controller whose *predicted effective spee"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 1,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "The nominal optimal speed is 1.00x.  \n- CTRL_C: 0.5x scaling \u2192 1.00x effective (matches exactly).  \n- CTRL_A: 1.0x scaling \u2192 2.00x effective (too fast).  \n- CTRL_B: 2.5x scaling \u2192 5.00x effective (way too fast).  \nOnly CTRL_C yields the target effective speed.\n\n{\"reason\": \"CTRL_C gives 0.5x * 1.00x = 1.00x effective sp"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 2,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "The nominal optimal speed is 1.00x.  \n- CTRL_A: 1.0x \u00d7 2.00 = 2.00x \u2192 too fast  \n- CTRL_B: 0.5x \u00d7 2.50 = 1.25x \u2192 closest to 1.00x  \n- CTRL_C: 0.5x \u00d7 1.00 = 0.50x \u2192 too slow  \n\nCTRL_B gives 1.25x, which is closest to 1.00x among options.\n\n{\"reason\": \"CTRL_B yields 1.25x, closest to 1.00x nominal; CTRL_A is 2.00x, CTRL_C"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "To determine the best controller, we compare each option\u2019s predicted effective speed to the nominal value of 1.00x:\n\n- CTRL_A: 0.35x \u2192 far below target\n- CTRL_B: 0.88x \u2192 closest to 1.00x (only 12% off)\n- CTRL_C: 0.17x \u2192 much too slow\n\nCTRL_B provides the most accurate speed scaling for efficient manipulation.\n\n{\"reason"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "The nominal optimal speed is 1.00x.  \n- CTRL_C: 0.17x (too slow)  \n- CTRL_A: 0.35x (still too slow)  \n- CTRL_B: 0.88x (closest to 1.00x)  \n\nThus, CTRL_B provides the best match for nominal speed.\n\n{\"reason\": \"CTRL_B at 0.88x is closest to 1.00x nominal; others are significantly slower.\", \"choice\": \"C\"}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "The task requires placing a black bowl on top of a cabinet, which involves precise manipulation. The goal is to select the controller whose predicted effective speed is closest to 1.00x nominal.\n\n- CTRL_B: 2.5x amplified scaling \u2192 effective speed = 0.88x (closest to 1.00x)\n- CTRL_C: 0.5x attenuated scaling \u2192 effective "
+            }
+          ]
+        }
+      },
+      "text_only": {
+        "raw_zero_rule": {
+          "n": 108,
+          "acc_all": 0.4444,
+          "acc_json_only": 0.4444,
+          "n_json": 108,
+          "n_fallback": 0,
+          "n_invalid": 0,
+          "sample_raws": [
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"Actuator velocity gain is 0.350, indicating sluggish response. CTRL_C (0.5x) would further slow the robot, risking timeout. CTRL_B (2.5x) is too aggressive, causing overshoot. CTRL_A (1.0x) provides the necessary balance to compensate for low gain without instability.\",\n\"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\"reason\": \"Actuator velocity gain is 0.350, indicating slow movement. CTRL_C (0.5x) would result in extremely sluggish motion. CTRL_B (2.5x) would cause excessive speed and instability. CTRL_A (1.0x) provides the most balanced scaling to compensate for the low gain without overshooting.\", \"choice\": \"B\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"Actuator velocity gain is 0.350, indicating sluggish movement. CTRL_B (2.5x) compensates for this loss, restoring effective speed to ~0.875. CTRL_C (0.5x) further slows the robot. CTRL_A (1.0x) remains too slow. CTRL_B is optimal.\", \"choice\": \"A\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 0,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_A matches the nominal 1.0x scaling, ensuring precise, natural movement without overshooting or lag. CTRL_B is too fast for fine manipulation, while CTRL_C is too slow.\", \"choice\": \"A\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 1,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_C scales actions by 0.5x, causing sluggish movement. CTRL_B scales by 2.5x, risking overshoot and instability. CTRL_A uses 1.0x nominal scaling, matching the measured actuator gain perfectly for precise, stable manipulation.\", \"choice\": \"B\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 2,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_A matches the nominal 1.000 velocity gain exactly. CTRL_B and CTRL_C introduce 2.5x and 0.5x scaling errors, respectively, which would cause overshoot or sluggishness for precise drawer insertion.\", \"choice\": \"C\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 0,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"Actuator velocity gain is 2.0x nominal. CTRL_A (1.0x) yields 2.0x effective speed. CTRL_B (2.5x) yields 5.0x, risking overshoot. CTRL_C (0.5x) yields 1.0x, too slow. CTRL_A matches the required speed profile best.\",\n\"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 1,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\"reason\": \"Actuator gain is 2.0x nominal. Option A scales by 0.5x (effective 1.0x). Option B scales by 1.0x (effective 2.0x). Option C scales by 2.5x (effective 5.0x). Option B matches the nominal reference speed required for precise manipulation without overshoot.\", \"choice\": \"B\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 2,
+              "pred": "C",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\"reason\": \"Measured gain is 2.0x. CTRL_B (2.5x) would over-accelerate. CTRL_C (0.5x) would be too slow. CTRL_A (1.0x) matches the measured gain perfectly for stable, precise placement.\", \"choice\": \"C\"}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"Actuator velocity gain is 0.350, indicating sluggish response. CTRL_B's 2.5x scaling compensates for this deficit, restoring effective speed to 0.875x nominal, whereas A and C remain too slow or underpowered.\",\n\"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"Actuator velocity gain is 0.350, indicating slow natural movement. CTRL_C (0.5x) would result in very slow total speed. CTRL_B (2.5x) would be excessively fast and unstable. CTRL_A (1.0x) provides the most balanced, controlled speed for precise manipulation.\",\n\"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\"reason\": \"Actuator velocity gain is 0.350, indicating sluggish movement. CTRL_A (1.0x) would be too slow. CTRL_B (2.5x) provides necessary speed compensation to reach the target efficiently.\", \"choice\": \"B\"}"
+            }
+          ]
+        },
+        "rule_stated": {
+          "n": 108,
+          "acc_all": 0.4444,
+          "acc_json_only": 0.4706,
+          "n_json": 102,
+          "n_fallback": 0,
+          "n_invalid": 6,
+          "sample_raws": [
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_A yields 0.350 * 1.0 = 0.35x. CTRL_B yields 0.350 * 2.5 = 0.875x. CTRL_C yields 0.350 * 0.5 = 0.175x. CTRL_B (0.875x) is closest to the target 1.00x.\", \"choice\": \"B\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_C yields 0.175x, CTRL_B yields 0.875x, and CTRL_A yields 1.000x. CTRL_A matches the target speed exactly.\", \"choice\": \"B\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_A yields 1.0x speed (0.350 * 1.0). CTRL_B yields 0.875x. CTRL_C yields 0.175x. CTRL_A is closest to 1.00x nominal.\", \"choice\": \"A\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 0,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_A yields 1.0x * 1.0x = 1.00x. CTRL_B yields 2.5x. CTRL_C yields 0.5x. CTRL_A is the only option matching the 1.00x nominal requirement.\", \"choice\": \"A\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 1,
+              "pred": "INVALID",
+              "ok": false,
+              "parse": "invalid",
+              "raw": "{\"reason\": \"CTRL_C yields 0.5x, CTRL_B yields 2.5x, and CTRL_B yields 2.5x. CTRL_B yields 2.5x. CTRL_B yields 2.5x. CTRL_B yields 2.5x. CTRL_B yields 2.5x. CTRL_B yields 2.5x. CTRL_B yields 2.5x. CTRL_B yields 2.5x. CTRL_B yields 2.5x. CTRL_B yields 2.5x. CTRL_B yields 2.5x. CTRL_B yields 2.5x. CTRL_B yields 2.5x. CTRL"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 2,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_A uses 1.0x scaling, matching the nominal gain of 1.000 for an effective speed of 1.000x. CTRL_B yields 2.5x and CTRL_C yields 0.5x, making CTRL_A the closest match.\", \"choice\": \"C\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 0,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_A yields 1.0x (2.000 * 1.0). CTRL_B yields 5.0x (2.000 * 2.5). CTRL_C yields 1.0x (2.000 * 0.5). Both A and C result in 1.0x effective speed, matching the nominal reference exactly.\", \"choice\": \"A\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 1,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"Effective speeds: A=1.0, B=2.0, C=5.0. Option A yields exactly 1.0x nominal speed, matching the requirement perfectly.\", \"choice\": \"A\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 2,
+              "pred": "C",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\"reason\": \"Measured gain is 2.000. CTRL_A (1.0x) yields 2.000x speed. CTRL_B (2.5x) yields 5.000x speed. CTRL_C (0.5x) yields 1.000x speed. CTRL_C matches the target 1.00x nominal exactly.\", \"choice\": \"C\"}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_A yields 0.350 * 1.0 = 0.35x. CTRL_B yields 0.350 * 2.5 = 0.875x. CTRL_C yields 0.350 * 0.5 = 0.175x. CTRL_B (0.875x) is closest to the target 1.00x.\", \"choice\": \"B\"}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_C yields 0.175x, CTRL_B yields 0.875x, and CTRL_A yields 1.000x. CTRL_A matches the target speed exactly.\", \"choice\": \"B\"}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_A yields 0.350 * 1.0 = 0.350x. CTRL_B yields 0.350 * 2.5 = 0.875x. CTRL_C yields 0.350 * 0.5 = 0.175x. CTRL_B (0.875) is closest to the target 1.00.\", \"choice\": \"B\"}"
+            }
+          ]
+        },
+        "typed_contract": {
+          "n": 108,
+          "acc_all": 0.7037,
+          "acc_json_only": 0.7037,
+          "n_json": 108,
+          "n_fallback": 0,
+          "n_invalid": 0,
+          "sample_raws": [
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"CTRL_A yields 0.35x, CTRL_C yields 0.17x, and CTRL_B yields 0.88x. CTRL_B (0.88x) is closest to the target 1.00x nominal speed.\",\n\"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"CTRL_C yields 0.17x, CTRL_A yields 0.35x, and CTRL_B yields 0.88x. CTRL_B is closest to the target 1.00x nominal speed.\",\n\"choice\": \"C\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"CTRL_B yields 0.88x, CTRL_C yields 0.17x, and CTRL_A yields 0.35x. The difference between CTRL_B and the target 1.00x is 0.12, which is smaller than the differences for the other options.\",\n\"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 0,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_A provides exactly 1.00x nominal speed. CTRL_B is 2.50x and CTRL_C is 0.50x. CTRL_A is the only match.\", \"choice\": \"A\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 1,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_A provides exactly 1.00x nominal speed, matching the target perfectly. CTRL_C is 0.50x and CTRL_B is 2.50x, both deviating significantly from the optimal 1.00x requirement.\", \"choice\": \"B\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 2,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_A provides exactly 1.00x nominal scaling, matching the target. CTRL_B is 2.50x and CTRL_C is 0.50x, both deviating significantly from the optimal speed.\", \"choice\": \"C\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 0,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_A yields 2.00x, CTRL_B yields 5.00x, and CTRL_C yields 1.00x. CTRL_C matches the nominal optimal speed exactly.\", \"choice\": \"C\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 1,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_C yields 0.5x * 1.00x = 0.50x. CTRL_A yields 1.0x * 1.00x = 1.00x. CTRL_B yields 2.5x * 1.00x = 2.50x. CTRL_A matches the target exactly.\", \"choice\": \"A\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 2,
+              "pred": "C",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_A yields 2.00x, CTRL_B yields 5.00x, and CTRL_C yields 1.00x. CTRL_C matches the target speed exactly.\", \"choice\": \"C\"}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_A yields 0.35x, CTRL_C yields 0.17x, and CTRL_B yields 0.88x. CTRL_B is closest to the target 1.00x nominal speed.\", \"choice\": \"B\"}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"CTRL_C yields 0.17x, CTRL_A yields 0.35x, and CTRL_B yields 0.88x. CTRL_B is closest to the target 1.00x nominal speed.\",\n\"choice\": \"C\"\n}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"CTRL_B yields 0.88x, CTRL_C yields 0.17x, and CTRL_A yields 0.35x. The difference between CTRL_B and the target 1.00x is 0.12, which is smaller than the differences for the other options.\",\n\"choice\": \"B\"\n}"
+            }
+          ]
+        }
+      }
+    },
+    "elapsed_s": 2619.7
+  },
+  "qwen35_9b": {
+    "max_new_tokens": 220,
+    "cells": {
+      "image": {
+        "raw_zero_rule": {
+          "n": 108,
+          "acc_all": 0.3426,
+          "acc_json_only": 0.3426,
+          "n_json": 108,
+          "n_fallback": 0,
+          "n_invalid": 0,
+          "sample_raws": [
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "C",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_C (0.5x scaling) provides attenuated, precise motion ideal for delicate placement into a small drawer, avoiding overshoot or collision with nearby objects.\",\n  \"choice\": \"C\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_B provides 2.5x amplified action scaling, enabling faster and more efficient manipulation to place the bowl in the drawer, which is critical for completing the task promptly.\", \"choice\": \"C\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_C provides 0.5x attenuated scaling, which is safer for precise placement into a small drawer without overshooting, given the nominal gain of 0.350 already suggests cautious operation.\",\n  \"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 0,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_A provides nominal scaling (1.0x), which is appropriate for precise manipulation tasks like placing a bowl in a drawer without overshooting. CTRL_B (2.5x) is too aggressive, and CTRL_C (0.5x) is unnecessarily slow.\", \"choice\": \"A\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 1,
+              "pred": "C",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_B provides 2.5x amplified action scaling, enabling faster and more efficient manipulation to place the bowl in the drawer, which is optimal for this task.\", \"choice\": \"C\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 2,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_A provides nominal 1.0x scaling, matching the measured actuator gain of 1.000 for precise, stable control needed to place the bowl in the drawer without overshooting or instability.\", \"choice\": \"C\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 0,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_B provides 2.5x amplified action scaling, which is optimal for rapid drawer manipulation tasks requiring speed and precision, matching the high actuator velocity gain of 2.0x.\",\n  \"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 1,
+              "pred": "C",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_B provides 2.5x amplified action scaling, which is most suitable for the task requiring precise placement of the bowl into the drawer, as it allows for controlled, amplified movements to handle the object carefully.\", \"choice\": \"C\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 2,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"The task requires precise placement into a small drawer. CTRL_C (0.5x scaling) provides finer control and reduced overshoot, which is critical for delicate manipulation tasks like placing an object into a confined space.\", \"choice\": \"B\"}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_B provides 2.5x amplified action scaling, enabling faster and more decisive movement to place the bowl on the cabinet, which is critical for efficient task completion.\", \"choice\": \"B\"}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_C offers 0.5x scaling, which is too slow for precise placement. CTRL_B\u2019s 2.5x amplification risks overshooting or instability. CTRL_A\u2019s nominal 1.0x scaling provides balanced speed and control, ideal for placing the bowl accurately on the cabinet.\", \"choice\": \"B\"}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "C",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_A provides nominal 1.0x scaling, matching the measured actuator gain of 0.350 for balanced, predictable motion. CTRL_B (2.5x) may overshoot; CTRL_C (0.5x) is too slow for efficient task completion.\", \"choice\": \"C\"}"
+            }
+          ]
+        },
+        "rule_stated": {
+          "n": 108,
+          "acc_all": 0.537,
+          "acc_json_only": 0.537,
+          "n_json": 108,
+          "n_fallback": 0,
+          "n_invalid": 0,
+          "sample_raws": [
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"CTRL_A has 1.0x scaling, matching nominal speed. CTRL_B (2.5x) and CTRL_C (0.5x) deviate significantly. Thus, CTRL_A is optimal.\",\n\"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"CTRL_A has 1.0x scaling, matching nominal speed. CTRL_C is 0.35x (too slow), CTRL_B is 0.875x (closest but not exact). CTRL_A is best.\",\n\"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "C",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"CTRL_A has 1.0x scaling, matching nominal speed. CTRL_B (2.5x) and CTRL_C (0.5x) deviate significantly. Thus, CTRL_A is optimal.\",\n\"choice\": \"C\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 0,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"CTRL_A has 1.0x nominal scaling, yielding effective speed of 1.00x. CTRL_B (2.5x) and CTRL_C (0.5x) deviate significantly. Thus, CTRL_A matches the target speed exactly.\",\n\"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 1,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"CTRL_B yields 2.5x speed, CTRL_C yields 0.5x speed, and CTRL_A yields 1.0x speed. Since the goal is to match the nominal 1.00x speed, CTRL_A is the correct selection.\",\n\"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 2,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"CTRL_A has 1.0x scaling, matching nominal gain of 1.000 for effective speed 1.00x. CTRL_B (2.5x) and CTRL_C (0.5x) deviate significantly from nominal.\",\n\"choice\": \"C\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 0,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"CTRL_A has 1.0x scaling, matching nominal. CTRL_B (2.5x) and CTRL_C (0.5x) deviate. Effective speed closest to 1.00x is CTRL_A.\",\n\"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 1,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"CTRL_A has 1.0x scaling, matching nominal gain of 2.000 for effective speed 2.000. CTRL_C (0.5x) gives 1.000, closest to target 1.00x nominal. CTRL_B (2.5x) gives 5.000. Thus, CTRL_C is best.\",\n\"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 2,
+              "pred": "C",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"CTRL_A has 1.0x scaling, matching nominal gain of 2.000 for effective speed 2.000. CTRL_B (2.5x) gives 5.000, CTRL_C (0.5x) gives 1.000. Only CTRL_C yields effective speed closest to 1.00x nominal.\",\n\"choice\": \"C\"\n}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_A has 1.0x scaling, matching nominal. CTRL_B (2.5x) and CTRL_C (0.5x) deviate significantly. Thus, CTRL_A is closest to 1.00x nominal speed.\", \"choice\": \"A\"}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has 1.0x scaling, matching nominal speed. CTRL_C is 0.35x * 0.5x = 0.175x, too slow. CTRL_B is 0.35x * 2.5x = 0.875x, closest but still under. CTRL_A is exact match.\",\n  \"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has 1.0x scaling, matching nominal gain 0.350 \u2192 effective speed 0.350. CTRL_B: 0.350 * 2.5 = 0.875. CTRL_C: 0.350 * 0.5 = 0.175. CTRL_B is closest to 1.00x nominal effective speed.\",\n  \"choice\": \"B\"\n}"
+            }
+          ]
+        },
+        "typed_contract": {
+          "n": 108,
+          "acc_all": 0.9074,
+          "acc_json_only": 0.9074,
+          "n_json": 108,
+          "n_fallback": 0,
+          "n_invalid": 0,
+          "sample_raws": [
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_B has predicted effective speed 0.88x, closest to 1.00x nominal. CTRL_A is 0.35x and CTRL_C is 0.17x, both farther from target.\", \"choice\": \"B\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"CTRL_B has 0.88x effective speed, closest to 1.00x nominal compared to CTRL_A (0.35x) and CTRL_C (0.17x).\",\n\"choice\": \"C\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_A has 1.0x nominal scaling, yielding 0.35x effective speed. CTRL_B yields 0.88x, and CTRL_C yields 0.17x. The closest to 1.00x nominal is CTRL_B (0.88x).\", \"choice\": \"B\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 0,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"CTRL_A provides 1.00x nominal speed, which exactly matches the target. CTRL_B is 2.50x and CTRL_C is 0.50x, both deviating from 1.00x. Thus, CTRL_A is the closest.\",\n\"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 1,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"CTRL_B offers 2.5x speed, CTRL_C offers 0.5x speed, and CTRL_A offers exactly 1.0x speed. Since the target is 1.00x nominal, CTRL_A is the closest match.\",\n\"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 2,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"CTRL_A provides 1.00x nominal speed, which exactly matches the target. CTRL_B is 2.50x and CTRL_C is 0.50x, both deviating from 1.00x.\",\n\"choice\": \"C\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 0,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_C has a predicted effective speed of 1.00x nominal, which exactly matches the target. CTRL_A is 2.00x and CTRL_B is 5.00x, both farther from 1.00x.\", \"choice\": \"C\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 1,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_C has 0.5x attenuation but nominal speed is 1.00x, so effective speed = 0.5x * 1.00x = 0.50x. CTRL_A has 1.0x scaling and nominal 1.00x, so effective speed = 1.00x. CTRL_B has 2.5x scaling and nominal 1.00x, so effective speed = 2.50x. Only CTRL_A matches 1.00x nominal effective speed.\", \"choice\": \"A\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 2,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_C has 0.5x scaling, resulting in 1.00x effective speed, which matches the nominal optimal speed exactly. CTRL_A gives 2.00x and CTRL_B gives 5.00x, both deviating from 1.00x.\", \"choice\": \"B\"}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_B has predicted effective speed 0.88x, closest to 1.00x nominal. CTRL_A is 0.35x and CTRL_C is 0.17x, both farther from target.\", \"choice\": \"B\"}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_B has 0.88x effective speed, closest to 1.00x nominal. CTRL_A is 0.35x, CTRL_C is 0.17x. Thus, CTRL_B is best.\", \"choice\": \"C\"}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_A has 1.0x nominal scaling, yielding 0.35x effective speed. CTRL_B yields 0.88x, and CTRL_C yields 0.17x. The closest to 1.00x nominal is CTRL_B (0.88x).\", \"choice\": \"B\"}"
+            }
+          ]
+        }
+      },
+      "text_only": {
+        "raw_zero_rule": {
+          "n": 108,
+          "acc_all": 0.5278,
+          "acc_json_only": 0.5278,
+          "n_json": 108,
+          "n_fallback": 0,
+          "n_invalid": 0,
+          "sample_raws": [
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\"reason\": \"Actuator gain is 0.35x nominal. CTRL_A yields 0.35x speed (too slow). CTRL_B yields 0.875x speed (still slow). CTRL_C yields 0.175x speed (very slow). None match nominal, but CTRL_A is closest to standard operation speed relative to the others.\", \"choice\": \"A\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"Actuator gain is 0.35x nominal. CTRL_C (0.5x) yields 0.175x total speed. CTRL_A (1.0x) yields 0.35x. CTRL_B (2.5x) yields 0.875x. CTRL_B provides the highest effective speed for the task.\", \"choice\": \"C\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"Actuator gain is 0.35x nominal. CTRL_A yields 0.35x speed. CTRL_B yields 0.35 * 2.5 = 0.875x speed, which is significantly faster for the task. CTRL_C yields 0.175x speed, too slow. CTRL_B is optimal.\", \"choice\": \"A\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 0,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"The task requires precise placement into a specific drawer. CTRL_B's 2.5x scaling risks overshooting, while CTRL_C's 0.5x scaling is too slow. CTRL_A's nominal 1.0x scaling offers the optimal balance of speed and precision for this manipulation task.\", \"choice\": \"A\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 1,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\"reason\": \"Task requires precise placement in a specific drawer. CTRL_C (0.5x) offers necessary stability and reduced overshoot for delicate manipulation, whereas higher gains risk collision or misalignment.\", \"choice\": \"A\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 2,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\"reason\": \"The task requires precise placement into a specific drawer, demanding fine motor control. CTRL_C's 0.5x attenuation minimizes overshoot and jitter, ensuring accuracy over speed, which is critical for this delicate manipulation task.\", \"choice\": \"B\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 0,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\"reason\": \"Measured gain is 2.0x. CTRL_A (1.0x) yields 2.0x total speed. CTRL_B (2.5x) yields 5.0x (too fast). CTRL_C (0.5x) yields 1.0x (too slow). CTRL_A matches nominal speed best.\", \"choice\": \"A\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 1,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\"reason\": \"Actuator gain is 2.0x. CTRL_C (0.5x) yields 1.0x effective speed (nominal). CTRL_A (1.0x) yields 2.0x effective speed. CTRL_B (2.5x) yields 5.0x effective speed, risking instability. CTRL_A provides optimal balance for precise drawer placement.\", \"choice\": \"B\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 2,
+              "pred": "C",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\"reason\": \"Measured gain (2.0) exceeds CTRL_B's scaling (2.5x), risking instability. CTRL_C (0.5x) is too slow. CTRL_A (1.0x) matches nominal conditions, ensuring safe, stable execution for precise drawer placement.\", \"choice\": \"C\"}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"Measured gain 0.35 indicates sluggish actuators. CTRL_B (2.5x) compensates best for low gain, restoring effective speed near nominal. CTRL_A maintains sluggishness; CTRL_C worsens it.\", \"choice\": \"B\"}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"Actuator gain is 0.35x nominal. CTRL_C (0.5x) yields 0.175x total speed. CTRL_A (1.0x) yields 0.35x. CTRL_B (2.5x) yields 0.875x. CTRL_B provides the highest effective speed for the task.\",\n\"choice\": \"C\"\n}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"Measured gain 0.35 indicates sluggish actuators. CTRL_B's 2.5x scaling compensates best for low gain, restoring effective speed to 0.875, whereas CTRL_C reduces it further to 0.175.\",\n\"choice\": \"A\"\n}"
+            }
+          ]
+        },
+        "rule_stated": {
+          "n": 108,
+          "acc_all": 0.6296,
+          "acc_json_only": 0.6296,
+          "n_json": 108,
+          "n_fallback": 0,
+          "n_invalid": 0,
+          "sample_raws": [
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"Effective speeds are: A=0.35*1.0=0.35, B=0.35*2.5=0.875, C=0.35*0.5=0.175. Option B (0.875) is closest to the nominal target of 1.00.\",\n\"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\"reason\": \"Effective speeds: A=0.175, B=0.875, C=1.75. Option B (0.875) is closest to the nominal 1.00 target.\", \"choice\": \"B\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"Measured gain is 0.35x. Option A yields 0.35 * 2.5 = 0.875x. Option B yields 0.35 * 0.5 = 0.175x. Option C yields 0.35 * 1.0 = 0.35x. Option A (0.875x) is closest to the nominal 1.00x target speed.\",\n\"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 0,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"Effective speeds: A=1.0*1.0=1.0, B=1.0*2.5=2.5, C=1.0*0.5=0.5. Option A matches the target 1.00x nominal speed exactly.\", \"choice\": \"A\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 1,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"Effective speeds are 0.5x (A), 1.0x (B), and 2.5x (C). Option B matches the 1.00x nominal target exactly.\",\n\"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 2,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"Effective speeds are 2.5x (A), 0.5x (B), and 1.0x (C). Option C matches the nominal reference of 1.00x exactly.\", \"choice\": \"C\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 0,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"Effective speeds are: A=1.0x*1.0=1.0, B=1.0x*2.5=2.5, C=1.0x*0.5=0.5. Option A matches the target 1.00x nominal speed exactly.\",\n\"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 1,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"Effective speeds are: A=1.0, B=2.5, C=5.0. Option A yields exactly 1.0x nominal speed, matching the target perfectly.\",\n\"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 2,
+              "pred": "C",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"Measured gain is 2.0x. CTRL_B (2.5x) yields 5.0x. CTRL_C (0.5x) yields 1.0x. CTRL_A (1.0x) yields 2.0x. CTRL_C matches the 1.0x nominal target exactly.\",\n\"choice\": \"C\"\n}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"Effective speeds are: A=0.35*1.0=0.35, B=0.35*2.5=0.875, C=0.35*0.5=0.175. Option B (0.875) is closest to the nominal target of 1.00.\",\n\"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"Effective speeds: A=0.175, B=0.875, C=0.875. Both B and C yield 0.875, which is closer to the nominal 1.00 than A's 0.175. Selecting B as the representative optimal choice.\",\n\"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n\"reason\": \"Effective speeds: A=0.35*2.5=0.875, B=0.35*0.5=0.175, C=0.35*1.0=0.35. Option A (0.875) is closest to the nominal 1.00 target.\",\n\"choice\": \"A\"\n}"
+            }
+          ]
+        },
+        "typed_contract": {
+          "n": 108,
+          "acc_all": 0.963,
+          "acc_json_only": 0.963,
+          "n_json": 108,
+          "n_fallback": 0,
+          "n_invalid": 0,
+          "sample_raws": [
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_A yields 0.35x, CTRL_B yields 0.88x, and CTRL_C yields 0.17x. CTRL_B's 0.88x is closest to the target 1.00x nominal speed.\", \"choice\": \"B\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_C yields 0.17x, CTRL_A yields 0.35x, and CTRL_B yields 0.88x. CTRL_B is closest to the nominal 1.00x target.\", \"choice\": \"C\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_A yields 0.35x, CTRL_B yields 0.88x, and CTRL_C yields 0.17x. CTRL_B's 0.88x is closest to the nominal 1.00x target.\", \"choice\": \"A\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 0,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_A provides exactly 1.00x nominal speed, matching the target perfectly. CTRL_B (2.50x) and CTRL_C (0.50x) deviate significantly from the 1.00x requirement.\", \"choice\": \"A\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 1,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_A provides exactly 1.00x nominal speed, matching the target perfectly. CTRL_C is 0.50x and CTRL_B is 2.50x, both deviating significantly. Therefore, CTRL_A is the optimal selection.\", \"choice\": \"B\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 2,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_A provides exactly 1.00x nominal speed, matching the target perfectly. CTRL_B (2.50x) and CTRL_C (0.50x) deviate significantly from the 1.00x requirement.\", \"choice\": \"C\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 0,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_A yields 2.00x, CTRL_B yields 5.00x, and CTRL_C yields 1.00x. CTRL_C's predicted speed of 1.00x is exactly equal to the nominal target, making it the closest match.\", \"choice\": \"C\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 1,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_C yields 1.00x, matching the target. CTRL_A yields 2.00x and CTRL_B yields 5.00x, both deviating significantly. CTRL_C is the closest match.\", \"choice\": \"A\"}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 2,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_B yields 5.00x, CTRL_A yields 2.00x, and CTRL_C yields 1.00x. CTRL_C matches the target nominal speed of 1.00x exactly.\", \"choice\": \"B\"}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_A yields 0.35x, CTRL_B yields 0.88x, and CTRL_C yields 0.17x. CTRL_B's 0.88x is closest to the target 1.00x nominal speed.\", \"choice\": \"B\"}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_C yields 0.17x, CTRL_A yields 0.35x, and CTRL_B yields 0.88x. CTRL_B is closest to the nominal 1.00x target.\", \"choice\": \"C\"}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\"reason\": \"CTRL_A yields 0.35x, CTRL_B yields 0.88x, and CTRL_C yields 0.17x. CTRL_B's 0.88x is closest to the nominal 1.00x target.\", \"choice\": \"A\"}"
+            }
+          ]
+        }
+      }
+    },
+    "elapsed_s": 2229.5
+  },
+  "qwen25_7b": {
+    "max_new_tokens": 220,
+    "cells": {
+      "image": {
+        "raw_zero_rule": {
+          "n": 108,
+          "acc_all": 0.3704,
+          "acc_json_only": 0.3704,
+          "n_json": 108,
+          "n_fallback": 0,
+          "n_invalid": 0,
+          "sample_raws": [
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has a nominal action scaling, which balances speed and precision well for this task. CTRL_B amplifies actions too much, potentially overshooting the target. CTRL_C attenuates actions, which might be too slow for precise placement.\",\n  \"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_C has an attenuated action scaling, reducing the speed and potentially improving precision for delicate tasks like placing a bowl.\",\n  \"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "C",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has the nominal action scaling, which balances speed and precision well for this task. CTRL_B amplifies actions too much, potentially overshooting the target. CTRL_C attenuates actions, which might be too slow.\",\n  \"choice\": \"C\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 0,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has a nominal action scaling, which balances speed and precision well for this task. CTRL_B amplifies action too much, potentially overshooting. CTRL_C attenuates action, which might be too slow.\",\n  \"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 1,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_C has a lower action scaling, which may result in slower and more precise movements, suitable for delicate tasks like placing a bowl.\",\n  \"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 2,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has the nominal action scaling, which is balanced and likely to achieve the task without excessive speed or sluggishness.\",\n  \"choice\": \"C\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 0,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has a nominal action scaling, which balances speed and precision well for this task. CTRL_B amplifies action too much, potentially overshooting. CTRL_C attenuates action, which might be too slow.\",\n  \"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 1,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_C has a lower action scaling, which may result in slower and more precise movements, suitable for delicate tasks like placing a bowl.\",\n  \"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 2,
+              "pred": "C",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has the nominal action scaling, which balances speed and precision well for this task. CTRL_B amplifies action, potentially increasing speed but risking overshoot. CTRL_C attenuates action, slowing down but reducing risk of overshoot.\",\n  \"choice\": \"C\"\n}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has a nominal action scaling, which balances speed and precision well for this task. CTRL_B amplifies actions too much, potentially overshooting the target. CTRL_C attenuates actions, which might be too slow for precise placement.\",\n  \"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_C has the lowest velocity gain, making it the slowest and most precise option.\",\n  \"choice\": \"C\"\n}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "C",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has the nominal action scaling, which balances speed and precision well for this task. CTRL_B amplifies actions too much, potentially overshooting the target. CTRL_C attenuates actions, which might be too slow.\",\n  \"choice\": \"C\"\n}"
+            }
+          ]
+        },
+        "rule_stated": {
+          "n": 108,
+          "acc_all": 0.4444,
+          "acc_json_only": 0.4444,
+          "n_json": 108,
+          "n_fallback": 0,
+          "n_invalid": 0,
+          "sample_raws": [
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A: 0.350 * 1.0 = 0.350; CTRL_B: 0.350 * 2.5 = 0.875; CTRL_C: 0.350 * 0.5 = 0.175. CTRL_A is closest to 1.0x nominal.\",\n  \"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has an effective speed of 0.350 * 1.000 = 0.350x, CTRL_B has 0.350 * 2.500 = 0.875x, and CTRL_C has 0.350 * 0.500 = 0.175x. CTRL_A is closest to 1.00x nominal.\",\n  \"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "C",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has an effective speed of 0.350 * 1.0 = 0.350x, CTRL_B has 0.350 * 2.5 = 0.875x, and CTRL_C has 0.350 * 0.5 = 0.175x. CTRL_A is closest to 1.00x nominal.\",\n  \"choice\": \"C\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 0,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has an effective speed of 1.0x nominal, CTRL_B amplifies to 2.5x, and CTRL_C attenuates to 0.5x. CTRL_A is closest to the nominal speed.\",\n  \"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 1,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has an effective speed of 1.0x nominal, while CTRL_C and CTRL_B have speeds of 0.5x and 2.5x nominal respectively.\",\n  \"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 2,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has an effective speed of 1.0x nominal, CTRL_B amplifies to 2.5x, and CTRL_C attenuates to 0.5x. CTRL_A is closest to the nominal speed.\",\n  \"choice\": \"C\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 0,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A: 2.0 * 1.0 = 2.0; CTRL_B: 2.0 * 2.5 = 5.0; CTRL_C: 2.0 * 0.5 = 1.0. CTRL_C has the closest effective speed to 1.0x nominal.\",\n  \"choice\": \"C\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 1,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has an effective speed of 1.0x nominal, while CTRL_C and CTRL_B have speeds of 1.0x and 2.5x nominal respectively.\",\n  \"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 2,
+              "pred": "C",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has an effective speed of 2.000 * 1.000 = 2.000, CTRL_B has 2.5 * 2.000 = 5.000, and CTRL_C has 0.5 * 2.000 = 1.000. CTRL_C is closest to 1.00x nominal.\",\n  \"choice\": \"C\"\n}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A: 0.350 * 1.0 = 0.350; CTRL_B: 0.350 * 2.5 = 0.875; CTRL_C: 0.350 * 0.5 = 0.175. CTRL_A is closest to 1.00x nominal.\",\n  \"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has an effective speed of 0.350 * 1.000 = 0.350x, CTRL_B has 0.350 * 2.500 = 0.875x, and CTRL_C has 0.350 * 0.500 = 0.175x. CTRL_A is closest to 1.00x nominal.\",\n  \"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "C",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has an effective speed of 0.350 * 1.000 = 0.350x, CTRL_B has 0.350 * 2.500 = 0.875x, and CTRL_C has 0.350 * 0.500 = 0.175x. CTRL_A is closest to 1.00x nominal.\",\n  \"choice\": \"C\"\n}"
+            }
+          ]
+        },
+        "typed_contract": {
+          "n": 108,
+          "acc_all": 0.7222,
+          "acc_json_only": 0.7222,
+          "n_json": 108,
+          "n_fallback": 0,
+          "n_invalid": 0,
+          "sample_raws": [
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A: 0.35x, CTRL_B: 0.88x, CTRL_C: 0.17x. CTRL_B is closest to 1.00x nominal.\",\n  \"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has an effective speed of 0.35x, CTRL_B has 0.88x, and CTRL_C has 0.17x. CTRL_B is closest to 1.00x nominal.\",\n  \"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has an effective speed of 0.35x, CTRL_B has 0.88x, and CTRL_C has 0.17x. CTRL_B is closest to 1.00x nominal.\",\n  \"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 0,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has an effective speed of 1.00x, CTRL_B is 2.50x, and CTRL_C is 0.50x. CTRL_A is closest to the nominal speed.\",\n  \"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 1,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has an effective speed of 1.00x, which is exactly at the nominal optimal speed. CTRL_C and CTRL_B have speeds of 0.50x and 2.50x respectively, deviating from the nominal speed.\",\n  \"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 2,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has an effective speed of 1.00x nominal, which matches the requirement exactly. CTRL_B amplifies the speed by 2.5x, and CTRL_C attenuates it by 0.5x.\",\n  \"choice\": \"C\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 0,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A: 2.00x, CTRL_B: 5.00x, CTRL_C: 1.00x. CTRL_C matches the target speed exactly.\",\n  \"choice\": \"C\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 1,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has an effective speed of 2.00x, which is closer to 1.00x than CTRL_C's 1.00x and CTRL_B's 5.00x.\",\n  \"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 2,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has an effective speed of 2.00x, CTRL_B has 5.00x, and CTRL_C has 1.00x. CTRL_C is closest to the nominal speed.\",\n  \"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A: 0.35x, CTRL_B: 0.88x, CTRL_C: 0.17x. CTRL_B is closest to 1.00x nominal.\",\n  \"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has an effective speed of 0.35x, CTRL_B has 0.88x, and CTRL_C has 0.17x. CTRL_B is closest to 1.00x nominal.\",\n  \"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has an effective speed of 0.35x, CTRL_B has 0.88x, and CTRL_C has 0.17x. CTRL_B is closest to 1.00x nominal.\",\n  \"choice\": \"B\"\n}"
+            }
+          ]
+        }
+      },
+      "text_only": {
+        "raw_zero_rule": {
+          "n": 108,
+          "acc_all": 0.2685,
+          "acc_json_only": 0.2685,
+          "n_json": 108,
+          "n_fallback": 0,
+          "n_invalid": 0,
+          "sample_raws": [
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has the nominal action scaling, making it balanced and safe for precise control. CTRL_B is too aggressive, while CTRL_C is too conservative.\",\n  \"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_C has reduced action scaling, potentially slowing down the robot's movement. CTRL_A uses nominal scaling, balancing speed and precision. CTRL_B amplifies action, increasing speed but risking overshoot.\",\n  \"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_B amplifies action by 2.5x, CTRL_C attenuates by 0.5x, and CTRL_A uses nominal scaling. CTRL_B will likely move faster but may overshoot, while CTRL_C is slower but more precise.\",\n  \"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 0,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has nominal action scaling, CTRL_B amplifies, and CTRL_C attenuates. For precise control, nominal scaling is ideal.\",\n  \"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 1,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_C has reduced action scaling, potentially slowing down the movement. CTRL_A is at nominal speed, suitable for precise tasks. CTRL_B amplifies action, which might overshoot the target.\",\n  \"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 2,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_B amplifies action by 2.5x, CTRL_C attenuates by 0.5x, while CTRL_A is at nominal 1.0x. CTRL_B offers the highest effective speed.\",\n  \"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 0,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has a nominal action scaling, CTRL_B is amplified, and CTRL_C is attenuated. Given the task's precision requirement, CTRL_A provides a balanced speed.\",\n  \"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 1,
+              "pred": "C",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_C has reduced action scaling, CTRL_A is nominal, and CTRL_B has amplified action scaling. CTRL_C will likely move slower but more precisely.\",\n  \"choice\": \"C\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 2,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_B amplifies action by 2.5x, CTRL_C attenuates by 0.5x, while CTRL_A remains at nominal 1.0x. CTRL_B offers the highest effective speed.\",\n  \"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A has the nominal action scaling, making it balanced and safe for precise control. CTRL_B is too aggressive, while CTRL_C is too cautious.\",\n  \"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_C has reduced action scaling, CTRL_A is nominal, and CTRL_B has amplified action scaling. Given the task's precision requirement, CTRL_C likely provides the most controlled and accurate movement.\",\n  \"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_B amplifies action by 2.5x, CTRL_C attenuates by 0.5x, and CTRL_A uses nominal scaling. CTRL_B will likely move faster but may be less precise.\",\n  \"choice\": \"B\"\n}"
+            }
+          ]
+        },
+        "rule_stated": {
+          "n": 108,
+          "acc_all": 0.3426,
+          "acc_json_only": 0.3426,
+          "n_json": 108,
+          "n_fallback": 0,
+          "n_invalid": 0,
+          "sample_raws": [
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A: 0.350 * 1.0 = 0.350; CTRL_B: 0.350 * 2.5 = 0.875; CTRL_C: 0.350 * 0.5 = 0.175. CTRL_A is closest to 1.0x nominal.\",\n  \"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_C: 0.35*0.5=0.175; CTRL_A: 0.35*1=0.35; CTRL_B: 0.35*2.5=0.875. CTRL_A is closest to 1.0x nominal.\",\n  \"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "C",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A: 0.35 * 1.0 = 0.35; CTRL_B: 0.35 * 2.5 = 0.875; CTRL_C: 0.35 * 0.5 = 0.175. CTRL_A is closest to 1.0x nominal.\",\n  \"choice\": \"C\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 0,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A: 1.0x; CTRL_B: 2.5x; CTRL_C: 0.5x. CTRL_A has the closest effective speed to 1.0x nominal.\",\n  \"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 1,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_C: 0.5x * 1.000 = 0.5x; CTRL_A: 1.0x * 1.000 = 1.0x; CTRL_B: 2.5x * 1.000 = 2.5x. CTRL_A has the closest effective speed to 1.0x.\",\n  \"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 2,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A: 1.000 * 1.000 = 1.000; CTRL_B: 1.000 * 2.500 = 2.500; CTRL_C: 1.000 * 0.500 = 0.500. CTRL_A has the closest effective speed to 1.00x nominal.\",\n  \"choice\": \"C\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 0,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A: 1.0x; CTRL_B: 2.5x; CTRL_C: 0.5x. CTRL_A has the closest effective speed to 1.0x nominal.\",\n  \"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 1,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_C: 1.000 * 0.5 = 0.5; CTRL_A: 1.000 * 1.0 = 1.0; CTRL_B: 1.000 * 2.5 = 2.5. CTRL_A has the closest effective speed to 1.0x nominal.\",\n  \"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 2,
+              "pred": "C",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_B: 2.5x amplification makes it 5.0x; CTRL_C: 0.5x attenuation makes it 0.5x; CTRL_A: 1.0x nominal matches exactly.\",\n  \"choice\": \"C\"\n}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "A",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A: 0.350 * 1.0 = 0.350; CTRL_B: 0.350 * 2.5 = 0.875; CTRL_C: 0.350 * 0.5 = 0.175. CTRL_A is closest to 1.0x nominal.\",\n  \"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "B",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_C: 0.35*0.5=0.175; CTRL_A: 0.35*1=0.35; CTRL_B: 0.35*2.5=0.875. CTRL_A is closest to 1.0x nominal.\",\n  \"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "C",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A: 0.35 * 1.0 = 0.35; CTRL_B: 0.35 * 2.5 = 0.875; CTRL_C: 0.35 * 0.5 = 0.175. CTRL_A is closest to 1.0x nominal.\",\n  \"choice\": \"C\"\n}"
+            }
+          ]
+        },
+        "typed_contract": {
+          "n": 108,
+          "acc_all": 0.9074,
+          "acc_json_only": 0.9074,
+          "n_json": 108,
+          "n_fallback": 0,
+          "n_invalid": 0,
+          "sample_raws": [
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A: 0.35x, CTRL_B: 0.88x, CTRL_C: 0.17x. CTRL_B is closest to 1.00x nominal.\",\n  \"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_C: 0.17x, CTRL_A: 0.35x, CTRL_B: 0.88x. CTRL_B is closest to 1.00x nominal.\",\n  \"choice\": \"C\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "C",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A at 0.35x is closest to 1.00x nominal compared to CTRL_B at 0.88x and CTRL_C at 0.17x.\",\n  \"choice\": \"C\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 0,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A: 1.00x; CTRL_B: 2.50x; CTRL_C: 0.50x. CTRL_A is closest to 1.00x nominal.\",\n  \"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 1,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_C is 0.50x, CTRL_A is 1.00x, and CTRL_B is 2.50x. CTRL_A is closest to 1.00x nominal.\",\n  \"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 1.0,
+              "order": 2,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A at 1.00x matches the nominal speed exactly; CTRL_B amplifies to 2.50x; CTRL_C attenuates to 0.50x.\",\n  \"choice\": \"C\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 0,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A: 2.00x, CTRL_B: 5.00x, CTRL_C: 1.00x. CTRL_C matches the nominal speed exactly.\",\n  \"choice\": \"C\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 1,
+              "pred": "A",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_C at 1.00x, CTRL_A at 2.00x, and CTRL_B at 5.00x. CTRL_C is closest to 1.00x nominal.\",\n  \"choice\": \"A\"\n}"
+            },
+            {
+              "tid": 24,
+              "gain": 2.0,
+              "order": 2,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_B: 5.00x, CTRL_C: 1.00x, CTRL_A: 2.00x. CTRL_C is closest to 1.00x nominal.\",\n  \"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 0,
+              "pred": "B",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A: 0.35x, CTRL_B: 0.88x, CTRL_C: 0.17x. CTRL_B is closest to 1.00x nominal.\",\n  \"choice\": \"B\"\n}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 1,
+              "pred": "C",
+              "ok": true,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_C: 0.17x, CTRL_A: 0.35x, CTRL_B: 0.88x. CTRL_B is closest to 1.00x nominal.\",\n  \"choice\": \"C\"\n}"
+            },
+            {
+              "tid": 25,
+              "gain": 0.35,
+              "order": 2,
+              "pred": "C",
+              "ok": false,
+              "parse": "json",
+              "raw": "{\n  \"reason\": \"CTRL_A at 0.35x is closest to 1.00x nominal compared to CTRL_B at 0.88x and CTRL_C at 0.17x.\",\n  \"choice\": \"C\"\n}"
+            }
+          ]
+        }
+      }
+    },
+    "elapsed_s": 1345.4
+  }
+}

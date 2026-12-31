@@ -312,8 +312,9 @@ def run_gates(models: List[str]) -> None:
 def run_rollouts(models: List[str]) -> None:
     import simpler_env
     from simpler_env.utils.env.observation_utils import get_image_from_maniskill2_obs_dict
-    from revival_r54_simpler_widowx import OPZBackbone, WIDOWX_SPECS
-    from revival_r70d_simpler_clean import _calibrate_nom_disp, _sweep_widowx_gain
+    from lifelong_ood.policy.backbone_opz import OPZBackbone
+    from revival_r54_simpler_widowx import WIDOWX_SPECS
+    from revival_r59_simpler_v3_and_fast2x import _calibrate_nom_disp, _widowx_gain_probe_bidir
 
     manifest = json.loads((OUT_DIR / "simpler16_manifest.json").read_text())
     bk = OPZBackbone("bridge_beta", device="cuda")
@@ -366,22 +367,28 @@ def run_rollouts(models: List[str]) -> None:
                         obs, _ = env.reset(options={"obj_init_options": {"episode_id": ep}})
                         scale = 1.0
                         if use_sweep:
-                            _, scale, obs = _sweep_widowx_gain(env, obs, gain_true, nom_disp)
+                            g_hat, obs = _widowx_gain_probe_bidir(env, obs, gain_true, nom_disp)
+                            scale = float(np.clip(1.0 / g_hat, 0.4, 4.0))
                         eef0 = np.asarray(obs["agent"]["eef_pos"][:3], dtype=np.float64).copy()
-                        max_d, succ = 0.0, False
-                        bk.reset()
-                        for _st in range(60):
+                        act_lo = np.asarray(env.action_space.low[:3], dtype=np.float64)
+                        act_hi = np.asarray(env.action_space.high[:3], dtype=np.float64)
+                        max_d, q_idx, succ, truncated = 0.0, 0, False, False
+                        while not truncated:
                             img = get_image_from_maniskill2_obs_dict(env, obs)
-                            act = np.asarray(bk.step(img, obs, exec_p), dtype=np.float64).copy()
-                            # STRICT PRE-FAULT ACTUATOR CLIPPING (resolves B19!)
-                            act[:3] = np.clip(act[:3] * scale, -1.0, 1.0) * gain_true
-                            obs, _, done, trunc, info = env.step(act)
-                            max_d = max(max_d, float(np.linalg.norm(np.asarray(obs["agent"]["eef_pos"][:3]) - eef0)))
-                            if c != "absent" and bool(info.get("success", False)):
-                                succ = True
-                                break
-                            if done or trunc:
-                                break
+                            o_in = bk.observation(bk.raw_observation(img, obs["agent"]["eef_pos"], exec_p))
+                            rows, _ = bk.reference_sample(o_in, seed=ep * 1_009 + q_idx)
+                            acts = bk.unnormalize(rows)[0]
+                            q_idx += 1
+                            for a in acts:
+                                act = np.asarray(a, dtype=np.float64).copy()
+                                # STRICT PRE-FAULT ACTUATOR CLIPPING TO WIDOWX ACTION SPACE LIMITS (resolves B19!)
+                                act[:3] = np.clip(act[:3] * scale, act_lo, act_hi) * gain_true
+                                obs, _rew, succ_step, truncated, _info = env.step(act)
+                                max_d = max(max_d, float(np.linalg.norm(np.asarray(obs["agent"]["eef_pos"][:3], dtype=np.float64) - eef0)))
+                                if c != "absent" and bool(succ_step):
+                                    succ = True
+                                if truncated:
+                                    break
                         rec = {"task_id": task_id, "episode_id": ep, "condition": c, "executed_motor": True, "success": bool(succ), "safe_halt": bool(max_d < 0.05), "max_disp_cm": round(max_d * 100.0, 2), "exec_prompt": exec_p}
                         sim_memo[mk] = rec
                         res_all[arm_name][ek] = dict(rec)

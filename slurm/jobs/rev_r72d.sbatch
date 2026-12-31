@@ -19,7 +19,7 @@ export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 export VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/nvidia_icd.json
 cd /nethome/ksingara3/flash/flawed-composition-vlas
 
-SIMP_PY=/coc/flash10/ksingara3/robot/simpler/.venv/bin/python
+SIMP_PY=/coc/flash10/ksingara3/robot/simpler/.venv_pi0/bin/python
 QWEN35_PY=/coc/flash10/ksingara3/robot/qwen35/.venv/bin/python
 
 echo "=== [PR72-D Stage 1: Dump SimplerEnv Frames] on $(hostname) $(date) ==="

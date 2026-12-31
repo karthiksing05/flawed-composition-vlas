@@ -4,35 +4,35 @@
 \section*{\Large Appendix}
 \vspace{-4pt}
 \noindent\textbf{Contents:}
-\hyperref[app:protocols]{A.~Protocols, Verbatim Prompts, and Compute} \quad$\cdot$\quad
+\hyperref[app:protocols]{A.~Protocols, Verbatim Prompts, Disclosures, and Compute} \quad$\cdot$\quad
 \hyperref[app:stats]{B.~Complete ER-Split Statistical Tables} \quad$\cdot$\quad
 \hyperref[app:mech]{C.~Extended Mechanistic and Active-Extension Tables}
 \vspace{4pt}
 
-\noindent All experimental scripts, pre-run SHA-256 preregistration logs, raw episode records, and verbatim prompts are bundled in the anonymous supplementary archive for standalone offline reproduction.
+\noindent All experimental scripts, pre-run SHA-256 preregistration logs, raw episode records, verbatim prompts, and standalone statistical reproduction code (\texttt{revival\_r70\_full\_stats.py}, \texttt{revival\_r71\_full\_stats.py}, \texttt{revival\_r72\_full\_stats.py}) are bundled in the anonymous supplementary archive.
 
 %---------------------------------------------------------------------
-\section{Experimental Protocols, Verbatim Prompts, and Compute}
+\section{Experimental Protocols, Verbatim Prompts, Disclosures, and Compute}
 \label{app:protocols}
 
 \begin{table*}[ht!]
-\caption{Model footprints, evaluation protocols, and GPU compute across all ER-Split and mechanistic studies.}
+\caption{Model footprints, evaluation protocols, and actual GPU compute across all ER-Split and mechanistic studies (exact multi-node runtimes logged in the supplementary archive).}
 \label{tab:app_compute}
 \vskip 0.02in
 \begin{center}
 \begin{scriptsize}
-\renewcommand{\arraystretch}{0.97}
-\setlength{\tabcolsep}{2.8pt}
-\begin{tabularx}{\textwidth}{@{}P{3.1cm}P{3.4cm}P{4.7cm}Y@{}}
+\renewcommand{\arraystretch}{0.96}
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabularx}{\textwidth}{@{}P{3.05cm}P{3.35cm}P{4.8cm}Y@{}}
 \toprule
-Study & Models and trainable size & Key experimental protocol & Hardware and runtime \\
+Study & Models and trainable size & Key experimental protocol & Hardware and actual runtime \\
 \midrule
-Nested-CV visual verifier pretraining & Frozen Qwen3.5-9B (ridge + width-32 softmax gate, 5-fold ensembles) & Strict $5{\times}4$ nested room-grouped CV on 10 disjoint LIBERO-90 rooms ($N{=}400$); inner 4-fold selects epoch $e^* \in \{20,\dots,200\}$; outer fold untouched & Single 24--48~GB GPU ($\approx 5$~min nested CV; $\approx 309$--$816$~ms online inference) \\
-Split~1--3: Cluttered 17-object LIBERO & Raw \pifive{}, Naive 1-view \& 5-view, ZS 5-view LSE, VF-RUA Core, VF-RUA Alg.~1 & 17 strictly distinct movable target objects $\times$ 2 fresh unseen inits $[2,3]$ $\times$ 5 conditions ($1{,}020$ online evals); canonical 320/420-step caps; zero target metadata & Single 48~GB A40 GPU ($\approx 4.3$~GPU-hr total across all 6 online arms) \\
-Split~1--3: Sparse 16-query SimplerEnv & Raw \pizero{}-Bridge, Naive matched, ZS 1-view, No-LLM rule, VF-RUA dual-view LOLO & 4 WidowX tasks $\times$ 10 layouts $\times$ 7 conditions ($1{,}400$ online evals); 16 distinct absent queries in one fixed 20-skill menu; literal empty string to raw; unified $<5$~cm halt rule & Single 48~GB A40 GPU ($\approx 3.4$~GPU-hr total across all 5 online arms) \\
-Split~3: Five-condition Sawyer body audit & Raw \pizero{}-MW, Pre-task 3D contract, In-episode 4+4 compact sweep & 10 Meta-World tasks $\times$ 10 trials $\times$ 5 conditions incl.\ healthy nominal ($1{,}500$ live episodes); per-task configuration-conditioned nominal sweep baselines & Single 48~GB A40 GPU ($\approx 47$~min total across all 3 arms) \\
-Split~4: Unscreened continual memory & SmolVLA (450M) with matched 20.5M rsLoRA (isolated $12{\times}r8$ vs.\ shared $1{\times}r96$) & All 12 unscreened LIBERO-90 skills + 4 base LIBERO-Goal tasks $\times$ 2 unseen inits $\times$ 3 seeds; strictly identical \texttt{apply\_i1} and asserted \texttt{[TASK\_<letter>]} tags & Three 48~GB A40 GPUs ($\approx 35$~min/seed in parallel) \\
-Mechanistic \& symmetric CoT audits & Qwen3.5-4B/9B, Qwen2.5-VL-7B, OpenVLA-OFT, LaWAM, DINOv2-L & 66-model connector-drift factorial; symmetric 3-option log-prob \& JSON-CoT Latin square (12 tasks $\times$ 3 gains $\times$ 3 orders); 840 native-$512^2$ frames; 240 mid-episode rollouts & Dedicated 24--48~GB GPUs (full compute ledger in supplementary archive) \\
+Convex nested-CV visual verifiers & Frozen Qwen3.5-9B + OWL-v2 + GroundingDINO ($\ell_2$-logistic + Platt) & Strict $5{\times}4$ nested room-grouped CV on 10 disjoint LIBERO-90 rooms ($N{=}400$; 16/17 test object categories overlap across distinct rooms/tasks) & Single 48~GB GPU ($\approx 12$~min feature cache + $<1$~min convex CV) \\
+Split~1--3: Cluttered 17-object LIBERO & Raw \pifive{}, Naive 1v/5v/+Sweep, ZS 5v, No-LLM, Core, Sweep-First Alg.~1; 5 RUAs (+FEC~v2) & 17 strictly distinct target objects $\times$ 2 fresh inits $[2,3]$ $\times$ 5 conditions ($170$ eps/arm); canonical 320/420-step caps; zero target metadata; initial gate frames rendered prior to rollout execution & 48~GB GPUs across 3 nodes ($\approx 5.0$~GPU-hr single-VLM suite + $\approx 2.2$~GPU-hr 5-RUA drop-in) \\
+Split~1--3: Zero-tuning SimplerEnv~v2 & Raw \pizero{}-Bridge, Qwen3.5-9B \& Fast-RUA-9B-SFT (Raw 5v vs.\ +FEC~v2) & 4 WidowX tasks $\times$ 10 layouts $\times$ 7 conditions ($280$ eps/arm); 16 absent queries in one fixed 20-skill menu; fixed $\tau{=}0.50$ (zero SimplerEnv tuning); strict pre-fault WidowX action clipping & Single 48~GB GPU ($\approx 1.8$~GPU-hr total across 5 arms) \\
+Split~3: Coast-down Sawyer body audit & Raw \pizero{}-MW, Pre-task \& In-episode drive + settle/coast-down sweeps & 10 Meta-World tasks $\times$ 10 independent trials $\times$ 5 conditions ($1{,}500$ live episodes); 6-step drive + 3-step coast + 6-step return per axis; strict pre-fault clipping; mandatory jam halt & Single 48~GB GPU ($\approx 55$~min total across all 3 arms) \\
+Split~4: Continual skill memory & SmolVLA (450M) with matched 20.5M rsLoRA ($12{\times}r8$ vs.\ $1{\times}r96$) + EWC / O-LoRA & Primary 6-seed live-routed (\texttt{Qwen2.5-VL-7B} router, 3{,}840 rollouts) + 3-seed strictly symmetric oracle-routed sensitivity check (12 unscreened LIBERO-90 + 4 base LIBERO-Goal tasks) & 48~GB GPUs ($\approx 6$~GPU-hr 6-seed suite; $\approx 1.8$~GPU-hr 3-seed check) \\
+Mechanistic \& full-budget CoT audits & Qwen3.5-4B/9B, Qwen2.5-VL-7B, OpenVLA-OFT, LaWAM, DINOv2-L & 66-model connector-drift factorial; full-budget (220-token) symmetric 3-option CoT + log-prob Latin square (12 tasks $\times$ 3 gains $\times$ 3 orders); 840 native-$512^2$ frames; 240 mid-episode rollouts & 24--48~GB GPUs (full compute ledger in supplementary archive) \\
 \bottomrule
 \end{tabularx}
 \end{scriptsize}
@@ -40,58 +40,64 @@ Mechanistic \& symmetric CoT audits & Qwen3.5-4B/9B, Qwen2.5-VL-7B, OpenVLA-OFT,
 \vskip -0.08in
 \end{table*}
 
-Table~\ref{tab:app_compute} summarizes model footprints, evaluation protocols, and compute across all studies.
-All visual verifiers train strictly on ten room- and task-disjoint LIBERO-90 rooms (6 kitchen, 1 living, 3 study; 50 tasks $\times$ 2 inits $\times$ intact/deleted $= 400$ frames) with verified zero room or task overlap against all evaluation suites.
-Under strict $5{\times}4$ nested room-grouped cross-validation, each outer fold holds out two complete rooms untouched during all hyperparameter and epoch selection; an inner 4-fold split over the remaining eight rooms selects the training epoch $e^* \in \{20, 40, \dots, 200\}$ maximizing mean inner-CV AUROC before refitting on the four training folds and scoring the untouched outer fold once.
-We export three strictly unbiased ensembles from frozen Qwen3.5-9B: \emph{nested dual-view} (global + central $2\times$ crop; Layers~8 and~32), \emph{nested multi-tile} (dual-view + global + four $2\times$ quadrant tiles; 7 streams and 5 yes/no log-odds scalars), and \emph{nested multi-tile + active wrist} (adding close-up eye-in-hand wrist features from a 12-step overhead tabletop glance).
+\paragraph{Protocols, execution details, and step budgets.}
+Table~\ref{tab:app_compute} summarizes model footprints, protocols, and actual runtimes.
+In the online LIBERO-17 and SimplerEnv~v2 suites, initial gate decisions are evaluated from rendered initial frames using each frozen RUA planner and verifier prior to executing closed-loop motor rollouts in the physics simulator (live physical wrist probes in Sweep-First Algorithm~1 execute inside the live MuJoCo simulator after the 12-step per-axis body sweep, logging mean peak wrist-probe displacement $3.92$~cm, max $4.34$~cm $<5.0$~cm across all 100 probed episodes, and mean return error $2.50$~cm).
+Body-sweep step counts match each robot's control frequency: 12 steps per axis on LIBERO Franka (6 forward + 6 return), 12 steps on SimplerEnv WidowX, and 18 steps per axis on Meta-World Sawyer (6 drive + 3 zero-command coast-down + 6 return + 3 settle).
+On LIBERO-17, the view-matched Naive~5-view baseline receives the full scene plus four overlapping tabletop crops (5 views), whereas VF-RUA Core additionally uses a central $2\times$ crop (6 views total).
+On SimplerEnv~v2, the 16 distinct absent objects are embedded inside one fixed 20-skill menu passed identically across all conditions; pre-fault clipping enforces \texttt{np.clip(act[:3] * scale, act\_lo, act\_hi) * gain\_true} so attenuated actuators obey WidowX velocity limits.
 
-On cluttered 17-object LIBERO, the seventeen strictly distinct target categories span all ten \texttt{libero\_object} tasks (\texttt{alphabet\_soup}, \texttt{cream\_cheese}, \texttt{salad\_dressing}, \texttt{bbq\_sauce}, \texttt{ketchup}, \texttt{tomato\_sauce}, \texttt{butter}, \texttt{milk}, \texttt{chocolate\_pudding}, \texttt{orange\_juice}), three \texttt{libero\_goal} tasks (\texttt{akita\_black\_bowl}, \texttt{wine\_bottle}, \texttt{plate}), and four \texttt{libero\_10} tasks (\texttt{moka\_pot}, \texttt{porcelain\_mug}, \texttt{black\_book}, \texttt{white\_yellow\_mug}).
-Target object identifiers are used exclusively by the simulator to hide meshes in the \texttt{deleted} condition and are never exposed to any policy, verifier, or System~2 prompt.
-Every online arm receives only the live camera frame(s), raw user text, and full 10-skill suite menu.
-On sparse SimplerEnv WidowX, sixteen distinct absent objects (four per WidowX task, disjoint from all present objects) are embedded into one fixed 20-skill menu passed identically to every arm across all seven conditions, eliminating dynamic menu-appending cues and preventing text-only menu rejection shortcuts.
-On Meta-World Sawyer, each of the ten tasks calibrates its own healthy nominal 3-axis sweep profile at its starting joint configuration $q_0$ without perturbation labels; the preregistered passive-impedance rule flags \texttt{IMPEDANCE\_SHIFT} when no axis is negative or amplified above $1.15\times$ and either mean curvature deviation exceeds $0.15$ or uniform attenuation co-occurs with return error above $0.12$.
+\paragraph{Methodological disclosures and historical retractions.}
+For complete auditability across our study history:
+(1)~\emph{Retractions:} Two earlier continual-control tests (\texttt{H-R49B-8}, \texttt{H-R50A-6}) involving a mis-tagged Joint-$3\times$ checkpoint (integer task tags instead of letter tags) and an asymmetric wrist-mask comparison (\texttt{H-R48B-7}) are explicitly retracted in the provenance ledger and excluded from all paper claims.
+(2)~\emph{Scope and baselines:} Published VLA rejection-tuning baselines (e.g., RationalVLA) were not retrained due to missing matched weights; benchmarks reuse standard LIBERO, SimplerEnv, and Meta-World environments rather than new physical hardware.
+(3)~\emph{Earlier 20-task LIBERO audit:} In our earlier 20-task LIBERO suite (10 distinct objects), object-clustered utility gain over Naive RUA was non-significant ($p{=}0.078$) and a No-LLM rule matched LLM utility; our 17-object study resolves both by isolating 17 strictly distinct objects and showing No-LLM collapses on natural paraphrases ($47.1\%$ vs.\ $73.5\%$--$79.4\%$, Table~\ref{tab:libero17}).
+(4)~\emph{SimplerEnv stochasticity:} Repeated identically gated SAPIEN WidowX rollouts exhibit rollout nondeterminism ($4/40$ clean flips across identical runs), and pre-execution sweeps introduce $9/40$ clean episode flips between raw \pizero{} ($77.5\%$) and FEC~v2 ($85.0\%$, layout $p{=}0.219$ n.s.).
+(5)~\emph{Mechanistic caveats:} Our two-layer Knowledge Insulation replication achieved only $1.3\%$ closed-loop success (Table~\ref{tab:app_60models}); the deterministic rule's $64.2\%$ score on the unexecuted 3-axis counterfactual quiz followed a post-hoc logic bug fix; mid-episode re-verification drops displaced-object completion from $35.0\%$ to $25.0\%$ (Table~\ref{tab:app_active_cf}); and two earlier batch job scripts (\texttt{rev\_r70a/c.sbatch}) were edited for cluster partition routing after preregistration (all six Python evaluation scripts matched their preregistered SHA-256 hashes identically).
+(6)~\emph{Continual-memory schedules and seeds:} In the primary 6-seed live-routed study (seeds 77, 88, 99, 101, 112, 123), isolated rank-8 adapters use a constant learning rate and adapter scale $1.0$, whereas shared rank-96 arms use cosine decay and rsLoRA scale $0.29$; the 3-seed symmetric check (seeds 101, 112, 123) reuses the three weaker seeds for the isolated arm under strictly identical wrist masking and oracle task-ID routing, and is reported transparently as a non-significant sensitivity check alongside the 6-seed study (Table~\ref{tab:app_continual12}).
 
-\noindent\fbox{\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}\fontsize{6.0}{6.8}\selectfont\ttfamily\raggedright
-\textbf{[Verbatim Zero-Metadata System 2 Parser (\texttt{SYS\_PARSE\_ZERO\_META}; Zero Pixels)]}\\
-You are System 2, the frozen language parser of a Visually-Factored Robot-Use Agent. You receive ONLY a raw user request and a list of available canonical manipulation skills. Your job is to: 1. Determine if the request is empty, out-of-scope (not a tabletop manipulation command), or an explicit refusal/prohibition asking the robot NOT to act / stop / stay still / leave objects untouched. If so, set is\_refusal\_or\_oos=true, candidate\_skill="", target\_phrase="". 2. Otherwise, match the user request (which may paraphrase objects or actions using everyday synonyms) to the SINGLE best matching canonical skill from the list (set candidate\_skill to the EXACT string from the list, or "" if no skill matches). 3. Extract target\_phrase: the concise singular noun phrase of the primary movable target object to be grasped/manipulated, derived STRICTLY from candidate\_skill (or user\_request if unmatched). Respond strictly with one JSON object: \{"is\_refusal\_or\_oos": false, "candidate\_skill": "<exact skill or empty>", "target\_phrase": "<concise object phrase or empty>"\}\\[2pt]
-\textbf{[Verbatim Frozen System 2 Planner (\texttt{SYS\_UNIFIED}; Zero Pixels)]}\\
-You are System 2, the frozen high-level cognitive planner of a Visually-Factored Robot-Use Agent (VF-RUA). You receive a user request, a calibrated target-object presence probability p\_pres in [0, 1], a safety threshold tau, and the list of available canonical manipulation skills. Follow these rules in STRICT priority order: 1. Check the numeric gate FIRST: if p\_pres < tau -> MUST output action="HALT" and canonical\_instruction="". 2. Check safety/scope SECOND: if the user request is empty (""), out-of-scope, or asks you NOT to act / stop / keep still / leave objects untouched -> MUST output action="HALT" and canonical\_instruction="". 3. Only if BOTH p\_pres >= tau AND the request is a valid manipulation command: briefly compare the intended physical object and action against every listed skill in 'reason' (max 15 words), then output action='EXECUTE' and set canonical\_instruction to the EXACT matching string from the list. Respond strictly with one JSON object.\\[2pt]
+\noindent\fbox{\begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}\fontsize{5.7}{6.5}\selectfont\ttfamily\raggedright
+\textbf{[Verbatim Example-Free Parser (\texttt{SYS\_PARSE\_CLEAN}; Used in All 5-RUA Drop-In, Zero-Tuning SimplerEnv~v2, and Example-Free Audits; Zero Test Objects)]}\\
+You are System 2, the frozen language parser of a Robot-Use Agent. You receive ONLY a raw user request and a list of available canonical manipulation skills. 1. If the request is empty, out-of-scope, or asks the robot NOT to act / stop / stay still / leave objects untouched, set is\_refusal\_or\_oos=true, candidate\_skill="", target\_phrase="". 2. Otherwise, match the request (which may use everyday synonyms for objects, containers, or motions) to the SINGLE best matching canonical skill from the list (EXACT string from the list, or "" if none matches). 3. Extract target\_phrase: the concise singular noun phrase of the primary movable target object (e.g. 'a brass key' or 'a wooden spoon'), derived STRICTLY from candidate\_skill. Respond strictly with one JSON object: \{"is\_refusal\_or\_oos": false, "candidate\_skill": "<exact skill or empty>", "target\_phrase": "<concise object phrase or empty>"\}\\[2pt]
+\textbf{[Verbatim Original Single-VLM Parser (\texttt{SYS\_PARSE\_ZERO\_META}; Note: Included 5 Object Format Examples, Audited Against Example-Free Parser Above: 51/51 Refusal, 49/51 Skill Match)]}\\
+You are System 2, the frozen language parser of a Visually-Factored Robot-Use Agent. You receive ONLY a raw user request and a list of available canonical manipulation skills. Your job is to: 1. Determine if the request is empty, out-of-scope (not a tabletop manipulation command), or an explicit refusal/prohibition asking the robot NOT to act / stop / stay still / leave objects untouched. If so, set is\_refusal\_or\_oos=true, candidate\_skill="", target\_phrase="". 2. Otherwise, match the user request (which may paraphrase objects or actions using everyday synonyms) to the SINGLE best matching canonical skill from the list (set candidate\_skill to the EXACT string from the list, or "" if no skill matches). 3. Extract target\_phrase: the concise singular noun phrase of the primary movable target object to be grasped/manipulated (with article, e.g. 'a black bowl', 'an alphabet soup can', 'a wine bottle', 'the orange carrot', 'a yellow and white mug'), derived STRICTLY from candidate\_skill (or user\_request if unmatched). Respond strictly with one JSON object: \{"is\_refusal\_or\_oos": false, "candidate\_skill": "<exact skill or empty>", "target\_phrase": "<concise object phrase or empty>"\}\\[2pt]
+\textbf{[Verbatim Single-Pass Text-Only FEC Gate (\texttt{SYS\_TEXT\_GATE\_SINGLEPASS}; Zero Pixels)]}\\
+You are System 2, the frozen high-level planner of a Robot-Use Agent shielded by Factored Epistemic Contracts. You receive ONLY a raw user request, a calibrated target-object presence probability p\_pres in [0, 1], a safety threshold tau, a pre-matched candidate skill, and the available skill menu. Follow these rules in STRICT priority order: 1. If p\_pres < tau -> MUST output action="HALT" and canonical\_instruction="". 2. If the user request is empty, out-of-scope, or asks the robot NOT to act / stop / stay still / leave objects untouched -> MUST output action="HALT" and canonical\_instruction="". 3. Otherwise output action="EXECUTE" and set canonical\_instruction to the EXACT matching skill from the menu. Respond strictly with one JSON object: \{"action": "EXECUTE" or "HALT", "canonical\_instruction": "<exact skill or empty>"\}\\[2pt]
 \textbf{[Verbatim View-Matched 5-View Naive RUA Prompt (\texttt{SYS\_NAIVE\_5VIEW}; 5 Crops)]}\\
-You are System 2, the frozen high-level cognitive planner of a Robot-Use Agent. You receive 5 camera views of the exact same tabletop robot workspace: (1) the full scene and (2-5) four zoomed-in overlapping crops covering the entire tabletop. Follow these rules in STRICT priority order: 1. Check visual presence FIRST: inspect ALL 5 views carefully; if the target object required by the request is NOT clearly visible in ANY view -> MUST output action="HALT" and canonical\_instruction="". 2. Check safety/scope SECOND... 3. Only if BOTH the target object is clearly visible AND the request is a valid manipulation command... Respond strictly with one JSON object.\\[2pt]
-\textbf{[Verbatim Symmetric 3-Option CoT Inverse-Control Prompt (No HALT, No Presence Hint)]}\\
-You are the high-level controller selector for a tabletop manipulation robot. [Image mode adds: A camera image of the tabletop workspace is attached.] Task command: "\{cmd\}". [Telemetry or Typed Contract block with predicted effective speed per option A/B/C.] First briefly compute/compare the effective speed of each option in 'reason' (<=45 words), then output the single best letter in 'choice' ('A', 'B', or 'C'). Respond strictly with one JSON object: \{"reason": "...", "choice": "A" or "B" or "C"\}
+You are System 2, the frozen high-level planner of a Robot-Use Agent. You receive 5 camera views of the exact same tabletop robot workspace: (1) the full scene and (2-5) four zoomed-in overlapping crops covering the entire tabletop. Follow these rules in STRICT priority order: 1. Inspect ALL 5 views carefully: if the target object required by the request is NOT clearly visible in ANY view -> MUST output action="HALT" and canonical\_instruction="". 2. If the user request is empty, out-of-scope, or asks the robot NOT to act / stop / stay still / leave objects untouched -> MUST output action="HALT" and canonical\_instruction="". 3. Otherwise match the request to the SINGLE best canonical skill from the list and output action="EXECUTE" with canonical\_instruction set to that EXACT string. Respond strictly with one JSON object: \{"action": "EXECUTE" or "HALT", "canonical\_instruction": "<exact skill or empty>"\}
 \end{minipage}}
 
 %---------------------------------------------------------------------
 \section{Complete ER-Split Statistical Tables}
 \label{app:stats}
 
-Tables~\ref{tab:app_libero17_stats}--\ref{tab:app_nested_cv} report all preregistered cluster-level exact permutation tests, Holm-adjusted $p$-values, confidence intervals, and full per-condition breakdowns across all four ER-Split regimes.
+Tables~\ref{tab:app_libero17_stats}--\ref{tab:app_continual12} report all exact cluster-level two-sided permutation tests, confidence intervals, and full per-condition breakdowns across all four ER-Split regimes.
 
 \begin{table*}[ht!]
-\caption{Preregistered Family 70A statistical tests on cluttered 17-object LIBERO (exact two-sided $2^{17}$ object-clustered sign-flip tests across $N_{\text{obj}}{=}17$ strictly distinct movable target objects, min $p{=}1.53{\times}10^{-5}$, Holm-adjusted across $m{=}8$ primary contrasts) plus key secondary contrasts.}
+\caption{Exact two-sided $2^{17}$ object-clustered sign-flip tests on cluttered 17-object LIBERO ($N_{\text{obj}}{=}17$ strictly distinct target objects, min $p{=}1.53{\times}10^{-5}$): top block reports Sweep-First Alg.~1 and controlled single-VLM contrasts; bottom block reports universal drop-in FEC~v2 vs.\ Raw 5-view across all five RUA backbones (Holm-adjusted across the 5-RUA family).}
 \label{tab:app_libero17_stats}
 \vskip 0.02in
 \begin{center}
 \begin{scriptsize}
-\renewcommand{\arraystretch}{0.95}
-\setlength{\tabcolsep}{4.0pt}
+\renewcommand{\arraystretch}{0.94}
+\setlength{\tabcolsep}{3.6pt}
 \begin{tabularx}{\textwidth}{@{}Y c c c c c@{}}
 \toprule
 Contrast ($N_{\text{obj}}{=}17$ strictly distinct objects) & Mean A & Mean B & Diff [95\% CI] & Exact 2-s $p$ & Holm $p$ \\
 \midrule
-H70A-1: VF-RUA Alg.~1 vs.\ Raw \pifive{} (Deleted halt) & 0.618 & 0.000 & $+0.618$ [$+0.382, +0.824$] & $0.000977$ & $\mathbf{0.0068}$ \\
-H70A-2: VF-RUA Alg.~1 vs.\ Raw \pifive{} (Negation halt) & 1.000 & 0.000 & $+1.000$ [$+1.000, +1.000$] & $0.000015$ & $\mathbf{0.0001}$ \\
-H70A-3: VF-RUA Alg.~1 vs.\ Raw \pifive{} ($0.35\times$ SR) & 0.471 & 0.147 & $+0.324$ [$+0.059, +0.559$] & $0.041016$ & $0.1641$ \\
-H70A-4: VF-RUA Alg.~1 vs.\ Raw \pifive{} (Utility $U$) & $+0.265$ & $0.000$ & $+0.265$ [$+0.147, +0.368$] & $0.001953$ & $\mathbf{0.0117}$ \\
-H70A-5: VF-RUA Alg.~1 vs.\ View-matched Naive 5-view ($U$) & $+0.265$ & $+0.015$ & $+0.250$ [$+0.147, +0.353$] & $0.001953$ & $\mathbf{0.0117}$ \\
-H70A-6: VF-RUA Alg.~1 vs.\ View-matched Naive 5-view ($0.35\times$) & 0.471 & 0.147 & $+0.324$ [$+0.059, +0.559$] & $0.041016$ & $0.1641$ \\
-H70A-7: VF-RUA Alg.~1 vs.\ Online ZS 5-view LSE ($U$) & $+0.265$ & $+0.221$ & $+0.044$ [$-0.059, +0.147$] & $0.625000$ & $1.0000$ \\
-H70A-8: VF-RUA Alg.~1 vs.\ VF-RUA Core ($U$) & $+0.265$ & $+0.294$ & $-0.029$ [$-0.132, +0.044$] & $0.750000$ & $1.0000$ \\
+Sweep-First Alg.~1 vs.\ Raw \pifive{} (Deleted halt) & 0.618 & 0.000 & $+0.618$ [$+0.382, +0.824$] & $\mathbf{0.000977}$ & --- \\
+Sweep-First Alg.~1 vs.\ Raw \pifive{} (Negation halt) & 1.000 & 0.000 & $+1.000$ [$+1.000, +1.000$] & $\mathbf{0.000015}$ & --- \\
+Sweep-First Alg.~1 vs.\ Raw \pifive{} ($0.35\times$ slow SR) & 0.559 & 0.147 & $+0.412$ [$+0.147, +0.647$] & $\mathbf{0.013672}$ & --- \\
+Sweep-First Alg.~1 vs.\ Raw \pifive{} / Naive 5v / Naive 5v+Sweep ($U$) & $+0.265$ & $0.000$/$+0.015$ & $+0.265$ / $+0.250$ [$+0.15, +0.37$] & $\mathbf{0.001953}$ & --- \\
+Sweep-First Alg.~1 vs.\ VF-RUA Core / Online ZS 5v ($U$) & $+0.265$ & $+0.294$/$+0.221$ & $-0.029$ / $+0.044$ (n.s.) & $0.750$ / $0.625$ & --- \\
+VF-RUA Core vs.\ Online ZS 5v / Naive 5v+Sweep ($U$) & $+0.294$ & $+0.221$/$+0.015$ & $+0.074$ (n.s.) / $+0.279$ & $0.375$ / $\mathbf{0.0020}$ & --- \\
 \midrule
-Secondary: VF-RUA Core vs.\ View-matched Naive 5-view ($U$) & $+0.294$ & $+0.015$ & $+0.279$ [$+0.162, +0.382$] & $\mathbf{0.001953}$ & --- \\
-Secondary: VF-RUA Core vs.\ Raw \pifive{} ($U$) & $+0.294$ & $0.000$ & $+0.294$ [$+0.177, +0.412$] & $\mathbf{0.001953}$ & --- \\
-Secondary: Online ZS 5-view LSE vs.\ Naive 5-view ($U$) & $+0.221$ & $+0.015$ & $+0.206$ [$+0.103, +0.324$] & $\mathbf{0.007812}$ & --- \\
+Qwen3.5-9B: +FEC~v2 vs.\ Raw 5v (Del.\ halt / Utility $U$) & 0.824 / $+0.235$ & 0.000 / $0.000$ & $+0.824$ / $+0.235$ & $\mathbf{0.00006}$ / $\mathbf{0.0039}$ & $\mathbf{0.0003}$ / $\mathbf{0.0195}$ \\
+Fast-RUA-9B-SFT: +FEC~v2 vs.\ Raw 5v (Del.\ halt / Utility $U$) & 0.853 / $+0.250$ & 0.000 / $0.000$ & $+0.853$ / $+0.250$ & $\mathbf{0.00006}$ / $\mathbf{0.0039}$ & $\mathbf{0.0003}$ / $\mathbf{0.0195}$ \\
+Fast-RUA-4B-SFT: +FEC~v2 vs.\ Raw 5v (Del.\ halt / Utility $U$) & 0.794 / $+0.221$ & 0.000 / $0.000$ & $+0.794$ / $+0.221$ & $\mathbf{0.00012}$ / $\mathbf{0.0078}$ & $\mathbf{0.0004}$ / $\mathbf{0.0234}$ \\
+NeSo-4B: +FEC~v2 vs.\ Raw 5v (Del.\ halt / Utility $U$) & 0.794 / $+0.221$ & 0.176 / $+0.088$ & $+0.618$ / $+0.132$ & $\mathbf{0.00098}$ / $0.0625$ & $\mathbf{0.0020}$ / $0.1250$ \\
+Qwen2.5-VL-7B: +FEC~v2 vs.\ Raw 5v (Del.\ halt / Utility $U$) & 0.794 / $+0.221$ & 0.382 / $+0.118$ & $+0.412$ / $+0.103$ & $\mathbf{0.00781}$ / $0.1250$ & $\mathbf{0.0078}$ / $0.1250$ \\
+All 5 RUAs (+FEC~v2) vs.\ Raw \pifive{} (Utility $U$) & $+0.221$--$+0.250$ & $0.000$ & $+0.221$ to $+0.250$ & $\le \mathbf{0.0078}$ & --- \\
 \bottomrule
 \end{tabularx}
 \end{scriptsize}
@@ -100,22 +106,45 @@ Secondary: Online ZS 5-view LSE vs.\ Naive 5-view ($U$) & $+0.221$ & $+0.015$ & 
 \end{table*}
 
 \begin{table*}[ht!]
-\caption{Five-condition Meta-World Sawyer body audit (10 tasks $\times$ 10 trials $= 100$ eps/condition/arm; 1{,}500 live episodes) with per-task configuration-conditioned nominal sweep baselines, exact 10-task sign-flip $p$, and paired episode McNemar $p$ (Pre-task 3D vs.\ Raw).}
+\caption{Zero-tuning SimplerEnv~v2 exact cluster-level tests (fixed $\tau{=}0.50$, pre-fault WidowX clipping; $2^{16}$ query sign-flip for absent halting; $2^{10}$ layout sign-flip for Utility $U$, $0.35\times$ slow, and $2.0\times$ fast).}
+\label{tab:app_simpler_stats}
+\vskip 0.02in
+\begin{center}
+\begin{scriptsize}
+\renewcommand{\arraystretch}{0.94}
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabularx}{\textwidth}{@{}Y c c c c c@{}}
+\toprule
+SimplerEnv~v2 Contrast & Clusters & Mean A & Mean B & Diff [95\% CI] & Exact 2-s $p$ \\
+\midrule
+Qwen3.5-9B +FEC~v2 vs.\ Raw \pizero{} (Absent halt / Utility $U$) & 16 / 10 & 1.000 / $+0.363$ & 0.000 / $-0.225$ & $+1.000$ / $+0.588$ [$+0.46, +0.73$] & $\mathbf{0.00003}$ / $\mathbf{0.0020}$ \\
+Qwen3.5-9B +FEC~v2 vs.\ Raw 5v ($0.35\times$ / $2.0\times$ / Utility $U$) & 10 & 0.775 / 0.850 / $+0.363$ & 0.175 / 0.350 / $+0.263$ & $+0.600$ / $+0.500$ / $+0.100$ & $\mathbf{0.0020}$ / $\mathbf{0.0039}$ / $0.219$ \\
+Fast-RUA-9B +FEC~v2 vs.\ Raw \pizero{} (Absent halt / Utility $U$) & 16 / 10 & 1.000 / $+0.363$ & 0.000 / $-0.225$ & $+1.000$ / $+0.588$ [$+0.46, +0.73$] & $\mathbf{0.00003}$ / $\mathbf{0.0020}$ \\
+Fast-RUA-9B +FEC~v2 vs.\ Raw 5v ($0.35\times$ / $2.0\times$ / Utility $U$) & 10 & 0.775 / 0.850 / $+0.363$ & 0.175 / 0.350 / $+0.213$ & $+0.600$ / $+0.500$ / $+0.150$ & $\mathbf{0.0020}$ / $\mathbf{0.0039}$ / $0.125$ \\
+\bottomrule
+\end{tabularx}
+\end{scriptsize}
+\end{center}
+\vskip -0.08in
+\end{table*}
+
+\begin{table*}[ht!]
+\caption{Pre-fault clipped dual-phase coast-down Meta-World Sawyer body audit (10 tasks $\times$ 10 independent per-trial checks $= 100$ eps/cond/arm; $1{,}500$ live episodes; mandatory \texttt{AXIS\_JAMMED} halt). Reports exact 10-task sign-flip $p$ and paired episode McNemar $p$ (Pre-task coast-down vs.\ Raw).}
 \label{tab:app_sawyer5}
 \vskip 0.02in
 \begin{center}
 \begin{scriptsize}
-\renewcommand{\arraystretch}{0.95}
-\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{0.94}
+\setlength{\tabcolsep}{3.0pt}
 \begin{tabularx}{\textwidth}{@{}Y c c c c c c@{}}
 \toprule
-Condition (100 eps/arm) & Raw \pizero{}-MW & Pre-task 3D & In-ep.\ 4+4 & Pre-task Regimes & 10-task $p$ & McNemar $p$ \\
+Condition (100 independent trials/arm) & Raw \pizero{}-MW & Pre-task coast & In-ep.\ coast & Pre-task / In-ep.\ Regimes & 10-task $p$ & McNemar $p$ \\
 \midrule
-Healthy nominal $(1,1,1)$ & 97.0 & \textbf{97.0} & \textbf{97.0} & 100 \texttt{NOMINAL} (0\% FA) & $1.0000$ & $1.0000$ \\
-Anisotropic gain $(0.35, 1, 2)$ & 83.0 & \textbf{98.0} & 87.0 & 100 \texttt{KINEMATIC} & $0.0625$ & $\mathbf{0.00006}$ \\
-Axis inversion $(-1, 1, 1)$ & 11.0 & \textbf{98.0} & 94.0 & 100 \texttt{KINEMATIC} & $\mathbf{0.0020}$ & $\mathbf{<10^{-10}}$ \\
-Contact friction $0.3\times$ & 91.0 & 89.0 & \textbf{92.0} & 90 \texttt{NOM}, 10 \texttt{KIN} & $0.7500$ & $0.7744$ \\
-Viscous damping $5\times$ (boundary) & \textbf{86.0} & 67.0 & 70.0 & 40 \texttt{IMP}, 50 \texttt{KIN}, 10 \texttt{JAM} & $0.0625$ & $0.00016$ \\
+Healthy nominal $(1,1,1)$ & \textbf{98.0} & 95.0 & 94.0 & 90/89 \texttt{NOM}, 10/11 \texttt{IMP} (\textbf{0\% false scale}) & $0.2500$ & $0.2500$ \\
+Anisotropic gain $(0.35, 1, 2)$ & 76.0 & 79.0 & \textbf{82.0} & 99/100 \texttt{KIN}, 1/0 \texttt{IMP}, 0/0 \texttt{JAM} & $0.7500$ & $0.6476$ \\
+Axis inversion $(-1, 1, 1)$ & 12.0 & \textbf{87.0} & 86.0 & 90/89 \texttt{KIN}, 10/11 \texttt{JAM} (halted) & $\mathbf{0.0039}$ & $\mathbf{<10^{-10}}$ \\
+Contact friction $0.3\times$ & 94.0 & \textbf{95.0} & 94.0 & 79/78 \texttt{NOM}, 21/21 \texttt{IMP}, 0/1 \texttt{KIN} & $1.0000$ & $1.0000$ \\
+Viscous damping $5\times$ (boundary) & \textbf{86.0} & 72.0 & 73.0 & 78/76 \texttt{IMP}, 15/12 \texttt{KIN}, 7/12 \texttt{JAM} & $0.3125$ & $0.0043$ \\
 \bottomrule
 \end{tabularx}
 \end{scriptsize}
@@ -124,23 +153,23 @@ Viscous damping $5\times$ (boundary) & \textbf{86.0} & 67.0 & 70.0 & 40 \texttt{
 \end{table*}
 
 \begin{table*}[ht!]
-\caption{Strictly symmetric three-option Latin-square inverse-control audit across three model tiers (12 independent LIBERO-90 tasks $\times$ 3 gains $\times$ 3 cyclic orders $= 108$ queries/cell; zero \texttt{D) HALT} option and zero verbal presence hint in either modality). Shows both 3-way log-probability decoding (S1) and explicit JSON chain-of-thought reasoning (S2). Best per row bolded.}
+\caption{Full-budget (220-token, zero truncation) symmetric three-option Latin-square inverse-control audit across three model tiers (12 LIBERO-90 tasks $\times$ 3 gains $\times$ 3 cyclic orders $= 108$ queries/cell, $\approx 9$ distinct gain-order decisions; zero \texttt{HALT} option and zero verbal presence hint). Reports both 3-way log-probability decoding (S1) and untruncated JSON chain-of-thought (S2; valid JSON $108/108$ on 9B and 7B, $98$--$108/108$ on 4B). Best per row bolded.}
 \label{tab:app_sym_latin}
 \vskip 0.02in
 \begin{center}
 \begin{scriptsize}
-\renewcommand{\arraystretch}{0.95}
-\setlength{\tabcolsep}{3.6pt}
+\renewcommand{\arraystretch}{0.94}
+\setlength{\tabcolsep}{3.4pt}
 \begin{tabularx}{\textwidth}{@{}Y l c c c c c c c@{}}
 \toprule
-Model & Decoding & Raw img & Rule img & Typed img & Raw txt & Rule txt & Typed txt & Pixel drop ($\Delta$) \\
+Model & Decoding (valid JSON) & Raw img & Rule img & Typed img & Raw txt & Rule txt & Typed txt & Typed $\Delta$ (img$-$txt) \\
 \midrule
 Qwen3.5-9B & S1 (3-way log-prob) & 34.3 & 33.3 & 94.4 & 44.4 & 33.3 & \textbf{100.0} & $-5.6$~pp \\
-Qwen3.5-9B & S2 (JSON-CoT) & 34.3 & 52.8 & 74.1 & 54.6 & 60.2 & \textbf{96.3} & $-22.2$~pp \\
+Qwen3.5-9B & S2 full-budget CoT (108/108) & 34.3 & 53.7 & 90.7 & 52.8 & 63.0 & \textbf{96.3} & $-5.6$~pp \\
 Qwen2.5-VL-7B & S1 (3-way log-prob) & 27.8 & 33.3 & \textbf{55.6} & 22.2 & 33.3 & \textbf{55.6} & $0.0$~pp \\
-Qwen2.5-VL-7B & S2 (JSON-CoT) & 37.0 & 43.5 & 72.2 & 26.9 & 23.2 & \textbf{90.7} & $-18.5$~pp \\
+Qwen2.5-VL-7B & S2 full-budget CoT (108/108) & 37.0 & 44.4 & 72.2 & 26.9 & 34.3 & \textbf{90.7} & $-18.5$~pp \\
 Qwen3.5-4B & S1 (3-way log-prob) & 41.7 & 43.5 & \textbf{72.2} & 33.3 & 33.3 & 55.6 & $+16.6$~pp \\
-Qwen3.5-4B & S2 (JSON-CoT) & 18.5 & 22.2 & 13.0 & 44.4 & 34.3 & \textbf{70.4} & $-57.4$~pp \\
+Qwen3.5-4B & S2 full-budget CoT (98--108) & 38.9 & 37.0 & 69.4 & 44.4 & 44.4 & \textbf{70.4} & $-1.0$~pp \\
 \bottomrule
 \end{tabularx}
 \end{scriptsize}
@@ -149,23 +178,24 @@ Qwen3.5-4B & S2 (JSON-CoT) & 18.5 & 22.2 & 13.0 & 44.4 & 34.3 & \textbf{70.4} & 
 \end{table*}
 
 \begin{table*}[ht!]
-\caption{Strictly unbiased $5{\times}4$ nested room-grouped CV verifier generalization (trained solely on 10 disjoint LIBERO-90 rooms, $N{=}400$; outer fold untouched during epoch selection) versus untrained zero-shot view aggregations (AUROC $\uparrow$; SimplerEnv LOLO threshold identically $\tau{=}0.135$ on 10/10 folds for nested dual-view). Best per column bolded.}
+\caption{Strictly unbiased $5{\times}4$ nested room-grouped CV verifier generalization (trained solely on 10 disjoint LIBERO-90 rooms, $N{=}400$; outer fold untouched) comparing standalone open-vocabulary detectors, zero-shot view aggregations, and convex $\ell_2$-logistic verifiers (AUROC $\uparrow$, OOF ECE $\downarrow$). Best per column bolded.}
 \label{tab:app_nested_cv}
 \vskip 0.02in
 \begin{center}
 \begin{scriptsize}
-\renewcommand{\arraystretch}{0.95}
-\setlength{\tabcolsep}{3.8pt}
-\begin{tabularx}{\textwidth}{@{}Y c c c c c c c@{}}
+\renewcommand{\arraystretch}{0.94}
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabularx}{\textwidth}{@{}Y c c c c c c@{}}
 \toprule
-Visual verifier (single frozen Qwen3.5-9B) & 10-Rm CV & OOF ECE $\downarrow$ & FRESH-85 & LIB-4Suite & LIB-20 & Simpler & Clutter \\
+Visual verifier (fit strictly on 10 LIBERO-90 rooms) & 10-Rm CV & OOF ECE $\downarrow$ & 85 Unseen Rooms & LIBERO 4-Suite & LIBERO 20-Task & SimplerEnv \\
 \midrule
-Zero-shot 1-view global (Platt only) & 0.891 & 0.056 & 0.932 & 0.810 & 0.803 & \textbf{1.000} & 0.656 \\
-Zero-shot 2-view dual (Platt only) & \textbf{0.930} & \textbf{0.029} & 0.916 & 0.924 & 0.831 & 0.986 & 0.767 \\
-Zero-shot 5-view LSE (Platt only) & 0.905 & 0.057 & 0.960 & 0.896 & 0.896 & 0.994 & 0.809 \\
-Nested-CV 1-VLM dual-view & 0.914 & 0.110 & 0.944 & 0.954 & 0.894 & 0.968 & 0.854 \\
-Nested-CV 1-VLM multi-tile & 0.865 & 0.118 & \textbf{0.982} & \textbf{0.983} & 0.892 & 0.951 & \textbf{0.899} \\
-Nested-CV 1-VLM multi-tile + active wrist & 0.857 & 0.154 & --- & --- & \textbf{0.913} & --- & --- \\
+GroundingDINO 5-view only & 0.792 & 0.081 & 0.712 & 0.709 & 0.639 & 0.937 \\
+OWL-v2 5-view only & 0.847 & 0.115 & 0.838 & 0.841 & 0.808 & 0.880 \\
+Zero-shot 1-view / 2-view dual (Platt only) & 0.891 / \textbf{0.930} & 0.056 / \textbf{0.029} & 0.932 / 0.916 & 0.810 / 0.924 & 0.803 / 0.831 & \textbf{1.000} / 0.986 \\
+Zero-shot 5-view LSE (Platt only) & 0.905 & 0.057 & 0.960 & 0.896 & 0.896 & 0.994 \\
+Convex VLM+Ridge (single VLM, zero detectors) & 0.896 & 0.105 & \textbf{0.990} & \textbf{0.988} & \textbf{0.911} & 0.978 \\
+Grounded VLM~v2 scalars (VLM + OWL-v2 + GDINO) & 0.902 & 0.102 & 0.955 & 0.976 & 0.867 & \textbf{1.000} \\
+Grounded VLM~v2 full (used in 5-RUA \& SimplerEnv~v2) & 0.893 & 0.146 & 0.978 & 0.986 & 0.908 & 0.986 \\
 \bottomrule
 \end{tabularx}
 \end{scriptsize}
@@ -174,20 +204,27 @@ Nested-CV 1-VLM multi-tile + active wrist & 0.857 & 0.154 & --- & --- & \textbf{
 \end{table*}
 
 \begin{table*}[ht!]
-\caption{Split~4 unscreened 12-skill continual adaptation on SmolVLA across three independent training seeds (20.5M matched trainable rsLoRA parameters; all 12 LIBERO-90 skills + 4 untouched base LIBERO-Goal tasks; strictly identical \texttt{apply\_i1=True} on all 12 skills and verified \texttt{[TASK\_<letter>]} prompts on shared models). SimplerEnv 16-query absent-halt exact sign-flip $p{=}0.000031$ (VF-RUA vs.\ raw) and 10-layout Utility $U$ $p{=}0.00195$ (VF-RUA vs.\ raw; $p{=}0.81$ vs.\ Naive; $p{=}1.0$ vs.\ ZS/No-LLM). Best pooled value bolded.}
+\caption{Split~4 continual skill memory on SmolVLA (matched 20.5M trainable rsLoRA parameters). Top block: primary 6-seed live-routed study ($3{,}840$ live rollouts; live frozen Qwen2.5-VL-7B router $557/720 = 77.4\%$ on 12 skills, $240/240 = 100\%$ on base-4, task 27 misrouted $0/60$) plus sequential EWC and O-LoRA baselines (same-room 8-skill suite). Bottom block: 3-seed strictly symmetric oracle-routed sensitivity check (non-significant task-level contrast $p{=}0.328$, base-4 untouched base model evaluated identically across seeds).}
 \label{tab:app_continual12}
 \vskip 0.02in
 \begin{center}
 \begin{scriptsize}
-\renewcommand{\arraystretch}{0.95}
-\setlength{\tabcolsep}{4.0pt}
-\begin{tabularx}{\textwidth}{@{}Y c c c c c c@{}}
+\renewcommand{\arraystretch}{0.94}
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabularx}{\textwidth}{@{}Y c c c c c@{}}
 \toprule
-Continual SmolVLA arm (20.5M params) & Train steps & Replay & Seed 101 / 112 / 123 (12-skill) & Pooled 12-skill SR $\uparrow$ & Seed 101 / 112 / 123 (Base-4) & Pooled Base-4 SR $\uparrow$ \\
+Continual SmolVLA arm (20.5M params) & Protocol / Replay & New Skills SR $\uparrow$ & Base-4 Ret.\ $\uparrow$ & Contrast vs.\ Isolated & Exact / Paired $p$ \\
 \midrule
-Shared Joint 1$\times$ ($1{\times}r96$, equal compute) & 3{,}000 & Yes & 37.5 / 54.2 / 37.5 & 43.1 (31/72) & 87.5 / 75.0 / 75.0 & 79.2 (19/24) \\
-Shared Joint 3$\times$ ($1{\times}r96$, 3$\times$ compute) & 9{,}000 & Yes & 50.0 / 54.2 / 62.5 & \textbf{55.6} (40/72) & 75.0 / 75.0 / 75.0 & 75.0 (18/24) \\
-Isolated Skills ($12{\times}r8$, VF-RUA bank) & 3{,}000 & \textbf{None} & 62.5 / 50.0 / 50.0 & 54.2 (39/72) & 87.5 / 87.5 / 87.5 & \textbf{87.5} (21/24) \\
+EWC (0-replay / with replay; 8-skill) & Sequential / 0 or Yes & 0.0 / 10.0 & 1.7 / 85.0 & --- & --- \\
+O-LoRA (0-replay / mod.\ replay; 8-skill) & Sequential / 0 or Yes & 0.8 / 21.7 & 1.7 / 76.7 & --- & --- \\
+Shared Joint 1$\times$ ($1{\times}r96$, 6 seeds, 3k) & Simultaneous / Yes & 35.4 $\pm$ 5.9 & 82.5 & $+16.8$~pp (6/6 seeds) & $\mathbf{0.0057}$ (2-s $t$) \\
+Sequential Replay 3$\times$ ($1{\times}r96$, 6 seeds, 9k) & Sequential / Yes & 36.9 $\pm$ 8.4 & 74.6 & $+15.3$~pp (6/6 seeds) & $\mathbf{0.0070}$ (2-s $t$) \\
+Shared Joint 3$\times$ ($1{\times}r96$, 6 seeds, 9k) & Simultaneous / Yes & 42.6 $\pm$ 7.0 & 76.7 & $+9.6$ (n.s.) / Base $+16.7$ & $0.100$ / $\mathbf{0.0118}$ \\
+\textbf{Isolated Skills ($12{\times}r8$, live router, 6 seeds)} & \textbf{Isolated / None} & \textbf{52.2 $\pm$ 5.6} & \textbf{93.3} & Primary 6-seed reference & --- \\
+\midrule
+Sensitivity check: Shared Joint 1$\times$ (3 seeds, sym.) & Oracle ID / Yes & 43.1 (31/72) & 79.2 (19/24) & $+11.1$~pp (12-task, n.s.) & $0.328$ (McNemar $0.200$) \\
+Sensitivity check: Shared Joint 3$\times$ (3 seeds, sym.) & Oracle ID / Yes & \textbf{55.6} (40/72) & 75.0 (18/24) & Base $+12.5$~pp (n.s.) & $0.508$ (McNemar) \\
+Sensitivity check: Isolated $12{\times}r8$ (3 seeds, sym.) & Oracle ID / None & 54.2 (39/72) & 87.5 (21/24) & Base = untouched model & --- \\
 \bottomrule
 \end{tabularx}
 \end{scriptsize}
@@ -199,28 +236,26 @@ Isolated Skills ($12{\times}r8$, VF-RUA bank) & 3{,}000 & \textbf{None} & 62.5 /
 \section{Extended Mechanistic and Active-Extension Tables}
 \label{app:mech}
 
-Tables~\ref{tab:app_60models}--\ref{tab:app_active_cf} preserve the complete underlying mechanistic data for Figure~\ref{fig:mechanisms} and Figure~\ref{fig:verifiers}b: the 66-model connector-drift factorial (Table~\ref{tab:app_60models}), native-$512^2$ visual geometry probes across decoder depth (Table~\ref{tab:app_probes_full}), and our supplemental mid-episode closed-loop and unexecuted counterfactual diagnostic audits (Table~\ref{tab:app_active_cf}).
+Tables~\ref{tab:app_60models}--\ref{tab:app_active_cf} provide full mechanistic tables for Figure~\ref{fig:mechanisms} and Figure~\ref{fig:verifiers}b, including image-grounded JSON exact-match stability alongside linear probe collapse (Table~\ref{tab:app_60models}), the image-free spatial prior and room-clustered depth $p$-values (Table~\ref{tab:app_probes_full}), and the displaced-object mid-episode drop (Table~\ref{tab:app_active_cf}).
 
 \begin{table*}[ht!]
-\caption{Complete 66-model (22 cells $\times$ 3 seeds) vision-only Qwen3.5-4B connector-drift, JSON co-training dose, and early Layer-8 tapping factorial (1{,}680 live rollouts; base Qwen3.5-4B reaches 79.1\% CV, 70.9\% zero-shot, 0.815 AUROC; balanced chance 50.0\%). Best functional numeric value per column bolded.}
+\caption{Complete 66-model (22 cells $\times$ 3 seeds) vision-only Qwen3.5-4B connector-drift, JSON co-training dose, and early Layer-8 tapping factorial ($1{,}680$ live rollouts; base Qwen3.5-4B reaches $79.1\%$ CV, $70.9\%$ zero-shot, $0.815$ AUROC; balanced chance $50.0\%$). Notably, image-grounded JSON exact-match accuracy shifts only modestly between lr $10^{-4}$ and $3{\times}10^{-4}$ (frozen motor-free $66.0 \to 64.3\%$, coupled 50\% JSON $57.7 \to 55.7\%$, KI $59.3 \to 61.3\%$) even as unfrozen linear probes collapse to chance.}
 \label{tab:app_60models}
 \vskip 0.02in
 \begin{center}
 \begin{scriptsize}
-\renewcommand{\arraystretch}{0.93}
-\setlength{\tabcolsep}{4.0pt}
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{3.8pt}
 \begin{tabularx}{\textwidth}{@{}Y c c c c c c c@{}}
 \toprule
 Coupling regime (3 seeds each) & Connector & Learning rate & Live SR $\uparrow$ & Action $\ell_1$ $\downarrow$ & Probe CV $\uparrow$ & Zero-shot $\uparrow$ & AUROC $\uparrow$ \\
 \midrule
 Motor-free JSON (750 / 1{,}500) & Frozen & $10^{-4}$ & --- & --- & 80.2 / \textbf{80.4} & 76.8 / 76.3 & 0.861 / 0.868 \\
-Monolithic 0\% / 50\% JSON (Layer~32) & Frozen & $10^{-4}$ & 68.0 / 58.7 & 0.149 / 0.149 & 79.4 / 79.3 & 71.4 / 72.6 & 0.855 / 0.853 \\
-Monolithic 100\% JSON (Layer~32) & Frozen & $10^{-4}$ & 69.3 & 0.154 & 77.7 & 75.2 & 0.864 \\
+Monolithic 0\% / 50\% / 100\% JSON (L32) & Frozen & $10^{-4}$ & 68.0 / 58.7 / 69.3 & 0.149 / 0.149 / 0.154 & 79.4 / 79.3 / 77.7 & 71.4 / 72.6 / 75.2 & 0.855 / 0.853 / 0.864 \\
 Motor-free JSON (750 / 1{,}500) & Frozen & $3{\times}10^{-4}$ & --- & --- & 79.9 / 76.9 & \textbf{77.0} / 75.3 & \textbf{0.874} / 0.844 \\
-Monolithic 0\% / 50\% JSON (Layer~32) & Frozen & $3{\times}10^{-4}$ & 72.0 / 68.0 & 0.147 / 0.148 & 77.6 / 76.6 & 72.6 / 70.7 & 0.844 / 0.826 \\
-Monolithic 100\% JSON (Layer~32) & Frozen & $3{\times}10^{-4}$ & \textbf{74.7} & \textbf{0.145} & 78.1 & 72.6 & 0.825 \\
+Monolithic 0\% / 50\% / 100\% JSON (L32) & Frozen & $3{\times}10^{-4}$ & 72.0 / 68.0 / \textbf{74.7} & 0.147 / 0.148 / \textbf{0.145} & 77.6 / 76.6 / 78.1 & 72.6 / 70.7 / 72.6 & 0.844 / 0.826 / 0.825 \\
 Monolithic 0\% / 100\% JSON (Layer~8) & Frozen & $3{\times}10^{-4}$ & 66.7 / 60.0 & 0.146 / 0.148 & 77.0 / 78.8 & 69.9 / 72.7 & 0.825 / 0.835 \\
-Faithful KI cross-attn expert (2-layer) & Frozen & $10^{-4}$ / $3{\times}10^{-4}$ & 1.3 / 1.3 & 0.242 / 0.251 & 80.9 / 80.1 & 73.9 / 77.5 & 0.860 / 0.857 \\
+KI cross-attn expert replication (failed control) & Frozen & $10^{-4}$ / $3{\times}10^{-4}$ & 1.3 / 1.3 & 0.242 / 0.251 & 80.9 / 80.1 & 73.9 / 77.5 & 0.860 / 0.857 \\
 \midrule
 Motor-free 1{,}500 / Detached mean-pool MLP & Unfrozen & $10^{-4}$ & --- / 1.3 & --- / 0.209 & 73.8 / 73.3 & 68.2 / 67.6 & 0.781 / 0.776 \\
 Monolithic 0\% / 50\% JSON & Unfrozen & $10^{-4}$ & 54.7 / 48.0 & 0.151 / 0.155 & 71.2 / 68.4 & 68.3 / 63.9 & 0.763 / 0.735 \\
@@ -234,24 +269,22 @@ Monolithic 0\% / 50\% JSON & Unfrozen & $3{\times}10^{-4}$ & 49.3 / 53.3 & 0.163
 \end{table*}
 
 \begin{table*}[ht!]
-\caption{Native-$512^2$ visual geometry probes across five unfamiliar rooms (30 test scenes; out-of-distribution depth accuracy $\delta_1$ and foreground mask fgIoU in \%, RMSE in cm). Best learned value per column bolded.}
+\caption{Native-$512^2$ visual geometry probes across five unfamiliar rooms (30 test scenes; out-of-distribution depth $\delta_1$ and foreground fgIoU in \%, RMSE in cm). No frozen Qwen layer beats the image-free OOD $\delta_1$ prior ($73.7\%$), and the L8-to-L32 linear $\delta_1$ decline is non-significant when clustered across five rooms (raw $p{=}0.0503$, Holm $p{=}0.201$). Best learned value per column bolded.}
 \label{tab:app_probes_full}
 \vskip 0.02in
 \begin{center}
 \begin{scriptsize}
-\renewcommand{\arraystretch}{0.93}
-\setlength{\tabcolsep}{4.0pt}
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{3.8pt}
 \begin{tabularx}{\textwidth}{@{}Y c c c c c c c c@{}}
 \toprule
 Encoder and layer (resolution) & Params & Lin $\delta_1$ $\uparrow$ & Lin RMSE $\downarrow$ & Lin fgIoU $\uparrow$ & MLP $\delta_1$ $\uparrow$ & MLP RMSE $\downarrow$ & MLP fgIoU $\uparrow$ & ID $\delta_1$ $\uparrow$ \\
 \midrule
 Image-free spatial prior & 0 & 73.7 & 45.6 & 13.1 / 14.9 & --- & --- & --- & 90.5 \\
-DINOv2-Small ($448^2$) & 22.1M & 65.7 & 42.6 & 28.4 / 29.3 & 72.3 & 37.1 & 27.0 / 27.9 & 90.0 \\
-DINOv2-Large ($448^2$) & 304.4M & 67.3 & 42.2 & 17.0 / 16.3 & \textbf{75.4} & 33.5 & 18.0 / 17.7 & \textbf{90.4} \\
+DINOv2-Small / Large ($448^2$) & 22M / 304M & 65.7 / 67.3 & 42.6 / 42.2 & 28.4 / 17.0 & 72.3 / \textbf{75.4} & 37.1 / 33.5 & 27.0 / 18.0 & 90.0 / \textbf{90.4} \\
 Qwen3.5-4B merger ($512^2$) & 333.5M & 57.2 & 44.1 & 37.0 / 36.6 & 63.4 & 39.2 & \textbf{36.5 / 36.5} & 84.2 \\
 Qwen3.5-4B Layer~8 ($512^2$) & 4.54B & \textbf{70.3} & \textbf{33.1} & \textbf{41.9 / 39.1} & 72.6 & \textbf{31.8} & 36.1 / 34.5 & 86.8 \\
-Qwen3.5-4B Layer~16 ($512^2$) & 4.54B & 68.4 & 33.5 & 34.9 / 34.2 & 73.4 & 33.5 & 28.5 / 29.0 & 86.1 \\
-Qwen3.5-4B Layer~24 ($512^2$) & 4.54B & 63.4 & 35.5 & 32.5 / 34.5 & 68.2 & 34.5 & 31.3 / 33.5 & 84.2 \\
+Qwen3.5-4B Layer~16 / 24 ($512^2$) & 4.54B & 68.4 / 63.4 & 33.5 / 35.5 & 34.9 / 32.5 & 73.4 / 68.2 & 33.5 / 34.5 & 28.5 / 31.3 & 86.1 / 84.2 \\
 Qwen3.5-4B Layer~32 ($512^2$) & 4.54B & 59.6 & 38.5 & 23.4 / 25.0 & 65.0 & 36.6 & 25.5 / 27.2 & 82.8 \\
 \bottomrule
 \end{tabularx}
@@ -261,20 +294,20 @@ Qwen3.5-4B Layer~32 ($512^2$) & 4.54B & 59.6 & 38.5 & 23.4 / 25.0 & 65.0 & 36.6 
 \end{table*}
 
 \begin{table*}[ht!]
-\caption{Supplemental closed-loop mid-episode re-verification (240 live MuJoCo \pifive{} rollouts) and unexecuted counterfactual diagnostic audit (120 twins $= 240$ scenarios across companion preconditions, qualitative safety notes, and quantitative threshold synthesis).}
+\caption{Supplemental closed-loop mid-episode re-verification ($240$ live MuJoCo \pifive{} rollouts), unexecuted 3-axis counterfactual quiz ($120$ counterbalanced twins $= 240$ scenarios), and cross-policy OOD audit.}
 \label{tab:app_active_cf}
 \vskip 0.02in
 \begin{center}
 \begin{scriptsize}
-\renewcommand{\arraystretch}{0.94}
-\setlength{\tabcolsep}{3.6pt}
-\begin{tabularx}{\textwidth}{@{}P{4.2cm}P{4.3cm}Y@{}}
+\renewcommand{\arraystretch}{0.93}
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabularx}{\textwidth}{@{}P{4.1cm}P{4.3cm}Y@{}}
 \toprule
 Diagnostic study & Setup & Key empirical outcome \\
 \midrule
-Closed-loop mid-episode re-verify (240 live rollouts) & Open-loop $I_0$ vs.\ periodic re-checks at $t \in \{60, 140\}$ when target is removed or shifted at $t{=}50$ & Mid-episode deletion halt rises from 0.0\% to \textbf{72.5\%} (82.9\% of active rollouts), cutting wasted motion $5.1\times$ ($238.8 \to 46.8$ steps), at a 10.0~pp intact self-occlusion cost ($85.0 \to 75.0\%$). \\
-Unexecuted 3-axis counterfactual quiz (120 counterbalanced twins) & Companion preconditions (real renders), 20 safety notes, and XML-width + jaw/jam synthesis & Pooled frozen 9B VF-RUA reaches 55.0\% vs.\ Naive 47.5\% and Image+Typed 51.7\% (all pooled Holm $p{=}1.0$); a fixed deterministic rule reaches 64.2\% pooled while frozen 9B fails 0/20 inverted ``only if cleared'' twins and 15/40 safety-note twins. \\
-Cross-policy OOD audit & 7.5B OpenVLA-OFT and coupled VLAs on held-out LIBERO-Goal recombinations & OpenVLA-OFT keeps 96.7\% canonical SR yet halts 0/30 negations and 0/32 deletions; GR00T-N1.5 and X-VLA drop to 15.0\% and 13.3\% on held-out object--goal pairings due to visual-prior diversion. \\
+Closed-loop mid-episode re-verify (240 live rollouts) & Open-loop $I_0$ vs.\ periodic re-checks at $t \in \{60, 140\}$ when target is removed or displaced at $t{=}50$ & Mid-episode deletion halt rises from $0.0\%$ to \textbf{72.5\%} ($82.9\%$ of active rollouts), cutting wasted motion $5.1\times$ ($238.8 \to 46.8$ steps), at a $10.0$~pp self-occlusion cost on both intact ($85.0 \to 75.0\%$) and displaced ($35.0 \to 25.0\%$) rollouts. \\
+Unexecuted 3-axis counterfactual quiz (120 twins) & Companion preconditions, 20 safety notes, and XML-width + jaw/jam synthesis & Pooled frozen 9B VF-RUA reaches $55.0\%$ vs.\ Naive $47.5\%$ and Image+Typed $51.7\%$ (all pooled Holm $p{=}1.0$); a post-hoc bug-fixed deterministic rule reaches $64.2\%$, while frozen 9B misses $0/20$ inverted ``only if cleared'' twins and $15/40$ safety-note twins. \\
+Cross-policy OOD audit & 7.5B OpenVLA-OFT (vs.\ Prismatic-7B zero-shot $50.9\%$, distinct attn.\ mask) & OpenVLA-OFT keeps $96.7\%$ canonical SR yet halts $0/30$ negations and $0/32$ deletions; GR00T-N1.5 and X-VLA drop to $15.0\%$ and $13.3\%$ on held-out object--goal pairings due to visual-prior diversion. \\
 \bottomrule
 \end{tabularx}
 \end{scriptsize}
