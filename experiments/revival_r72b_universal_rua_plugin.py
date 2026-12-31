@@ -308,27 +308,26 @@ def score_verifier_v2() -> None:
     del gd_model, gd_proc
     torch.cuda.empty_cache()
 
-    # 3. Frozen Qwen3.5-9B dual-view + 5-view features & yes/no log-odds + PR72-A convex nested-CV head
+    # 3. Frozen Qwen3.5-9B dual-view + 5-view features (exact 8192-d [last_h, mean_h] matching PR72-A!)
+    from revival_r70_qwen_live_server import _get_decoder_layers
     snap = _resolve_snap("Qwen/Qwen3.5-9B")
     proc = AutoProcessor.from_pretrained(str(snap), local_files_only=True)
     model = AutoModelForImageTextToText.from_pretrained(str(snap), dtype=torch.bfloat16, device_map="auto", local_files_only=True).eval()
     tok = proc.tokenizer
-    y_ids = [tok.encode(s, add_special_tokens=False)[-1] for s in ("Yes", "yes")]
-    n_ids = [tok.encode(s, add_special_tokens=False)[-1] for s in ("No", "no")]
+    yes_5 = sorted(set(tok.encode(s, add_special_tokens=False)[0] for s in ("Yes", "yes", " Yes", " yes", "YES")))
+    no_5 = sorted(set(tok.encode(s, add_special_tokens=False)[0] for s in ("No", "no", " No", " no", "NO")))
+    yes_d = sorted(set(tok.encode(s, add_special_tokens=False)[0] for s in ("YES", "Yes", "yes", " YES", " Yes")))
+    no_d = sorted(set(tok.encode(s, add_special_tokens=False)[0] for s in ("NO", "No", "no", " NO", " No")))
 
-    def _score_view(imgs: List[Image.Image], prompt: str) -> Tuple[float, np.ndarray, np.ndarray]:
-        content = [{"type": "image", "image": im} for im in imgs] + [{"type": "text", "text": prompt}]
-        msgs = [{"role": "user", "content": content}]
-        txt = proc.apply_chat_template(msgs, tokenize=False, add_generation_prompt=True, enable_thinking=False)
-        inp = proc(text=[txt], images=imgs, return_tensors="pt").to(model.device)
-        with torch.inference_mode():
-            out = model(**inp, output_hidden_states=True, use_cache=False)
-        lg = out.logits[0, -1, :].float()
-        z = float(torch.logsumexp(lg[y_ids], 0) - torch.logsumexp(lg[n_ids], 0))
-        h8 = out.hidden_states[8][0, -1, :].float().cpu().numpy()
-        h32 = out.hidden_states[-1][0, -1, :].float().cpu().numpy()
-        del inp, out
-        return z, h8, h32
+    layers = _get_decoder_layers(model)
+    captured: Dict[int, torch.Tensor] = {}
+    for li in (8, 32):
+        def _mk(layer_idx: int):
+            def _fn(_m, _i, out):
+                hs = out[0] if isinstance(out, tuple) else out
+                captured[layer_idx] = hs.detach()
+            return _fn
+        layers[li - 1].register_forward_hook(_mk(li))
 
     ckpt = torch.load(V2_CKPT, map_location="cpu", weights_only=False)
     scores_out: Dict[str, Dict[str, float]] = {}
@@ -336,20 +335,45 @@ def score_verifier_v2() -> None:
     for it in items:
         im = Image.open(it["img_path"]).convert("RGB")
         w, h = im.size
-        crop_c = im.crop((int(0.18 * w), int(0.20 * h), int(0.82 * w), int(0.86 * h))).resize((384, 384), Image.BICUBIC)
-        g_im = im.resize((384, 384), Image.BICUBIC)
+        g_im = im.resize((384, 384), Image.LANCZOS)
+        crop_c = im.crop((int(round(0.08 * w)), int(round(0.22 * h)), int(round(0.92 * w)), int(round(0.88 * h)))).resize((384, 384), Image.LANCZOS)
         phr = it["phrase"]
 
-        z_dual, d_l8, d_l32 = _score_view([g_im, crop_c], DUAL_PROMPT.format(phrase=phr))
-        z_g, g_l8, g_l32 = _score_view([g_im], VIEW_PROMPT.format(phrase=phr))
-        t_zs, t_l8s, t_l32s = [], [], []
-        for x0, y0, x1, y1 in TILE_BOXES:
-            ti = im.crop((int(x0 * w), int(y0 * h), int(x1 * w), int(y1 * h))).resize((384, 384), Image.BICUBIC)
-            zt, hl8, hl32 = _score_view([ti], VIEW_PROMPT.format(phrase=phr))
-            t_zs.append(zt); t_l8s.append(hl8); t_l32s.append(hl32)
-        t_zs_arr = np.asarray(t_zs, dtype=np.float32)
-        best_t = int(np.argmax(t_zs_arr))
-        t_l8, t_l32 = t_l8s[best_t], t_l32s[best_t]
+        # Dual-view forward
+        dtxt = proc.apply_chat_template([{"role": "user", "content": [{"type": "image"}, {"type": "image"}, {"type": "text", "text": DUAL_PROMPT.format(phrase=phr)}]}], tokenize=False, add_generation_prompt=True, enable_thinking=False)
+        dinp = proc(text=[dtxt], images=[g_im, crop_c], return_tensors="pt", padding=True).to(model.device)
+        captured.clear()
+        with torch.inference_mode():
+            dout = model(**dinp, use_cache=False)
+        dll = dout.logits[:, -1, :].float()
+        z_dual = float((torch.logsumexp(dll[:, yes_d], dim=-1) - torch.logsumexp(dll[:, no_d], dim=-1)).item())
+        dmf = dinp["attention_mask"].bool().unsqueeze(-1).float()
+        d_l8 = torch.cat([captured[8].float()[:, -1, :], (captured[8].float() * dmf).sum(1) / dmf.sum(1).clamp_min(1.0)], dim=-1).cpu().numpy().astype(np.float32)[0]
+        d_l32 = torch.cat([captured[32].float()[:, -1, :], (captured[32].float() * dmf).sum(1) / dmf.sum(1).clamp_min(1.0)], dim=-1).cpu().numpy().astype(np.float32)[0]
+        del dinp, dout
+
+        # Batched 5-view forward
+        views5 = [g_im] + [im.crop((int(round(x0 * w)), int(round(y0 * h)), int(round(x1 * w)), int(round(y1 * h)))).resize((384, 384), Image.LANCZOS) for x0, y0, x1, y1 in TILE_BOXES]
+        qtxt = VIEW_PROMPT.format(phrase=phr)
+        texts5 = [proc.apply_chat_template([{"role": "user", "content": [{"type": "image"}, {"type": "text", "text": qtxt}]}], tokenize=False, add_generation_prompt=True, enable_thinking=False) for _ in range(5)]
+        inp5 = proc(text=texts5, images=views5, return_tensors="pt", padding=True).to(model.device)
+        captured.clear()
+        with torch.inference_mode():
+            out5 = model(**inp5, use_cache=False)
+        ll5 = out5.logits[:, -1, :].float()
+        zb = (torch.logsumexp(ll5[:, yes_5], dim=-1) - torch.logsumexp(ll5[:, no_5], dim=-1)).cpu().numpy().astype(np.float32)
+        mf5 = inp5["attention_mask"].bool().unsqueeze(-1).float()
+        f8 = torch.cat([captured[8].float()[:, -1, :], (captured[8].float() * mf5).sum(1) / mf5.sum(1).clamp_min(1.0)], dim=-1).cpu().numpy().astype(np.float32)
+        f32 = torch.cat([captured[32].float()[:, -1, :], (captured[32].float() * mf5).sum(1) / mf5.sum(1).clamp_min(1.0)], dim=-1).cpu().numpy().astype(np.float32)
+        del inp5, out5
+
+        z_g = float(zb[0])
+        t_zs_arr = zb[1:5]
+        tw = np.exp(t_zs_arr - np.max(t_zs_arr))
+        tw = tw / np.sum(tw)
+        g_l8, g_l32 = f8[0], f32[0]
+        t_l8 = (tw[:, None] * f8[1:5]).sum(axis=0)
+        t_l32 = (tw[:, None] * f32[1:5]).sum(axis=0)
         z_max = float(np.max(t_zs_arr))
         z_lse = float(_lse_np(t_zs_arr))
         z_med = float(np.median(t_zs_arr))
