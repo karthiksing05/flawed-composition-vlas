@@ -129,8 +129,7 @@ def extract_detector_cache(splits: Dict[str, List[Dict[str, Any]]], sl59: Dict[s
         # Exclude special tokens [CLS] (0) and [SEP]/pad using input_ids mask
         ids = inp["input_ids"]  # [B, L]
         valid = (ids != gd_proc.tokenizer.cls_token_id) & (ids != gd_proc.tokenizer.sep_token_id) & (ids != gd_proc.tokenizer.pad_token_id)
-        # Mask out period token too if present
-        logits = out.logits.masked_fill(~valid[:, None, :], -1e4)
+        logits = out.logits[:, :, :ids.shape[1]].masked_fill(~valid[:, None, :], -1e4)
         probs = torch.sigmoid(logits).amax(dim=(1, 2)).cpu().numpy()
         gdino_scores[idx] = probs.astype(np.float32)
         if (idx + 1) % 200 == 0 or idx + 1 == total_n:

@@ -303,7 +303,7 @@ def score_verifier_v2() -> None:
             out = gd_model(**inp)
         ids = inp["input_ids"]
         valid = (ids != gd_proc.tokenizer.cls_token_id) & (ids != gd_proc.tokenizer.sep_token_id) & (ids != gd_proc.tokenizer.pad_token_id)
-        probs = torch.sigmoid(out.logits.masked_fill(~valid[:, None, :], -1e4)).amax(dim=(1, 2)).cpu().numpy()
+        probs = torch.sigmoid(out.logits[:, :, :ids.shape[1]].masked_fill(~valid[:, None, :], -1e4)).amax(dim=(1, 2)).cpu().numpy()
         gd_map[(it["img_path"], it["phrase"])] = probs.astype(np.float32)
     del gd_model, gd_proc
     torch.cuda.empty_cache()

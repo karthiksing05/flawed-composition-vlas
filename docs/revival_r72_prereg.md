@@ -16,6 +16,13 @@
 | `experiments/revival_r72d_simpler_v2.py` | `07221b48611757fcf02525cea4c10427b3e5e9dfe66eaf7d1c0fb15b07353ade` |
 | `slurm/jobs/rev_r72d.sbatch` | `e0e874cfeafdee4ad17c482af459040e826a30417c447b18da5864ff083d0b63` |
 
+### Strictly Pre-Output Amendment #1 (Zero Results Written)
+Fixed GroundingDINO padded-logit shape slicing (`out.logits[:, :, :ids.shape[1]]`) before token masking in `r72a/b/d` and switched `rev_r72a.sbatch` to `gpu:2080_ti:1` (45 min) for immediate scheduling:
+- `experiments/revival_r72a_grounded_verifier.py`: `ae55f285eceae840a1276cc25adc18d49f4a223ea5344776999aec994d92eba3`
+- `experiments/revival_r72b_universal_rua_plugin.py`: `301e23cf7294751923497e9ea1a9af89ea865eb3547d257c5e975187386e4eed`
+- `experiments/revival_r72d_simpler_v2.py`: `7f56c83983aeee56ef282cc9f0f8085be7a3595c1a81b69ada18bd141d3f6640`
+- `slurm/jobs/rev_r72a.sbatch`: `24b4ca6da6c2a02691ff90894f9bc95cd8b9c82db2291b0641c4da42fa25721c`
+
 ## 2. Upgraded Method Components and Primary Endpoints
 
 ### PR72-A: Upgraded Localized Grounded-VLM Verifier (`revival_r72a_grounded_verifier.py`)

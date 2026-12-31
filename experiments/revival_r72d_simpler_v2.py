@@ -193,7 +193,7 @@ def run_gates(models: List[str]) -> None:
                 out = gd_model(**inp)
             ids = inp["input_ids"]
             valid = (ids != gd_proc.tokenizer.cls_token_id) & (ids != gd_proc.tokenizer.sep_token_id) & (ids != gd_proc.tokenizer.pad_token_id)
-            gd_map[(it["img_path"], it["phrase"])] = torch.sigmoid(out.logits.masked_fill(~valid[:, None, :], -1e4)).amax(dim=(1, 2)).cpu().numpy().astype(np.float32)
+            gd_map[(it["img_path"], it["phrase"])] = torch.sigmoid(out.logits[:, :, :ids.shape[1]].masked_fill(~valid[:, None, :], -1e4)).amax(dim=(1, 2)).cpu().numpy().astype(np.float32)
         del gd_model, gd_proc; torch.cuda.empty_cache()
 
         snap = _resolve_snap("Qwen/Qwen3.5-9B")
