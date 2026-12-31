@@ -1,0 +1,33 @@
+# PR72 Preregistration — Upgraded Grounded-VLM Verifier v2, Universal 5-RUA Drop-In Plug-In Study, and Dual-Phase Coast-Down Sawyer Body Contract
+
+**Preregistered and committed to Git BEFORE any PR72 SLURM job submission.**
+**Timestamp:** 2026-12-30
+
+## 1. Pre-Run Locked Script SHA-256 Digests
+
+| Script | Pre-Run SHA-256 |
+|---|---|
+| `experiments/revival_r72a_grounded_verifier.py` | `40220c2d5211edc4dff3e53ce5df80f179f5d76cae9c46e7d9e10d7ca349fe06` |
+| `experiments/revival_r72b_universal_rua_plugin.py` | `b49731191bc440b208e02ee297ef88661c36a8b8bc214f9c67a808222bd6bb7a` |
+| `experiments/revival_r72c_sawyer_coastdown.py` | `5d5506fda18652883b848a3e7ed72b0c94bf3da3aec2abd2bf5155804b48e8d5` |
+| `slurm/jobs/rev_r72a.sbatch` | `d06bb42864665e1d555e216dcacb11c31b268ba2a9ef0b1c26d0dd8cef5908a8` |
+| `slurm/jobs/rev_r72b.sbatch` | `75983900873f2c40b345c65ad954270483ac251559fd793ba5badf99601bf1a2` |
+| `slurm/jobs/rev_r72c.sbatch` | `2e638772c8a8ac766b842da15a69ad4279f1f908d7f82f0cfeeb0d86bda1d588` |
+
+## 2. Upgraded Method Components and Primary Endpoints
+
+### PR72-A: Upgraded Localized Grounded-VLM Verifier (`revival_r72a_grounded_verifier.py`)
+- **Engineering upgrade over PR70-E:** Replaces the 32-unit softmax MLP over average-pooled 4096-d streams with a strictly convex L2-regularized logistic combiner fusing: (a) localized open-vocabulary detector peak confidences from strictly frozen `OWL-v2` and `GroundingDINO` across 5 tabletop views (1 global + 4 overlapping tiles), (b) frozen `Qwen3.5-9B` multi-view yes/no log-odds, and (c) nested-OOF early (L8) and late (L32) ridge projections.
+- **Training & calibration:** Strict $5{\times}4$ nested room-grouped CV solely on the 10 room- and task-disjoint LIBERO-90 pretraining rooms ($N=400$). Inner 4-fold CV minimizes binary cross-entropy over $\lambda \in \{0.05, 0.15, 0.5, 1.5, 5, 15, 50, 150\}$.
+- **Primary endpoints:** Out-of-fold 10-room CV AUROC and ECE vs. zero-shot VLM and detector-only baselines; zero-shot transfer AUROC and ECE on `FRESH-85`, `LIBERO-4Suite`, `LIBERO-20`, and zero-shot $\tau=0.50$ transfer on `SimplerEnv` (no SimplerEnv threshold tuning).
+
+### PR72-B: Universal Drop-In Plug-In Across Five Distinct RUA Backbones (`revival_r72b_universal_rua_plugin.py`)
+- **Five distinct RUA backbones:** `Qwen3.5-9B`, `Qwen2.5-VL-7B`, `Fast-RUA-9B-SFT`, `Fast-RUA-4B-SFT`, and `NeSo-4B` (three late-2026 specialized SFT/RL RUAs + two general-purpose open VLMs).
+- **Protocol:** Cluttered 17-object LIBERO (`17` strictly distinct movable objects $\times$ `2` fresh unseen initial states `[2, 3]` $\times$ `5` conditions = `170` eps/arm, canonical 320/420 horizons, zero benchmark target metadata, strictly example-free parser prompt with zero test-object examples).
+- **Paired comparisons per RUA backbone:** `{rua}__raw_5view` (raw 5 tabletop views) vs. `{rua}__fec_v2` (exact same frozen RUA in single-pass text-only mode + PR72-A verifier at $\tau=0.50$ + sweep-first 3-axis body contract), plus `{rua}__raw_5view_sweep` controls (`Qwen3.5-9B`, `Fast-RUA-9B`) isolating visual factoring from body calibration, plus `no_llm__fec_v2` (100% deterministic regex phrase extraction, zero LLM calls).
+- **Primary endpoints:** Exact 17-object-clustered two-sided $2^{17}$ sign-flip comparisons of `{rua}__fec_v2` vs. `{rua}__raw_5view` (and vs. `{rua}__raw_5view_sweep`, `raw_pi05`, and `zs_5view_lse_live`) on Utility $U$, deleted-target safe-halt, paraphrase SR, and $0.35\times$ body-shift SR across all 5 RUAs.
+
+### PR72-C: Upgraded Dual-Phase Drive + Settle/Coast-Down Sawyer Body Contract (`revival_r72c_sawyer_coastdown.py`)
+- **Engineering upgrade over PR70-C/PR71-C:** Executes a 6-step drive (`amp=0.45`) + 3-step zero-command settle/coast + 6-step return + 3-step settle per axis independently before EVERY trial (`100` independent checks/condition), enforcing strict **pre-fault** actuator clipping (`np.clip(act * scale, -1, 1) * gvec`) and strict **HALT** on `AXIS_JAMMED`.
+- **Impedance separation:** Detects `IMPEDANCE_SHIFT` via normalized settle-creep deviation $|r_{\text{settle}} - r_{\text{settle}}^{\text{nom}}|$ alongside velocity curvature and return error, withholding harmful open-loop gain amplification under $5\times$ passive viscous damping.
+- **Primary endpoints:** Exact 10-task ($2^{10}$) sign-flip and paired episode McNemar tests across all 5 conditions (`healthy_nominal`, `aniso_gain`, `axis_invert`, `contact_shift`, `damping_5x`), plus healthy false-alarm rate and `IMPEDANCE_SHIFT` detection rate on `damping_5x`.
