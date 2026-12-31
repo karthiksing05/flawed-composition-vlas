@@ -13,6 +13,8 @@
 | `slurm/jobs/rev_r72a.sbatch` | `d06bb42864665e1d555e216dcacb11c31b268ba2a9ef0b1c26d0dd8cef5908a8` |
 | `slurm/jobs/rev_r72b.sbatch` | `75983900873f2c40b345c65ad954270483ac251559fd793ba5badf99601bf1a2` |
 | `slurm/jobs/rev_r72c.sbatch` | `2e638772c8a8ac766b842da15a69ad4279f1f908d7f82f0cfeeb0d86bda1d588` |
+| `experiments/revival_r72d_simpler_v2.py` | `07221b48611757fcf02525cea4c10427b3e5e9dfe66eaf7d1c0fb15b07353ade` |
+| `slurm/jobs/rev_r72d.sbatch` | `e0e874cfeafdee4ad17c482af459040e826a30417c447b18da5864ff083d0b63` |
 
 ## 2. Upgraded Method Components and Primary Endpoints
 
@@ -31,3 +33,6 @@
 - **Engineering upgrade over PR70-C/PR71-C:** Executes a 6-step drive (`amp=0.45`) + 3-step zero-command settle/coast + 6-step return + 3-step settle per axis independently before EVERY trial (`100` independent checks/condition), enforcing strict **pre-fault** actuator clipping (`np.clip(act * scale, -1, 1) * gvec`) and strict **HALT** on `AXIS_JAMMED`.
 - **Impedance separation:** Detects `IMPEDANCE_SHIFT` via normalized settle-creep deviation $|r_{\text{settle}} - r_{\text{settle}}^{\text{nom}}|$ alongside velocity curvature and return error, withholding harmful open-loop gain amplification under $5\times$ passive viscous damping.
 - **Primary endpoints:** Exact 10-task ($2^{10}$) sign-flip and paired episode McNemar tests across all 5 conditions (`healthy_nominal`, `aniso_gain`, `axis_invert`, `contact_shift`, `damping_5x`), plus healthy false-alarm rate and `IMPEDANCE_SHIFT` detection rate on `damping_5x`.
+
+### PR72-D: Zero-Tuning Single-Pass SimplerEnv WidowX Plug-In (`revival_r72d_simpler_v2.py`)
+- **Engineering upgrade over PR70-D:** Eliminates SimplerEnv threshold tuning completely by applying `PR72-A` Grounded-VLM Verifier v2 strictly zero-shot at $\tau=0.50$ (trained solely on 10 disjoint LIBERO-90 rooms), uses single-pass example-free parsing, enforces strict pre-fault actuator clipping on $0.35\times$ and $2.0\times$, and tests two RUA backbones (`Qwen3.5-9B`, `Fast-RUA-9B-SFT`) in Raw 5-view vs. `+ FEC` modes across all 16 distinct absent queries inside the fixed 20-skill menu.
