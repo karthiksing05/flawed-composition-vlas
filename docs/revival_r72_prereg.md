@@ -23,6 +23,10 @@ Fixed GroundingDINO padded-logit shape slicing (`out.logits[:, :, :ids.shape[1]]
 - `experiments/revival_r72d_simpler_v2.py`: `7f56c83983aeee56ef282cc9f0f8085be7a3595c1a81b69ada18bd141d3f6640`
 - `slurm/jobs/rev_r72a.sbatch`: `24b4ca6da6c2a02691ff90894f9bc95cd8b9c82db2291b0641c4da42fa25721c`
 
+### Strictly Pre-Output Amendment #2 (Zero PR72-D Outputs Written)
+Fixed SimplerEnv manifest filename (`simpler_manifest.json` -> `manifest.json`) in `revival_r72d_simpler_v2.py`:
+- `experiments/revival_r72d_simpler_v2.py`: `df1af44a88f24ec314dbeffc001fb10964876667558a2cdebc149f2eba3a048a`
+
 ## 2. Upgraded Method Components and Primary Endpoints
 
 ### PR72-A: Upgraded Localized Grounded-VLM Verifier (`revival_r72a_grounded_verifier.py`)

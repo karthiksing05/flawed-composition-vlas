@@ -53,7 +53,7 @@ def dump_frames() -> None:
     import simpler_env
     from simpler_env.utils.env.observation_utils import get_image_from_maniskill2_obs_dict
 
-    items = json.loads((R54_DIR / "simpler_manifest.json").read_text())["items"]
+    items = json.loads((R54_DIR / "manifest.json").read_text())["items"]
     canon_4 = sorted({it["canonical_task"] for it in items})
     absent_16_cmds = [cmd for _, pairs in ABSENT_16_BY_TASK.items() for _, cmd in pairs]
     fixed_menu_20 = canon_4 + absent_16_cmds
