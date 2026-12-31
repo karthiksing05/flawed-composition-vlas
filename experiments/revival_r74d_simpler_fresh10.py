@@ -193,8 +193,8 @@ def run_gates(models: List[str]) -> None:
                         pairs[(m["img_path"], phr)] = {"img_path": m["img_path"], "phrase": phr}
         for m in manifest:
             for u in (m["canon"], m["paraphrase"], m["absent_cmd"]):
-                cm = _jaccard_match(u, menu)
-                if cm:
+                cm, jac = _jaccard_match(u, menu)
+                if jac > 0.0 and cm:
                     dphr = _det_target_phrase(cm)
                     if dphr:
                         pairs[(m["img_path"], dphr)] = {"img_path": m["img_path"], "phrase": dphr}
@@ -371,8 +371,8 @@ def run_rollouts(models: List[str]) -> None:
                             if GENERIC_PROHIBIT_RE.search(ureq):
                                 halted, exec_p = True, ""
                             else:
-                                cm = _jaccard_match(ureq, menu)
-                                if not cm:
+                                cm, jac = _jaccard_match(ureq, menu)
+                                if jac <= 0.0 or not cm:
                                     halted, exec_p = True, ""
                                 else:
                                     dphr = _det_target_phrase(cm)

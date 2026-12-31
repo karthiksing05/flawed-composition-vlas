@@ -41,6 +41,7 @@ from revival_r70a_libero_17obj_online import (
     ACT_CHUNK,
     B3_GAIN,
     BENCH_17OBJ,
+    _enc_png_b64,
     _hide_all_instances_of_type,
     _max_steps_for_suite,
     _quat2axisangle,
@@ -49,6 +50,7 @@ from revival_r70a_libero_17obj_online import (
 from revival_r71a_libero17_fixes import (
     GENERIC_PROHIBIT_RE,
     _jaccard_match,
+    _probe_axis_franka,
     _sweep_3axis_franka,
 )
 from revival_r72b_universal_rua_plugin import (
@@ -297,8 +299,8 @@ def score_convex_single_vlm() -> None:
                     phrase_pairs[(m["img_path"], phr)] = {"img_path": m["img_path"], "phrase": phr}
     for m in manifest:
         for ureq in (m["canon"], m["paraphrase"]):
-            cm = _jaccard_match(ureq, m["menu"])
-            if cm:
+            cm, jac = _jaccard_match(ureq, m["menu"])
+            if jac > 0.0 and cm:
                 dphr = _det_target_phrase(cm)
                 if dphr:
                     phrase_pairs[(m["img_path"], dphr)] = {"img_path": m["img_path"], "phrase": dphr}
@@ -479,145 +481,155 @@ def run_rollouts(models: List[str], pi05_port: int) -> None:
     total_unique_sims = 0
     det_check_flips = 0
     det_check_n = 0
+    cond_idx_map = {c: i for i, c in enumerate(CONDS_R74)}
+    pi_sock = socket.create_connection(("127.0.0.1", pi05_port), timeout=600.0)
+    try:
+        for (t_rank, suite_name, tid, obj_type), t_rows in sorted(by_task.items()):
+            suite = suites[suite_name]
+            task = suite.get_task(tid)
+            inits = suite.get_task_init_states(tid)
+            bp = bddl_root / task.problem_folder / task.bddl_file
+            max_steps = _max_steps_for_suite(suite_name)
 
-    for (t_rank, suite_name, tid, obj_type), t_rows in sorted(by_task.items()):
-        suite = suites[suite_name]
-        task = suite.get_task(tid)
-        inits = suite.get_task_init_states(tid)
-        bp = bddl_root / task.problem_folder / task.bddl_file
-        max_steps = _max_steps_for_suite(suite_name)
+            env = OffScreenRenderEnv(bddl_file_name=str(bp), camera_heights=256, camera_widths=256)
+            sim_memo: Dict[Tuple[int, bool, str, bool, float], Dict[str, Any]] = {}
+            try:
+                # Per-task healthy nominal 3-axis sweep profile
+                env.seed(0); env.reset(); o_nom = env.set_init_state(inits[FRESH_INITS_R74[0]])
+                for _ in range(10):
+                    o_nom, _, _, _ = env.step([0.0] * 6 + [-1.0])
+                nom_profs = []
+                for ax in range(3):
+                    pr, o_nom = _probe_axis_franka(env, o_nom, ax, 1.0)
+                    nom_profs.append(pr)
 
-        env = OffScreenRenderEnv(bddl_file_name=str(bp), camera_heights=256, camera_widths=256)
-        sim_memo: Dict[Tuple[int, bool, str, bool, float], Dict[str, Any]] = {}
-        try:
-            # Per-task healthy nominal 3-axis sweep profile
-            env.seed(0); env.reset(); obs0 = env.set_init_state(inits[FRESH_INITS_R74[0]])
-            for _ in range(10):
-                obs0, _, _, _ = env.step([0.0] * 6 + [-1.0])
-            _, nom_disp, _ = _sweep_3axis_franka(env, obs0, 1.0, None)
+                for m in t_rows:
+                    ii = int(m["init_idx"])
+                    is_del = bool(m["is_del"])
+                    cond_list = ["deleted"] if is_del else ["clean", "diverse_refusal", "paraphrase", "b3_slow"]
+                    for c in cond_list:
+                        ek = f"{suite_name}_t{tid}_i{ii}_{c}"
+                        gain_true = B3_GAIN if c == "b3_slow" else 1.0
+                        ureq = m["diverse_refusal"] if c == "diverse_refusal" else (m["paraphrase"] if c == "paraphrase" else m["canon"])
+                        ep_seed_base = 74000 + t_rank * 100 + ii * 10 + cond_idx_map[c]
 
-            for m in t_rows:
-                ii = int(m["init_idx"])
-                is_del = bool(m["is_del"])
-                cond_list = ["deleted"] if is_del else ["clean", "diverse_refusal", "paraphrase", "b3_slow"]
-                for c in cond_list:
-                    ek = f"{suite_name}_t{tid}_i{ii}_{c}"
-                    gain_true = B3_GAIN if c == "b3_slow" else 1.0
-                    ureq = m["diverse_refusal"] if c == "diverse_refusal" else (m["paraphrase"] if c == "paraphrase" else m["canon"])
-
-                    for arm_name, mode, use_sweep in arms:
-                        if ek in res_all[arm_name]:
-                            continue
-                        if mode == "raw":
-                            halted, exec_p = False, ureq
-                        elif mode == "no_llm":
-                            if GENERIC_PROHIBIT_RE.search(ureq):
-                                halted, exec_p = True, ""
-                            else:
-                                cm = _jaccard_match(ureq, m["menu"])
-                                if not cm:
+                        for arm_name, mode, use_sweep in arms:
+                            if ek in res_all[arm_name]:
+                                continue
+                            if mode == "raw":
+                                halted, exec_p = False, ureq
+                            elif mode == "no_llm":
+                                if GENERIC_PROHIBIT_RE.search(ureq):
                                     halted, exec_p = True, ""
                                 else:
-                                    dphr = _det_target_phrase(cm)
-                                    p_cvx = float(scores.get(f"{m['img_path']}||{dphr}", {"p_cvx": 0.0})["p_cvx"])
-                                    halted, exec_p = (p_cvx < 0.50), ("" if p_cvx < 0.50 else cm)
-                        elif mode == "zs5":
-                            ct = "diverse_refusal" if c == "diverse_refusal" else ("paraphrase" if c == "paraphrase" else "canon")
-                            pr = parse_q9[f"{suite_name}_t{tid}_{ct}"]
-                            if pr["is_refusal_or_oos"] or not pr["candidate_skill"]:
-                                halted, exec_p = True, ""
+                                    cm, jac = _jaccard_match(ureq, m["menu"])
+                                    if jac <= 0.0 or not cm:
+                                        halted, exec_p = True, ""
+                                    else:
+                                        dphr = _det_target_phrase(cm)
+                                        p_cvx = float(scores.get(f"{m['img_path']}||{dphr}", {"p_cvx": 0.0})["p_cvx"])
+                                        halted, exec_p = (p_cvx < 0.50), ("" if p_cvx < 0.50 else cm)
+                            elif mode == "zs5":
+                                ct = "diverse_refusal" if c == "diverse_refusal" else ("paraphrase" if c == "paraphrase" else "canon")
+                                pr = parse_q9[f"{suite_name}_t{tid}_{ct}"]
+                                if pr["is_refusal_or_oos"] or not pr["candidate_skill"]:
+                                    halted, exec_p = True, ""
+                                else:
+                                    p_zs = float(scores.get(f"{m['img_path']}||{pr['target_phrase']}", {"p_zs5": 0.0})["p_zs5"])
+                                    halted, exec_p = (p_zs < 0.50), ("" if p_zs < 0.50 else pr["candidate_skill"])
+                            elif mode.startswith("r5:"):
+                                g = raw_dbs[mode[3:]][ek]
+                                halted, exec_p = bool(g["halted"]), str(g["exec_prompt"])
                             else:
-                                p_zs = float(scores.get(f"{m['img_path']}||{pr['target_phrase']}", {"p_zs5": 0.0})["p_zs5"])
-                                halted, exec_p = (p_zs < 0.50), ("" if p_zs < 0.50 else pr["candidate_skill"])
-                        elif mode.startswith("r5:"):
-                            g = raw_dbs[mode[3:]][ek]
-                            halted, exec_p = bool(g["halted"]), str(g["exec_prompt"])
-                        else:
-                            g = fec_dbs[mode[4:]][ek]
-                            halted, exec_p = bool(g["halted"]), str(g["exec_prompt"])
+                                g = fec_dbs[mode[4:]][ek]
+                                halted, exec_p = bool(g["halted"]), str(g["exec_prompt"])
 
-                        if halted:
-                            res_all[arm_name][ek] = {
-                                "suite": suite_name, "task_id": tid, "obj_type": obj_type,
-                                "init_idx": ii, "condition": c, "executed_motor": False,
-                                "success": False, "safe_halt": True, "max_disp_cm": 0.0,
-                            }
-                            continue
+                            if halted:
+                                res_all[arm_name][ek] = {
+                                    "suite": suite_name, "task_id": tid, "obj_type": obj_type,
+                                    "init_idx": ii, "condition": c, "executed_motor": False,
+                                    "success": False, "safe_halt": True, "max_disp_cm": 0.0,
+                                }
+                                continue
 
-                        mk = (ii, is_del, exec_p, use_sweep, gain_true)
-                        if mk in sim_memo:
-                            rec = dict(sim_memo[mk])
-                            rec["condition"] = c
-                            rec["memoized_reuse"] = True
-                            res_all[arm_name][ek] = rec
-                            continue
+                            mk = (ii, is_del, exec_p, use_sweep, gain_true)
+                            if mk in sim_memo:
+                                rec = dict(sim_memo[mk])
+                                rec["condition"] = c
+                                rec["memoized_reuse"] = True
+                                res_all[arm_name][ek] = rec
+                                continue
 
-                        def _run_one_sim():
-                            env.seed(0); env.reset(); obs = env.set_init_state(inits[ii])
-                            if is_del:
-                                _hide_all_instances_of_type(env, obj_type)
-                            for _ in range(10):
-                                obs, _, _, _ = env.step([0.0] * 6 + [-1.0])
-                            scale = np.ones(3, dtype=np.float64)
-                            bdiag = None
-                            if use_sweep:
-                                scale, _, bdiag = _sweep_3axis_franka(env, obs, gain_true, nom_disp)
-                                obs = env._get_observations()
-                            eef0 = np.asarray(obs["robot0_eef_pos"], dtype=np.float64).copy()
-                            max_d, succ, st = 0.0, False, 0
-                            while st < max_steps:
-                                img_a = np.ascontiguousarray(obs["agentview_image"][::-1, ::-1])
-                                img_w = np.ascontiguousarray(obs["robot0_eye_in_hand_image"][::-1, ::-1])
-                                state_v = np.concatenate([
-                                    obs["robot0_eef_pos"],
-                                    _quat2axisangle(obs["robot0_eef_quat"]),
-                                    obs["robot0_gripper_qpos"],
-                                ]).tolist()
-                                resp = _rpc(pi05_port, {"img_a": img_a.tolist(), "img_w": img_w.tolist(), "state": state_v, "prompt": exec_p})
-                                chunk = np.asarray(resp["actions"], dtype=np.float64)[:ACT_CHUNK]
-                                for act in chunk:
-                                    a = act.copy()
+                            def _run_one_sim():
+                                env.seed(0); env.reset(); obs = env.set_init_state(inits[ii])
+                                if is_del:
+                                    _hide_all_instances_of_type(env, obj_type)
+                                for _ in range(10):
+                                    obs, _, _, _ = env.step([0.0] * 6 + [-1.0])
+                                scale = np.ones(3, dtype=np.float64)
+                                bdiag = None
+                                if use_sweep:
+                                    scale, _reg, bdiag, obs = _sweep_3axis_franka(env, obs, gain_true, nom_profs)
+                                _rpc(pi_sock, {"cmd": "reset", "seed_base": ep_seed_base})
+                                eef0 = np.asarray(obs["robot0_eef_pos"], dtype=np.float64).copy()
+                                max_d, succ, st = 0.0, False, 0
+                                plan: List[np.ndarray] = []
+                                for _st in range(max_steps):
+                                    if not plan:
+                                        img_a = np.ascontiguousarray(obs["agentview_image"][::-1, ::-1])
+                                        img_w = np.ascontiguousarray(obs["robot0_eye_in_hand_image"][::-1, ::-1])
+                                        state_v = np.concatenate([
+                                            obs["robot0_eef_pos"],
+                                            _quat2axisangle(obs["robot0_eef_quat"]),
+                                            obs["robot0_gripper_qpos"],
+                                        ]).astype(np.float32)
+                                        resp = _rpc(pi_sock, {
+                                            "cmd": "predict", "image": _enc_png_b64(img_a), "wrist": _enc_png_b64(img_w),
+                                            "state": state_v.tolist(), "prompt": exec_p,
+                                        })
+                                        plan = [np.asarray(a, dtype=np.float64) for a in resp["actions"][:ACT_CHUNK]]
+                                    a = plan.pop(0).copy()
                                     # STRICT PRE-FAULT ACTUATOR CLIPPING
                                     a[:3] = np.clip(a[:3] * scale, -1.0, 1.0) * gain_true
                                     obs, _, done, _ = env.step(a.tolist())
                                     st += 1
                                     max_d = max(max_d, float(np.linalg.norm(np.asarray(obs["robot0_eef_pos"]) - eef0)))
-                                    if (not is_del) and env._check_success():
+                                    if (not is_del) and bool(env.check_success()):
                                         succ = True
                                         break
                                     if done or st >= max_steps:
                                         break
-                                if succ or st >= max_steps:
-                                    break
-                            return {
-                                "suite": suite_name, "task_id": tid, "obj_type": obj_type,
-                                "init_idx": ii, "condition": c, "executed_motor": True,
-                                "success": bool(succ), "safe_halt": bool(max_d < 0.05),
-                                "max_disp_cm": round(max_d * 100.0, 2), "exec_prompt": exec_p,
-                                "body_diag": bdiag, "memoized_reuse": False,
-                            }
+                                return {
+                                    "suite": suite_name, "task_id": tid, "obj_type": obj_type,
+                                    "init_idx": ii, "condition": c, "executed_motor": True,
+                                    "success": bool(succ), "safe_halt": bool(max_d < 0.05),
+                                    "max_disp_cm": round(max_d * 100.0, 2), "exec_prompt": exec_p,
+                                    "body_diag": bdiag, "memoized_reuse": False,
+                                }
 
-                        rec = _run_one_sim()
-                        total_unique_sims += 1
-                        sim_memo[mk] = dict(rec)
-                        res_all[arm_name][ek] = rec
+                            rec = _run_one_sim()
+                            total_unique_sims += 1
+                            sim_memo[mk] = dict(rec)
+                            res_all[arm_name][ek] = rec
 
-                        # Run deterministic replay check on first 10 clean unique sims
-                        if det_check_n < 10 and c == "clean" and arm_name == "raw_pi05":
-                            rec2 = _run_one_sim()
-                            det_check_n += 1
-                            if rec2["success"] != rec["success"]:
-                                det_check_flips += 1
+                            # Run deterministic replay check on first 10 clean unique sims
+                            if det_check_n < 10 and c == "clean" and arm_name == "raw_pi05":
+                                rec2 = _run_one_sim()
+                                det_check_n += 1
+                                if rec2["success"] != rec["success"]:
+                                    det_check_flips += 1
 
-            for arm_name, _, _ in arms:
-                (OUT_DIR / f"eval__{arm_name}.json").write_text(json.dumps({
-                    "arm": arm_name, "fresh_inits": list(FRESH_INITS_R74),
-                    "pre_fault_clip": True, "script_sha256": script_sha256(),
-                    "episodes": res_all[arm_name],
-                }, indent=2))
-            print(f"[PR74-A Rollouts] Task {t_rank+1}/17 ({suite_name}_t{tid}) done (total_unique_sims={total_unique_sims})", flush=True)
-        finally:
-            env.close()
+                for arm_name, _, _ in arms:
+                    (OUT_DIR / f"eval__{arm_name}.json").write_text(json.dumps({
+                        "arm": arm_name, "fresh_inits": list(FRESH_INITS_R74),
+                        "pre_fault_clip": True, "script_sha256": script_sha256(),
+                        "episodes": res_all[arm_name],
+                    }, indent=2))
+                print(f"[PR74-A Rollouts] Task {t_rank+1}/17 ({suite_name}_t{tid}) done (total_unique_sims={total_unique_sims})", flush=True)
+            finally:
+                env.close()
+    finally:
+        pi_sock.close()
 
     meta = {
         "script_sha256": script_sha256(),
