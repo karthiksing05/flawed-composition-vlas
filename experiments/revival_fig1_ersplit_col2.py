@@ -76,16 +76,16 @@ def main() -> None:
     ax.text(0.259, 0.908, "Monolithic VLAs / WAMs", ha="center", va="center", fontsize=7.0, color=C_INK, zorder=3)
     ax.text(0.259, 0.869, "Shared weights & connector", ha="center", va="center", fontsize=6.0, color=C_SUB, zorder=3)
     ax.plot([0.055, 0.463], [0.844, 0.844], color=C_CORAL_BD, lw=0.55, alpha=0.6, zorder=3)
-    ax.text(0.048, 0.808, "• Connector updates erase logic", ha="left", va="center", fontsize=5.8, color=C_INK, zorder=3)
+    ax.text(0.048, 0.808, "• Connector drift erodes probes", ha="left", va="center", fontsize=5.8, color=C_INK, zorder=3)
     ax.text(0.048, 0.768, "• Sweeps empty table (no halt)", ha="left", va="center", fontsize=5.8, color=C_INK, zorder=3)
-    ax.text(0.048, 0.728, "• Shared skills forget & clash", ha="left", va="center", fontsize=5.8, color=C_INK, zorder=3)
+    ax.text(0.048, 0.728, "• Shared updates drift base weights", ha="left", va="center", fontsize=5.8, color=C_INK, zorder=3)
 
     # Right card: Naive Raw-Pixel RUAs
     _box(ax, 0.512, 0.702, 0.458, 0.232, fc=C_CORAL_BG, ec=C_CORAL_BD, lw=0.80, r=0.013)
     ax.text(0.741, 0.908, "Naive Raw-Pixel RUAs", ha="center", va="center", fontsize=7.0, color=C_INK, zorder=3)
     ax.text(0.741, 0.869, "Raw pixels in VLM prompt", ha="center", va="center", fontsize=6.0, color=C_SUB, zorder=3)
     ax.plot([0.537, 0.945], [0.844, 0.844], color=C_CORAL_BD, lw=0.55, alpha=0.6, zorder=3)
-    ax.text(0.530, 0.808, "• Pixels hurt physics reasoning", ha="left", va="center", fontsize=5.8, color=C_INK, zorder=3)
+    ax.text(0.530, 0.808, "• Pixels hurt 7B/9B physics CoT", ha="left", va="center", fontsize=5.8, color=C_INK, zorder=3)
     ax.text(0.530, 0.768, "• Misses absent clutter targets", ha="left", va="center", fontsize=5.8, color=C_INK, zorder=3)
     ax.text(0.530, 0.728, "• Blind to gain & sign shifts", ha="left", va="center", fontsize=5.8, color=C_INK, zorder=3)
 
