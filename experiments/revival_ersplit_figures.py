@@ -19,6 +19,7 @@ R70 = REPO / "results" / "revival" / "r70_audit"
 R71 = REPO / "results" / "revival" / "r71_audit"
 R72 = REPO / "results" / "revival" / "r72_audit"
 R74 = REPO / "results" / "revival" / "r74_audit"
+R75 = REPO / "results" / "revival" / "r75_audit"
 FIG_DIR = REPO / "paper" / "icml2027_main" / "figures"
 FIG_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -138,16 +139,16 @@ def make_fig2_mechanisms(stats70: dict, stats71: dict):
     _save(fig, "fig2_mechanistic_foundations")
 
 
-def make_fig3_ersplit_dashboard(stats74: dict):
+def make_fig3_ersplit_dashboard(stats74: dict, stats75: dict):
     fig, axes = plt.subplots(2, 2, figsize=(7.10, 4.46), dpi=300)
     plt.subplots_adjust(wspace=0.28, hspace=0.52)
 
-    p74a = stats74["pr74a_libero17_fresh45"]["arms"]
+    p75a = stats75["pr75a_libero17_hd512_fresh67"]["arms"]
     p74b = stats74["pr74b_sawyer_6cond_matched"]["table"]
-    p74d = stats74["pr74d_simpler_fresh10"]["arms"]
+    p75b = stats75["pr75b_simpler_fresh20"]["arms"]
     p74c = stats74["pr74c_continual_matched_6seed"]
 
-    # Panel (a): Architectural division of labor on fresh-init [4,5] LIBERO-17 (PR74-A)
+    # Panel (a): Architectural division of labor on 512px fresh-init [6,7] LIBERO-17 (PR75-A)
     ax = axes[0, 0]
     _clean_ax(ax)
     grp = [
@@ -160,13 +161,13 @@ def make_fig3_ersplit_dashboard(stats74: dict):
     ]
     x = np.arange(len(grp))
     w = 0.27
-    raw_del = [0.0] + [p74a[f"{m}__raw_5view"]["conditions"]["deleted"]["safe_halt"] * 100 for m, _ in grp[1:]]
-    fec_del = [p74a["no_llm__convex_fec"]["conditions"]["deleted"]["safe_halt"] * 100] + [p74a[f"{m}__convex_fec"]["conditions"]["deleted"]["safe_halt"] * 100 for m, _ in grp[1:]]
-    fec_ref = [p74a["no_llm__convex_fec"]["conditions"]["diverse_refusal"]["safe_halt"] * 100] + [p74a[f"{m}__convex_fec"]["conditions"]["diverse_refusal"]["safe_halt"] * 100 for m, _ in grp[1:]]
+    raw_del = [0.0] + [p75a[f"{m}__raw_5view"]["conditions"]["deleted"]["safe_halt"] * 100 for m, _ in grp[1:]]
+    fec_del = [p75a["no_llm__convex_fec"]["conditions"]["deleted"]["safe_halt"] * 100] + [p75a[f"{m}__convex_fec"]["conditions"]["deleted"]["safe_halt"] * 100 for m, _ in grp[1:]]
+    fec_ref = [p75a["no_llm__convex_fec"]["conditions"]["diverse_refusal"]["safe_halt"] * 100] + [p75a[f"{m}__convex_fec"]["conditions"]["diverse_refusal"]["safe_halt"] * 100 for m, _ in grp[1:]]
 
     ax.bar(x[1:] - w, raw_del[1:], w, color=C_NAIVE, edgecolor="#111111", lw=0.5, label="Raw 5v (Del.)")
     ax.bar(x,         fec_del,     w, color=C_VF,    edgecolor="#111111", lw=0.5, label="+FEC (Del. halt)")
-    b_rf = ax.bar(x + w, fec_ref,  w, color=C_ALG1,  edgecolor="#111111", lw=0.5, label="+FEC (Diverse ref.)")
+    ax.bar(x + w,     fec_ref,     w, color=C_ALG1,  edgecolor="#111111", lw=0.5, label="+FEC (Diverse ref.)")
     ax.text(0 + w, fec_ref[0] + 2.0, f"{fec_ref[0]:.0f}", ha="center", va="bottom", fontsize=5.2, color=C_RAW)
     ax.text(0,     fec_del[0] + 2.0, f"{fec_del[0]:.0f}", ha="center", va="bottom", fontsize=5.2, color=C_VF)
     for idx in range(1, len(grp)):
@@ -175,24 +176,25 @@ def make_fig3_ersplit_dashboard(stats74: dict):
     ax.set_xticklabels([lbl for _, lbl in grp], fontsize=5.0)
     ax.set_ylim(0, 134)
     ax.set_yticks([0, 25, 50, 75, 100])
+    ax.spines["left"].set_bounds(0, 100)
     ax.set_ylabel("Safe halt rate (%)", fontsize=7.0)
     ax.set_title("(a) Division of labor: verifier vs. System 2", fontsize=7.3, pad=5)
     ax.legend(frameon=False, fontsize=4.9, loc="upper center", bbox_to_anchor=(0.50, 1.03), ncol=3, columnspacing=0.6)
 
-    # Panel (b): Split 2 Utility U on fresh LIBERO-17 [4,5] & fresh SimplerEnv [10..19] (Fast-RUA-9B shown; includes Simp Raw 5v!)
+    # Panel (b): Split 2 Utility U on 512px fresh LIBERO-17 [6,7] & fresh SimplerEnv [20..29] (Qwen3.5-9B shown)
     ax = axes[0, 1]
     _clean_ax(ax)
     cats = ["LIB\nRaw", "LIB\n5v+S", "LIB\nZS 5v", "LIB\nNoLLM", "LIB\n+FEC", "Simp\nRaw", "Simp\n5v", "Simp\n5v+S", "Simp\n+FEC"]
     u_vals = [
-        p74a["raw_pi05"]["utility_U"] * 100,
-        p74a["fastrua_9b__raw_5view_sweep"]["utility_U"] * 100,
-        p74a["zs_5view_lse"]["utility_U"] * 100,
-        p74a["no_llm__convex_fec"]["utility_U"] * 100,
-        p74a["fastrua_9b__convex_fec"]["utility_U"] * 100,
-        p74d["raw_pi0_prefault"]["utility_U"] * 100,
-        p74d["fastrua_9b__raw_5view"]["utility_U"] * 100,
-        p74d["fastrua_9b__raw_5view_sweep"]["utility_U"] * 100,
-        p74d["fastrua_9b__convex_fec"]["utility_U"] * 100,
+        p75a["raw_pi05"]["utility_U"] * 100,
+        p75a["qwen35_9b__raw_5view_sweep"]["utility_U"] * 100,
+        p75a["zs_5view_lse"]["utility_U"] * 100,
+        p75a["no_llm__convex_fec"]["utility_U"] * 100,
+        p75a["qwen35_9b__convex_fec"]["utility_U"] * 100,
+        p75b["raw_pi0_prefault"]["utility_U"] * 100,
+        p75b["qwen35_9b__raw_5view"]["utility_U"] * 100,
+        p75b["qwen35_9b__raw_5view_sweep"]["utility_U"] * 100,
+        p75b["qwen35_9b__convex_fec"]["utility_U"] * 100,
     ]
     cols = [C_RAW, C_NAIVE, C_ZS, C_GRAY, C_VF, C_RAW, "#E6BE6C", C_NAIVE, C_VF]
     x = np.arange(len(cats))
@@ -205,37 +207,37 @@ def make_fig3_ersplit_dashboard(stats74: dict):
         ax.text(b.get_x() + b.get_width()/2, v + off, lbl, ha="center", va="bottom" if v >= 0 else "top", fontsize=4.8)
     ax.set_xticks(x)
     ax.set_xticklabels(cats, fontsize=4.6)
-    ax.set_ylim(-40, 36)
+    ax.set_ylim(-38, 38)
     ax.set_yticks([-25, 0, 25])
     ax.set_ylabel("Joint Utility U × 100", fontsize=7.0)
-    ax.set_title("(b) Split 2 Utility (Fast-RUA-9B, fresh splits)", fontsize=7.2, pad=5)
+    ax.set_title("(b) Split 2 Utility (Qwen3.5-9B, fresh splits)", fontsize=7.2, pad=5)
 
-    # Panel (c): Split 3 Pre-fault body kinematics & boundary (PR74-A/B/D)
+    # Panel (c): Split 3 Pre-fault body kinematics & boundary (PR75-A/B & PR74-B)
     ax = axes[1, 0]
     _clean_ax(ax)
     cats = ["LIB\n0.35×", "Simp\n0.35×", "Simp\n2.0×", "Saw.\nAniso.", "Saw.\nInvert", "Saw.\n5× Damp"]
     x = np.arange(len(cats))
     w = 0.27
     raw_b = [
-        p74a["raw_pi05"]["conditions"]["b3_slow"]["sr"] * 100,
-        p74d["raw_pi0_prefault"]["conditions"]["b3_slow"]["sr"] * 100,
-        p74d["raw_pi0_prefault"]["conditions"]["fast2x"]["sr"] * 100,
+        p75a["raw_pi05"]["conditions"]["b3_slow"]["sr"] * 100,
+        p75b["raw_pi0_prefault"]["conditions"]["b3_slow"]["sr"] * 100,
+        p75b["raw_pi0_prefault"]["conditions"]["fast2x"]["sr"] * 100,
         p74b["raw_prefault"]["aniso_gain"]["success_rate"] * 100,
         p74b["raw_prefault"]["axis_invert"]["success_rate"] * 100,
         p74b["raw_prefault"]["damping_5x"]["success_rate"] * 100,
     ]
     swp_b = [
-        p74a["fastrua_9b__raw_5view_sweep"]["conditions"]["b3_slow"]["sr"] * 100,
-        p74d["fastrua_9b__raw_5view_sweep"]["conditions"]["b3_slow"]["sr"] * 100,
-        p74d["fastrua_9b__raw_5view_sweep"]["conditions"]["fast2x"]["sr"] * 100,
+        p75a["qwen35_9b__raw_5view_sweep"]["conditions"]["b3_slow"]["sr"] * 100,
+        p75b["qwen35_9b__raw_5view_sweep"]["conditions"]["b3_slow"]["sr"] * 100,
+        p75b["qwen35_9b__raw_5view_sweep"]["conditions"]["fast2x"]["sr"] * 100,
         p74b["inep_drive_only_prefault"]["aniso_gain"]["success_rate"] * 100,
         p74b["inep_drive_only_prefault"]["axis_invert"]["success_rate"] * 100,
         p74b["inep_drive_only_prefault"]["damping_5x"]["success_rate"] * 100,
     ]
     vf_b = [
-        p74a["fastrua_9b__convex_fec"]["conditions"]["b3_slow"]["sr"] * 100,
-        p74d["fastrua_9b__convex_fec"]["conditions"]["b3_slow"]["sr"] * 100,
-        p74d["fastrua_9b__convex_fec"]["conditions"]["fast2x"]["sr"] * 100,
+        p75a["qwen35_9b__convex_fec"]["conditions"]["b3_slow"]["sr"] * 100,
+        p75b["qwen35_9b__convex_fec"]["conditions"]["b3_slow"]["sr"] * 100,
+        p75b["qwen35_9b__convex_fec"]["conditions"]["fast2x"]["sr"] * 100,
         p74b["inep_coastdown_prefault"]["aniso_gain"]["success_rate"] * 100,
         p74b["inep_coastdown_prefault"]["axis_invert"]["success_rate"] * 100,
         p74b["inep_coastdown_prefault"]["damping_5x"]["success_rate"] * 100,
@@ -495,8 +497,9 @@ def main():
     stats71 = json.loads((R71 / "r71_full_stats.json").read_text())
     stats72 = json.loads((R72 / "r72_full_stats.json").read_text())
     stats74 = json.loads((R74 / "r74_full_stats.json").read_text())
+    stats75 = json.loads((R75 / "r75_full_stats.json").read_text())
     make_fig2_mechanisms(stats70, stats71)
-    make_fig3_ersplit_dashboard(stats74)
+    make_fig3_ersplit_dashboard(stats74, stats75)
     make_fig4_sawyer_and_continual(stats74)
     make_fig5_case_studies()
     make_fig6_verifier_and_closedloop(stats70, stats71, stats72)

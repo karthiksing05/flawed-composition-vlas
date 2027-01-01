@@ -202,6 +202,9 @@ SCRIPTS = [
     "experiments/revival_r74c_schedule_matched_continual.py",
     "experiments/revival_r74d_simpler_fresh10.py",
     "experiments/revival_r74_full_stats.py",
+    "experiments/revival_r75a_hd512_5rua_fresh67.py",
+    "experiments/revival_r75b_simpler_fresh20.py",
+    "experiments/revival_r75_full_stats.py",
     "experiments/revival_fig1_ersplit_col2.py",
     "experiments/revival_ersplit_figures.py",
     "experiments/revival_stats_position.py",
@@ -391,6 +394,8 @@ GLOB_PATTERNS = [
     "results/revival/r73_robodojo/*/*.json",
     "results/revival/r74_audit/*.json",
     "results/revival/r74_audit/*/*.json",
+    "results/revival/r75_audit/*.json",
+    "results/revival/r75_audit/*/*.json",
     "results/revival/metaworld_interventions/pi0_*/*.json",
     "results/revival/qwen_live_gate/*.json",
 ]
@@ -401,8 +406,8 @@ README_TXT = """# ICML 2027 Main Track Supplementary Archive (Anonymized)
 - `rollout_gallery.html`: Self-contained offline 16-rollout dual-camera video gallery (zero external URLs).
 - `REVIVAL_PROVENANCE.md`: Complete experiment inventory, Round-5 through Round-53 + `XB` deviation, retraction & pre-eval fix disclosures, and file-to-claim mapping.
 - `REDACTION_MAP.md`: Exact anonymization substitutions applied to bundled scripts, SLURM batch files, and preregistration logs (explicitly explaining why path-sanitized script SHA-256 digests in this anonymized zip---such as `revival_r41_a` through `revival_r53_*` where the internal policy-wrapper package name or local cache literals are replaced---intentionally differ from the raw pre-run cluster SHA-256 digests recorded in `prereg/` and `JSON` metadata; unredacted files with identical hashes will be released post-review). Note that inside this standalone archive, repository paths `docs/` and `experiments/` are packaged under `prereg/` and `scripts/`, respectively.
-- `prereg/`: Preregistration documents with exact SHA-256 hashes (`revival_r5_prereg.md` through `revival_r74_prereg.md`, plus `xb_pred.txt`).
-- `sbatch/`: Anonymized SLURM execution scripts for all preregistered studies (including `r70`--`r74` ER-Split online LIBERO, universal 5-RUA drop-in plug-in, SimplerEnv fresh-layout audit, matched 6-condition Sawyer body audit, schedule-matched 6-seed continual memory, nested-CV convex verifiers, and full-budget symmetric CoT audits).
+- `prereg/`: Preregistration documents with exact SHA-256 hashes (`revival_r5_prereg.md` through `revival_r75_prereg.md`, plus `xb_pred.txt`).
+- `sbatch/`: Anonymized SLURM execution scripts for all preregistered studies (including `r70`--`r75` ER-Split online LIBERO, universal 5-RUA drop-in plug-in, SimplerEnv fresh-layout audit, matched 6-condition Sawyer body audit, schedule-matched 6-seed continual memory, nested-CV convex verifiers, and full-budget symmetric CoT audits).
 - `logs/`: Anonymized sample stdout/stderr execution logs (`pr24_run{1..4}_{out,err}.txt`); complete runtime metadata for `PR70`--`PR74` is stored directly inside the bundled JSON records (`dt_s` / `elapsed_sec` fields).
 - `vla_eval_pkg/policy/`: Minimal anonymized policy-hook package (`backbone.py`, `serve.py`) imported by live evaluation scripts.
 - `scripts/`: All anonymized evaluation, factorial, verifier-frontier, same-room deletion, multi-room fold-wise BIR (`E3`/`E5a`/`PR11-B`), offline-gated (`E5b`) and 100% real-time live gated MuJoCo (`PR11-C` leave-room-out, `PR12` gate-unseen `K6+K7`, `PR13` powered 40-scene suite across 14 untouched rooms `K8..K21`, `PR16`/`PR18` new arenas, `PR25-C` 100% unmirrored live `pi0.5` + equal-horizon displacement control), powered 4-suite / ablation / fresh-room / unmirrored / transfer / learned-refusal / VLA interconnectedness-ablation / RUA / frozen-merger / exact JSON-dose / 9k Joint-12 / 12-seed pinned-node continual / exact 2x2 unused-room & blind 5-room 3-arena self-calibrating tool / bottom-layer embodied vision probes & Action-Grounded Detachment embodiment-shift 3x2 VLM-scaling audits (`PR14`--`PR44`), 2x2 transfer (`E1`), modular control (`E2`/`E2b`), Abstain-BC & loader check (`E4`/`E6`/`PR11-A`), statistical, Eq. (3) audit, and figure scripts. Note: locked pre-run script docstrings retain their original pre-run wording for hash fidelity (see `REVIVAL_PROVENANCE.md` for full disclosures).
@@ -411,6 +416,7 @@ README_TXT = """# ICML 2027 Main Track Supplementary Archive (Anonymized)
 ## Reproducing Primary ER-Split (PR70--PR74) Online Statistics
 ```bash
 python3 scripts/revival_r74_full_stats.py
+python3 scripts/revival_r75_full_stats.py
 python3 scripts/revival_r72_full_stats.py
 python3 scripts/revival_r71_full_stats.py
 python3 scripts/revival_r70_full_stats.py
@@ -463,7 +469,7 @@ archive builder applies deterministic literal string substitutions to text files
 ## Effect on Pre-Registered SHA-256 Digests
 
 - **Why anonymized script hashes differ from `prereg/` digests:** The SHA-256 digests recorded
-  in `prereg/revival_r5_prereg.md` through `prereg/revival_r74_prereg.md` were computed on the
+  in `prereg/revival_r5_prereg.md` through `prereg/revival_r75_prereg.md` were computed on the
   original unredacted repository files *before* GPU job execution and *before* double-blind
   anonymization. Any file containing a cluster path, package import name (`vla_eval_pkg`), or
   cache directory therefore has a different SHA-256 inside this anonymized zip than its original
@@ -622,7 +628,7 @@ def main():
                 zf.writestr(f"prereg/{pname}", anonymize_text(prereg.read_text()))
                 added.add(f"prereg/{pname}")
 
-        for doc_name in ("revival_r20_prereg.md", "revival_r21_prereg.md", "revival_r22_prereg.md", "revival_r23_prereg.md", "revival_r24_prereg.md", "revival_r25_prereg.md", "revival_r26_prereg.md", "revival_r27_prereg.md", "revival_r28_prereg.md", "revival_r30_prereg.md", "revival_r31_prereg.md", "revival_r32_prereg.md", "revival_r33_prereg.md", "revival_r34_prereg.md", "revival_r35_prereg.md", "revival_r36_prereg.md", "revival_r37_prereg.md", "revival_r38_prereg.md", "revival_r39_prereg.md", "revival_r40_prereg.md", "revival_r41_prereg.md", "revival_r42_prereg.md", "revival_r43_prereg.md", "revival_r44_prereg.md", "revival_r45_prereg.md", "revival_r46_prereg.md", "revival_r47_prereg.md", "revival_r48_prereg.md", "revival_r49_prereg.md", "revival_r50_prereg.md", "revival_r51_prereg.md", "revival_r52_r53_prereg.md", "revival_r68_prereg.md", "revival_r69_prereg.md", "revival_r70_prereg.md", "revival_r71_prereg.md", "revival_r72_prereg.md", "revival_r73_prereg.md", "revival_r74_prereg.md"):
+        for doc_name in ("revival_r20_prereg.md", "revival_r21_prereg.md", "revival_r22_prereg.md", "revival_r23_prereg.md", "revival_r24_prereg.md", "revival_r25_prereg.md", "revival_r26_prereg.md", "revival_r27_prereg.md", "revival_r28_prereg.md", "revival_r30_prereg.md", "revival_r31_prereg.md", "revival_r32_prereg.md", "revival_r33_prereg.md", "revival_r34_prereg.md", "revival_r35_prereg.md", "revival_r36_prereg.md", "revival_r37_prereg.md", "revival_r38_prereg.md", "revival_r39_prereg.md", "revival_r40_prereg.md", "revival_r41_prereg.md", "revival_r42_prereg.md", "revival_r43_prereg.md", "revival_r44_prereg.md", "revival_r45_prereg.md", "revival_r46_prereg.md", "revival_r47_prereg.md", "revival_r48_prereg.md", "revival_r49_prereg.md", "revival_r50_prereg.md", "revival_r51_prereg.md", "revival_r52_r53_prereg.md", "revival_r68_prereg.md", "revival_r69_prereg.md", "revival_r70_prereg.md", "revival_r71_prereg.md", "revival_r72_prereg.md", "revival_r73_prereg.md", "revival_r74_prereg.md", "revival_r75_prereg.md"):
             pdoc = ROOT / "docs" / doc_name
             if pdoc.exists():
                 zf.writestr(f"prereg/{doc_name}", anonymize_text(pdoc.read_text()))
@@ -663,6 +669,8 @@ def main():
             ("rev_r74c_cont_5499343_4.out", "logs/pr74c_continual_s205_out.txt"),
             ("rev_r74c_cont_5499343_5.out", "logs/pr74c_continual_s206_out.txt"),
             ("rev_r74d_simp10_5496867.out", "logs/pr74d_simpler_fresh10_out.txt"),
+            ("rev_r75a_hd512_5504531.out", "logs/pr75a_5rua_hd512_out.txt"),
+            ("rev_r75b_simp20_5504532.out", "logs/pr75b_simpler_fresh20_out.txt"),
         ]
         for src_name, arc in pr74_log_map:
             lp = ROOT / "slurm" / "logs" / src_name
@@ -694,9 +702,9 @@ def main():
                 arc = "scripts/" + p.name
                 raw_bytes = p.read_bytes()
                 txt = anonymize_text(raw_bytes.decode("utf-8"))
-                if p.name in ("revival_r69_full_stats.py", "revival_r70_full_stats.py", "revival_r71_full_stats.py", "revival_r72_full_stats.py", "revival_r74_full_stats.py"):
+                if p.name in ("revival_r69_full_stats.py", "revival_r70_full_stats.py", "revival_r71_full_stats.py", "revival_r72_full_stats.py", "revival_r74_full_stats.py", "revival_r75_full_stats.py"):
                     txt = txt.replace('REPO = Path("<REPO_ROOT>")', "REPO = Path(__file__).resolve().parents[1]")
-                    for tag in ("r69_audit", "r70_audit", "r71_audit", "r72_audit", "r74_audit"):
+                    for tag in ("r69_audit", "r70_audit", "r71_audit", "r72_audit", "r74_audit", "r75_audit"):
                         txt = txt.replace(
                             f'REPO / "results" / "revival" / "{tag}"',
                             f'(REPO / "results" / "{tag}" if (REPO / "results" / "{tag}").exists() else REPO / "results" / "revival" / "{tag}")',
@@ -704,7 +712,7 @@ def main():
                 out_bytes = txt.encode("utf-8")
                 zf.writestr(arc, out_bytes)
                 added.add(arc)
-                if any(p.name.startswith(pref) for pref in ("revival_r70", "revival_r71", "revival_r72", "revival_r74")):
+                if any(p.name.startswith(pref) for pref in ("revival_r70", "revival_r71", "revival_r72", "revival_r74", "revival_r75")):
                     h_pre = _hashlib.sha256(raw_bytes).hexdigest()
                     h_post = _hashlib.sha256(out_bytes).hexdigest()
                     sha_rows.append(f"| `scripts/{p.name}` | `{h_pre}` | `{h_post}` |")
