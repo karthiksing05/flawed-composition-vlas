@@ -100,17 +100,21 @@ def make_fig2_mechanisms(stats70: dict, stats71: dict):
     b3 = ax.bar(x + 0.5 * w, typ_i, w, label="Typed + img", color=C_ZS, edgecolor="#111111", lw=0.55)
     b4 = ax.bar(x + 1.5 * w, typ_t, w, label="Typed text", color=C_VF, edgecolor="#111111", lw=0.55)
     for bi, v in zip(b3, typ_i):
-        ax.text(bi.get_x() + bi.get_width() / 2, v + 1.8, f"{v:.0f}", ha="center", va="bottom", fontsize=5.3)
+        dx = -0.025 if abs(v - 69.4) < 1.0 else 0.0
+        ax.text(bi.get_x() + bi.get_width() / 2 + dx, v + 1.8, f"{v:.0f}", ha="center", va="bottom", fontsize=5.2)
     for bi, v in zip(b4, typ_t):
-        ax.text(bi.get_x() + bi.get_width() / 2, v + 1.8, f"{v:.0f}", ha="center", va="bottom", fontsize=5.5)
+        dx = +0.025 if abs(v - 70.4) < 1.0 else 0.0
+        ax.text(bi.get_x() + bi.get_width() / 2 + dx, v + 1.8, f"{v:.0f}", ha="center", va="bottom", fontsize=5.4)
     ax.axhline(33.3, color="#444444", linestyle=":", linewidth=0.8)
+    ax.text(2.46, 35.0, "33.3% chance", fontsize=4.8, ha="right", va="bottom", color="#444444")
     ax.set_xticks(x)
     ax.set_xticklabels([lbl for _, lbl in models], fontsize=6.3)
-    ax.set_ylim(0, 134)
+    ax.set_ylim(0, 126)
     ax.set_yticks([0, 25, 50, 75, 100])
+    ax.spines["left"].set_bounds(0, 100)
     ax.set_ylabel("Inverse-control acc. (%)", fontsize=7.0)
     ax.set_title("(b) Full-budget CoT: pixels vs. text", fontsize=7.4, pad=6)
-    ax.legend(frameon=False, fontsize=5.2, ncol=2, loc="upper center", bbox_to_anchor=(0.50, 1.03), columnspacing=0.8, handlelength=1.1)
+    ax.legend(frameon=False, fontsize=5.2, ncol=2, loc="upper center", bbox_to_anchor=(0.50, 1.02), columnspacing=0.8, handlelength=1.1)
 
     # (c) Native-512 geometry depth curve + Image-free OOD prior
     ax = axes[2]
@@ -175,10 +179,10 @@ def make_fig3_ersplit_dashboard(stats74: dict):
     ax.set_title("(a) Division of labor: verifier vs. System 2", fontsize=7.3, pad=5)
     ax.legend(frameon=False, fontsize=4.9, loc="upper center", bbox_to_anchor=(0.50, 1.03), ncol=3, columnspacing=0.6)
 
-    # Panel (b): Split 2 Utility U on fresh LIBERO-17 [4,5] & fresh SimplerEnv [10..19]
+    # Panel (b): Split 2 Utility U on fresh LIBERO-17 [4,5] & fresh SimplerEnv [10..19] (Fast-RUA-9B shown; includes Simp Raw 5v!)
     ax = axes[0, 1]
     _clean_ax(ax)
-    cats = ["LIB\nRaw", "LIB\n5v+S", "LIB\nZS 5v", "LIB\nNoLLM", "LIB\n+FEC", "Simp\nRaw", "Simp\n5v+S", "Simp\n+FEC"]
+    cats = ["LIB\nRaw", "LIB\n5v+S", "LIB\nZS 5v", "LIB\nNoLLM", "LIB\n+FEC", "Simp\nRaw", "Simp\n5v", "Simp\n5v+S", "Simp\n+FEC"]
     u_vals = [
         p74a["raw_pi05"]["utility_U"] * 100,
         p74a["fastrua_9b__raw_5view_sweep"]["utility_U"] * 100,
@@ -186,24 +190,25 @@ def make_fig3_ersplit_dashboard(stats74: dict):
         p74a["no_llm__convex_fec"]["utility_U"] * 100,
         p74a["fastrua_9b__convex_fec"]["utility_U"] * 100,
         p74d["raw_pi0_prefault"]["utility_U"] * 100,
+        p74d["fastrua_9b__raw_5view"]["utility_U"] * 100,
         p74d["fastrua_9b__raw_5view_sweep"]["utility_U"] * 100,
         p74d["fastrua_9b__convex_fec"]["utility_U"] * 100,
     ]
-    cols = [C_RAW, C_NAIVE, C_ZS, C_GRAY, C_VF, C_RAW, C_NAIVE, C_VF]
+    cols = [C_RAW, C_NAIVE, C_ZS, C_GRAY, C_VF, C_RAW, "#E6BE6C", C_NAIVE, C_VF]
     x = np.arange(len(cats))
     bars = ax.bar(x, u_vals, width=0.58, color=cols, edgecolor="#111111", lw=0.55)
     ax.axhline(0.0, color="#111111", lw=0.75)
     ax.axvline(4.5, color="#888888", linestyle="--", lw=0.7)
     for b, v in zip(bars, u_vals):
-        off = 1.8 if v >= 0 else -5.2
+        off = 1.8 if v >= 0 else -5.0
         lbl = "0" if abs(v) < 0.5 else f"{v:+.0f}"
-        ax.text(b.get_x() + b.get_width()/2, v + off, lbl, ha="center", va="bottom" if v >= 0 else "top", fontsize=5.0)
+        ax.text(b.get_x() + b.get_width()/2, v + off, lbl, ha="center", va="bottom" if v >= 0 else "top", fontsize=4.8)
     ax.set_xticks(x)
-    ax.set_xticklabels(cats, fontsize=4.8)
-    ax.set_ylim(-42, 38)
+    ax.set_xticklabels(cats, fontsize=4.6)
+    ax.set_ylim(-40, 36)
     ax.set_yticks([-25, 0, 25])
     ax.set_ylabel("Joint Utility U × 100", fontsize=7.0)
-    ax.set_title("(b) Split 2 Utility (fresh splits, zero tuning)", fontsize=7.3, pad=5)
+    ax.set_title("(b) Split 2 Utility (Fast-RUA-9B, fresh splits)", fontsize=7.2, pad=5)
 
     # Panel (c): Split 3 Pre-fault body kinematics & boundary (PR74-A/B/D)
     ax = axes[1, 0]
@@ -267,7 +272,8 @@ def make_fig3_ersplit_dashboard(stats74: dict):
         for grp_b in (b1, b2, b3, b4):
             for bi in grp_b:
                 h = bi.get_height()
-                ax.text(bi.get_x() + bi.get_width()/2, h + 1.8, f"{h:.0f}", ha="center", va="bottom", fontsize=5.2)
+                lbl = f"{h:.1f}" if abs(h - round(h)) > 0.3 else f"{h:.0f}"
+                ax.text(bi.get_x() + bi.get_width()/2, h + 1.8, lbl, ha="center", va="bottom", fontsize=5.1)
         ax.set_xticks(x)
         ax.set_xticklabels(cats, fontsize=6.0)
         ax.set_ylim(0, 134)
@@ -341,19 +347,26 @@ def make_fig4_sawyer_and_continual(stats74: dict):
         s_or = [sm[k]["same12_oracle"]["mean"] * 100 for k, _, _ in arms_c]
         s_lv = [sm[k]["same12_live_routed"]["mean"] * 100 for k, _, _ in arms_c]
         b_lv = [sm[k]["base4_live_routed"]["mean"] * 100 for k, _, _ in arms_c]
-        ax.bar(x - w, s_or, w, color=[c for _, _, c in arms_c], edgecolor="#111111", lw=0.5, alpha=0.95, label="New 12 (Oracle)")
-        ax.bar(x,     s_lv, w, color=[c for _, _, c in arms_c], edgecolor="#111111", lw=0.5, alpha=0.62, label="New 12 (Live router)")
-        ax.bar(x + w, b_lv, w, color=[c for _, _, c in arms_c], edgecolor="#111111", lw=0.5, alpha=0.28, hatch="//", label="Base-4 retention")
+        from matplotlib.patches import Patch
+        ax.bar(x - w, s_or, w, color=[c for _, _, c in arms_c], edgecolor="#111111", lw=0.5, alpha=0.95)
+        ax.bar(x,     s_lv, w, color=[c for _, _, c in arms_c], edgecolor="#111111", lw=0.5, alpha=0.58)
+        ax.bar(x + w, b_lv, w, color=[c for _, _, c in arms_c], edgecolor="#111111", lw=0.5, alpha=0.25, hatch="//")
         for idx, (k, _, _) in enumerate(arms_c):
             pts = [v * 100 for v in sm[k]["same12_live_routed"]["per_seed"]]
             ax.scatter(np.full(len(pts), idx) + np.linspace(-0.06, 0.06, len(pts)), pts, color="#111111", s=7.0, zorder=5)
         ax.set_xticks(x)
         ax.set_xticklabels([l for _, l, _ in arms_c], fontsize=5.4)
-        ax.set_ylim(0, 134)
+        ax.set_ylim(0, 128)
         ax.set_yticks([0, 25, 50, 75, 100])
+        ax.spines["left"].set_bounds(0, 100)
         ax.set_ylabel("Success rate (%)", fontsize=7.0)
         ax.set_title(f"(b) Schedule-matched continual ({len(p74c['seeds'])} seeds)", fontsize=7.3, pad=6)
-        ax.legend(frameon=False, fontsize=4.9, loc="upper left", bbox_to_anchor=(0.0, 1.03), ncol=2)
+        leg_handles = [
+            Patch(facecolor="#555555", edgecolor="#111111", lw=0.5, alpha=0.95, label="New 12 (Oracle)"),
+            Patch(facecolor="#555555", edgecolor="#111111", lw=0.5, alpha=0.58, label="New 12 (Live; dots=seeds)"),
+            Patch(facecolor="#555555", edgecolor="#111111", lw=0.5, alpha=0.25, hatch="//", label="Base-4 retention"),
+        ]
+        ax.legend(handles=leg_handles, frameon=False, fontsize=4.8, loc="upper left", bbox_to_anchor=(0.0, 1.02), ncol=1)
     else:
         ax.text(0.5, 0.5, "Pending PR74-C completion", ha="center", va="center", fontsize=7.0)
         ax.set_title("(b) Schedule-matched continual", fontsize=7.3, pad=6)
@@ -453,7 +466,7 @@ def make_fig6_verifier_and_closedloop(stats70: dict, stats71: dict, stats72: dic
         72.5, 75.0, 25.0,
     ]
     base_midep = [0.0, 85.0, 35.0]
-    cols_l = [C_RAW, C_ALG1, C_VF]
+    cols_l = [C_RAW, C_NAIVE, C_VF]
     b_l = ax.bar(xs[:3], vals[:3], width=0.52, color=cols_l, edgecolor="#111111", lw=0.55)
     for bi, v in zip(b_l, vals[:3]):
         ax.text(bi.get_x() + bi.get_width()/2, v + 1.8, f"{v:.1f}", ha="center", va="bottom", fontsize=5.0)
@@ -464,14 +477,14 @@ def make_fig6_verifier_and_closedloop(stats70: dict, stats71: dict, stats72: dic
     for grp_b in (b_mo, b_mr):
         for bi in grp_b:
             h = bi.get_height()
-            lbl = f"{h:.1f}" if abs(h - round(h)) > 0.1 else f"{h:.0f}"
-            ax.text(bi.get_x() + bi.get_width()/2, h + 1.8, lbl, ha="center", va="bottom", fontsize=4.7)
+            ax.text(bi.get_x() + bi.get_width()/2, h + 1.8, f"{h:.1f}", ha="center", va="bottom", fontsize=4.5)
     ax.set_xticks(xs)
     ax.set_xticklabels(["Prb-1st\n0.35×", "Swp-1st\n0.35×", "Core\n0.35×", "Mid-Ep\nDel.", "Mid-Ep\nIntact", "Mid-Ep\nDispl."], fontsize=4.9)
     ax.set_ylim(0, 118)
     ax.set_yticks([0, 25, 50, 75, 100])
+    ax.spines["left"].set_bounds(0, 100)
     ax.set_ylabel("Rate (%)", fontsize=7.0)
-    ax.set_title("(b) Sweep-order & mid-ep. trade-offs", fontsize=7.2, pad=6)
+    ax.set_title("(b) Sweep-order (inits [2,3]) & mid-ep.", fontsize=7.0, pad=6)
     ax.legend(frameon=False, fontsize=4.9, loc="upper right", bbox_to_anchor=(1.02, 1.03))
 
     _save(fig, "fig6_verifier_calibration_scaling")

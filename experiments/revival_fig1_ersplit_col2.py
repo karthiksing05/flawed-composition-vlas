@@ -67,7 +67,7 @@ def main() -> None:
     # ------------------------------------------------------------------
     # TOP SECTION (y = 0.68 .. 0.99): WHY ENTANGLEMENT BREAKS BOTH SIDES
     # ------------------------------------------------------------------
-    _box(ax, 0.012, 0.682, 0.976, 0.304, fc=C_GRAY_BG, ec="#888888", lw=0.65, r=0.016)
+    _box(ax, 0.012, 0.682, 0.976, 0.304, fc=C_GRAY_BG, ec=C_INK, lw=0.85, r=0.016)
     ax.text(0.50, 0.962, "(a) Entangling cognition and embodiment fails both ways",
             ha="center", va="center", fontsize=7.6, color=C_INK, zorder=3)
 
@@ -98,7 +98,7 @@ def main() -> None:
 
     # LAYER 1: Frozen System 2 (Delocalized Cognition) — Split 1
     _box(ax, 0.036, 0.482, 0.928, 0.122, fc=C_BLUE_BG, ec=C_BLUE_BD, lw=0.85, r=0.013)
-    ax.text(0.500, 0.578, "Delocalized Cognition — Any Frozen RUA / VLM (text & scalars)",
+    ax.text(0.500, 0.578, "Delocalized Cognition: Any Frozen RUA / VLM (text & scalars)",
             ha="center", va="center", fontsize=6.5, color=C_INK, zorder=3)
     ax.text(0.500, 0.540, "Split 1 · Semantic & Symbolic: refusal, scope, paraphrase",
             ha="center", va="center", fontsize=6.0, color=C_BLUE_BD, zorder=3)
@@ -126,7 +126,7 @@ def main() -> None:
 
     # LAYER 3: Isolated Motor Execution (System 1) — Split 4
     _box(ax, 0.036, 0.032, 0.928, 0.150, fc=C_IND_BG, ec=C_IND_BD, lw=0.85, r=0.013)
-    ax.text(0.500, 0.158, "Embodied Control — System 1 (pretrained or isolated skills)",
+    ax.text(0.500, 0.158, "Embodied Control: System 1 (pretrained or isolated skills)",
             ha="center", va="center", fontsize=6.5, color=C_INK, zorder=3)
     ax.text(0.500, 0.122, "Split 4 · Continual Memory: isolated adapters (no base drift)",
             ha="center", va="center", fontsize=5.9, color=C_IND_BD, zorder=3)

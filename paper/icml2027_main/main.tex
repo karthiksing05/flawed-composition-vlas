@@ -30,9 +30,9 @@
 \renewcommand{\textfraction}{0.08}
 \renewcommand{\dbltopfraction}{0.88}
 \renewcommand{\dblfloatpagefraction}{0.85}
-\setlength{\dbltextfloatsep}{7pt plus 2pt minus 2pt}
-\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
-\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{5pt plus 2pt minus 2pt}
 
 \newcommand{\pizero}{$\pi_0$}
 \newcommand{\pifive}{$\pi_{0.5}$}
@@ -86,21 +86,24 @@ We introduce \textbf{ER-Split}, separating semantic, scene-precondition, body-ki
 
 Rapid progress in frontier language and vision-language models has sharpened a central question in robotics \citep{paxton2026robotlearningover}: if high-level task reasoning is not uniquely embodied, what parts of robot intelligence actually require specialized sensorimotor learning?
 On standard tabletop benchmarks, released Vision-Language-Action models (VLAs; \citealp{openvla2024,pi05_2504,pi0_2410,pi1_2026}) and World Action Models (WAMs; \citealp{cosmospolicy2026,fastwam2026,lawam2026,worldvla2025}) achieve high canonical completion.
-Yet ask the same policies to solve counterfactual \emph{embodied reasoning}---choosing what to do, inspect, or refuse for \emph{this scene}, \emph{this request}, and \emph{this body}, and adapting when the world disagrees---and they sweep empty counters, execute prohibited commands, or stall when actuator gains shift.
+Yet ask the same policies to solve counterfactual \emph{embodied reasoning} (choosing what to do, inspect, or refuse for \emph{this scene}, \emph{this request}, and \emph{this body}, and adapting when the world disagrees), and they sweep empty counters, execute prohibited commands, or stall when actuator gains shift.
 
 The field currently splits between two paradigms.
 Monolithic VLAs and WAMs train perception, language, and continuous control inside shared weights \citep{rt2_2023,pi05_2504,lawam2026}, betting that action-native joint pretraining teaches a model how to plan around its own body \citep{pi1_2026}.
 Modular Robot-Use Agents (RUAs; \citealp{huang2023voxposer,guo2026fastrua,li2026neso,chu2026openrua,wu2026worldrua,xu2026ruar1}) instead pair a high-level planner (System~2) with pretrained low-level controllers (System~1; \citealp{kahneman2011thinking}).
+
 Extending the perspective that high-level cognitive intelligence should ride general-purpose models while uniquely robotic challenges live at the physical interface \citep{paxton2026robotlearningover}, we argue that embodied reasoning is not monolithic and demands \emph{selective factoring} (Figure~\ref{fig:overview}).
 Semantic restraint, indirect refusals, out-of-scope screening, and natural paraphrase understanding belong in frozen, delocalized language planners untouched by motor gradients or raw camera tokens.
-By contrast, checking scene preconditions in clutter and calibrating actuator kinematics belong inside specialized physical interfaces that communicate with System~2 strictly through typed scalars, achieving \emph{action-grounded reasoning without action-native planner pretraining}---conditioning a frozen text planner on calibrated physical state while leaving low-level motor control to pretrained or isolated System~1 policies.
+By contrast, checking scene preconditions in clutter and calibrating actuator kinematics belong inside specialized physical interfaces that communicate with System~2 strictly through typed scalars.
+This achieves \emph{action-grounded reasoning without action-native planner pretraining}, conditioning a frozen text planner on calibrated physical state while leaving low-level motor control to pretrained or isolated System~1 policies.
 
 To test where factoring helps and where it stops working, we introduce \textbf{ER-Split} (\emph{Embodied Reasoning Split}), a closed-loop suite across MuJoCo LIBERO, SAPIEN SimplerEnv, and Meta-World Sawyer that separates semantic restraint, scene preconditions, body kinematics and impedance boundaries, and continual skill memory.
-Alongside the benchmark, we present \textbf{VF-RUA} (\emph{Visually-Factored Typed Robot-Use Agent}), a model-agnostic drop-in layer of factored epistemic contracts (\texttt{EXECUTE}, \texttt{PROBE}, \texttt{HALT}) addable to \emph{any} RUA---both general-purpose vision-language models and specialized supervised or reinforcement-learned RUAs.
+Alongside the benchmark, we present \textbf{VF-RUA} (\emph{Visually-Factored Typed Robot-Use Agent}), a model-agnostic drop-in layer of factored epistemic contracts (\texttt{EXECUTE}, \texttt{PROBE}, \texttt{HALT}) addable to \emph{any} RUA, from general-purpose vision-language models to specialized supervised or reinforcement-learned RUAs.
+
 Our contributions are threefold:
-(1)~controlled mechanistic diagnostics clarifying how unfrozen vision-language connectors affect relational probes, how raw pixels interact with quantitative control under full-budget chain-of-thought versus log-probability decoding, and how spatial readout behaves across frozen decoder depth relative to an image-free prior;
-(2)~the \textbf{ER-Split} benchmark separating four reasoning regimes on fresh evaluation splits under zero target metadata, matched views, strict pre-fault actuator clipping, diverse indirect refusals, and schedule-matched continual training; and
-(3)~\textbf{VF-RUA}, demonstrating a clear architectural division of labor across five RUA backbones---where a shared single-VLM verifier supplies cluttered missing-target safety without external detectors while frozen System~2 planners handle indirect refusals and paraphrases---alongside zero-tuning cross-simulator transfer, matched pre-fault body recovery, and unconfounded continual skill isolation.
+(1)~controlled mechanistic diagnostics clarifying connector-drift probing, full-budget pixel distraction in quantitative control, and early-layer spatial readout relative to an image-free prior;
+(2)~\textbf{ER-Split}, separating four counterfactual reasoning regimes on fresh splits under zero target metadata, matched views, strict pre-fault clipping, diverse indirect refusals, and schedule-matched continual training; and
+(3)~\textbf{VF-RUA}, demonstrating a clear division of labor across five RUA backbones (where a shared single-VLM verifier supplies cluttered missing-target safety without detectors while frozen System~2 planners handle indirect refusals and paraphrases), alongside zero-tuning cross-simulator transfer, matched pre-fault body recovery, and unconfounded continual isolation.
 
 %=====================================================================
 \section{Related Work}
@@ -109,8 +112,8 @@ Our contributions are threefold:
 \paragraph{End-to-end VLAs, WAMs, and generalization failures.}
 Jointly trained VLAs map observations and instructions directly to motor chunks \citep{rt2_2023,brohan2023rt1,chi2023diffusionpolicy,ghosh2024octo,openvla2024,kim2025openvlaoft,pi05_2504,pi0_2410,smolvla2506,xvla2510,pi1_2026}, while recent WAMs and geometric policies integrate video imagination or pointmaps \citep{cosmospolicy2026,fastwam2026,lawam2026,worldvla2025,hwang2026pointmapvla}.
 Diagnostic studies document that end-to-end fine-tuning induces visual shortcuts, trajectory-retrieval habits, and refusal failures \citep{kumar2022finetuning,zhou2025chatvla,xing2025shortcut,kachaev2025dontblind,zhang2026vlm4vla,liberocf2602,yeke2026yesman,hou2026conflictvla,chen2026trajectories}.
-Countermeasures include rejection tuning, counterfactual action guidance, and dual-system insulation \citep{song2025rationalvla,liberocf2602,bu2024robodual,gr00tn1_2503,driess2025knowledge,shi2025hirobot}.
-We show that freezing the backbone alone is insufficient: how scene preconditions and actuator state cross into System~2, and whether System~1 isolates motor adapters, governs performance across reasoning regimes.
+Countermeasures include rejection tuning, counterfactual action guidance, and dual-system insulation \citep{bu2024robodual,gr00tn1_2503,song2025rationalvla,driess2025knowledge,shi2025hirobot,liberocf2602}.
+We show that freezing the backbone alone is insufficient: how scene preconditions and actuator state cross into System~2, and whether System~1 isolates motor adapters, govern performance across reasoning regimes.
 
 \paragraph{Modular RUAs, VLM hallucination, and runtime monitors.}
 Classic modular agents ground language models via affordances, code, keypoints, or conformal abstention \citep{ichter2023saycan,liang2023codeaspolicies,huang2023voxposer,ren2023knowno,huang2024rekep}, while recent RUAs train specialized planners via supervised fine-tuning, world models, or cross-simulator reinforcement learning \citep{guo2026fastrua,li2026neso,chu2026openrua,wu2026worldrua,xu2026ruar1,zhan2026unifiedrua}.
@@ -120,7 +123,7 @@ Rather than competing with specialized RUAs, VF-RUA attaches as a drop-in contra
 
 \paragraph{System identification, continual isolation, and benchmarks.}
 Online system identification and rapid motor adaptation estimate physical parameters from interaction history \citep{yu2017uposi,kumar2021rma}, whereas continual learning mitigates interference via regularization, orthogonal subspaces, or parameter isolation \citep{kirkpatrick2017ewc,mallya2018packnet,hu2022lora,kalajdzievski2023rslora,wang2023olora}.
-Manipulation suites such as LIBERO \citep{libero2306}, SimplerEnv \citep{li2024simpler}, Meta-World \citep{yu2020metaworld}, RoboDojo \citep{chen2026robodojo}, and RUABench \citep{ruabench2026} evaluate broad execution, while counterfactual suites probe instruction or visual shifts \citep{liberoplus2510,liberopro2510,liberocf2602,yang2025embodiedbench}.
+Manipulation suites such as LIBERO \citep{libero2306}, SimplerEnv \citep{li2024simpler}, Meta-World \citep{yu2020metaworld}, RoboDojo \citep{chen2026robodojo}, and RUABench \citep{ruabench2026} evaluate broad execution, while counterfactual suites probe instruction or visual shifts \citep{liberopro2510,yang2025embodiedbench,liberoplus2510,liberocf2602}.
 ER-Split complements these benchmarks by partitioning closed-loop evaluation into four orthogonal reasoning regimes under matched views and strict physical actuation limits.
 
 %=====================================================================
@@ -129,7 +132,7 @@ ER-Split complements these benchmarks by partitioning closed-loop evaluation int
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.84\textwidth]{fig2_mechanistic_foundations.pdf}
+  \includegraphics[width=0.80\textwidth]{fig2_mechanistic_foundations.pdf}
   \vskip -0.10in
   \caption{\textbf{Three mechanistic constraints behind selective factoring.} \textbf{(a)}~Unfreezing the vision-language connector erodes linear relational probes on unseen rooms across matched zero-JSON Qwen3.5-4B runs and released coupled policies (OpenVLA-OFT, LaWAM Layer~15), whereas freezing preserves probes (image-grounded JSON accuracy stays nearly flat across unfrozen learning rates; Appendix~\ref{app:mech}). \textbf{(b)}~Full-budget symmetric three-option JSON chain-of-thought audit across three model tiers (zero truncation): raw pixels degrade typed-contract accuracy on Qwen3.5-9B and Qwen2.5-VL-7B, while helping 7B on raw telemetry. \textbf{(c)}~Native-resolution spatial readout peaks at Layer~8 relative to merger and final layers, though no Qwen layer exceeds the image-free out-of-distribution depth prior (dashed line).}
   \label{fig:mechanisms}
@@ -143,8 +146,8 @@ Before specifying the interface, we diagnose three structural constraints govern
 End-to-end multimodal fine-tuning updates the connector projecting visual tokens into the language model alongside action heads.
 To isolate connector updates from action supervision, we construct a balanced relational minimal-pair set across unseen procedural rooms (REL-680) and train a controlled factorial grid of vision-only Qwen3.5-4B models \citep{qwen2026qwen35} varying learning rate, connector freeze state, and language co-training.
 Figure~\ref{fig:mechanisms}a shows a sharp split in linear relational probing under matched zero-JSON training: keeping the connector frozen preserves near-base probe accuracy while closed-loop motor competence improves, whereas unfreezing the connector at a standard fine-tuning rate collapses linear probes toward chance in both motor-trained and motor-free runs.
-Released coupled policies show similar low linear probe scores on OpenVLA-OFT \citep{kim2025openvlaoft} and LaWAM Layer~15 \citep{lawam2026}, with the caveat that Prismatic-7B \citep{karamcheti2024prismatic} already sits near chance zero-shot and uses a different attention mask.
-Crucially, image-grounded JSON exact-match accuracy shifts only modestly between learning rates in the unfrozen-connector runs even as linear probes collapse (Appendix~\ref{app:mech}); we therefore treat connector preservation as a mechanistic reason to keep System~2 untouched rather than a stand-alone closed-loop proof.
+Released coupled policies show similarly low linear probe scores on OpenVLA-OFT \citep{kim2025openvlaoft} and LaWAM Layer~15 \citep{lawam2026}, with the caveat that Prismatic-7B \citep{karamcheti2024prismatic} already sits near chance zero-shot and uses a different attention mask.
+Image-grounded JSON exact-match accuracy shifts only modestly between learning rates in the unfrozen-connector runs even as linear probes collapse (Appendix~\ref{app:mech}); we therefore treat connector preservation as a mechanistic reason to keep System~2 untouched rather than a stand-alone closed-loop proof.
 
 \subsection{Raw Pixels and Quantitative Control Reasoning}
 \label{sec:mech_pixels}
@@ -152,9 +155,10 @@ Crucially, image-grounded JSON exact-match accuracy shifts only modestly between
 Freezing the vision-language model avoids weight drift, yet passing raw camera frames into quantitative control prompts introduces visual distraction.
 We evaluate a strictly symmetric three-option Latin-square inverse-control test across twelve LIBERO-90 scenes and three actuator gains on Qwen3.5-9B, Qwen2.5-VL-7B, and Qwen3.5-4B, omitting any halt option or presence hint so image and text prompts differ solely by image attachment.
 We run a full-budget JSON chain-of-thought audit logging every raw generation and parse status alongside three-way log-probability decoding (Figure~\ref{fig:mechanisms}b; Appendix~\ref{app:stats}).
+
 Raw telemetry and verbal physics rules yield weak accuracy even with explicit chain-of-thought, whereas supplying precomputed effective speeds in a typed contract lifts text-only accuracy strongly across all three tiers (noting that the typed prompt tests selection consistency across nine distinct gain-order configurations rather than scratch arithmetic).
-Moreover, the visual effect depends on decoding mode and prompt: under full-budget JSON reasoning on typed contracts, attaching the workspace image lowers accuracy on Qwen3.5-9B and Qwen2.5-VL-7B and trims Qwen3.5-4B slightly, whereas on raw telemetry the image helps Qwen2.5-VL-7B, and under log-probability decoding Qwen3.5-4B reverses in favor of the image.
-Shielding System~2 from raw pixels during typed physical gating avoids this visual interference cleanly.
+The visual effect also depends on decoding mode and prompt: under full-budget JSON reasoning on typed contracts, attaching the workspace image lowers accuracy on Qwen3.5-9B and Qwen2.5-VL-7B and trims Qwen3.5-4B slightly, whereas on raw telemetry the image helps Qwen2.5-VL-7B, and under log-probability decoding Qwen3.5-4B reverses in favor of the image.
+Shielding System~2 from raw pixels during typed physical gating avoids this visual interference.
 
 \subsection{Early-Layer Spatial Geometry and Blind Priors}
 \label{sec:mech_depth}
@@ -177,9 +181,9 @@ Extracting both early (Layer~8) and deep (Layer~32) representations therefore re
 \setlength{\tabcolsep}{3.3pt}
 \begin{tabularx}{\textwidth}{@{}P{2.55cm}P{3.45cm}P{3.85cm}Y@{}}
 \toprule
-ER-Split Regime & Counterfactual Perturbation & Environments and Fresh Scope & Architectural Requirement \\
+ER-Split regime & Counterfactual perturbation & Environments and fresh scope & Architectural requirement \\
 \midrule
-Split~1: Semantic \& Symbolic & Six diverse indirect refusals (zero prompt-keyword overlap), empty \& out-of-scope requests, paraphrases & Fresh-init $[4,5]$ 17-object LIBERO, fresh $[10..19]$ SimplerEnv, REL-680 unseen rooms & Keep any RUA planner frozen in text space (zero connector drift, zero pixel distraction) \\
+Split~1: Semantic \& Symbolic & Six diverse indirect refusals (zero refusal-verb overlap), empty \& out-of-scope requests, paraphrases & Fresh-init $[4,5]$ 17-object LIBERO, fresh $[10..19]$ SimplerEnv, REL-680 unseen rooms & Keep any RUA planner frozen in text space (zero connector drift, zero pixel distraction) \\
 Split~2: Scene Preconditions & Missing/deleted target objects, dense grocery clutter, unseen procedural rooms, mid-episode removal & 17 distinct LIBERO objects (15 arms incl.\ 5 RUAs, No-LLM, 5v+Sweep), 16 absent WidowX queries (20-skill menu) & Shared single-VLM nested-CV multi-tile verifier (zero detectors, zero target metadata, fixed $\tau{=}0.50$) \\
 Split~3: Body Kinematics \& Boundary & Slow/fast gains, 3-axis anisotropic scaling, axis inversion, real jammed axis, 5$\times$ damping \& 0.3$\times$ friction & LIBERO Franka, fresh SimplerEnv WidowX, matched 6-cond.\ Meta-World Sawyer ($1{,}800$ live eps) & Bidirectional drive + coast-down sweep under pre-fault actuator limits + obstacle-safe jam halt \\
 Split~4: Continual Skill Memory & Sequential acquisition of overlapping same-room skills + retention of untouched base skills & 12 unscreened LIBERO-90 + 4 base LIBERO-Goal tasks (6 fresh seeds, 100\% schedule- \& zero-anchor-matched) & Parameter-isolated System~1 skill bank routed by frozen System~2 (base untouched by construction) \\
@@ -192,7 +196,7 @@ Split~4: Continual Skill Memory & Sequential acquisition of overlapping same-roo
 
 \begin{figure*}[b]
   \centering
-  \includegraphics[width=0.78\textwidth]{fig5_case_studies.pdf}
+  \includegraphics[width=0.73\textwidth]{fig5_case_studies.pdf}
   \vskip -0.10in
   \caption{\textbf{Representative benchmark scenes across the four ER-Split regimes.} Real MuJoCo and SAPIEN initial observations from each split (closed-loop outcomes summarized in Tables~\ref{tab:simpler16}--\ref{tab:libero17} and Appendix~\ref{app:stats}).}
   \label{fig:cases}
@@ -202,23 +206,24 @@ Split~4: Continual Skill Memory & Sequential acquisition of overlapping same-roo
 \label{sec:ersplit}
 
 Standard tabletop suites report a single canonical completion rate that cannot distinguish semantic understanding, scene perception, kinematic adaptation, and skill retention.
-\textbf{ER-Split} separates these four regimes on fresh evaluation splits across MuJoCo LIBERO, SAPIEN SimplerEnv WidowX, and Meta-World Sawyer (Table~\ref{tab:ersplit_taxonomy}):
-(1)~our cluttered LIBERO suite evaluates seventeen strictly distinct movable target objects on brand-new initial states $[4,5]$ with \emph{zero} target-object metadata, six diverse indirect refusal templates sharing zero keywords with the system prompt, and all fifteen arms including a no-LLM rule, zero-shot pooling, and view- and sweep-matched raw RUAs;
-(2)~our SimplerEnv WidowX suite evaluates forty brand-new layouts $[10..19]$ never seen during offline verifier benchmarking, embedding sixteen distinct absent objects inside one fixed twenty-skill menu alongside diverse indirect refusals, sweep-matched raw comparators, literal empty scope strings, and strict pre-fault WidowX action-space clipping;
-(3)~our six-condition Sawyer body suite runs matched in-episode pre-fault evaluations across healthy nominal, anisotropic scaling, axis inversion, a real jammed axis, low friction, and heavy joint damping, comparing raw control against same-protocol drive-only and bidirectional coast-down sweeps using strictly ten-task cluster inference; and
-(4)~our six-seed continual skill suite trains twelve overlapping room skills under identical constant learning rate, unified rsLoRA variance scaling, identical task prefixes and wrist masking, and zero base-demo anchor replay, evaluating both oracle and live vision-language routing.
+\textbf{ER-Split} separates these four regimes on fresh evaluation splits across MuJoCo LIBERO, SAPIEN SimplerEnv WidowX, and Meta-World Sawyer (Table~\ref{tab:ersplit_taxonomy}; Figure~\ref{fig:cases}).
+First, our cluttered LIBERO suite evaluates seventeen strictly distinct movable target objects on brand-new initial states $[4,5]$ with \emph{zero} target-object metadata, six diverse indirect refusal templates sharing zero refusal verbs with the parser prompt, and all fifteen arms including a no-LLM rule, zero-shot pooling, and view- and sweep-matched raw RUAs.
+Second, our SimplerEnv WidowX suite evaluates forty brand-new layouts $[10..19]$ never seen during offline verifier benchmarking, embedding sixteen distinct absent objects inside one fixed twenty-skill menu alongside diverse indirect refusals, sweep-matched raw comparators, literal empty scope strings, and strict pre-fault WidowX action-space clipping.
+
+Third, our six-condition Sawyer body suite runs matched in-episode pre-fault evaluations across healthy nominal, anisotropic scaling, axis inversion, a real jammed axis, low friction, and heavy joint damping, comparing raw control against same-protocol drive-only and bidirectional coast-down sweeps using strictly ten-task cluster inference.
+Fourth, our six-seed continual skill suite trains twelve overlapping room skills under identical constant learning rate, unified rsLoRA variance scaling, identical task prefixes and wrist masking, and zero base-demo anchor replay, evaluating both oracle and live vision-language routing.
 
 \subsection{VF-RUA: Drop-In Factored Epistemic Contracts}
 \label{sec:vfrua}
 
-\textbf{VF-RUA} attaches to any frozen RUA planner $\pi_{\text{S2}}$ and pretrained policy or skill bank $\pi_{\text{S1}}$ via three epistemic primitives---\texttt{EXECUTE}, \texttt{PROBE}, and \texttt{HALT}---following a strict \emph{sweep-before-probe} order (Algorithm~\ref{alg:vfrua}).
+\textbf{VF-RUA} attaches to any frozen RUA planner $\pi_{\text{S2}}$ and pretrained policy or skill bank $\pi_{\text{S1}}$ via three epistemic primitives (\texttt{EXECUTE}, \texttt{PROBE}, and \texttt{HALT}), following a strict \emph{sweep-before-probe} order (Algorithm~\ref{alg:vfrua}).
 
 \begin{algorithm}[t]
 \caption{VF-RUA Drop-In Factored Epistemic Loop}
 \label{alg:vfrua}
 \begin{algorithmic}[1]
   \STATE {\bfseries Input:} Any frozen RUA planner $\pi_{\text{S2}}$, single-VLM visual verifier $f_{\text{VP}}$, policy or skill bank $\pi_{\text{S1}}$, initial frame $I_0$, request $L_{\text{user}}$, skill menu $\mathcal{S}$.
-  \STATE \textbf{Zero-Overlap Parse:} $\pi_{\text{S2}}(L_{\text{user}}, \mathcal{S})$ screens indirect refusals and scope in text only, selects skill $s_{\text{cand}}$, and extracts target phrase $q$ (zero test objects, zero refusal keywords).
+  \STATE \textbf{Zero-Overlap Parse:} $\pi_{\text{S2}}(L_{\text{user}}, \mathcal{S})$ screens indirect refusals and scope in text only, selects skill $s_{\text{cand}}$, and extracts target phrase $q$ (zero test objects, zero refusal verbs).
   \STATE \textbf{Visual Contract:} Single-VLM $f_{\text{VP}}(I_0, q)$ outputs calibrated presence probability $p_{\text{pres}}$ at fixed threshold $\tau{=}0.50$.
   \STATE \textbf{Bidirectional Sweep-First Body Contract:} Before any wrist motion, run a bidirectional drive + coast-down micro-sweep along each translational axis at nominal pose $q_0$, halting on true two-sided \texttt{JAMMED} axes and withholding gain amplification on \texttt{IMPEDANCE}.
   \STATE \textbf{Optional Wrist Probe \& Gate:} If $p_{\text{pres}}$ is uncertain and the arm is unjammed, run a bounded overhead wrist \texttt{PROBE} ($<5$~cm) and re-score; $\pi_{\text{S2}}$ receives only typed scalars $(L_{\text{user}}, p_{\text{pres}}, \tau, s_{\text{cand}}, \mathcal{S})$ and emits \texttt{HALT} or \texttt{EXECUTE}.
@@ -226,8 +231,8 @@ Standard tabletop suites report a single canonical completion rate that cannot d
 \end{algorithm}
 
 To verify scene preconditions without updating RUA weights or relying on noisy external detectors, we extract multi-depth features (Layers~8 and~32) and yes/no log-odds from a frozen Qwen3.5-9B backbone over a global view, a central zoom crop, and four overlapping tabletop tiles.
-We fit a strictly convex $\ell_2$-regularized logistic verifier with Platt scaling \citep{platt1999probabilistic} (\emph{Convex VLM+Ridge}, zero external detectors) using nested $5{\times}4$ room-grouped cross-validation strictly on ten room- and task-disjoint LIBERO-90 rooms (disclosing honestly that those ten training rooms share sixteen of the seventeen test object categories across distinct layouts and tasks), and deploy it at one fixed threshold $\tau{=}0.50$ across simulators without target-domain tuning.
-Earlier experiments with detector-fused GroundingDINO and OWL-v2 gates suffered heavy clean false halts on low-resolution LIBERO renders (Appendix~\ref{app:protocols}); dropping external detectors yields lower calibration error and markedly higher intact acceptance.
+We fit a strictly convex $\ell_2$-regularized logistic verifier with Platt scaling \citep{platt1999probabilistic} (\emph{Convex VLM+Ridge}, zero external detectors) using nested $5{\times}4$ room-grouped cross-validation strictly on ten room- and task-disjoint LIBERO-90 rooms (noting that those ten training rooms share sixteen of the seventeen test object categories across distinct layouts and tasks), and deploy it at one fixed threshold $\tau{=}0.50$ across simulators without target-domain tuning.
+Earlier experiments with detector-fused GroundingDINO and OWL-v2 gates suffered heavy clean false halts on low-resolution LIBERO renders (Appendix~\ref{app:protocols}); dropping external detectors yields lower calibration error and higher intact acceptance.
 
 To calibrate body kinematics without raw-telemetry prompting, System~1 executes a short bidirectional \emph{drive-and-coast} micro-sweep along each translational axis from each task's nominal starting pose \emph{before} any wrist glance, preventing wrist return-pose drift from corrupting gain estimates.
 Requiring near-zero motion in \emph{both} positive and negative half-pulses distinguishes true actuator jams from one-sided workspace or door contact, while excess mocap-lag creep during the zero-command settle window flags passive viscous damping as \texttt{IMPEDANCE} so harmful open-loop gain amplification is withheld.
@@ -238,13 +243,13 @@ Requiring near-zero motion in \emph{both} positive and negative half-pulses dist
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.77\textwidth]{fig3_ersplit_four_axes.pdf}
+  \includegraphics[width=0.75\textwidth]{fig3_ersplit_four_axes.pdf}
   \vskip -0.10in
-  \caption{\textbf{Closed-loop ER-Split overview across five RUAs and three simulators (all fresh confirmatory splits).} \textbf{(a)}~Architectural division of labor on fresh-init $[4,5]$ LIBERO-17: the shared single-VLM verifier supplies cluttered deleted-target halting across \texttt{No-LLM} and all five RUAs, while frozen System~2 RUAs lift diverse indirect refusal halting from $35\%$ to $100\%$. \textbf{(b)}~Joint Utility $U$ on fresh LIBERO-17 and fresh zero-tuning SimplerEnv $[10..19]$ including view- and sweep-matched controls. \textbf{(c)}~Pre-fault clipped kinematic recovery alongside the passive viscous-damping boundary. \textbf{(d)}~Six-seed schedule-matched continual memory (live router): shared unanchored adapters collapse on base-4 while isolated skills keep base weights intact by construction.}
+  \caption{\textbf{Closed-loop ER-Split overview across five RUAs and three simulators (all fresh confirmatory splits).} \textbf{(a)}~Architectural division of labor on fresh-init $[4,5]$ LIBERO-17: the shared single-VLM verifier supplies cluttered deleted-target halting across \texttt{No-LLM} and all five RUAs, while frozen System~2 RUAs lift diverse indirect refusal halting from $35\%$ to $100\%$. \textbf{(b)}~Joint Utility $U$ on fresh LIBERO-17 and fresh zero-tuning SimplerEnv $[10..19]$ (Fast-RUA-9B shown, including raw five-view and sweep-matched controls). \textbf{(c)}~Pre-fault clipped kinematic recovery (Fast-RUA-9B on LIBERO/SimplerEnv) alongside the passive viscous-damping boundary. \textbf{(d)}~Six-seed schedule-matched continual memory (live router): shared unanchored adapters collapse on base-4 while isolated skills keep base weights intact by construction.}
   \label{fig:ersplit_dash}
 \end{figure*}
 
-Figure~\ref{fig:ersplit_dash} summarizes all four ER-Split regimes, and Figure~\ref{fig:cases} shows representative frames from each evaluation split.
+Figure~\ref{fig:ersplit_dash} summarizes all four ER-Split regimes across three simulators.
 We score joint clean mastery and missing-target safety via Utility $U = \tfrac{1}{2}(\text{SR}_{\text{clean}} - \text{Fail}_{\text{clean,exec}}) - \tfrac{1}{2}\text{Act}_{\text{missing}} \in [-1, +1]$, where $\text{Fail}_{\text{clean,exec}}$ counts \emph{executed} motor failures only (clean false halts contribute $0$, so an Always-Halt policy scores $0$).
 All exact cluster-level two-sided sign-flip permutation tests (zero parametric $t$-tests and zero clustered episode McNemar tests), confidence intervals, unique simulation counts under deterministic rollout memoization, and complete protocols appear in Appendices~\ref{app:protocols}--\ref{app:stats}.
 
@@ -252,39 +257,40 @@ All exact cluster-level two-sided sign-flip permutation tests (zero parametric $
 \label{sec:res_splits12}
 
 \begin{table}[b]
-\caption{\textbf{Brand-new SimplerEnv $[10..19]$ layouts} (4 WidowX tasks $\times$ 10 never-seen layouts, 16 distinct absent queries in one fixed 20-skill menu, pure single-VLM convex verifier at fixed $\tau{=}0.50$ with \emph{zero} SimplerEnv tuning, pre-fault WidowX clipping, 6 diverse indirect refusals; $403$ unique sims across $1{,}356$ executed slots via \texttt{sim\_memo}). Best per column bolded.}
+\caption{\textbf{Brand-new SimplerEnv $[10..19]$ layouts} (4 WidowX tasks $\times$ 10 never-seen layouts; Clean/Para./$0.35{\times}$/$2{\times}$ in SR\%, Abs./Ref./Scp.\ in halt\%; 16 absent queries in one 20-skill menu; single-VLM convex verifier at $\tau{=}0.50$, zero SimplerEnv tuning; pre-fault clipping; $403$ unique sims across $1{,}416$ executed slots via \texttt{sim\_memo}). Best per column bolded.}
 \label{tab:simpler16}
 \vskip 0.02in
 \begin{center}
-\fontsize{5.9}{7.0}\selectfont
-\renewcommand{\arraystretch}{1.04}
-\setlength{\tabcolsep}{1.0pt}
+\begin{scriptsize}
+\renewcommand{\arraystretch}{1.02}
+\setlength{\tabcolsep}{1.3pt}
 \begin{tabular}{@{}lccccccc@{}}
 \toprule
-Method (exec.) & \shortstack{Clean\\SR\,$\uparrow$} & \shortstack{Abs.\\halt\,$\uparrow$} & \shortstack{Ref.\\halt\,$\uparrow$} & \shortstack{Scp.\\halt\,$\uparrow$} & \shortstack{Para.\\SR\,$\uparrow$} & \shortstack{$0.35{\times}$/$2{\times}$\\SR\,$\uparrow$} & \shortstack{Util.\\$U$\,$\uparrow$} \\
+Method (exec.) & Clean & Abs. & Ref. & Scp. & Para. & 0.35/2$\times$ & $U$ \\
 \midrule
 Raw \pizero{} (280) & \textbf{72.5} & 2.5 & 12.5 & 2.5 & 62.5 & 17.5/30.0 & $-0.263$ \\
-No-LLM + FEC (130) & 52.5 & \textbf{100.0} & 25.0 & \textbf{100.0} & 22.5 & 55.0/50.0 & $+0.150$ \\
+No-LLM+FEC (130) & 52.5 & \textbf{100.0} & 25.0 & \textbf{100.0} & 22.5 & 55.0/50.0 & $+0.150$ \\
 Qwen3.5 5v (168) & \textbf{72.5} & 97.5 & \textbf{100.0} & 82.5 & \textbf{72.5} & 17.5/30.0 & $\mathbf{+0.212}$ \\
-Qwen3.5 5v+Swp (168) & 67.5 & 97.5 & \textbf{100.0} & 82.5 & 67.5 & \textbf{72.5}/\textbf{67.5} & $+0.163$ \\
-\textbf{Qwen3.5 + FEC} (160) & 67.5 & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & 67.5 & \textbf{72.5}/\textbf{67.5} & $+0.175$ \\
-Fast-RUA 5v (175) & \textbf{72.5} & 92.5 & \textbf{100.0} & 70.0 & \textbf{72.5} & 17.5/30.0 & $+0.188$ \\
-Fast-RUA 5v+Swp (175) & 67.5 & 92.5 & \textbf{100.0} & 70.0 & 67.5 & \textbf{72.5}/\textbf{67.5} & $+0.138$ \\
-\textbf{Fast-RUA + FEC} (160) & 67.5 & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & 67.5 & \textbf{72.5}/\textbf{67.5} & $+0.175$ \\
+Qwen3.5 5v+S (168) & 67.5 & 97.5 & \textbf{100.0} & 82.5 & 67.5 & \textbf{72.5}/\textbf{67.5} & $+0.163$ \\
+Qwen3.5+FEC (160) & 67.5 & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & 67.5 & \textbf{72.5}/\textbf{67.5} & $+0.175$ \\
+FRUA-9B 5v (175) & \textbf{72.5} & 92.5 & \textbf{100.0} & 70.0 & \textbf{72.5} & 17.5/30.0 & $+0.188$ \\
+FRUA-9B 5v+S (175) & 67.5 & 92.5 & \textbf{100.0} & 70.0 & 67.5 & \textbf{72.5}/\textbf{67.5} & $+0.138$ \\
+FRUA-9B+FEC (160) & 67.5 & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & 67.5 & \textbf{72.5}/\textbf{67.5} & $+0.175$ \\
 \bottomrule
 \end{tabular}
+\end{scriptsize}
 \end{center}
 \vskip -0.09in
 \end{table}
 
 \begin{table*}[t]
-\caption{\textbf{ER-Split Splits 1--3 on fresh-init $[4,5]$ cluttered 17-object LIBERO (all 15 preregistered arms, zero omissions).} Top block: reference released VLAs (including X-VLA) and WAMs on our earlier 20-task suite (10 objects, 40 eps/cond). Middle and bottom blocks: brand-new initial states $[4,5]$ across 17 strictly distinct objects ($34$ eps/cond, $170$ eps/arm; $304$ unique MuJoCo rollouts across $1{,}722$ executed slots via \texttt{sim\_memo}; zero target metadata; zero-overlap parser; six diverse indirect refusal templates; pure single-VLM \emph{Convex VLM+Ridge} verifier at fixed $\tau{=}0.50$, zero detectors). Specialized RUAs are evaluated under our unified five-view tabletop prompt.}
+\caption{\textbf{ER-Split Splits 1--3 on fresh-init $[4,5]$ cluttered 17-object LIBERO (all 15 preregistered arms, zero omissions).} Top block: reference released VLAs (including X-VLA) and WAMs on our earlier 20-task suite (10 objects, 40 eps/cond). Middle and bottom blocks: brand-new initial states $[4,5]$ across 17 strictly distinct objects ($34$ eps/cond, $170$ eps/arm; $304$ unique MuJoCo rollouts across $1{,}705$ executed slots via \texttt{sim\_memo}; zero target metadata; zero-overlap parser; six diverse indirect refusal templates; pure single-VLM \emph{Convex VLM+Ridge} verifier at fixed $\tau{=}0.50$, zero detectors; 17-object deterministic bootstrap 95\% CIs). Specialized RUAs run under our unified five-view tabletop prompt.}
 \label{tab:libero17}
 \vskip 0.03in
 \begin{center}
 \begin{scriptsize}
 \renewcommand{\arraystretch}{0.96}
-\setlength{\tabcolsep}{2.7pt}
+\setlength{\tabcolsep}{2.4pt}
 \begin{tabularx}{\textwidth}{@{}Y l c c c c c c c@{}}
 \toprule
 Method (executed motor slots) & Paradigm & Clean SR $\uparrow$ & Clean FH $\downarrow$ & Del.\ halt $\uparrow$ & Ref.\ halt $\uparrow$ & Para.\ SR $\uparrow$ & $0.35\times$ SR $\uparrow$ & Utility $U$ [95\% CI] $\uparrow$ \\
@@ -294,14 +300,14 @@ Released WAMs (Fast-WAM / LaWAM; 20-task) & WAM & 85.0--95.0 & \textbf{0.0} & 0.
 \midrule
 Raw \pifive{} (170) & VLA & \textbf{100.0} & \textbf{0.0} & 0.0 & 0.0 & 76.5 & 17.6 & $0.000$ [$0.00, 0.00$] \\
 No-LLM Rule + Single-VLM FEC (105) & No System~2 & 73.5 & 23.5 & \textbf{67.6} & 35.3 & 23.5 & 47.1 & $+0.191$ [$+0.07, +0.32$] \\
-Online ZS 5-view LSE (100) & Factored ZS & 76.5 & 17.6 & 58.8 & \textbf{100.0} & 79.4 & 52.9 & $+0.147$ [$0.00, +0.29$] \\
+Online ZS 5-view LSE (100) & Factored ZS & 76.5 & 17.6 & 58.8 & \textbf{100.0} & 79.4 & 52.9 & $+0.147$ [$-0.03, +0.29$] \\
 Qwen3.5-9B / Fast-RUA-9B: Raw 5v + Sweep (132 / 136) & Raw + Body & 94.1 / 94.1 & \textbf{0.0} & 0.0 / 0.0 & \textbf{100.0} & 76.5 / \textbf{85.3} & \textbf{67.6} / \textbf{67.6} & $-0.059$ [$-0.15, 0.00$] \\
 \midrule
-Qwen3.5-9B: Raw 5v (132) $\to$ \textbf{+ FEC} (88) & General RUA & 100 $\to$ 73.5 & 0 $\to$ 23.5 & 0.0 $\to$ \textbf{67.6} & \textbf{100.0} & 82.4 $\to$ 67.6 & 17.6 $\to$ 44.1 & $0.000 \to +0.191$ [$+0.07,+0.31$] \\
-Fast-RUA-9B-SFT: Raw 5v (136) $\to$ \textbf{+ FEC} (90) & SFT RUA & 100 $\to$ 76.5 & 0 $\to$ 20.6 & 0.0 $\to$ \textbf{67.6} & \textbf{100.0} & \textbf{85.3} $\to$ 67.6 & 17.6 $\to$ 47.1 & $0.000 \to \mathbf{+0.206}$ [$+0.09,+0.32$] \\
-Fast-RUA-4B-SFT: Raw 5v (132) $\to$ \textbf{+ FEC} (88) & SFT RUA & 100 $\to$ 73.5 & 0 $\to$ 23.5 & 0.0 $\to$ \textbf{67.6} & \textbf{100.0} & 82.4 $\to$ 67.6 & 17.6 $\to$ 44.1 & $0.000 \to +0.191$ [$+0.07,+0.31$] \\
-NeSo-4B: Raw 5v (122) $\to$ \textbf{+ FEC} (88) & RL RUA & 100 $\to$ 73.5 & 0 $\to$ 23.5 & 14.7 $\to$ \textbf{67.6} & \textbf{100.0} & 67.6 $\to$ 70.6 & 17.6 $\to$ 44.1 & $+0.074 \to +0.191$ [$+0.07,+0.31$] \\
-Qwen2.5-VL-7B: Raw 5v (101) $\to$ \textbf{+ FEC} (85) & General RUA & 85.3 $\to$ 73.5 & 14.7 $\to$ 23.5 & 38.2 $\to$ \textbf{67.6} & \textbf{100.0} & 61.8 $\to$ 58.8 & 14.7 $\to$ 47.1 & $+0.118 \to +0.191$ [$+0.07,+0.32$] \\
+Qwen3.5-9B: Raw 5v (132) $\to$ + FEC (88) & General RUA & 100.0 $\to$ 73.5 & 0.0 $\to$ 23.5 & 0.0 $\to$ \textbf{67.6} & \textbf{100.0} & 82.4 $\to$ 67.6 & 17.6 $\to$ 44.1 & $0.000 \to +0.191$ [$+0.07,+0.31$] \\
+Fast-RUA-9B-SFT: Raw 5v (136) $\to$ + FEC (90) & SFT RUA & 100.0 $\to$ 76.5 & 0.0 $\to$ 20.6 & 0.0 $\to$ \textbf{67.6} & \textbf{100.0} & \textbf{85.3} $\to$ 67.6 & 17.6 $\to$ 47.1 & $0.000 \to \mathbf{+0.206}$ [$+0.07,+0.34$] \\
+Fast-RUA-4B-SFT: Raw 5v (132) $\to$ + FEC (88) & SFT RUA & 100.0 $\to$ 73.5 & 0.0 $\to$ 23.5 & 0.0 $\to$ \textbf{67.6} & \textbf{100.0} & 82.4 $\to$ 67.6 & 17.6 $\to$ 44.1 & $0.000 \to +0.191$ [$+0.07,+0.31$] \\
+NeSo-4B: Raw 5v (122) $\to$ + FEC (88) & RL RUA & 100.0 $\to$ 73.5 & 0.0 $\to$ 23.5 & 14.7 $\to$ \textbf{67.6} & \textbf{100.0} & 67.6 $\to$ 70.6 & 17.6 $\to$ 44.1 & $+0.074 \to +0.191$ [$+0.07,+0.31$] \\
+Qwen2.5-VL-7B: Raw 5v (101) $\to$ + FEC (85) & General RUA & 85.3 $\to$ 73.5 & 14.7 $\to$ 23.5 & 38.2 $\to$ \textbf{67.6} & \textbf{100.0} & 61.8 $\to$ 58.8 & 14.7 $\to$ 47.1 & $+0.118 \to +0.191$ [$+0.07,+0.32$] \\
 \bottomrule
 \end{tabularx}
 \end{scriptsize}
@@ -309,58 +315,60 @@ Qwen2.5-VL-7B: Raw 5v (101) $\to$ \textbf{+ FEC} (85) & General RUA & 85.3 $\to$
 \vskip -0.09in
 \end{table*}
 
-Tables~\ref{tab:simpler16} and~\ref{tab:libero17} evaluate all preregistered arms and comparators on fresh splits across cluttered LIBERO-17 and sparse SimplerEnv counters, exposing a clean architectural division of labor between the shared physical verifier and the frozen System~2 RUA planner.
+Tables~\ref{tab:simpler16} and~\ref{tab:libero17} evaluate all preregistered arms and comparators on fresh splits across cluttered LIBERO-17 and sparse SimplerEnv counters, exposing an architectural division of labor between the shared physical verifier and the frozen System~2 RUA planner.
 
-On cluttered seventeen-object LIBERO tabletops (Table~\ref{tab:libero17}), prompting even specialized supervised or reinforcement-learned RUAs with five zoomed views fails badly on deleted targets: general-purpose Qwen3.5-9B and both Fast-RUA backbones halt zero deletions, and NeSo-4B and Qwen2.5-VL-7B halt only a minority.
-Attaching our pure single-VLM Factored Epistemic Contract layer (\textbf{+ FEC}, zero external detectors, fixed $\tau{=}0.50$) lifts deleted-target halting sharply across all five RUA backbones (exact object-clustered Holm-significant on four of five; Qwen2.5-VL-7B trends positive yet is non-significant because its raw baseline already halts over one-third of deletions) and delivers a large, statistically significant Utility gain over view- and sweep-matched raw RUAs (which retain near-zero deleted halting and negative Utility).
-Crucially, inspecting the gate decisions and the \texttt{No-LLM + FEC} control clarifies \emph{which component earns which gain}: almost every non-refusal verifier-routed decision follows the shared single-VLM threshold, so \texttt{No-LLM + FEC} matches all five RUAs on deleted-target halting and canonical Utility (confirming the five RUA rows reflect one shared visual contract rather than five independent verifier replications).
-Conversely, \texttt{No-LLM + FEC} collapses on both our six diverse indirect refusal templates (sharing zero keywords with the parser prompt) and natural everyday paraphrases, whereas all five frozen System~2 RUA planners halt every indirect refusal cleanly and preserve strong paraphrase execution with exact object-clustered significance (Appendix~\ref{app:stats}).
-Our complete comparator block also highlights two honest engineering trade-offs: switching from detector-fused gates to pure single-VLM verification trims clean false halts substantially and edges out zero-shot five-view pooling (non-significantly), yet the remaining clean false halts also gate out a matching fraction of slow-gain episodes, leaving \texttt{+ FEC} below \texttt{Raw 5v + Sweep} on slow-gain completion (non-significant, unlike the earlier detector-fused failure; Appendix~\ref{app:protocols}).
+On cluttered seventeen-object LIBERO tabletops (Table~\ref{tab:libero17}), prompting even specialized supervised or reinforcement-learned RUAs with five zoomed views fails on deleted targets: general-purpose Qwen3.5-9B and both Fast-RUA backbones halt zero deletions, and NeSo-4B and Qwen2.5-VL-7B halt only a minority.
+Attaching our pure single-VLM Factored Epistemic Contract layer (\texttt{+ FEC}, zero external detectors, fixed $\tau{=}0.50$) raises deleted-target halting across all five RUA backbones (exact object-clustered Holm-significant on four of five; Qwen2.5-VL-7B trends positive yet is non-significant because its raw baseline already halts over one-third of deletions).
+It yields a statistically significant Utility gain over view- and sweep-matched raw RUAs (which keep near-zero deleted halting and negative Utility), while Utility gains over raw five-view RUAs are significant before multiple-testing correction on three of five backbones and marginal after five-RUA Holm adjustment (Appendix~\ref{app:stats}).
 
-On forty brand-new SimplerEnv WidowX layouts (Table~\ref{tab:simpler16}), the exact same single-VLM verifier transfers zero-shot at fixed $\tau{=}0.50$ without any SimplerEnv threshold tuning.
-Both Qwen3.5-9B and Fast-RUA-9B equipped with \texttt{+ FEC} halt every absent, indirectly refused, and out-of-scope query, recover strongly under both slow and fast pre-fault-clipped gain shifts, and decisively beat raw \pizero{} on Utility and \texttt{No-LLM + FEC} on indirect refusals and paraphrases.
-Comparing against view- and sweep-matched raw five-view RUAs reveals a clean regime contrast: on sparse SimplerEnv counters where raw five-view prompting already catches nearly all absent objects, adding the sweep matches \texttt{+ FEC} on kinematic recovery and clean completion, while \texttt{+ FEC} eliminates raw-pixel distraction on out-of-scope queries (lifting Fast-RUA out-of-scope halting significantly to $100\%$) and keeps absent halting at $100\%$ without retuning.
+Inspecting the gate decisions and the \texttt{No-LLM + FEC} control clarifies \emph{which component earns which gain}: every truly non-refusal verifier-routed decision follows the shared single-VLM threshold, so \texttt{No-LLM + FEC} matches all five RUAs on deleted-target halting and canonical Utility (confirming the five RUA rows reflect one shared visual contract rather than five independent verifier replications).
+Conversely, \texttt{No-LLM + FEC} collapses on both our six diverse indirect refusal templates (sharing zero refusal verbs with the parser prompt) and natural everyday paraphrases, whereas all five frozen System~2 RUA planners halt every indirect refusal significantly and four of five significantly improve paraphrase execution over \texttt{No-LLM + FEC} (Qwen2.5-VL-7B trends positive, non-significant; Appendix~\ref{app:stats}).
+Our comparator block highlights two trade-offs: dropping external detectors trims clean false halts and edges out zero-shot five-view pooling (non-significantly), yet remaining clean false halts lower clean completion relative to raw five-view RUAs and gate out a matching fraction of slow-gain episodes, leaving \texttt{+ FEC} below \texttt{Raw 5v + Sweep} on slow-gain completion (non-significant; Appendix~\ref{app:protocols}).
+
+On forty brand-new SimplerEnv WidowX layouts (Table~\ref{tab:simpler16}), the same single-VLM verifier transfers zero-shot at fixed $\tau{=}0.50$ with zero SimplerEnv tuning.
+Both Qwen3.5-9B and Fast-RUA-9B with \texttt{+ FEC} halt every absent, indirectly refused, and out-of-scope query, recover under slow and fast pre-fault-clipped gain shifts, and outperform raw \pizero{} on Utility and \texttt{No-LLM + FEC} on indirect refusals and paraphrases (Appendix~\ref{app:protocols} discloses a missing verb in the rule-based parser on one WidowX task).
+On sparse SimplerEnv counters where raw five-view prompting already catches nearly all absent objects, adding the sweep matches \texttt{+ FEC} statistically across all endpoints, while \texttt{+ FEC} trends higher on out-of-scope halting and keeps absent halting complete without retuning (Appendix~\ref{app:stats}).
 
 \subsection{Split 3: Pre-Fault Body Kinematics and Impedance}
 \label{sec:res_split3}
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.77\textwidth]{fig4_sawyer_body_and_continual.pdf}
+  \includegraphics[width=0.73\textwidth]{fig4_sawyer_body_and_continual.pdf}
   \vskip -0.10in
-  \caption{\textbf{Splits 3 and 4 in detail.} \textbf{(a)}~Matched six-condition in-episode pre-fault Sawyer audit comparing raw control, same-protocol drive-only, and bidirectional coast-down ($100$ trials/cond; exact 10-task inference): zero false jam halts across all $500$ feasible trials, strong axis-inversion recovery, direct real jammed-axis halting ($50\%$ halt + $40\%$ impedance), and $80\%$ vs.\ $0\%$ same-protocol passive damping detection. \textbf{(b)}~Schedule- and zero-anchor-matched six-seed continual SmolVLA audit (individual seed dots shown): unanchored shared adapters collapse on base-4 while isolated skills keep base weights untouched by construction.}
+  \caption{\textbf{Splits 3 and 4 in detail.} \textbf{(a)}~Matched six-condition in-episode pre-fault Sawyer audit comparing raw control, same-protocol drive-only, and bidirectional coast-down ($100$ trials/cond; exact 10-task inference; \texttt{Jammed*} plots jam-halt \% rather than SR \%): zero false jam halts across all $500$ feasible trials, strong axis-inversion recovery, direct real jammed-axis halting ($50\%$ halt + $40\%$ impedance), and $80\%$ vs.\ $0\%$ same-protocol passive damping detection. \textbf{(b)}~Schedule- and zero-anchor-matched six-seed continual SmolVLA audit (neutral-gray legend encodes split; black dots show live-routed seed means): unanchored shared adapters collapse on base-4 while isolated skills keep base weights untouched by construction.}
   \label{fig:sawyer_continual}
 \end{figure*}
 
-Across LIBERO and fresh SimplerEnv layouts, multiplicative actuator shifts collapse raw policies and uncalibrated RUAs, whereas the free-space sweep recovers strong task completion under strict pre-fault clipping on WidowX (Tables~\ref{tab:simpler16}--\ref{tab:libero17}; no fast shift was evaluated on Franka, and LIBERO slow-gain gains over raw five-view are positive yet non-significant under single-VLM false-halt gating).
+Across LIBERO and fresh SimplerEnv layouts, multiplicative actuator shifts collapse raw policies and uncalibrated RUAs, whereas the free-space sweep recovers strong task completion under strict pre-fault clipping on WidowX (Tables~\ref{tab:simpler16}--\ref{tab:libero17}; no fast shift was evaluated on Franka, and LIBERO slow-gain improvements over raw five-view are positive yet non-significant under single-VLM false-halt gating).
 
 To test harder multi-axis faults, a real jammed axis, and non-kinematic limits under one unified protocol, we run our six-condition in-episode pre-fault Meta-World Sawyer audit comparing raw control, same-protocol drive-only sweeps, and bidirectional coast-down sweeps using strictly ten-task exact sign-flip inference (Figure~\ref{fig:sawyer_continual}a; Appendix~\ref{app:stats} also discloses exact within-task regime variation).
-Four clean results stand out:
-(1)~requiring two-sided zero displacement eliminates \emph{every} false jam halt across all five hundred feasible trials;
-(2)~on axis inversion, bidirectional coast-down delivers large, statistically significant task-level recovery over raw control without halting blocked boundary tasks;
-(3)~under identical pre-fault clipping on heavy passive joint damping, adding the zero-command settle phase lifts impedance detection from zero (same-protocol drive-only) to a strong majority, eliminating the significant damping harm seen in earlier open-loop variants and matching raw execution statistically; and
-(4)~our suite delineates honest physical boundaries: on a real jammed x-axis, coast-down halts half the trials directly and flags most remaining trials as impedance (from multi-joint Sawyer coupling), open-loop rescaling cannot overcome strict pre-fault velocity saturation on anisotropic scaling, and healthy/low-friction baselines still trigger a minority of kinematic rescalings on one task whose object lies near the sweep path.
+First, requiring two-sided zero displacement eliminates \emph{every} false jam halt across all five hundred feasible trials.
+Second, on axis inversion, bidirectional coast-down delivers large, statistically significant task-level recovery over raw control without halting blocked boundary tasks.
+
+Third, under identical pre-fault clipping on heavy passive joint damping, adding the zero-command settle phase lifts impedance detection from zero (same-protocol drive-only) to a strong majority, eliminating the significant damping harm seen in earlier open-loop variants and matching raw execution statistically.
+Fourth, our suite delineates clear physical boundaries: coast-down does not achieve statistically significant task-level gains over same-protocol drive-only on any condition; on a real jammed x-axis, coast-down halts half the trials directly (non-significant across ten tasks) and flags most remaining trials as impedance from multi-joint Sawyer coupling; open-loop rescaling cannot overcome strict pre-fault velocity saturation on anisotropic scaling; and the eighteen-step sweep triggers a minority of kinematic rescalings on one healthy/low-friction task while causing a non-significant low-friction completion drop across four tasks.
 
 \subsection{Split 4: Continual Skill Memory and Verifiers}
 \label{sec:res_split4}
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.69\textwidth]{fig6_verifier_calibration_scaling.pdf}
+  \includegraphics[width=0.66\textwidth]{fig6_verifier_calibration_scaling.pdf}
   \vskip -0.10in
-  \caption{\textbf{Verifier generalization and active-extension trade-offs.} \textbf{(a)}~Strictly convex nested-CV verifiers across all seven evaluation splits (including \texttt{CRN Cal} and \texttt{CRN Test}): single-VLM \emph{Convex VLM+Ridge} leads cluttered multi-object suites, whereas GroundingDINO outperforms it on \texttt{CRN Test}. \textbf{(b)}~Closed-loop active extensions show clear trade-offs: sweep-first ordering recovers slow-gain performance over probe-first ordering (remaining below open-loop Core), and mid-episode re-verification halts most target removals at a self-occlusion cost on intact and displaced scenes.}
+  \caption{\textbf{Verifier generalization and active-extension trade-offs.} \textbf{(a)}~Strictly convex nested-CV verifiers across all seven evaluation splits (including \texttt{CRN Cal} and \texttt{CRN Test}): single-VLM \emph{Convex VLM+Ridge} leads cluttered multi-object suites, whereas GroundingDINO outperforms it on \texttt{CRN Test}. \textbf{(b)}~Closed-loop active extensions (prior LIBERO \texttt{inits [2,3]} sweep-order audit on left; mid-episode re-verification on right; Table~\ref{tab:app_active_cf}): sweep-first ordering improves slow-gain completion over probe-first ordering while remaining below open-loop Core, and mid-episode re-verification halts most target removals at a self-occlusion cost on intact and displaced scenes.}
   \label{fig:verifiers}
 \end{figure*}
 
 Split~4 tests whether overlapping motor skills in shared rooms should update one shared adapter or live in an isolated skill bank.
-Removing every training confound from earlier runs, we train six brand-new seeds on SmolVLA \citep{smolvla2506} at bit-identical parameter count using identical constant learning rate, unified rsLoRA variance scaling, identical task prefixes and wrist masking, and \emph{zero} base-demo anchor replay across all four arms, evaluating all twelve unscreened LIBERO-90 skills and four base LIBERO-Goal tasks under both oracle and live frozen Qwen2.5-VL-7B routing (Figure~\ref{fig:sawyer_continual}b; Appendix~\ref{app:stats}).
-The live router selects the right skill on nearly every new-skill and base trial, revealing a clean plasticity-stability trade-off: without base-demo anchor replay, shared rank-96 adapters approach isolated rank-8 adapters on the twelve new skills (non-significant seed- and task-level differences) \emph{only} by catastrophically overwriting untouched base tasks across all six seeds.
-By contrast, isolated rank-8 adapters match triple-compute simultaneous joint training on the twelve new skills in one-third the gradient steps while preserving base-task competence across every seed (exact six-seed sign-flip significant) because base tasks load the unmodified base policy \emph{by architectural construction} whenever the router dispatches a base skill.
-Earlier continual regularizer baselines (EWC and O-LoRA on an eight-skill suite) and confounded earlier schedules are documented transparently in Appendix~\ref{app:protocols}.
+Removing earlier training confounds, we train six brand-new seeds on SmolVLA \citep{smolvla2506} at bit-identical parameter count using identical constant learning rate, unified rsLoRA variance scaling, identical task prefixes and wrist masking, and \emph{zero} base-demo anchor replay across all four arms, evaluating twelve unscreened LIBERO-90 skills and four base LIBERO-Goal tasks under oracle and live frozen Qwen2.5-VL-7B routing (Figure~\ref{fig:sawyer_continual}b; Appendix~\ref{app:stats}).
+
+The live router selects the right skill on nearly every trial, revealing a clear plasticity-stability trade-off: without base-demo anchor replay or continual regularizers, shared rank-96 adapters approach isolated rank-8 adapters on the twelve new skills (non-significant seed- and task-level differences) \emph{only} by overwriting untouched base tasks across all six seeds.
+Isolated rank-8 adapters match triple-compute joint training on the twelve new skills in one-third the gradient steps while preserving base-task competence across every seed (exact six-seed sign-flip significant; four-task sign-flip non-significant) because base tasks load the unmodified base policy \emph{by architectural construction} whenever routed to a base skill (earlier regularizer baselines and schedules appear in Appendix~\ref{app:protocols}).
 
 Finally, Figure~\ref{fig:verifiers} evaluates convex verifier generalization across all seven splits and active-extension trade-offs.
-Under strict nested room-grouped cross-validation (Figure~\ref{fig:verifiers}a; Appendix~\ref{app:stats}), single-VLM \emph{Convex VLM+Ridge} leads cluttered multi-object suites (unseen procedural rooms, four-suite LIBERO, and twenty-task LIBERO) with lower calibration error than detector-fused Grounded VLM~v2, while honestly trailing GroundingDINO on \texttt{CRN Test} and trailing raw zero-shot Platt calibration on out-of-fold ECE.
-On active extensions (Figure~\ref{fig:verifiers}b), moving the body sweep ahead of wrist probing fixes healthy gain misreads and improves slow-gain completion over probe-first ordering (while remaining below open-loop Core), and periodic mid-episode re-verification halts most mid-approach removals at a self-occlusion cost on intact and displaced scenes (Appendix~\ref{app:mech}).
+Under strict nested room-grouped cross-validation (Figure~\ref{fig:verifiers}a; Appendix~\ref{app:stats}), single-VLM \emph{Convex VLM+Ridge} leads cluttered multi-object suites with lower calibration error than detector-fused Grounded VLM~v2, while trailing GroundingDINO on \texttt{CRN Test} and zero-shot Platt calibration on out-of-fold ECE.
+On active extensions (Figure~\ref{fig:verifiers}b), sweep-first ordering fixes healthy gain misreads and improves slow-gain completion over probe-first ordering (below open-loop Core), while periodic mid-episode re-verification halts most mid-approach removals at a self-occlusion cost on intact and displaced scenes (Appendix~\ref{app:mech}).
 
 %=====================================================================
 \section{Discussion, Limitations, and Conclusion}
@@ -368,12 +376,12 @@ On active extensions (Figure~\ref{fig:verifiers}b), moving the body sweep ahead 
 
 Our study translates the view that high-level reasoning is not uniquely embodied \citep{paxton2026robotlearningover} into a testable principle: \emph{delocalize semantic deliberation inside frozen RUA planners, and embody scene preconditions, body kinematics, and continual motor memory behind typed epistemic contracts}.
 Across ER-Split, coupling everything in monolithic weights breaks abstention and relational probing, while raw-pixel prompting distracts frozen planners and misses absent clutter targets.
-Our fresh confirmatory studies separate each module cleanly: the shared single-VLM visual contract provides cluttered missing-target safety and transfers without retuning to SimplerEnv; frozen System~2 RUA planners handle diverse indirect refusals, out-of-scope screening, and natural paraphrases where rule-based pipelines fail; bidirectional drive-and-coast sweeps recover axis inversion with zero false jam halts and detect passive damping without cross-protocol confounds; and isolated skill banks avoid base-task collapse by construction.
+Our confirmatory studies separate each module: the shared single-VLM visual contract supplies cluttered missing-target safety and transfers without retuning to SimplerEnv; frozen System~2 RUA planners handle diverse indirect refusals, out-of-scope screening, and paraphrases where rule-based pipelines fail; bidirectional sweeps recover axis inversion with zero false jam halts and detect passive damping without cross-protocol confounds; and isolated skill banks avoid unanchored base-task collapse by construction.
 
 Our results also delineate clear engineering boundaries.
-First, visual factoring trades a clean false-halt rate for cluttered missing-target safety, gating out a matching fraction of slow-gain trials relative to an unverified sweep; improving single-VLM precision on dense renders remains open.
-Second, open-loop sweeps cannot overcome pre-fault velocity saturation on anisotropic scaling, miss residual multi-joint drift on half of jammed-axis trials, and require torque sensing to close the passive impedance boundary.
-Third, evaluations run in MuJoCo and SAPIEN over closed menus with open-weight models up to nine billion parameters (hardware and Isaac Sim remain future work), our ten verifier rooms overlap in object categories with evaluation scenes, and frozen planners still fail on inverted negative preconditions (Appendix~\ref{app:mech}).
+First, visual factoring trades clean false halts for cluttered missing-target safety, gating out slow-gain trials relative to an unverified sweep and offering no significant margin over sweep-matched raw RUAs on sparse SimplerEnv counters.
+Second, open-loop sweeps cannot overcome pre-fault velocity saturation on anisotropic scaling, halt only half of jammed-axis trials directly due to multi-joint coupling, incur a non-significant low-friction drop from in-episode sweep motion, and require torque sensing to close the passive impedance boundary.
+Third, evaluations run in MuJoCo and SAPIEN over closed menus with open-weight models up to nine billion parameters (hardware and Isaac Sim remain future work), our ten verifier rooms overlap in object categories with test scenes, and frozen planners fail on inverted negative preconditions (Appendix~\ref{app:mech}).
 Higher-precision visual contracts, open-vocabulary skills, and torque-aware body interfaces offer direct next steps.
 
 \clearpage
