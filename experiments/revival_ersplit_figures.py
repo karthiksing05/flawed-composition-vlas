@@ -106,7 +106,7 @@ def make_fig2_mechanisms(stats70: dict, stats71: dict):
         dx = +0.025 if abs(v - 70.4) < 1.0 else 0.0
         ax.text(bi.get_x() + bi.get_width() / 2 + dx, v + 1.8, f"{v:.0f}", ha="center", va="bottom", fontsize=5.4)
     ax.axhline(33.3, color="#444444", linestyle=":", linewidth=0.8)
-    ax.text(2.46, 35.0, "33.3% chance", fontsize=4.8, ha="right", va="bottom", color="#444444")
+    ax.text(2.48, 97.0, "dotted = 33.3% chance", fontsize=4.8, ha="right", va="top", color="#444444")
     ax.set_xticks(x)
     ax.set_xticklabels([lbl for _, lbl in models], fontsize=6.3)
     ax.set_ylim(0, 126)
