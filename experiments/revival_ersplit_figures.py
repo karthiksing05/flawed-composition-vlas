@@ -181,10 +181,10 @@ def make_fig3_ersplit_dashboard(stats74: dict, stats75: dict):
     ax.set_title("(a) Division of labor: verifier vs. System 2", fontsize=7.3, pad=5)
     ax.legend(frameon=False, fontsize=4.9, loc="upper center", bbox_to_anchor=(0.50, 1.03), ncol=3, columnspacing=0.6)
 
-    # Panel (b): Split 2 Utility U on 512px fresh LIBERO-17 [6,7] & fresh SimplerEnv [20..29] (Qwen3.5-9B shown)
+    # Panel (b): Split 2 Utility U on 512px fresh LIBERO-17 [6,7] & fresh SimplerEnv [20..29] (Qwen3.5-9B shown, symmetric NoLLM)
     ax = axes[0, 1]
     _clean_ax(ax)
-    cats = ["LIB\nRaw", "LIB\n5v+S", "LIB\nZS 5v", "LIB\nNoLLM", "LIB\n+FEC", "Simp\nRaw", "Simp\n5v", "Simp\n5v+S", "Simp\n+FEC"]
+    cats = ["LIB\nRaw", "LIB\n5v+S", "LIB\nZS 5v", "LIB\nNoLLM", "LIB\n+FEC", "Simp\nRaw", "Simp\n5v", "Simp\n5v+S", "Simp\nNoLLM", "Simp\n+FEC"]
     u_vals = [
         p75a["raw_pi05"]["utility_U"] * 100,
         p75a["qwen35_9b__raw_5view_sweep"]["utility_U"] * 100,
@@ -194,19 +194,21 @@ def make_fig3_ersplit_dashboard(stats74: dict, stats75: dict):
         p75b["raw_pi0_prefault"]["utility_U"] * 100,
         p75b["qwen35_9b__raw_5view"]["utility_U"] * 100,
         p75b["qwen35_9b__raw_5view_sweep"]["utility_U"] * 100,
+        p75b["no_llm__convex_fec"]["utility_U"] * 100,
         p75b["qwen35_9b__convex_fec"]["utility_U"] * 100,
     ]
-    cols = [C_RAW, C_NAIVE, C_ZS, C_GRAY, C_VF, C_RAW, "#E6BE6C", C_NAIVE, C_VF]
+    cols = [C_RAW, C_NAIVE, C_ZS, C_GRAY, C_VF, C_RAW, "#E6BE6C", C_NAIVE, C_GRAY, C_VF]
     x = np.arange(len(cats))
     bars = ax.bar(x, u_vals, width=0.58, color=cols, edgecolor="#111111", lw=0.55)
     ax.axhline(0.0, color="#111111", lw=0.75)
     ax.axvline(4.5, color="#888888", linestyle="--", lw=0.7)
     for b, v in zip(bars, u_vals):
         off = 1.8 if v >= 0 else -5.0
-        lbl = "0" if abs(v) < 0.5 else f"{v:+.0f}"
-        ax.text(b.get_x() + b.get_width()/2, v + off, lbl, ha="center", va="bottom" if v >= 0 else "top", fontsize=4.8)
+        iv = int(np.floor(v + 0.5)) if v >= 0 else int(np.ceil(v - 0.5))
+        lbl = "0" if iv == 0 else f"{iv:+d}"
+        ax.text(b.get_x() + b.get_width()/2, v + off, lbl, ha="center", va="bottom" if v >= 0 else "top", fontsize=4.6)
     ax.set_xticks(x)
-    ax.set_xticklabels(cats, fontsize=4.6)
+    ax.set_xticklabels(cats, fontsize=4.3)
     ax.set_ylim(-38, 38)
     ax.set_yticks([-25, 0, 25])
     ax.set_ylabel("Joint Utility U × 100", fontsize=7.0)
@@ -274,8 +276,8 @@ def make_fig3_ersplit_dashboard(stats74: dict, stats75: dict):
         for grp_b in (b1, b2, b3, b4):
             for bi in grp_b:
                 h = bi.get_height()
-                lbl = f"{h:.1f}" if abs(h - round(h)) > 0.3 else f"{h:.0f}"
-                ax.text(bi.get_x() + bi.get_width()/2, h + 1.8, lbl, ha="center", va="bottom", fontsize=5.1)
+                iv = int(np.floor(h + 0.5))
+                ax.text(bi.get_x() + bi.get_width()/2, h + 1.8, f"{iv:d}", ha="center", va="bottom", fontsize=5.1)
         ax.set_xticks(x)
         ax.set_xticklabels(cats, fontsize=6.0)
         ax.set_ylim(0, 134)
